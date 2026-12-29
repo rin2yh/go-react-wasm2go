@@ -1,6 +1,6 @@
 package js
 
-import "github.com/rin2yh/react-go/wasm2go-spa/go/quickjs"
+import "github.com/rin2yh/go-react-wasm2go/wasm2go-spa/go/quickjs"
 
 // Host は、QuickJSの外にあるオブジェクト（ブラウザのDOMなど）の扱いを受け持つ。
 // o はHostObjectに渡した値。Valueの引数は見せるだけで、戻り値は渡す。

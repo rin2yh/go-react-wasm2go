@@ -1,6 +1,6 @@
 package rows
 
-import "github.com/rin2yh/react-go/wasm2go-spa/go/react"
+import "github.com/rin2yh/go-react-wasm2go/wasm2go-spa/go/react"
 
 const (
 	rowHeight  = 20

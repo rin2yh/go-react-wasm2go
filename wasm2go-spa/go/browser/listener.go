@@ -6,7 +6,7 @@ import (
 	"slices"
 	sys "syscall/js"
 
-	"github.com/rin2yh/react-go/wasm2go-spa/go/js"
+	"github.com/rin2yh/go-react-wasm2go/wasm2go-spa/go/js"
 )
 
 // 要素に付けたQuickJSのリスナーは、たいていその要素を参照している。

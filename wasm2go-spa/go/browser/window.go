@@ -8,7 +8,7 @@ import (
 	sys "syscall/js"
 	"unsafe"
 
-	"github.com/rin2yh/react-go/wasm2go-spa/go/js"
+	"github.com/rin2yh/go-react-wasm2go/wasm2go-spa/go/js"
 )
 
 var (

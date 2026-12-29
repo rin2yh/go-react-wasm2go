@@ -23,4 +23,4 @@ npmの`react-dom/client`を無改造で使い、QuickJSの中に必要な範囲�
 
 ## 範囲外
 
-レイアウト（`getBoundingClientRect`は常に0。[#3](https://github.com/rin2yh/react-go/issues/3)で扱う）、テキスト選択、history、iframe、Shadow DOM、複数の`document`。HTMLの解析は整ったHTMLだけを対象にする。
+レイアウト（`getBoundingClientRect`は常に0。[#3](https://github.com/rin2yh/go-react-wasm2go/issues/3)で扱う）、テキスト選択、history、iframe、Shadow DOM、複数の`document`。HTMLの解析は整ったHTMLだけを対象にする。

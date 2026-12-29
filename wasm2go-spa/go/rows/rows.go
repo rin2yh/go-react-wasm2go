@@ -4,7 +4,7 @@ package rows
 import (
 	"fmt"
 
-	"github.com/rin2yh/react-go/wasm2go-spa/go/react"
+	"github.com/rin2yh/go-react-wasm2go/wasm2go-spa/go/react"
 )
 
 type P = react.P
