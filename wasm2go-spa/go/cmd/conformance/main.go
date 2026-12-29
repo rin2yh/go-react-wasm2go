@@ -7,7 +7,7 @@ import (
 	"syscall/js"
 	"time"
 
-	"github.com/rin2yh/react-go/wasm2go-spa/go/browser"
+	"github.com/rin2yh/go-react-wasm2go/wasm2go-spa/go/browser"
 )
 
 func main() {

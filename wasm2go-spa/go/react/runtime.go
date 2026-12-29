@@ -9,7 +9,7 @@ import (
 	"runtime/debug"
 	"sync"
 
-	"github.com/rin2yh/react-go/wasm2go-spa/go/js"
+	"github.com/rin2yh/go-react-wasm2go/wasm2go-spa/go/js"
 )
 
 // JSの関数の番号。web/go/runtime.js と揃える。

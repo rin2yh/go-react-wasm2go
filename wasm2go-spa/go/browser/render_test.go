@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rin2yh/react-go/wasm2go-spa/go/js"
-	"github.com/rin2yh/react-go/wasm2go-spa/go/react"
-	"github.com/rin2yh/react-go/wasm2go-spa/go/todo"
+	"github.com/rin2yh/go-react-wasm2go/wasm2go-spa/go/js"
+	"github.com/rin2yh/go-react-wasm2go/wasm2go-spa/go/react"
+	"github.com/rin2yh/go-react-wasm2go/wasm2go-spa/go/todo"
 )
 
 type (

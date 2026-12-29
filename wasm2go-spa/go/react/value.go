@@ -6,7 +6,7 @@ import (
 	"slices"
 	"unsafe"
 
-	"github.com/rin2yh/react-go/wasm2go-spa/go/js"
+	"github.com/rin2yh/go-react-wasm2go/wasm2go-spa/go/js"
 )
 
 // boxed は、JSから戻ってきたGoの値。
