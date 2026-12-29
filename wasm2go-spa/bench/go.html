@@ -2,8 +2,8 @@
 <script src="../site/wasm_exec.js"></script>
 <script>
 (async () => {
-  const name = location.hash.slice(1), inGo = name === "rows-go"; // rows-go はGoで書いたもの
-  if (inGo) location.hash = "rows"; else appBundle = new Uint8Array(await (await fetch(`dist/${name}.qjsbc`)).arrayBuffer());
+  const name = location.hash.slice(1), inGo = name.endsWith("-go"); // rows-go と window-go はGoで書いたもの
+  if (inGo) location.hash = name.slice(0, -3); else appBundle = new Uint8Array(await (await fetch(`dist/${name}.qjsbc`)).arrayBuffer());
   const go = new Go();
   go.run((await WebAssembly.instantiateStreaming(fetch(inGo ? "../site/go-app.wasm" : "../site/app.wasm"), go.importObject)).instance);
 })();
