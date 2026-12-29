@@ -1,0 +1,1 @@
+<!DOCTYPE html><div id="root"></div><script src="wasm_exec.js"></script><script>onGoError=e=>console.log("ERR",e);onGoCommit=()=>{};(async()=>{const g=new Go(),r=await WebAssembly.instantiateStreaming(fetch("app.wasm"),g.importObject);g.run(r.instance)})()</script>
