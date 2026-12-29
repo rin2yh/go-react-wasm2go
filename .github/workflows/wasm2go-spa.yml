@@ -1,0 +1,52 @@
+name: wasm2go-spa
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: ["wasm2go-spa/**", ".github/workflows/wasm2go-spa.yml"]
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: wasm2go-spa
+jobs:
+  # 何もない環境で全部作り直し、Goのテストとブラウザのテストを通す
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.27", cache: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: go vet ./spa ./cmd/bench ./cmd/conformance && go test ./spa
+        working-directory: wasm2go-spa/go
+      - run: pip install ziglang==0.17.1 playwright && playwright install --with-deps chromium
+      - run: npm ci && ./setup.sh
+      - run: rm -r go/quickjs go/spa/app.qjsbc && ./build.sh engine
+      - run: go vet ./spa && go test ./spa
+        working-directory: wasm2go-spa/go
+      - name: コミット済みの生成コードが、ソースから作ったものと一致する
+        run: |
+          git diff --exit-code --stat -- go/spa
+          # 1行目はwasm2goの版の表記なので除く
+          diff <(git show HEAD:./go/quickjs/quickjs.go | tail -n +2) <(tail -n +2 go/quickjs/quickjs.go)
+      - run: node e2e/build.mjs && python3 e2e/test.py
+  # React本体のテスト。以前通っていたものが落ちたら失敗にする
+  conformance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.27", cache: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && ./setup.sh
+      - run: git clone --depth 1 --branch v19.3.1 https://github.com/react/react "$RUNNER_TEMP/react" && cd "$RUNNER_TEMP/react" && yarn install --frozen-lockfile --ignore-scripts
+      - run: node conformance/pack.mjs "$RUNNER_TEMP/react"
+      - run: go run ./cmd/conformance -expect ../conformance/passing.txt
+        working-directory: wasm2go-spa/go

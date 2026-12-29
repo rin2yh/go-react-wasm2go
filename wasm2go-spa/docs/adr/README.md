@@ -1,0 +1,13 @@
+# ADR
+
+設計上の判断と、その理由の記録です。
+
+| 番号 | 判断 |
+|---|---|
+| [0001](0001-quickjs-to-go.md) | JSエンジンごとGoに変換する |
+| [0002](0002-own-dom.md) | react-domは変えず、DOMを自作する |
+| [0003](0003-binary-ops.md) | DOM操作はバイナリの列で渡す |
+| [0004](0004-split-engine.md) | エンジンとアプリを分ける |
+| [0005](0005-react-tests.md) | React本体のテストを互換性の基準にする |
+| [0006](0006-wasm2go-unsafe.md) | wasm2goの`-unsafe`を使う |
+| [0007](0007-compare-in-browser.md) | 本物のブラウザで、素のReactと結果を比べる |
