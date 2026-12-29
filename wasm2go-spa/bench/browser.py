@@ -6,8 +6,9 @@
 import functools, http.server, pathlib, sys, threading
 from playwright.sync_api import sync_playwright
 
-STEPS = {"rows": ["inc", "create", "update", "select", "clear", "mount", "clear"]}
-NAMES = ["rows", "pe-functional-components", "pe-class-components", "pe-no-components", "hacker-news"]
+ROWS = ["inc", "create", "update", "select", "clear", "mount", "clear"]
+STEPS = {"rows": ROWS, "rows-go": ROWS}  # rows-go はGoで書いたもの
+NAMES = ["rows", "rows-go", "pe-functional-components", "pe-class-components", "pe-no-components", "hacker-news"]
 RUN = """async ([steps, n]) => {
   const out = Object.fromEntries(steps.map((s) => [s, []]));
   for (let i = 0; i < n + 2; i++) for (const s of steps) {
@@ -33,7 +34,7 @@ with sync_playwright() as p:
         for kind in ("plain", "go"):
             page = browser.new_page()
             page.on("console", lambda m: "404" in m.text or print("  console:", m.text[:300]))
-            page.goto(f"http://127.0.0.1:{server.server_port}/bench/{kind}.html#{name}")
+            page.goto(f"http://127.0.0.1:{server.server_port}/bench/{kind}.html#{name.removesuffix('-go') if kind == 'plain' else name}")
             page.wait_for_selector(f"#{steps[0]}", timeout=60000)
             page.wait_for_timeout(2500)
             got[kind] = page.evaluate(RUN, [steps, 9])

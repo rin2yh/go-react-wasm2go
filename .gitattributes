@@ -1,2 +1,2 @@
 wasm2go-spa/go/quickjs/quickjs.go linguist-generated -diff
-wasm2go-spa/go/spa/app.qjsbc binary
+*.qjsbc binary

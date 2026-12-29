@@ -1,25 +1,47 @@
 # 互換性
 
-React v19.3.1のテストを、Go化したQuickJSと自作のDOMの上で実行した結果（2026-12-29）。
+React v19.3.1のテストを、Go化したQuickJSと、Chromiumの本物のDOMの上で動かした結果（2026-12-29）。**5241件が通る。**
 
-基準は、同じ設定のNodeとjsdomで通った5823件。
+基準は、同じテストを同じChromiumのJSエンジン（V8）で動かした、素のReactの結果（[ADR 0011](adr/0011-chromium-baseline.md)）。
 
-| パッケージ | 基準 | Pass | jsdomが必要 | その他の失敗 |
-|---|---:|---:|---:|---:|
-| react-dom | 4226 | 3656 | 502 | 68 |
-| react-reconciler | 1122 | 1112 | 0 | 10 |
-| react | 390 | 378 | 0 | 12 |
-| scheduler | 63 | 63 | 0 | 0 |
-| use-sync-external-store | 22 | 21 | 0 | 1 |
-| 合計 | 5823 | 5230 | 502 | 91 |
+| パッケージ | 素のReactで通る | そのうちGo版でも通る | Nodeの環境のテストで通る |
+|---|---:|---:|---:|
+| react-dom | 3595 | 3595 | 67 |
+| react | 346 | 340 | 38 |
+| react-reconciler | 547 | 546 | 569 |
+| scheduler | 26 | 26 | 37 |
+| use-sync-external-store | 18 | 18 | 3 |
+| 合計 | 4532 | 4525 | 714 |
 
-全体の89.8%、jsdomが必要なものを除くと98.3%。Suspenseやトランジションなどの非同期機能も、`react-reconciler`のテストに含まれている。
+ほかに、素のReactでは通らずGo版だけで通るものが2件ある。
 
-この数字が示すのは、自作DOMの中での互換性だけ。本物のDOMへの反映は、次の「ブラウザでの確認」で見る。
+Nodeの環境のテスト（55ファイル）はDOMを使わないので、素のReactとChromiumで比べる対象から外した。以前通っていたものは、すべて通っている。
 
-## ブラウザでの確認
+## 差の7件
 
-同じアプリ（`e2e/App.jsx`）を素のReactとGo版で動かし、Chromiumで同じ操作をして、結果が一致することを確かめる。
+すべて、JSエンジン自身が出すエラーの文面の違い。例外の種類と起きる場所は同じで、許容する。
+
+| 起きたこと | V8 | QuickJS |
+|---|---|---|
+| undefinedのプロパティを読んだ（4件） | `Cannot read properties of undefined (reading 'x')` | `cannot read property 'x' of undefined` |
+| 関数でないものを呼んだ（3件） | `… is not a function` | `not a function` |
+
+## 素のReactでも通らないもの
+
+- **jsdomが必要なテスト**: 新しい`document`を次々に作る、サーバーからのストリーミング描画とハイドレーションのテスト。[#2](https://github.com/rin2yh/react-go/issues/2)で扱う
+- **jsdomに合わせた期待値**: `display: none !important`の`!important`がない、URLが`http://localhost/`であることを前提にする、など
+
+自作のDOMで通っていて、本物のDOMで通らなくなったものは39件ある。すべて素のReactでも通らず、このどちらかにあたる。逆に、新しく通るようになったものは45件ある。
+
+## テストの環境
+
+- `expect`、モック、偽タイマーはjestのパッケージをそのまま使う。変換もReactのjest設定を使う
+- ユーザー操作を模す`simulateEventDispatch`は、jsdomの内部に依存するため、リスナーを1つ呼ぶたびにmicrotaskを流す形に差し替えている
+- 設定は本番ビルド相当（`NODE_ENV=production`、stableチャンネル）
+
+## アプリでの確認
+
+同じアプリを素のReactとGo版で動かし、Chromiumで同じ操作をして、結果が一致することを確かめる。
 
     node e2e/build.mjs && python3 e2e/test.py
 
@@ -30,31 +52,20 @@ React v19.3.1のテストを、Go化したQuickJSと自作のDOMの上で実行�
 | events | マウス、pointer、touch、wheel、scroll、キー、フォーカス、クリップボード、ドラッグ、アニメーション、読み込み |
 | form | 制御された入力、チェックボックス、ラジオ、セレクト、送信ボタンごとの`FormData` |
 | list | 並べ替え、削除、SVG、`ref`からのフォーカス、`window`のリスナー |
+| layout | `getBoundingClientRect`、`offsetWidth`、`scrollHeight`、`getComputedStyle`などの値 |
+| todo | JSXで書いたTODOアプリと、Goで書いた同じアプリの比較 |
 
-確かめていないもの: 日本語入力の変換中の動き、動画や音声の再生状態、`resize`など`window`だけに届くイベント。`window`だけに届くイベントは転送していない。
-
-## 通っていないもの
-
-- **jsdomが必要（502件）**: 新しい`document`を次々に作る、サーバーからのストリーミング描画とハイドレーションのテスト。[#2](https://github.com/rin2yh/react-go/issues/2)で扱う
-- **サーバー描画、HTMLの引き継ぎ、別の`document`（39件）**: Web Streams、`createHTMLDocument`など。ブラウザだけで動くSPAでは使わない
-- **例外の文言やテスト側の道具（31件）**: V8の`Cannot read properties of null (reading 'x')`が、QuickJSでは`cannot read property 'x' of null`になるなど。アプリの動作には影響しない
-- **対応していないブラウザの機能（18件）**: ViewTransition、Range、Blob、Shadow DOM、iframe
-- **クライアントの挙動の差（3件）**: 直していない理由は次のとおり
-  - `movementX`の計算（2件）: jsdomのイベントに`movementX`がないことを前提に、Reactの補完を確かめるテスト。自作DOMはブラウザと同じく`movementX`を持つので、補完は使われない
-  - `useSyncExternalStore`のReact 17向け互換版（1件）: 直前のテストのeffectが、次のテストの記録に混ざる。原因は特定できていない。React 19では使われない経路なので見送った
-
-ユーザー操作を模す`simulateEventDispatch`は、jsdomの内部に依存するため、本物の操作と同じ経路（リスナーを1つ呼ぶたびにmicrotaskを流す）に差し替えている。
+確かめていないもの: 日本語入力の変換中の動き、動画や音声の再生状態、Chromium以外のブラウザ。
 
 ## 動かし方
 
 Reactのチェックアウトに、jestやBabelなどの依存が`yarn.lock`の版で入っている必要がある（通常は`yarn install`）。
-この計測では、必要なものだけをnpmで同じ版に揃えて入れた。
 
     git clone --depth 1 --branch v19.3.1 https://github.com/react/react ../../react
-    node conformance/pack.mjs ../../react          # 変換。--base を付けると土台だけ作り直す
-    cd go
-    go run ./cmd/conformance                       # 全件
-    go run ./cmd/conformance -v -run ReactDOMInput # 絞り込んで、失敗の内容も表示
-    go run ./cmd/conformance -expect ../conformance/passing.txt
+    node conformance/pack.mjs ../../react                    # 変換。--base を付けると土台だけ作り直す
+    python3 conformance/run.py                               # 全件。2コアで約14分
+    python3 conformance/run.py -v -run ReactDOMInput         # 絞り込んで、失敗の内容も表示
+    python3 conformance/run.py -plain                        # 素のReact。約1分
+    python3 conformance/run.py -expect conformance/passing.txt
 
-最後のコマンドは、以前通っていたテストが失敗すると終了コードが1になる。通る数が増えたら`-write ../conformance/passing.txt`で一覧を更新する。
+最後のコマンドは、以前通っていたテストが失敗すると終了コードが1になる。通る数が増えたら`-write conformance/passing.txt`で一覧を更新する。

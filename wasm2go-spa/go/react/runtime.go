@@ -1,6 +1,7 @@
 package react
 
 import (
+	_ "embed"
 	"errors"
 	"fmt"
 	"reflect"
@@ -62,18 +63,20 @@ func NewRuntime(vm *js.VM) *Runtime {
 	return rt
 }
 
-// hooksは引数にRuntimeを取らないので、いま動いているものをここに置く。entryで同時に1つに絞る。
-var (
-	entry sync.Mutex
-	cur   *Runtime
-)
+// Bundle は、本物のReactと web/go/runtime.js のバイトコード。
+//
+//go:embed react.qjsbc
+var Bundle []byte
 
-// Enter は、このRuntimeの中でJSを動かす。複数のRuntimeを別々のgoroutineで使ってもよい。
+// hooksは引数にRuntimeを取らないので、いま動いているものをここに置く。
+// ブラウザのwasmは1スレッドなので、同時に動くのは1つだけ。
+var cur *Runtime
+
+// Enter は、このRuntimeの中でJSを動かす。focus()がイベントを起こしたときのように、入れ子になることがある。
 func (rt *Runtime) Enter(f func()) {
-	entry.Lock()
-	defer entry.Unlock()
+	prev := cur
 	cur = rt
-	defer func() { cur = nil }()
+	defer func() { cur = prev }()
 	rt.release()
 	f()
 }
@@ -121,14 +124,25 @@ func (rt *Runtime) Flush() {
 	}
 }
 
-// Render はルートに n を描画する。Enterの中で呼ぶ。
-func (rt *Runtime) Render(n Node) (err error) {
+// Apply はFlushと同じだが、JSの例外をエラーで返す。
+func (rt *Runtime) Apply() (err error) {
 	defer func() {
 		if r := recover(); r != nil {
 			err = toError(r)
 		}
 	}()
-	rt.call(fnRender, rt.node(n))
+	rt.Flush()
+	return nil
+}
+
+// Render は、id の要素の中に n を描画する。Enterの中で呼ぶ。
+func (rt *Runtime) Render(id string, n Node) (err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			err = toError(r)
+		}
+	}()
+	rt.call(fnRender, rt.vm.String(id), rt.node(n))
 	return nil
 }
 

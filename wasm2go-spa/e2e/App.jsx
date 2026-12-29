@@ -1,5 +1,5 @@
 // ブラウザのテストで使うアプリ。同じものを素のReactとGo版の両方で動かし、結果を比べる。
-import { useContext, createContext, useEffect, useRef, useState } from "react";
+import { useContext, createContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 const Theme = createContext("");
@@ -75,4 +75,23 @@ function List() {
   );
 }
 
-export default () => <Theme value="themed"><Portal /><Title /><Events /><Form /><List /></Theme>;
+// レイアウトの結果を、描画の直後に読む
+function Layout() {
+  const box = useRef(null);
+  const [got, setGot] = useState(null);
+  useLayoutEffect(() => {
+    const e = box.current, r = e.getBoundingClientRect(), c = getComputedStyle(e);
+    setGot({
+      rect: [r.width, r.height, r.right - r.left], rects: e.getClientRects().length, offset: [e.offsetWidth, e.offsetHeight], client: [e.clientWidth, e.clientHeight],
+      scroll: [e.scrollWidth, e.scrollHeight], style: [c.display, c.paddingLeft, c.getPropertyValue("font-size")], parent: e.offsetParent.nodeName,
+    });
+  }, []);
+  return (
+    <section>
+      <div ref={box} style={{ width: 120.5, height: 40, padding: 7, border: "3px solid", overflow: "auto", fontSize: 15 }}><p style={{ width: 300, height: 90, margin: 0 }}>x</p></div>
+      <pre id="layout">{JSON.stringify(got)}</pre>
+    </section>
+  );
+}
+
+export default () => <Theme value="themed"><Portal /><Title /><Events /><Form /><List /><Layout /></Theme>;

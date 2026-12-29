@@ -16,9 +16,7 @@ const entry = (name, host) => {
     + (name === "hacker-news" ? `require(${JSON.stringify(path.join(dir, "top-stories.js"))});\n` : "") + `require(${JSON.stringify(path.join(dir, "benchmark.js"))});`;
 };
 for (const name of ["rows", ...official]) {
-  for (const [ext, host] of [["js", `const host = document.getElementById("root");`], ["vm.js", `import { createHostRoot } from "../web/dom/index.js";\nconst host = createHostRoot();`]]) {
-    await build({ stdin: { contents: entry(name, host), resolveDir: here, loader: "js" }, outfile: path.join(dist, `${name}.${ext}`), bundle: true, minify: true, format: "iife",
-      jsx: "automatic", define: { "process.env.NODE_ENV": '"production"' }, logLevel: "error" });
-  }
-  execFileSync(path.join(here, "../bin/qjsc"), ["-b", "-C", "-P", "-s", "-s", "-o", path.join(dist, name + ".qjsbc"), path.join(dist, name + ".vm.js")]);
+  await build({ stdin: { contents: entry(name, `const host = document.getElementById("root");`), resolveDir: here, loader: "js" }, outfile: path.join(dist, name + ".js"), bundle: true, minify: true, format: "iife",
+    jsx: "automatic", define: { "process.env.NODE_ENV": '"production"' }, logLevel: "error" });
+  execFileSync(path.join(here, "../bin/qjsc"), ["-b", "-C", "-P", "-s", "-s", "-o", path.join(dist, name + ".qjsbc"), path.join(dist, name + ".js")]);
 }
