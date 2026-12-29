@@ -2,7 +2,7 @@
 
     node conformance/pack.mjs <reactのチェックアウト>
     python3 conformance/run.py [-run 正規表現] [-v] [-expect ファイル | -write ファイル]"""
-import argparse, functools, http.server, json, os, pathlib, re, subprocess, sys, threading, time
+import argparse, functools, http.server, json, os, pathlib, re, shutil, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from playwright.sync_api import sync_playwright
 
@@ -20,7 +20,9 @@ args = p.parse_args()
 
 root = pathlib.Path(__file__).resolve().parent.parent
 subprocess.run(["go", "build", "-ldflags=-s -w", "-o", str(root / "conformance/dist/run.wasm"), "./cmd/conformance"], cwd=root / "go", check=True, env={**os.environ, "GOOS": "js", "GOARCH": "wasm"})
-PAGE = """<!DOCTYPE html><meta charset="utf-8"><script src="/site/wasm_exec.js"></script><script>
+goroot = subprocess.check_output(["go", "env", "GOROOT"], text=True).strip()
+shutil.copy(pathlib.Path(goroot, "lib/wasm/wasm_exec.js"), root / "conformance/dist/")
+PAGE = """<!DOCTYPE html><meta charset="utf-8"><script src="/conformance/dist/wasm_exec.js"></script><script>
 events = []; last = performance.now();
 send = (kind, data) => { last = performance.now(); events.push([kind, JSON.parse(data)]); };
 start = async (names) => {
