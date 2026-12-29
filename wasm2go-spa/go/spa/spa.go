@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/rin2yh/react-go/wasm2go-spa/go/quickjs"
+	"github.com/rin2yh/react-go/wasm2go-spa/go/react"
 )
 
 type Update struct {
@@ -48,7 +49,10 @@ type Touch struct {
 }
 
 // App は並行に使えない。呼び出しは1つのgoroutineから行う。
-type App struct{ m *quickjs.Module }
+type App struct {
+	m  *quickjs.Module
+	rt *react.Runtime
+}
 
 //go:embed app.qjsbc
 var bundle []byte
@@ -66,7 +70,9 @@ func Start() (*App, *Update, error) {
 // New は空のQuickJSを作る。
 func New() (*App, error) {
 	w := &wasi{start: time.Now()}
-	a := &App{m: quickjs.New(w)}
+	a := &App{}
+	a.m = quickjs.New(w, host{a})
+	a.rt = react.NewRuntime(engine{a})
 	w.m = a.m
 	a.m.X_initialize()
 	if a.m.Xrg_init() != 0 {
@@ -107,7 +113,8 @@ func (a *App) call(f func(p, n int32) int32, b []byte) (*Update, error) {
 		return nil, errors.New("spa: out of memory")
 	}
 	copy((*a.m.Xmemory().Slice())[uint32(p):], b)
-	rc := f(p, int32(len(b)))
+	var rc int32
+	a.rt.Enter(func() { rc = f(p, int32(len(b))) })
 	a.m.Xrg_free(p)
 	return a.result(rc)
 }

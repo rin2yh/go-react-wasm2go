@@ -9,10 +9,31 @@ React 19.3.1（`react-dom/client`）のSPAを、wasm2goでGoに変換したQuick
 - `web/dom/`: QuickJSの中で動く小さなDOM
 - `c/bridge.c`: QuickJSとGoの橋渡し
 - `go/spa`: Goから使うAPIとテスト
-- `go/cmd/web`: ブラウザ側。DOM操作を本物のDOMへ反映する
+- `go/react`: コンポーネントをGoで書くためのパッケージ。Reactは本物のまま
+- `go/todo`: `web/App.jsx`をGoで書いたもの
+- `go/browser`: ブラウザ側。DOM操作を本物のDOMへ反映する
+- `go/cmd/web`, `go/cmd/goapp`: JSXで書いたアプリと、Goで書いたアプリ
 - `conformance/`, `go/cmd/conformance`: React本体のテストの実行
 - `e2e/`: 素のReactとGo版の結果を、本物のブラウザで比べるテスト
 - `bench/`, `go/cmd/bench`: ベンチマーク
+
+## Goで書く
+
+```go
+func Counter() react.Node {
+	n, setN := react.UseState(0)
+	return react.H("button", react.P{"onClick": func() { setN.Set(n + 1) }}, "count: ", n)
+}
+
+app, update, err := spa.Render(react.C0(Counter))                               // ネイティブ
+browser.Run(func() (*spa.App, *spa.Update, error) { return spa.Render(react.C0(Counter)) }) // ブラウザ
+```
+
+`UseState`などは、描画の途中で本物のReactのhookを呼びます。仕組みは[ADR 0008](docs/adr/0008-go-components.md)にあります。JSに触らずに作り直せます。
+
+    (cd go && GOOS=js GOARCH=wasm go build -trimpath -ldflags='-s -w' -o ../site/go-app.wasm ./cmd/goapp)
+
+ブラウザでは`site/index.html#go`で開きます。
 
 ## 動かす
 
@@ -43,4 +64,4 @@ React 19.3.1（`react-dom/client`）のSPAを、wasm2goでGoに変換したQuick
 
 ## ライセンス
 
-`go/quickjs/quickjs.go`はQuickJS-NG（`LICENSE.quickjs`）から変換したものです。`go/spa/app.qjsbc`にはReact（MIT）が含まれます。
+`go/quickjs/quickjs.go`はQuickJS-NG（`LICENSE.quickjs`）から変換したものです。`go/spa/*.qjsbc`にはReact（MIT）が含まれます。

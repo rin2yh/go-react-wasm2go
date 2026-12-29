@@ -1,4 +1,5 @@
 """同じアプリを素のReactとGo版で操作し、結果が一致することをChromiumで確かめる。
+todo は、JSXで書いたアプリとGoで書いたアプリを比べる。
 
     node e2e/build.mjs && python3 e2e/test.py
 
@@ -61,6 +62,24 @@ def list_(p):
     p.evaluate("document.activeElement.blur()"); p.keyboard.press("Escape")
     yield p.inner_text("#key")
 
+def todo(p):
+    html = lambda: p.evaluate("""() => { const f = (n) => n.nodeType === 3 ? n.data : `<${n.nodeName} ${[...n.attributes].map((a) => a.name + '=' + a.value).sort().join(' ')}>${[...n.childNodes].map(f).join('')}</>`; return f(document.getElementById('root')); }""")
+    yield html()
+    p.locator("#todo-text").press_sequentially("牛乳 & milk")
+    yield html(), p.input_value("#todo-text")
+    p.keyboard.press("Enter")
+    yield html(), p.input_value("#todo-text"), p.evaluate("document.activeElement.id")
+    p.locator("li input").nth(3).click(); p.click("#filter-done")
+    yield html(), p.locator("li input:checked").count()
+    p.locator("li button").first.click(); p.click("#filter-all")
+    yield html()
+    p.click("#nav-counter"); p.click("#inc"); p.click("#inc"); p.click("#dec")
+    yield html()
+    p.click("#nav-timer"); p.wait_for_timeout(2300)
+    yield p.inner_text("#sec")
+    p.click("#timer"); p.wait_for_timeout(1200)
+    yield html()
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 
@@ -70,16 +89,16 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 failed = 0
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
-    for scenario in (portal, title, events, form, list_):
+    for scenario, a, b, ready in [(s, "plain", "go", "#list") for s in (portal, title, events, form, list_)] + [(todo, "todo-jsx", "todo-go", "#todo-text")]:
         got = {}
-        for kind in ("plain", "go"):
+        for kind, file in ("plain", a), ("go", b):
             page = browser.new_context(has_touch=True, viewport={"width": 900, "height": 900}).new_page()
             page.set_default_timeout(10000)
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.on("console", lambda m: errors.append(m.text) if m.type == "error" or "panic" in m.text else None)
-            page.goto(f"http://127.0.0.1:{server.server_port}/e2e/dist/{kind}.html")
-            page.wait_for_selector("#list", timeout=60000)
+            page.goto(f"http://127.0.0.1:{server.server_port}/e2e/dist/{file}.html")
+            page.wait_for_selector(ready, timeout=60000)
             page.wait_for_timeout(200)
             out = []
             try:

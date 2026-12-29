@@ -11,7 +11,11 @@ if [ "${1:-}" = engine ]; then
   mkdir -p go/quickjs
   bin/wasm2go -unsafe -pkg quickjs -o go/quickjs/quickjs.go quickjs.wasm
 fi
-npx esbuild web/main.jsx --bundle --minify --format=iife --jsx=automatic --define:process.env.NODE_ENV='"production"' --outfile=c/bundle.js --log-level=warning
-bin/qjsc -b -C -P -s -s -o go/spa/app.qjsbc c/bundle.js
+pack() { # <入口> <出力>
+  npx esbuild "$1" --bundle --minify --format=iife --jsx=automatic --define:process.env.NODE_ENV='"production"' --outfile=c/bundle.js --log-level=warning
+  bin/qjsc -b -C -P -s -s -o "$2" c/bundle.js
+}
+pack web/main.jsx go/spa/app.qjsbc       # JSXで書いたアプリ
+pack web/go/runtime.js go/spa/react.qjsbc # Goで書いたアプリが使うReact。アプリを変えても作り直さない
 cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" site/
-(cd go && GOOS=js GOARCH=wasm go build -trimpath -ldflags='-s -w' -o ../site/app.wasm ./cmd/web)
+(cd go && GOOS=js GOARCH=wasm go build -trimpath -ldflags='-s -w' -o ../site/app.wasm ./cmd/web && GOOS=js GOARCH=wasm go build -trimpath -ldflags='-s -w' -o ../site/go-app.wasm ./cmd/goapp)

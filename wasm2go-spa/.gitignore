@@ -3,7 +3,7 @@ bin/
 qjs/
 quickjs.wasm
 c/bundle.js
-site/app.wasm
+site/*.wasm
 site/wasm_exec.js
 bench/dist/
 conformance/dist/

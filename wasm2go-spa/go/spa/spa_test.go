@@ -1,10 +1,14 @@
 package spa
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/rin2yh/react-go/wasm2go-spa/go/react"
+	"github.com/rin2yh/react-go/wasm2go-spa/go/todo"
 )
 
 type node struct {
@@ -24,9 +28,19 @@ type page struct {
 	next  float64
 }
 
-func open(t *testing.T) *page {
+type start = func() (*App, *Update, error)
+
+func startGo() (*App, *Update, error) { return Render(react.C0(todo.App)) }
+
+// both は、JSXで書いたアプリとGoで書いたアプリに同じテストをする。
+func both(t *testing.T, f func(*testing.T, start)) {
+	t.Run("jsx", func(t *testing.T) { f(t, Start) })
+	t.Run("go", func(t *testing.T) { f(t, startGo) })
+}
+
+func open(t *testing.T, start start) *page {
 	t.Helper()
-	app, u, err := Start()
+	app, u, err := start()
 	p := &page{t: t, app: app, nodes: map[int]*node{}}
 	p.apply(u, err)
 	return p
@@ -154,8 +168,10 @@ func want[T comparable](t *testing.T, got, want T) {
 	}
 }
 
-func TestCounter(t *testing.T) {
-	p := open(t)
+func TestCounter(t *testing.T) { both(t, testCounter) }
+
+func testCounter(t *testing.T, start start) {
+	p := open(t, start)
 	p.click("nav-counter")
 	for range 3 {
 		p.click("inc")
@@ -164,8 +180,10 @@ func TestCounter(t *testing.T) {
 	want(t, p.text(p.id("count")), "2")
 }
 
-func TestTodo(t *testing.T) {
-	p := open(t)
+func TestTodo(t *testing.T) { both(t, testTodo) }
+
+func testTodo(t *testing.T, start start) {
+	p := open(t, start)
 	want(t, len(p.items()), 3)
 
 	s := "牛乳を買う"
@@ -196,7 +214,7 @@ func TestTodo(t *testing.T) {
 }
 
 func TestTimer(t *testing.T) {
-	p := open(t)
+	p := open(t, Start)
 	want(t, p.next, -1)
 	p.click("nav-timer")
 	if p.next < 0 {
@@ -210,9 +228,63 @@ func TestTimer(t *testing.T) {
 	want(t, p.next, -1)
 }
 
+// Go版のタイマーはgoroutineで動く。
+func TestGoroutine(t *testing.T) {
+	p := open(t, startGo)
+	p.click("nav-timer")
+	<-p.app.Wake()
+	p.apply(p.app.Flush())
+	want(t, p.text(p.id("sec")), "1秒")
+	p.click("timer")
+	select {
+	case <-p.app.Wake():
+		t.Fatal("止めたあとも動いている")
+	case <-time.After(1200 * time.Millisecond):
+	}
+}
+
+func (p *page) html(id int) string {
+	n := p.nodes[id]
+	if n.tag == "" {
+		return n.text
+	}
+	var a []string
+	for k, v := range n.attrs {
+		a = append(a, k+"="+v)
+	}
+	for k, v := range n.props {
+		a = append(a, fmt.Sprintf(".%s=%v", k, v))
+	}
+	slices.Sort(a)
+	s := "<" + strings.Join(append([]string{n.tag}, a...), " ") + ">" + n.text
+	for _, k := range n.kids {
+		s += p.html(k)
+	}
+	return s + "</>"
+}
+
+// 同じ操作をすれば、JSX版とGo版の画面は属性まで一致する。
+func TestSame(t *testing.T) {
+	a, b := open(t, Start), open(t, startGo)
+	check := func(step string) {
+		t.Helper()
+		if x, y := a.html(a.root), b.html(b.root); x != y {
+			t.Fatalf("%s:\njsx %s\ngo  %s", step, x, y)
+		}
+	}
+	check("start")
+	for _, id := range []string{"filter-open", "filter-done", "filter-all", "nav-counter", "inc", "inc", "dec", "nav-timer", "timer", "nav-todo"} {
+		a.click(id)
+		b.click(id)
+		check(id)
+	}
+}
+
 // 画面を行き来しても、外した分のノードはすべて解放される。
-func TestFree(t *testing.T) {
-	p := open(t)
+func TestFree(t *testing.T) { both(t, testFree) }
+
+func testFree(t *testing.T, start start) {
+	p := open(t, start)
 	n := len(p.nodes)
 	for range 3 {
 		p.click("nav-counter")
