@@ -2,17 +2,34 @@
 
     python3 bench/browser.py [名前...]
 
-クリックからDOM反映までの中央値 (ミリ秒)。レイアウトと描画は含まない。"""
+クリック（scrollとjumpはscrollイベント）からDOM反映までの中央値 (ミリ秒)。レイアウトと描画は含まない。"""
 import functools, http.server, pathlib, sys, threading
 from playwright.sync_api import sync_playwright
 
 ROWS = ["inc", "create", "update", "select", "clear", "mount", "clear"]
-STEPS = {"rows": ROWS, "rows-go": ROWS}  # rows-go はGoで書いたもの
-NAMES = ["rows", "rows-go", "pe-functional-components", "pe-class-components", "pe-no-components", "hacker-news"]
+WINDOW = ["inc", "create", "update", "select", "scroll", "jump", "clear", "mount", "clear"]
+STEPS = {"rows": ROWS, "rows-go": ROWS, "window": WINDOW, "window-go": WINDOW}  # -go はGoで書いたもの。window は見える分だけを描画する
+NAMES = ["rows", "rows-go", "window", "window-go", "pe-functional-components", "pe-class-components", "pe-no-components", "hacker-news"]
 RUN = """async ([steps, n]) => {
+  // scrollイベントからDOM反映まで。scroll は3行分、jump は画面の外まで動かす
+  const SCROLL = { scroll: 60, jump: 10000 };
+  const scroll = (y) => new Promise((done, fail) => {
+    const view = document.getElementById("view");
+    let t;
+    document.addEventListener("scroll", () => { t = performance.now(); }, { capture: true, once: true });
+    const seen = new MutationObserver(() => { seen.disconnect(); done(performance.now() - t); });
+    seen.observe(view, { childList: true, subtree: true });
+    setTimeout(() => fail(new Error("スクロールがDOMに反映されない")), 5000);
+    view.scrollTop += y;
+  });
   const out = Object.fromEntries(steps.map((s) => [s, []]));
   for (let i = 0; i < n + 2; i++) for (const s of steps) {
     await new Promise((r) => setTimeout(r, 20));
+    if (SCROLL[s]) {
+      const d = await scroll(SCROLL[s]);
+      if (i >= 2) out[s].push(d);
+      continue;
+    }
     const t = performance.now();
     document.getElementById(s).click();
     await null; await null;
