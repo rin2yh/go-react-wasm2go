@@ -13,7 +13,10 @@ __attribute__((export_name("alloc"))) void *guest_alloc(u32 n) { return malloc(n
 `;
 const G = [globalThis][0]; globalThis.__g = G;
 const GET = 1, SET = 2, HAS = 3, DELETE = 4, CALL = 5, NEW = 6, OBJECT = 8, ARRAY = 9, INSTANCE = 10, ERROR = 11;
-const made = new Map(), ids = new Map(), guests = [], guestIds = new Map();
+// テストがMap.prototype.setを差し替えても、橋渡しの中の表には影響させない
+const mapSet = Map.prototype.set, mapGet = Map.prototype.get, mapHas = Map.prototype.has;
+const table = () => { const m = new Map(); m.set = mapSet; m.get = mapGet; m.has = mapHas; return m; };
+const made = table(), ids = table(), guests = [], guestIds = table();
 const H = Symbol("host");
 
 const putString = (i, v) => { Porffor.c`{
@@ -53,7 +56,7 @@ const copy = (v) => {
     const id = number(); made.set(id, v); ids.set(v, id);
     return id;
   }
-  const outer = copying; copying ??= new Map();
+  const outer = copying; copying ??= table();
   try {
     const seen = copying.get(v);
     if (seen !== undefined) return seen;
@@ -103,7 +106,7 @@ const take = (i) => {
 const value = (id, isFunction) => (id === 0 ? G : made.get(id) ?? wrap(id, isFunction));
 
 const shared = { _p: true, _reactRetry: true, __reactViewTransition: true };
-const windows = new Map();
+const windows = table();
 const isWindow = (id) => {
   let w = windows.get(id);
   if (w === undefined) { w = id !== 0 && String(tagOf(wrap(id, false))).startsWith("[object Window"); windows.set(id, w); }
@@ -167,13 +170,18 @@ const handler = {
   },
 };
 // Porfforは、getterやSymbol.iteratorにProxyを受け付けない。普通の関数で包む
-const wrapped = new Map();
+const wrapped = table();
 const callable = (f) => {
   if (typeof f !== "function" || !ids.has(f)) return f;
   let w = wrapped.get(f);
   if (w === undefined) { w = function (...a) { return Reflect.apply(f, this, a); }; wrapped.set(f, w); ids.set(w, ids.get(f)); }
   return w;
 };
+// Promiseのthenも、Proxyを渡すと黙って無視する
+for (const k of ["then", "catch", "finally"]) {
+  const real = Promise.prototype[k];
+  Object.defineProperty(Promise.prototype, k, { value: function (...a) { return Reflect.apply(real, this, a.map(callable)); }, writable: true, enumerable: false, configurable: true });
+}
 const iterator = (it) => ({ next() { const r = it.next(); return { value: r.value, done: r.done }; }, [Symbol.iterator]() { return this; } });
 const define = (o, k, v) => { const d = Object.getOwnPropertyDescriptor(o, k); if (d) d.value = v; Object.defineProperty(o, k, d ?? { value: v, writable: true, enumerable: true, configurable: true }); };
 const call = (code, f, self, args) => {
