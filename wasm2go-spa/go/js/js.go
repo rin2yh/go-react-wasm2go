@@ -18,16 +18,17 @@ type Value uint64
 
 // quickjs.h の JS_TAG_* 。32bitではNaN boxingで、上位32bitに種類が入る。
 const (
-	tagFirst     = -9
-	tagString    = -7
-	tagRope      = -6
-	tagObject    = -1
-	tagInt       = 0
-	tagBool      = 1
-	tagNull      = 2
-	tagUndefined = 3
-	tagException = 6
-	tagFloat     = 8
+	tagFirst       = -9
+	tagString      = -7
+	tagRope        = -6
+	tagObject      = -1
+	tagInt         = 0
+	tagBool        = 1
+	tagNull        = 2
+	tagUndefined   = 3
+	tagException   = 6
+	tagShortBigInt = 7
+	tagFloat       = 8
 
 	floatAddend = uint64(0x7ff80000-tagFirst+1) << 32
 )
@@ -58,7 +59,8 @@ func Float(v float64) Value {
 type Kind int
 
 const (
-	KindOther Kind = iota // SymbolやBigInt
+	KindOther Kind = iota // Symbolなど
+	KindBigInt
 	KindUndefined
 	KindNull
 	KindBool
@@ -71,6 +73,8 @@ func (v Value) Kind() Kind {
 	switch t := int32(v >> 32); {
 	case uint32(t-tagFirst) >= tagFloat-tagFirst || t == tagInt:
 		return KindNumber
+	case t == tagFirst || t == tagShortBigInt:
+		return KindBigInt
 	case t == tagUndefined:
 		return KindUndefined
 	case t == tagNull:
@@ -84,6 +88,9 @@ func (v Value) Kind() Kind {
 	}
 	return KindOther
 }
+
+// counted は、参照を数える値か。quickjs.hと同じく、種類が負のもの。
+func (v Value) counted() bool { t := int32(v >> 32); return t < 0 && t >= tagFirst }
 
 func (v Value) Bool() bool { return uint32(v) != 0 }
 
@@ -110,7 +117,9 @@ type VM struct {
 	stack   []Value          // 呼び出し中のFuncの引数
 
 	class  int32
+	final  int32 // finalizeの番号
 	goFunc int32
+	host   hostState
 	boxes  []box // 箱の番号 → Goの値
 	unused []int32
 	ids    map[any]int32 // key → 箱の番号
@@ -143,17 +152,29 @@ func New() (*VM, error) {
 	if vm.ctx = m.XJS_NewContext(vm.rt); vm.ctx == 0 {
 		return nil, errors.New("js: QuickJSを初期化できない")
 	}
-	// JSClassDef{class_name, finalizer, gc_mark, call, exotic}
-	def, name := m.Xmalloc(20), vm.cstring("Go")
-	clear(vm.mem()[uint32(def):][:20])
-	vm.put32(def, uint32(name))
-	vm.put32(def+4, uint32(m.AddFunc(vm.finalize)))
-	vm.class = m.XJS_NewClassID(vm.rt, vm.buf)
-	m.XJS_NewClass(vm.rt, vm.class, def)
-	m.Xfree(def)
-	m.Xfree(name)
+	vm.final = m.AddFunc(vm.finalize)
+	vm.class = vm.newClass("Go", 0, 0)
 	vm.goFunc = m.AddFunc(vm.call)
 	return vm, nil
+}
+
+// newClass は、箱と同じく番号を1つ持つオブジェクトの種類を作る。
+func (vm *VM) newClass(name string, call, exotic int32) int32 {
+	// JSClassDef{class_name, finalizer, gc_mark, call, exotic}
+	def, s := vm.m.Xmalloc(20), vm.cstring(name)
+	for i, v := range []int32{s, vm.final, 0, call, exotic} {
+		vm.put32(def+int32(4*i), uint32(v))
+	}
+	vm.put32(vm.buf, 0)
+	id := vm.m.XJS_NewClassID(vm.rt, vm.buf)
+	vm.m.XJS_NewClass(vm.rt, id, def)
+	vm.m.Xfree(def)
+	vm.m.Xfree(s)
+	return id
+}
+
+func (vm *VM) opaque(v Value) int32 {
+	return vm.m.XJS_GetOpaque(int64(v), vm.m.XJS_GetClassID(int64(v)))
 }
 
 func (vm *VM) mem() []byte             { return *vm.m.Xmemory().Slice() }
@@ -182,14 +203,14 @@ func (vm *VM) values(p int32, v []Value) {
 func (vm *VM) value(p int32) Value { return Value(binary.LittleEndian.Uint64(vm.mem()[uint32(p):])) }
 
 func (vm *VM) Dup(v Value) Value {
-	if v.Kind() < KindString && v.Kind() != KindOther {
+	if !v.counted() {
 		return v
 	}
 	return Value(vm.m.XJS_DupValue(vm.ctx, int64(v)))
 }
 
 func (vm *VM) Free(v Value) {
-	if v.Kind() >= KindString || v.Kind() == KindOther {
+	if v.counted() {
 		vm.m.XJS_FreeValue(vm.ctx, int64(v))
 	}
 }
@@ -294,9 +315,14 @@ func (vm *VM) result(v int64) (Value, bool) {
 
 // Call は f を呼ぶ。f は見せるだけで、引数は渡す。
 func (vm *VM) Call(f Value, args ...Value) (ret Value, thrown bool) {
+	return vm.CallThis(f, Undefined, args...)
+}
+
+// CallThis は、thisを見せてfを呼ぶ。
+func (vm *VM) CallThis(f, this Value, args ...Value) (ret Value, thrown bool) {
 	p := vm.m.Xmalloc(int32(8*len(args) + 8)) // 呼んでいる間に別の呼び出しが入るのでscratchは使えない
 	vm.values(p, args)
-	r := vm.m.XJS_Call(vm.ctx, int64(f), int64(Undefined), int32(len(args)), p)
+	r := vm.m.XJS_Call(vm.ctx, int64(f), int64(this), int32(len(args)), p)
 	vm.m.Xfree(p)
 	for _, a := range args {
 		vm.Free(a)
@@ -314,12 +340,39 @@ func (vm *VM) Get(o Value, name string) Value {
 	return v
 }
 
+// Put は、見せた o の普通のプロパティに、見せた v を置く。
+func (vm *VM) Put(o Value, name string, v Value) {
+	vm.m.XJS_DefinePropertyValue(vm.ctx, int64(o), vm.atom(name), int64(vm.Dup(v)), propCWE)
+}
+
 // Global はグローバル変数の値を渡す。
 func (vm *VM) Global(name string) Value {
 	g := vm.m.XJS_GetGlobalObject(vm.ctx)
 	v := vm.Get(Value(g), name)
 	vm.Free(Value(g))
 	return v
+}
+
+func (vm *VM) IsFunction(v Value) bool { return vm.m.XJS_IsFunction(vm.ctx, int64(v)) != 0 }
+
+func (vm *VM) IsError(v Value) bool { return vm.m.XJS_IsError(int64(v)) != 0 }
+
+// GlobalObject はグローバルオブジェクトを見せる。
+func (vm *VM) GlobalObject() Value {
+	g := Value(vm.m.XJS_GetGlobalObject(vm.ctx))
+	vm.Free(g) // vmが持っている
+	return g
+}
+
+// SetPrototype は、見せた o の原型を、見せた p にする。
+func (vm *VM) SetPrototype(o, p Value) { vm.m.XJS_SetPrototype(vm.ctx, int64(o), int64(p)) }
+
+// Prototype は、見せた o の原型を渡す。
+func (vm *VM) Prototype(o Value) Value { return Value(vm.m.XJS_GetPrototype(vm.ctx, int64(o))) }
+
+// Delete は、見せた o のプロパティを消す。
+func (vm *VM) Delete(o Value, name string) {
+	vm.m.XJS_DeleteProperty(vm.ctx, int64(o), vm.atom(name), 0)
 }
 
 // SetGlobal は、渡した値をグローバル変数に入れる。
@@ -353,6 +406,9 @@ func (vm *VM) Jobs() (thrown Value, ok bool) {
 	}
 }
 
+// GC は、循環しているものを回収する。普段はメモリの量に応じて自動で動く。
+func (vm *VM) GC() { vm.m.XJS_RunGC(vm.rt) }
+
 // Limit は、いまから d を過ぎたJSの実行を例外で止める。0以下なら無制限に戻す。
 func (vm *VM) Limit(d time.Duration) {
 	vm.deadline = time.Time{}
@@ -376,6 +432,11 @@ func (vm *VM) Box(v, key any) Value {
 			return vm.Dup(vm.boxes[id].js)
 		}
 	}
+	return vm.box(vm.m.XJS_NewObjectClass(vm.ctx, vm.class), v, key)
+}
+
+// box は、oに番号を付けてvを結びつける。
+func (vm *VM) box(o int64, v, key any) Value {
 	var id int32
 	if n := len(vm.unused); n > 0 {
 		id, vm.unused = vm.unused[n-1], vm.unused[:n-1]
@@ -383,7 +444,6 @@ func (vm *VM) Box(v, key any) Value {
 		id = int32(len(vm.boxes))
 		vm.boxes = append(vm.boxes, box{})
 	}
-	o := vm.m.XJS_NewObjectClass(vm.ctx, vm.class)
 	vm.m.XJS_SetOpaque(o, id)
 	vm.boxes[id] = box{v, key, Value(o)}
 	if key != nil {
@@ -405,12 +465,16 @@ func (vm *VM) Boxes() int { return len(vm.boxes) - 1 - len(vm.unused) }
 
 // finalize は、箱がJSから消えたときに呼ばれる。
 func (vm *VM) finalize(_ int32, v int64) {
-	id := vm.m.XJS_GetOpaque(v, vm.class)
+	id := vm.opaque(Value(v))
 	if k := vm.boxes[id].key; k != nil {
 		delete(vm.ids, k)
 	}
+	o := vm.boxes[id].v
 	vm.boxes[id] = box{}
 	vm.unused = append(vm.unused, id)
+	if vm.host.h != nil {
+		vm.host.h.Gone(o)
+	}
 }
 
 // Func は、Goの関数をJSの関数にして渡す。JSから消えるとGoからも手放される。
@@ -424,12 +488,20 @@ func (vm *VM) Func(f Func) Value {
 
 func (vm *VM) call(_ int32, _ int64, argc, argv, _, data int32) int64 {
 	f := vm.boxes[vm.m.XJS_GetOpaque(int64(vm.value(data)), vm.class)].v.(Func)
+	return vm.withArgs(argc, argv, f)
+}
+
+func (vm *VM) withArgs(argc, argv int32, f Func) int64 {
 	n := len(vm.stack)
 	for i := range argc {
 		vm.stack = append(vm.stack, vm.value(argv+8*i))
 	}
 	v, thrown := f(vm.stack[n:len(vm.stack):len(vm.stack)])
 	vm.stack = vm.stack[:n]
+	return vm.ret(v, thrown)
+}
+
+func (vm *VM) ret(v Value, thrown bool) int64 {
 	if thrown {
 		return vm.m.XJS_Throw(vm.ctx, int64(v))
 	}

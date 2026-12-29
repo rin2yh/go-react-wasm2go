@@ -1,6 +1,5 @@
 // Goで書いたコンポーネントを、本物のReactに載せるための窓口。番号は go/react/runtime.go と揃える。
 // Goの値はJSからは中身の見えない箱で、等しい値は同じ箱になる。そのためdepsやmemoの比較はReactのまま動く。
-import { createHostRoot } from "../dom/index.js";
 import * as R from "react";
 import { jsx } from "react/jsx-runtime";
 import { createRoot } from "react-dom/client";
@@ -21,7 +20,7 @@ const stateful = ([state, set], make) => {
   return [state, (r.current ??= make(new WeakRef(set)))];
 };
 
-const root = createRoot(createHostRoot());
+const roots = {};
 __table([
   /*  0 element         */ jsx,
   /*  1 component       */ (name, memo) => {
@@ -38,7 +37,7 @@ __table([
   /*  8 createContext   */ R.createContext,
   /*  9 useId           */ R.useId,
   /* 10 useRef          */ (make) => { const r = R.useRef(null); return (r.current ??= make()); },
-  /* 11 render          */ (el) => { root.render(el); },
+  /* 11 render          */ (id, el) => { (roots[id] ??= createRoot(document.getElementById(id))).render(el); },
   /* 12 get             */ (o, path) => path.reduce((o, k) => o?.[k], o),
   /* 13 call            */ (o, name, args) => o?.[name](...args),
   /* 14 invoke          */ (set, x) => { set.deref()?.(x); },

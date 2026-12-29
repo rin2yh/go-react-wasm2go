@@ -54,7 +54,6 @@ react-dom/DOMPropertyOperations › DOMPropertyOperations › setValueForPropert
 react-dom/DOMPropertyOperations › DOMPropertyOperations › setValueForProperty › should set className to empty string instead of null
 react-dom/DOMPropertyOperations › DOMPropertyOperations › setValueForProperty › should set credentialless attribute when passed a string and warn
 react-dom/DOMPropertyOperations › DOMPropertyOperations › setValueForProperty › should set credentialless boolean attribute on iframes
-react-dom/DOMPropertyOperations › DOMPropertyOperations › setValueForProperty › should set values as attributes if necessary
 react-dom/DOMPropertyOperations › DOMPropertyOperations › setValueForProperty › should set values as boolean properties
 react-dom/DOMPropertyOperations › DOMPropertyOperations › setValueForProperty › should set values as namespace attributes if necessary
 react-dom/DOMPropertyOperations › DOMPropertyOperations › setValueForProperty › should set values as properties by default
@@ -185,7 +184,6 @@ react-dom/ReactDOM › ReactDOM › [GATED, SHOULD FAIL] throws in render() if t
 react-dom/ReactDOM › ReactDOM › [GATED, SHOULD FAIL] throws in render() if the update callback in legacy roots is not a function
 react-dom/ReactDOM › ReactDOM › allows a DOM element to be used with a string
 react-dom/ReactDOM › ReactDOM › calls focus() on autoFocus elements after they have been mounted to the DOM
-react-dom/ReactDOM › ReactDOM › can render a Suspense boundary above the <html> tag
 react-dom/ReactDOM › ReactDOM › preserves focus
 react-dom/ReactDOM › ReactDOM › reports stacks with re-entrant renderToString() calls on the client
 react-dom/ReactDOM › ReactDOM › should allow children to be passed as an argument
@@ -200,13 +198,6 @@ react-dom/ReactDOM › ReactDOM › should render root host components into body
 react-dom/ReactDOM › ReactDOM › should render root host components into body scope when the container is a the <html> tag
 react-dom/ReactDOM › ReactDOM › shouldn't fire duplicate event handler while handling other nested dispatch
 react-dom/ReactDOMActivity › ReactDOMActivity › [GATED, SHOULD FAIL] does not toggle effects or hide nodes for LegacyHidden component inside portal
-react-dom/ReactDOMActivity › ReactDOMActivity › hides new insertions inside an already hidden portal
-react-dom/ReactDOMActivity › ReactDOMActivity › hides new portals added to an already hidden tree
-react-dom/ReactDOMActivity › ReactDOMActivity › hiding an Activity boundary also hides the direct children of any portals it contains, regardless of how deeply nested they are
-react-dom/ReactDOMActivity › ReactDOMActivity › mounts/unmounts layout effects in portal when visibility changes (starting hidden)
-react-dom/ReactDOMActivity › ReactDOMActivity › mounts/unmounts layout effects in portal when visibility changes (starting visible)
-react-dom/ReactDOMActivity › ReactDOMActivity › reveal an inner Suspense boundary without revealing an outer Activity on the same host child
-react-dom/ReactDOMActivity › ReactDOMActivity › revealing an Activity boundary inside a portal does not reveal the portal contents if has a hidden Activity parent
 react-dom/ReactDOMAttribute › ReactDOM unknown attribute › unknown attributes › allows camelCase unknown attributes and warns
 react-dom/ReactDOMAttribute › ReactDOM unknown attribute › unknown attributes › changes values true, false to null, and also warns once
 react-dom/ReactDOMAttribute › ReactDOM unknown attribute › unknown attributes › coerces NaN to strings and warns
@@ -247,11 +238,9 @@ react-dom/ReactDOMComponent › ReactDOMComponent › Custom elements › does n
 react-dom/ReactDOMComponent › ReactDOMComponent › Hyphenated SVG elements › the font-face element does not allow unknown boolean values
 react-dom/ReactDOMComponent › ReactDOMComponent › Hyphenated SVG elements › the font-face element is not a custom element
 react-dom/ReactDOMComponent › ReactDOMComponent › Object stringification › allows objects on known properties
-react-dom/ReactDOMComponent › ReactDOMComponent › Object stringification › allows objects that inherit a custom toString method
 react-dom/ReactDOMComponent › ReactDOMComponent › Object stringification › assigns ajaxify (an important internal FB attribute)
 react-dom/ReactDOMComponent › ReactDOMComponent › Object stringification › passes objects on custom attributes if they do not define toString
 react-dom/ReactDOMComponent › ReactDOMComponent › Object stringification › passes objects on known SVG attributes if they do not define toString
-react-dom/ReactDOMComponent › ReactDOMComponent › Object stringification › should pass objects as attributes if they define toString
 react-dom/ReactDOMComponent › ReactDOMComponent › String boolean attributes › does not assign string boolean attributes for custom attributes
 react-dom/ReactDOMComponent › ReactDOMComponent › String boolean attributes › stringifies implicit booleans for allowed attributes
 react-dom/ReactDOMComponent › ReactDOMComponent › String boolean attributes › stringifies the boolean false for allowed attributes
@@ -281,7 +270,6 @@ react-dom/ReactDOMComponent › ReactDOMComponent › mountComponent › should 
 react-dom/ReactDOMComponent › ReactDOMComponent › mountComponent › should warn for uppercased selfclosing tags
 react-dom/ReactDOMComponent › ReactDOMComponent › mountComponent › should warn if the tag is unrecognized
 react-dom/ReactDOMComponent › ReactDOMComponent › mountComponent › should warn on props reserved for future use
-react-dom/ReactDOMComponent › ReactDOMComponent › mountComponent › should warn on upper case HTML tags, not SVG nor custom tags
 react-dom/ReactDOMComponent › ReactDOMComponent › mountComponent › should work error event on <source> element
 react-dom/ReactDOMComponent › ReactDOMComponent › mountComponent › should work load and error events on <image> element in SVG
 react-dom/ReactDOMComponent › ReactDOMComponent › nesting validation › gives source code refs for unknown prop warning
@@ -539,9 +527,14 @@ react-dom/ReactDOMFiberAsync › ReactDOMFiberAsync › unmounted roots should n
 react-dom/ReactDOMFiberAsync › ReactDOMFiberAsync › updates flush without yielding in the next event
 react-dom/ReactDOMFizzDeferredValue › ReactDOMFizzForm › returns initialValue argument, if provided
 react-dom/ReactDOMFizzDeferredValue › ReactDOMFizzForm › useDeferredValue during hydration has higher priority than remaining incremental hydration
+react-dom/ReactDOMFizzForm › ReactDOMFizzForm › can hydrate hidden fields in the beginning of a form
+react-dom/ReactDOMFizzForm › ReactDOMFizzForm › can provide a custom action on buttons the server for actions
+react-dom/ReactDOMFizzForm › ReactDOMFizzForm › can provide a custom action on the server for actions
 react-dom/ReactDOMFizzForm › ReactDOMFizzForm › should allow passing a function to an input/button formAction
 react-dom/ReactDOMFizzForm › ReactDOMFizzForm › should allow passing a function to form action during SSR
 react-dom/ReactDOMFizzForm › ReactDOMFizzForm › should ideally warn when passing a string during SSR and function during hydration
+react-dom/ReactDOMFizzForm › ReactDOMFizzForm › should replay a form action after hydration
+react-dom/ReactDOMFizzForm › ReactDOMFizzForm › should replay input/button formAction
 react-dom/ReactDOMFizzForm › ReactDOMFizzForm › should reset form fields after you remove a hydrated function
 react-dom/ReactDOMFizzForm › ReactDOMFizzForm › should reset form fields after you update away from hydrated function
 react-dom/ReactDOMFizzForm › ReactDOMFizzForm › should restore the form fields even if they were incorrectly set
@@ -612,8 +605,6 @@ react-dom/ReactDOMForm › ReactDOMForm › should allow preventing default to b
 react-dom/ReactDOMForm › ReactDOMForm › should error if submitting a form manually
 react-dom/ReactDOMForm › ReactDOMForm › should fire onReset on automatic form reset
 react-dom/ReactDOMForm › ReactDOMForm › should submit once if a portal is nested inside its own root
-react-dom/ReactDOMForm › ReactDOMForm › should submit once if one root is nested inside the other
-react-dom/ReactDOMForm › ReactDOMForm › should submit the inner of nested forms
 react-dom/ReactDOMForm › ReactDOMForm › sync errors in form actions can be captured by an error boundary
 react-dom/ReactDOMForm › ReactDOMForm › uncontrolled form inputs are reset after the action completes
 react-dom/ReactDOMForm › ReactDOMForm › useActionState does not wrap action in a transition unless dispatch is in a transition
@@ -631,7 +622,6 @@ react-dom/ReactDOMForm › ReactDOMForm › useActionState: when calling a queue
 react-dom/ReactDOMForm › ReactDOMForm › useActionState: works if action is sync
 react-dom/ReactDOMForm › ReactDOMForm › useFormStatus coerces the value of the "action" prop
 react-dom/ReactDOMForm › ReactDOMForm › useFormStatus is activated if startTransition is called inside preventDefault-ed submit event
-react-dom/ReactDOMForm › ReactDOMForm › useFormStatus is not activated if event is not preventDefault-ed
 react-dom/ReactDOMForm › ReactDOMForm › useFormStatus is not activated if startTransition is not called
 react-dom/ReactDOMForm › ReactDOMForm › useFormStatus reads the status of a pending form action
 react-dom/ReactDOMForm › ReactDOMForm › warns if requestFormReset is called outside of a transition
@@ -641,10 +631,8 @@ react-dom/ReactDOMFragmentRefs › FragmentRefs › attaches fragment handles to
 react-dom/ReactDOMFragmentRefs › FragmentRefs › compareDocumentPosition › compares a root-level Fragment
 react-dom/ReactDOMFragmentRefs › FragmentRefs › compareDocumentPosition › handles empty fragment instances
 react-dom/ReactDOMFragmentRefs › FragmentRefs › compareDocumentPosition › handles empty fragments nested inside non-host wrappers
-react-dom/ReactDOMFragmentRefs › FragmentRefs › compareDocumentPosition › handles fragment instances with one child
 react-dom/ReactDOMFragmentRefs › FragmentRefs › compareDocumentPosition › handles nested children
 react-dom/ReactDOMFragmentRefs › FragmentRefs › compareDocumentPosition › returns disconnected for comparison with an unmounted fragment instance
-react-dom/ReactDOMFragmentRefs › FragmentRefs › compareDocumentPosition › returns the relationship between the fragment instance and a given node
 react-dom/ReactDOMFragmentRefs › FragmentRefs › compareDocumentPosition › with portals › handles empty fragments
 react-dom/ReactDOMFragmentRefs › FragmentRefs › compareDocumentPosition › with portals › handles multiple portals to the same element
 react-dom/ReactDOMFragmentRefs › FragmentRefs › compareDocumentPosition › with portals › handles portaled elements
@@ -668,6 +656,7 @@ react-dom/ReactDOMFragmentRefs › FragmentRefs › events › add/remove event 
 react-dom/ReactDOMFragmentRefs › FragmentRefs › events › add/remove event listeners › removes event listeners from a deleted text child
 react-dom/ReactDOMFragmentRefs › FragmentRefs › events › add/remove event listeners › should NOT remove the new subscription when the signal for the old subscription is aborted
 react-dom/ReactDOMFragmentRefs › FragmentRefs › events › add/remove event listeners › should remove the listener when the signal is aborted after registration
+react-dom/ReactDOMFragmentRefs › FragmentRefs › events › add/remove event listeners › should remove the listener when the signal is aborted before registration
 react-dom/ReactDOMFragmentRefs › FragmentRefs › events › add/remove event listeners › with activity › applies event listeners to visible trees
 react-dom/ReactDOMFragmentRefs › FragmentRefs › events › add/remove event listeners › with activity › does not apply event listeners to hidden trees
 react-dom/ReactDOMFragmentRefs › FragmentRefs › events › add/remove event listeners › with activity › does not dispatch fragment events from text children while hidden
@@ -710,11 +699,16 @@ react-dom/ReactDOMFragmentRefs › FragmentRefs › scrollIntoView › without c
 react-dom/ReactDOMFragmentRefs › FragmentRefs › scrollIntoView › without children › calls scrollIntoView on the parent if there are no siblings
 react-dom/ReactDOMFragmentRefs › FragmentRefs › scrollIntoView › without children › calls scrollIntoView on the prev sibling if alignToTop is false
 react-dom/ReactDOMFragmentRefs › FragmentRefs › scrollIntoView › without children › finds host siblings when the empty fragment is nested in a non-host wrapper
+react-dom/ReactDOMFragmentRefs › FragmentRefs › scrollIntoView › without children › scrolls the host element when the fallback target is a ShadowRoot container
 react-dom/ReactDOMFragmentRefs › FragmentRefs › scrollIntoView › without children › warns without scrolling when the fallback target is a detached DocumentFragment container
 react-dom/ReactDOMFragmentRefs › FragmentRefs › with text nodes › compareDocumentPosition works with text children
 react-dom/ReactDOMFragmentRefs › FragmentRefs › with text nodes › focus is a no-op on text-only fragment
 react-dom/ReactDOMFragmentRefs › FragmentRefs › with text nodes › focusLast is a no-op on text-only fragment
+react-dom/ReactDOMFragmentRefs › FragmentRefs › with text nodes › getClientRects includes both text and element bounds
+react-dom/ReactDOMFragmentRefs › FragmentRefs › with text nodes › getClientRects includes text node bounds
 react-dom/ReactDOMFragmentRefs › FragmentRefs › with text nodes › removes a listener registered with passive:false when removed with passive:true
+react-dom/ReactDOMFragmentRefs › FragmentRefs › with text nodes › scrollIntoView scrolls to text siblings of an empty fragment using the Range API
+react-dom/ReactDOMFragmentRefs › FragmentRefs › with text nodes › scrollIntoView works on text-only fragment using Range API
 react-dom/ReactDOMFragmentRefs › FragmentRefs › with text nodes › treats passive:true and passive:false as same listener per DOM spec
 react-dom/ReactDOMFragmentRefs › FragmentRefs › with text nodes › warns when observeUsing is called on text-only fragment
 react-dom/ReactDOMHooks › ReactDOMHooks › [GATED, SHOULD FAIL] can ReactDOM.render() from useEffect
@@ -763,6 +757,8 @@ react-dom/ReactDOMHydrationDiff › ReactDOMServerHydration › text mismatch �
 react-dom/ReactDOMIframe › ReactDOMIframe › should trigger load events
 react-dom/ReactDOMImageLoad.internal › ReactDOMImageLoad › captures and suppresses the load event if it happens before passive effects and a cascading update causes the img to be removed
 react-dom/ReactDOMImageLoad.internal › ReactDOMImageLoad › captures and suppresses the load event if it happens before passive effects and a cascading update causes the img to be removed, alternate
+react-dom/ReactDOMImageLoad.internal › ReactDOMImageLoad › captures the load event for Blob sources if it happens after commit phase and replays it
+react-dom/ReactDOMImageLoad.internal › ReactDOMImageLoad › captures the load event for Blob sources if it happens before commit phase
 react-dom/ReactDOMImageLoad.internal › ReactDOMImageLoad › captures the load event if it happens after commit phase and replays it
 react-dom/ReactDOMImageLoad.internal › ReactDOMImageLoad › captures the load event if it happens before commit phase and replays it between layout and passive effects
 react-dom/ReactDOMImageLoad.internal › ReactDOMImageLoad › correctly replays the last img load even when a yield + update causes the host element to change
@@ -980,6 +976,7 @@ react-dom/ReactDOMRoot › ReactDOMRoot › should unmount and remount if the ke
 react-dom/ReactDOMRoot › ReactDOMRoot › supports hydration
 react-dom/ReactDOMRoot › ReactDOMRoot › throws a good message on invalid containers
 react-dom/ReactDOMRoot › ReactDOMRoot › throws if an unmounted root is updated
+react-dom/ReactDOMRoot › ReactDOMRoot › throws if unmounting a root that has had its contents removed
 react-dom/ReactDOMRoot › ReactDOMRoot › unmount is synchronous
 react-dom/ReactDOMRoot › ReactDOMRoot › unmounts children
 react-dom/ReactDOMRoot › ReactDOMRoot › warn if JSX passed to createRoot
@@ -1226,6 +1223,9 @@ react-dom/ReactDOMServerIntegrationAttributes › ReactDOMServerIntegration › 
 react-dom/ReactDOMServerIntegrationAttributes › ReactDOMServerIntegration › property to attribute mapping › boolean properties › renders no boolean prop with symbol value with server string render
 react-dom/ReactDOMServerIntegrationAttributes › ReactDOMServerIntegration › property to attribute mapping › cased attributes › renders badly cased SVG attribute with a warning with clean client render
 react-dom/ReactDOMServerIntegrationAttributes › ReactDOMServerIntegration › property to attribute mapping › cased attributes › renders badly cased SVG attribute with a warning with client render on top of bad server markup
+react-dom/ReactDOMServerIntegrationAttributes › ReactDOMServerIntegration › property to attribute mapping › cased attributes › renders badly cased SVG attribute with a warning with client render on top of good server markup
+react-dom/ReactDOMServerIntegrationAttributes › ReactDOMServerIntegration › property to attribute mapping › cased attributes › renders badly cased SVG attribute with a warning with server stream render
+react-dom/ReactDOMServerIntegrationAttributes › ReactDOMServerIntegration › property to attribute mapping › cased attributes › renders badly cased SVG attribute with a warning with server string render
 react-dom/ReactDOMServerIntegrationAttributes › ReactDOMServerIntegration › property to attribute mapping › cased attributes › renders badly cased aliased HTML attribute with a warning with clean client render
 react-dom/ReactDOMServerIntegrationAttributes › ReactDOMServerIntegration › property to attribute mapping › cased attributes › renders badly cased aliased HTML attribute with a warning with client render on top of bad server markup
 react-dom/ReactDOMServerIntegrationAttributes › ReactDOMServerIntegration › property to attribute mapping › cased attributes › renders badly cased aliased HTML attribute with a warning with client render on top of good server markup
@@ -1408,9 +1408,6 @@ react-dom/ReactDOMServerIntegrationAttributes › ReactDOMServerIntegration › 
 react-dom/ReactDOMServerIntegrationAttributes › ReactDOMServerIntegration › property to attribute mapping › inline styles › renders simple styles with server string render
 react-dom/ReactDOMServerIntegrationAttributes › ReactDOMServerIntegration › property to attribute mapping › inline styles › renders unitless-number rules with prefixes with clean client render
 react-dom/ReactDOMServerIntegrationAttributes › ReactDOMServerIntegration › property to attribute mapping › inline styles › renders unitless-number rules with prefixes with client render on top of bad server markup
-react-dom/ReactDOMServerIntegrationAttributes › ReactDOMServerIntegration › property to attribute mapping › inline styles › renders unitless-number rules with prefixes with client render on top of good server markup
-react-dom/ReactDOMServerIntegrationAttributes › ReactDOMServerIntegration › property to attribute mapping › inline styles › renders unitless-number rules with prefixes with server stream render
-react-dom/ReactDOMServerIntegrationAttributes › ReactDOMServerIntegration › property to attribute mapping › inline styles › renders unitless-number rules with prefixes with server string render
 react-dom/ReactDOMServerIntegrationAttributes › ReactDOMServerIntegration › property to attribute mapping › numeric properties › renders no numeric prop with function value with clean client render
 react-dom/ReactDOMServerIntegrationAttributes › ReactDOMServerIntegration › property to attribute mapping › numeric properties › renders no numeric prop with function value with client render on top of bad server markup
 react-dom/ReactDOMServerIntegrationAttributes › ReactDOMServerIntegration › property to attribute mapping › numeric properties › renders no numeric prop with function value with client render on top of good server markup
@@ -1742,9 +1739,6 @@ react-dom/ReactDOMServerIntegrationElements › ReactDOMServerIntegration › el
 react-dom/ReactDOMServerIntegrationElements › ReactDOMServerIntegration › elements and children › badly-typed elements › throws when rendering undefined with server string render
 react-dom/ReactDOMServerIntegrationElements › ReactDOMServerIntegration › elements and children › carriage return and null character › renders an element with an attribute value with special characters with clean client render
 react-dom/ReactDOMServerIntegrationElements › ReactDOMServerIntegration › elements and children › carriage return and null character › renders an element with an attribute value with special characters with client render on top of bad server markup
-react-dom/ReactDOMServerIntegrationElements › ReactDOMServerIntegration › elements and children › carriage return and null character › renders an element with an attribute value with special characters with client render on top of good server markup
-react-dom/ReactDOMServerIntegrationElements › ReactDOMServerIntegration › elements and children › carriage return and null character › renders an element with an attribute value with special characters with server stream render
-react-dom/ReactDOMServerIntegrationElements › ReactDOMServerIntegration › elements and children › carriage return and null character › renders an element with an attribute value with special characters with server string render
 react-dom/ReactDOMServerIntegrationElements › ReactDOMServerIntegration › elements and children › carriage return and null character › renders an element with one text child with special characters with clean client render
 react-dom/ReactDOMServerIntegrationElements › ReactDOMServerIntegration › elements and children › carriage return and null character › renders an element with one text child with special characters with client render on top of bad server markup
 react-dom/ReactDOMServerIntegrationElements › ReactDOMServerIntegration › elements and children › carriage return and null character › renders an element with one text child with special characters with client render on top of good server markup
@@ -2577,7 +2571,10 @@ react-dom/ReactDOMServerIntegrationUntrustedURL › ReactDOMServerIntegration - 
 react-dom/ReactDOMServerIntegrationUntrustedURL › ReactDOMServerIntegration - Untrusted URLs › renders a javascript protocol form action with server stream render
 react-dom/ReactDOMServerIntegrationUntrustedURL › ReactDOMServerIntegration - Untrusted URLs › renders a javascript protocol form action with server string render
 react-dom/ReactDOMServerIntegrationUntrustedURL › ReactDOMServerIntegration - Untrusted URLs › renders a javascript protocol frame src with clean client render
+react-dom/ReactDOMServerIntegrationUntrustedURL › ReactDOMServerIntegration - Untrusted URLs › renders a javascript protocol frame src with client render on top of bad server markup
 react-dom/ReactDOMServerIntegrationUntrustedURL › ReactDOMServerIntegration - Untrusted URLs › renders a javascript protocol frame src with client render on top of good server markup
+react-dom/ReactDOMServerIntegrationUntrustedURL › ReactDOMServerIntegration - Untrusted URLs › renders a javascript protocol frame src with server stream render
+react-dom/ReactDOMServerIntegrationUntrustedURL › ReactDOMServerIntegration - Untrusted URLs › renders a javascript protocol frame src with server string render
 react-dom/ReactDOMServerIntegrationUntrustedURL › ReactDOMServerIntegration - Untrusted URLs › renders a javascript protocol href with clean client render
 react-dom/ReactDOMServerIntegrationUntrustedURL › ReactDOMServerIntegration - Untrusted URLs › renders a javascript protocol href with client render on top of bad server markup
 react-dom/ReactDOMServerIntegrationUntrustedURL › ReactDOMServerIntegration - Untrusted URLs › renders a javascript protocol href with client render on top of good server markup
@@ -2651,7 +2648,6 @@ react-dom/ReactDOMServerIntegrationUserInteraction › ReactDOMServerIntegration
 react-dom/ReactDOMServerIntegrationUserInteraction › ReactDOMServerIntegrationUserInteraction › user interaction with inputs before client render › should not blow away user-entered text on successful reconnect to a controlled input
 react-dom/ReactDOMServerIntegrationUserInteraction › ReactDOMServerIntegrationUserInteraction › user interaction with inputs before client render › should not blow away user-entered text on successful reconnect to an uncontrolled checkbox
 react-dom/ReactDOMServerIntegrationUserInteraction › ReactDOMServerIntegrationUserInteraction › user interaction with inputs before client render › should not blow away user-entered text on successful reconnect to an uncontrolled input
-react-dom/ReactDOMServerIntegrationUserInteraction › ReactDOMServerIntegrationUserInteraction › user interaction with inputs before client render › should not blow away user-interaction on successful reconnect to a controlled range input
 react-dom/ReactDOMServerIntegrationUserInteraction › ReactDOMServerIntegrationUserInteraction › user interaction with inputs before client render › should not blow away user-interaction on successful reconnect to an uncontrolled range input
 react-dom/ReactDOMServerIntegrationUserInteraction › ReactDOMServerIntegrationUserInteraction › user interaction with inputs before client render › should not blow away user-selected value on successful reconnect to an controlled select
 react-dom/ReactDOMServerIntegrationUserInteraction › ReactDOMServerIntegrationUserInteraction › user interaction with inputs before client render › should not blow away user-selected value on successful reconnect to an uncontrolled select
@@ -2668,7 +2664,6 @@ react-dom/ReactDOMServerLifecycles › ReactDOMServerLifecycles › should warn 
 react-dom/ReactDOMServerLifecycles › ReactDOMServerLifecycles › should warn if state is not initialized before getDerivedStateFromProps
 react-dom/ReactDOMServerLifecycles › ReactDOMServerLifecycles › tracks state updates across components
 react-dom/ReactDOMServerPartialHydration.internal › ReactDOMServerPartialHydration › Can hydrate even when lazy content resumes immediately inside a HostComponent
-react-dom/ReactDOMServerPartialHydration.internal › ReactDOMServerPartialHydration › Can hydrate even when lazy content resumes immediately inside a HostSingleton
 react-dom/ReactDOMServerPartialHydration.internal › ReactDOMServerPartialHydration › Can hydrate even when lazy content resumes immediately inside a Suspense
 react-dom/ReactDOMServerPartialHydration.internal › ReactDOMServerPartialHydration › Can hydrate even when lazy content resumes immediately inside an Activity
 react-dom/ReactDOMServerPartialHydration.internal › ReactDOMServerPartialHydration › [GATED, SHOULD FAIL] blocks updates to hydrate the content first if props changed at idle priority
@@ -2681,7 +2676,6 @@ react-dom/ReactDOMServerPartialHydration.internal › ReactDOMServerPartialHydra
 react-dom/ReactDOMServerPartialHydration.internal › ReactDOMServerPartialHydration › [GATED, SHOULD FAIL] renders a visible LegacyHidden component
 react-dom/ReactDOMServerPartialHydration.internal › ReactDOMServerPartialHydration › [GATED, SHOULD FAIL] shows inserted items in a SuspenseList before content is hydrated
 react-dom/ReactDOMServerPartialHydration.internal › ReactDOMServerPartialHydration › [GATED, SHOULD FAIL] shows is able to hydrate boundaries even if others in a list are pending
-react-dom/ReactDOMServerPartialHydration.internal › ReactDOMServerPartialHydration › a hidden Activity component is skipped over during server rendering
 react-dom/ReactDOMServerPartialHydration.internal › ReactDOMServerPartialHydration › a visible Activity component is surrounded by comment markers
 react-dom/ReactDOMServerPartialHydration.internal › ReactDOMServerPartialHydration › blocks only on the last continuous event (legacy system)
 react-dom/ReactDOMServerPartialHydration.internal › ReactDOMServerPartialHydration › blocks the update to hydrate first if context has changed
@@ -2821,6 +2815,7 @@ react-dom/ReactDOMServerSuspense.internal › ReactDOMServerSuspense › [GATED,
 react-dom/ReactDOMServerSuspense.internal › ReactDOMServerSuspense › does not get confused by throwing a primitive
 react-dom/ReactDOMServerSuspense.internal › ReactDOMServerSuspense › does not get confused by throwing null
 react-dom/ReactDOMServerSuspense.internal › ReactDOMServerSuspense › does not get confused by throwing undefined
+react-dom/ReactDOMServerSuspense.internal › ReactDOMServerSuspense › hydrates browser-only content rendered with renderToString
 react-dom/ReactDOMServerSuspense.internal › ReactDOMServerSuspense › renders only the browser-only fallback with renderToStaticMarkup
 react-dom/ReactDOMServerSuspense.internal › ReactDOMServerSuspense › should render the children when no promise is thrown
 react-dom/ReactDOMServerSuspense.internal › ReactDOMServerSuspense › should render the fallback when a promise thrown
@@ -2832,6 +2827,7 @@ react-dom/ReactDOMSrcObject › ReactDOMSrcObject › [GATED, SHOULD FAIL] can r
 react-dom/ReactDOMSrcObject › ReactDOMSrcObject › [GATED, SHOULD FAIL] can render a Blob as a video and audio src
 react-dom/ReactDOMSrcObject › ReactDOMSrcObject › [GATED, SHOULD FAIL] can render a Blob as an img src
 react-dom/ReactDOMSrcObject › ReactDOMSrcObject › [GATED, SHOULD FAIL] errors in DEV when mismatching a Blob during hydration
+react-dom/ReactDOMSrcObject › ReactDOMSrcObject › warn when rendering a Blob as a source src of a video, audio or picture element
 react-dom/ReactDOMSuspensePlaceholder › ReactDOMSuspensePlaceholder › [GATED, SHOULD FAIL] can call findDOMNode() in a suspended component commit phase in legacy roots
 react-dom/ReactDOMSuspensePlaceholder › ReactDOMSuspensePlaceholder › [GATED, SHOULD FAIL] hides and unhides timed out DOM elements in legacy roots
 react-dom/ReactDOMSuspensePlaceholder › ReactDOMSuspensePlaceholder › [GATED, SHOULD FAIL] in legacy roots, re-hides children if their display is updated but the boundary is still showing the fallback
@@ -2947,12 +2943,20 @@ react-dom/ReactDOMViewTransition › ReactDOMViewTransition › ViewTransition e
 react-dom/ReactDOMViewTransition › ReactDOMViewTransition › ViewTransition event callbacks › [GATED, SHOULD FAIL] relays parentExit chain through unstyled parentExit
 react-dom/ReactDOMViewTransition › ReactDOMViewTransition › ViewTransition event callbacks › [GATED, SHOULD FAIL] stops the parentEnter relay when an intermediate class is "none"
 react-dom/ReactDOMViewTransition › ReactDOMViewTransition › ViewTransition event callbacks › [GATED, SHOULD FAIL] stops the parentExit relay when an intermediate class is "none"
+react-dom/ReactDOMViewTransition › ReactDOMViewTransition › ViewTransition event callbacks › does not fire onExit/onEnter on nested ViewTransition when the subtree is removed as one unit
 react-dom/ReactDOMViewTransition › ReactDOMViewTransition › ViewTransition event callbacks › does not fire onParentEnter when ancestor enter is none
 react-dom/ReactDOMViewTransition › ReactDOMViewTransition › ViewTransition event callbacks › does not fire onParentEnter when ancestor enter is none with handler only
 react-dom/ReactDOMViewTransition › ReactDOMViewTransition › ViewTransition event callbacks › does not fire onParentEnter when ancestor exits
+react-dom/ReactDOMViewTransition › ReactDOMViewTransition › ViewTransition event callbacks › does not fire onParentEnter when ancestor shares instead of entering
 react-dom/ReactDOMViewTransition › ReactDOMViewTransition › ViewTransition event callbacks › does not fire onParentExit when ancestor exit is none
+react-dom/ReactDOMViewTransition › ReactDOMViewTransition › ViewTransition event callbacks › does not fire onParentExit when ancestor shares instead of exiting
 react-dom/ReactDOMViewTransition › ReactDOMViewTransition › ViewTransition event callbacks › enters without props and does not fire handlers
 react-dom/ReactDOMViewTransition › ReactDOMViewTransition › ViewTransition event callbacks › exits without props and does not fire handlers
+react-dom/ReactDOMViewTransition › ReactDOMViewTransition › ViewTransition event callbacks › fires onEnter when Suspense content resolves
+react-dom/ReactDOMViewTransition › ReactDOMViewTransition › ViewTransition event callbacks › fires onEnter when a ViewTransition mounts
+react-dom/ReactDOMViewTransition › ReactDOMViewTransition › ViewTransition event callbacks › fires onExit when a ViewTransition unmounts
+react-dom/ReactDOMViewTransition › ReactDOMViewTransition › ViewTransition event callbacks › fires onShare for paired named transitions instead of onEnter/onExit
+react-dom/ReactDOMViewTransition › ReactDOMViewTransition › ViewTransition event callbacks › fires onUpdate when content inside a ViewTransition changes
 react-dom/ReactDOMViewTransition › ReactDOMViewTransition › [GATED, SHOULD FAIL] handles ViewTransition wrapping Suspense inside SuspenseList
 react-dom/ReactDOMserverIntegrationProgress › ReactDOMServerIntegrationProgress › renders a progress in an indeterminate state with clean client render
 react-dom/ReactDOMserverIntegrationProgress › ReactDOMServerIntegrationProgress › renders a progress in an indeterminate state with client render on top of bad server markup
@@ -3231,7 +3235,16 @@ react-dom/ReactMultiChildText › ReactMultiChildText › should correctly handl
 react-dom/ReactMultiChildText › ReactMultiChildText › should render between nested components and inline children
 react-dom/ReactMultiChildText › ReactMultiChildText › should throw if rendering both HTML and children
 react-dom/ReactRenderDocument › rendering React components at document › with new explicit hydration API › cannot render over an existing text child at the root
+react-dom/ReactRenderDocument › rendering React components at document › with new explicit hydration API › does not unmount a hoistable that was never mounted when reappearing
+react-dom/ReactRenderDocument › rendering React components at document › with new explicit hydration API › removes hoistables deleted in the same commit that hides an Activity
+react-dom/ReactRenderDocument › rendering React components at document › with new explicit hydration API › removes hoisted <title> when hiding an Activity boundary
 react-dom/ReactRenderDocument › rendering React components at document › with new explicit hydration API › renders over an existing nested text child without throwing
+react-dom/ReactRenderDocument › rendering React components at document › with new explicit hydration API › should be able to adopt server markup
+react-dom/ReactRenderDocument › rendering React components at document › with new explicit hydration API › should be able to mount into document
+react-dom/ReactRenderDocument › rendering React components at document › with new explicit hydration API › should be able to unmount component from document node, but leaves singleton nodes intact
+react-dom/ReactRenderDocument › rendering React components at document › with new explicit hydration API › should give helpful errors on state desync
+react-dom/ReactRenderDocument › rendering React components at document › with new explicit hydration API › should not be able to switch root constructors
+react-dom/ReactRenderDocument › rendering React components at document › with new explicit hydration API › should render w/ no markup to full document
 react-dom/ReactServerRendering › ReactDOMServer › can import react-dom in Node environment
 react-dom/ReactServerRendering › ReactDOMServer › custom element server rendering › Array properties should not be server rendered for custom elements
 react-dom/ReactServerRendering › ReactDOMServer › custom element server rendering › Function properties should not be server rendered for custom elements
@@ -3425,10 +3438,11 @@ react-dom/refs-destruction › refs-destruction › should remove refs when dest
 react-dom/refs-destruction › refs-destruction › should remove refs when removing the child ref attribute
 react-dom/refsLegacy › root level refs with legacy APIs › [GATED, SHOULD FAIL] attaches and detaches root refs
 react-dom/src/client/__tests__/dangerouslySetInnerHTML › dangerouslySetInnerHTML › when the node has innerHTML property › sets innerHTML on it
+react-dom/src/client/__tests__/getNodeForCharacterOffset › getNodeForCharacterOffset › should handle non-existent offset
+react-dom/src/client/__tests__/getNodeForCharacterOffset › getNodeForCharacterOffset › should handle siblings
+react-dom/src/client/__tests__/getNodeForCharacterOffset › getNodeForCharacterOffset › should handle trailing chars
+react-dom/src/client/__tests__/getNodeForCharacterOffset › getNodeForCharacterOffset › should handle trees
 react-dom/src/client/__tests__/trustedTypes.internal › when Trusted Types are available in global object › should not stringify trusted values for dangerouslySetInnerHTML
-react-dom/src/client/__tests__/trustedTypes.internal › when Trusted Types are available in global object › should not stringify trusted values for setAttribute (known attribute)
-react-dom/src/client/__tests__/trustedTypes.internal › when Trusted Types are available in global object › should not stringify trusted values for setAttribute (unknown attribute)
-react-dom/src/client/__tests__/trustedTypes.internal › when Trusted Types are available in global object › should not stringify trusted values for setAttributeNS
 react-dom/src/client/__tests__/trustedTypes.internal › when Trusted Types are available in global object › should not warn when rendering a data block script tag
 react-dom/src/client/__tests__/trustedTypes.internal › when Trusted Types are available in global object › should not warn when rendering a ld+json script tag
 react-dom/src/client/__tests__/trustedTypes.internal › when Trusted Types are available in global object › should warn once when rendering script tag in jsx on client
@@ -3575,13 +3589,6 @@ react-dom/src/events/__tests__/getEventKey › getEventKey › when key is not i
 react-dom/src/events/__tests__/getEventKey › getEventKey › when key is not implemented in a browser › when event type is keydown or keyup › when keyCode is recognized › returns a translated key
 react-dom/src/events/__tests__/getEventKey › getEventKey › when key is not implemented in a browser › when event type is keypress › when charCode is 13 › returns "Enter"
 react-dom/src/events/__tests__/getEventKey › getEventKey › when key is not implemented in a browser › when event type is keypress › when charCode is not 13 › returns a string from a charCode
-react-dom/src/events/plugins/__tests__/BeforeInputEventPlugin › BeforeInputEventPlugin › should extract onBeforeInput when simulating in IE11 on contenteditable
-react-dom/src/events/plugins/__tests__/BeforeInputEventPlugin › BeforeInputEventPlugin › should extract onBeforeInput when simulating in IE11 on input[type=text]
-react-dom/src/events/plugins/__tests__/BeforeInputEventPlugin › BeforeInputEventPlugin › should extract onBeforeInput when simulating in Webkit on contenteditable
-react-dom/src/events/plugins/__tests__/BeforeInputEventPlugin › BeforeInputEventPlugin › should extract onBeforeInput when simulating in Webkit on input[type=text]
-react-dom/src/events/plugins/__tests__/BeforeInputEventPlugin › BeforeInputEventPlugin › should extract onBeforeInput when simulating in env with no CompositionEvent on input[type=text]
-react-dom/src/events/plugins/__tests__/BeforeInputEventPlugin › BeforeInputEventPlugin › should extract onBeforeInput when simulating in env with only CompositionEvent on contenteditable
-react-dom/src/events/plugins/__tests__/BeforeInputEventPlugin › BeforeInputEventPlugin › should extract onBeforeInput when simulating in env with only CompositionEvent on input[type=text]
 react-dom/src/events/plugins/__tests__/ChangeEventPlugin › ChangeEventPlugin › concurrent mode › checkbox input
 react-dom/src/events/plugins/__tests__/ChangeEventPlugin › ChangeEventPlugin › concurrent mode › is sync for non-input events
 react-dom/src/events/plugins/__tests__/ChangeEventPlugin › ChangeEventPlugin › concurrent mode › mouse enter/leave should be user-blocking but not discrete
@@ -3608,6 +3615,8 @@ react-dom/src/events/plugins/__tests__/ChangeEventPlugin › ChangeEventPlugin �
 react-dom/src/events/plugins/__tests__/EnterLeaveEventPlugin › EnterLeaveEventPlugin › [GATED, SHOULD FAIL] should call mouseEnter once from sibling rendered inside a rendered component in legacy roots
 react-dom/src/events/plugins/__tests__/EnterLeaveEventPlugin › EnterLeaveEventPlugin › [GATED, SHOULD FAIL] should call mouseEnter when pressing a non tracked React node in legacy root
 react-dom/src/events/plugins/__tests__/EnterLeaveEventPlugin › EnterLeaveEventPlugin › should find the common parent after updates
+react-dom/src/events/plugins/__tests__/EnterLeaveEventPlugin › EnterLeaveEventPlugin › should set onMouseEnter relatedTarget properly in iframe
+react-dom/src/events/plugins/__tests__/EnterLeaveEventPlugin › EnterLeaveEventPlugin › should set onMouseLeave relatedTarget properly in iframe
 react-dom/src/events/plugins/__tests__/EnterLeaveEventPlugin › EnterLeaveEventPlugin › should work with portals outside of the root that has onMouseLeave
 react-dom/src/events/plugins/__tests__/EnterLeaveEventPlugin › EnterLeaveEventPlugin › should work with portals that have onMouseEnter outside of the root
 react-dom/src/events/plugins/__tests__/SelectEventPlugin › SelectEventPlugin › does not get confused when dependent events are registered independently
@@ -3630,7 +3639,6 @@ react-dom/src/events/plugins/__tests__/SimpleEventPlugin › SimpleEventPlugin �
 react-dom/src/events/plugins/__tests__/SimpleEventPlugin › SimpleEventPlugin › iOS bubbling click fix › does not add a local click to interactive elements
 react-dom/src/events/plugins/__tests__/SimpleEventPlugin › SimpleEventPlugin › iOS bubbling click fix › registers passive handlers for events affected by the intervention
 react-dom/src/events/plugins/__tests__/SimpleEventPlugin › SimpleEventPlugin › includes the source in toggle events
-react-dom/src/events/plugins/__tests__/SimpleEventPlugin › SimpleEventPlugin › includes the submitter in submit events
 react-dom/src/events/plugins/__tests__/SimpleEventPlugin › SimpleEventPlugin › input › should forward clicks when it becomes not disabled
 react-dom/src/events/plugins/__tests__/SimpleEventPlugin › SimpleEventPlugin › input › should forward clicks when it starts out not disabled
 react-dom/src/events/plugins/__tests__/SimpleEventPlugin › SimpleEventPlugin › input › should not forward clicks when it becomes disabled
@@ -4460,8 +4468,6 @@ react-reconciler/ReactSuspenseEffectsSemanticsDOM › ReactSuspenseEffectsSemant
 react-reconciler/ReactSuspenseEffectsSemanticsDOM › ReactSuspenseEffectsSemanticsDOM › does not call componentWillUnmount twice when hidden child is removed
 react-reconciler/ReactSuspenseEffectsSemanticsDOM › ReactSuspenseEffectsSemanticsDOM › does not call componentWillUnmount twice when parent suspense is removed
 react-reconciler/ReactSuspenseEffectsSemanticsDOM › ReactSuspenseEffectsSemanticsDOM › does not destroy layout effects twice when parent suspense is removed
-react-reconciler/ReactSuspenseEffectsSemanticsDOM › ReactSuspenseEffectsSemanticsDOM › does not destroy ref cleanup twice when hidden child is removed
-react-reconciler/ReactSuspenseEffectsSemanticsDOM › ReactSuspenseEffectsSemanticsDOM › does not destroy ref cleanup twice when parent suspense is removed
 react-reconciler/ReactSuspenseEffectsSemanticsDOM › ReactSuspenseEffectsSemanticsDOM › should not cause a cycle when combined with a render phase update
 react-reconciler/ReactSuspenseFallback › ReactSuspenseFallback › [GATED, SHOULD FAIL] suspends and shows fallback
 react-reconciler/ReactSuspenseFallback › ReactSuspenseFallback › [GATED, SHOULD FAIL] suspends and shows inner fallback

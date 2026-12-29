@@ -1,5 +1,23 @@
 // Nodeの標準モジュールとprocessの、テストに必要な分だけの代替。
 globalThis.global = globalThis;
+globalThis.__page = globalThis.__page ?? ((w) => (k, v) => (v === undefined ? w[k] : void Reflect.set(w, k, v)))(Object.getPrototypeOf(globalThis)); // 外側のページとのやり取り
+{
+  // setImmediateはブラウザにない。タイマーより先に動くものをMessageChannelで作る。
+  const { port1, port2 } = new MessageChannel(), queue = [];
+  port1.onmessage = () => { const t = queue.shift(); if (t && !t.off) t.f(...t.a); };
+  globalThis.setImmediate = (f, ...a) => { const t = { f, a }; queue.push(t); port2.postMessage(0); return t; };
+  globalThis.clearImmediate = (t) => { if (t) t.off = true; };
+}
+if (globalThis.__node) {
+  // Nodeの環境。ブラウザのものは見えないようにし、タイマーとconsoleだけを残す。
+  const w = window, keep = {}, perf = w.performance, log = w.console;
+  for (const k of ["setTimeout", "clearTimeout", "setInterval", "clearInterval"]) { const f = w[k]; keep[k] = (...a) => f(...a); }
+  keep.console = Object.fromEntries(["log", "info", "debug", "warn", "error"].map((k) => [k, (...a) => log[k](...a.map(String))]));
+  keep.performance = { now: () => perf.now() };
+  Object.setPrototypeOf(globalThis, Object.prototype);
+  delete globalThis.window; delete globalThis.self;
+  Object.assign(globalThis, keep);
+}
 globalThis.__vendor = {};
 globalThis.process = {
   env: { NODE_ENV: "production", RELEASE_CHANNEL: "stable" }, argv: [], platform: "linux", version: "v22.0.0", versions: { node: "22.0.0" },
@@ -10,10 +28,8 @@ globalThis.process = {
   emitWarning() {},
 };
 process.removeListener = process.off;
-// Nodeの環境では、捕まらなかった例外をprocessに流す。
-if (!globalThis.window) delete globalThis.reportError;
 {
-  const { performance: p } = globalThis, now = () => p.now();
+  const p = globalThis.performance, now = () => p.now();
   Object.defineProperty(globalThis, "performance", { configurable: true, writable: true, value: { now, get timeOrigin() { return 0; }, mark() {}, measure() {}, clearMarks() {}, clearMeasures() {}, getEntriesByType: () => [] } });
 }
 class Bytes extends Uint8Array { toString() { return new TextDecoder().decode(this); } }

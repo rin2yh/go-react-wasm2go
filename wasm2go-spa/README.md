@@ -2,20 +2,20 @@
 
 React 19.3.1（`react-dom/client`）のSPAを、wasm2goでGoに変換したQuickJSの上で動かす実験です。
 
-    web/*.jsx  → esbuild → QuickJSバイトコード → go/spa/app.qjsbc
+    web/*.jsx  → esbuild → QuickJSバイトコード → go/cmd/web/app.qjsbc
+    React      → esbuild → QuickJSバイトコード → go/react/react.qjsbc
     QuickJS-NG → wasm (zig cc) → wasm2go → go/quickjs/quickjs.go
 
 - `web/App.jsx`: アプリ本体。普通のReactコード
-- `web/dom/`: QuickJSの中で動く小さなDOM
+- `web/go/runtime.js`: Goのコンポーネントを本物のReactにつなぐ窓口
 - `go/js`: 変換したQuickJSを、GoからJSエンジンとして使うパッケージ
-- `go/spa`: Goから使うAPIとテスト
 - `go/react`: コンポーネントをGoで書くためのパッケージ。Reactは本物のまま
 - `go/todo`: `web/App.jsx`をGoで書いたもの
-- `go/browser`: ブラウザ側。DOM操作を本物のDOMへ反映する
+- `go/browser`: QuickJSとReactを、ブラウザの本物の`window`とDOMにつなぐ
 - `go/cmd/web`, `go/cmd/goapp`: JSXで書いたアプリと、Goで書いたアプリ
 - `conformance/`, `go/cmd/conformance`: React本体のテストの実行
 - `e2e/`: 素のReactとGo版の結果を、本物のブラウザで比べるテスト
-- `bench/`, `go/cmd/bench`: ベンチマーク
+- `bench/`, `go/rows`: ベンチマーク
 
 ## Goで書く
 
@@ -25,8 +25,7 @@ func Counter() react.Node {
 	return react.H("button", react.P{"onClick": func() { setN.Set(n + 1) }}, "count: ", n)
 }
 
-app, update, err := spa.Render(react.C0(Counter))                               // ネイティブ
-browser.Run(func() (*spa.App, *spa.Update, error) { return spa.Render(react.C0(Counter)) }) // ブラウザ
+func main() { browser.Render("root", react.C0(Counter)) }
 ```
 
 `UseState`などは、描画の途中で本物のReactのhookを呼びます。仕組みは[ADR 0008](docs/adr/0008-go-components.md)にあります。JSに触らずに作り直せます。
@@ -37,15 +36,17 @@ browser.Run(func() (*spa.App, *spa.Update, error) { return spa.Render(react.C0(C
 
 ## 動かす
 
-変換済みのGoコードを含むので、Go 1.27だけで動きます。
-
-    cd go && go test ./spa
-
-ブラウザ版:
+変換済みのGoコードを含むので、Go 1.27だけで作れます。
 
     cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" site/
     (cd go && GOOS=js GOARCH=wasm go build -trimpath -ldflags='-s -w' -o ../site/app.wasm ./cmd/web)
     python3 -m http.server -d site
+
+テストは、本物のブラウザ（Chromium）の中で動かします。
+
+    pip install playwright && playwright install chromium
+    (cd go && go test ./js && GOOS=js GOARCH=wasm go test -exec "$PWD/../e2e/gotest.py" ./browser)
+    node e2e/build.mjs && python3 e2e/test.py
 
 ## 変えて作り直す
 
@@ -64,4 +65,4 @@ browser.Run(func() (*spa.App, *spa.Update, error) { return spa.Render(react.C0(C
 
 ## ライセンス
 
-`go/quickjs/quickjs.go`はQuickJS-NG（`LICENSE.quickjs`）から変換したものです。`go/spa/*.qjsbc`にはReact（MIT）が含まれます。
+`go/quickjs/quickjs.go`はQuickJS-NG（`LICENSE.quickjs`）から変換したものです。`*.qjsbc`にはReact（MIT）が含まれます。

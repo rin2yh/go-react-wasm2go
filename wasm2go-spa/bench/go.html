@@ -1,11 +1,10 @@
 <!DOCTYPE html><meta charset="utf-8"><div id="root"></div>
 <script src="../site/wasm_exec.js"></script>
 <script>
-onGoError = (e) => console.error(e);
-onGoCommit = () => {};
 (async () => {
-  appBundle = new Uint8Array(await (await fetch(`dist/${location.hash.slice(1)}.qjsbc`)).arrayBuffer());
+  const name = location.hash.slice(1), inGo = name === "rows-go"; // rows-go はGoで書いたもの
+  if (inGo) location.hash = "rows"; else appBundle = new Uint8Array(await (await fetch(`dist/${name}.qjsbc`)).arrayBuffer());
   const go = new Go();
-  go.run((await WebAssembly.instantiateStreaming(fetch("../site/app.wasm"), go.importObject)).instance);
+  go.run((await WebAssembly.instantiateStreaming(fetch(inGo ? "../site/go-app.wasm" : "../site/app.wasm"), go.importObject)).instance);
 })();
 </script>

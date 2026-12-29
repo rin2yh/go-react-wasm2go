@@ -4,26 +4,20 @@
 package main
 
 import (
+	_ "embed"
 	"syscall/js"
 
 	"github.com/rin2yh/react-go/wasm2go-spa/go/browser"
-	"github.com/rin2yh/react-go/wasm2go-spa/go/spa"
 )
 
-// boot は、ページが appBundle を用意していればそれを、なければ埋め込みのアプリを起動する。
-func boot() (*spa.App, *spa.Update, error) {
-	b := js.Global().Get("appBundle")
-	if b.IsUndefined() {
-		return spa.Start()
-	}
-	a, err := spa.New()
-	if err != nil {
-		return nil, nil, err
-	}
-	code := make([]byte, b.Length())
-	js.CopyBytesToGo(code, b)
-	u, err := a.Load(code)
-	return a, u, err
-}
+//go:embed app.qjsbc
+var app []byte
 
-func main() { browser.Run(boot) }
+// ページが appBundle を用意していればそれを、なければ埋め込みのアプリを動かす。
+func main() {
+	if b := js.Global().Get("appBundle"); !b.IsUndefined() {
+		app = make([]byte, b.Length())
+		js.CopyBytesToGo(app, b)
+	}
+	browser.RunScript(app)
+}

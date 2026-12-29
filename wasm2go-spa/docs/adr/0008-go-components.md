@@ -1,6 +1,6 @@
 # 0008 コンポーネントをGoで書き、本物のReactに呼ばせる
 
-2026-12-29 / 試作
+2026-12-29 / 採用
 
 ## 背景
 
@@ -26,7 +26,7 @@ Reactは`Object.is`で値を比べ、再描画、`deps`、`memo`を判断する�
 
 ### goroutine
 
-`Setter`とdispatchは、どのgoroutineから呼んでもよい。変更は溜めておき、Goのハンドラを抜けるときか、`App.Wake`を受けて`App.Flush`を呼んだときにReactへ渡す。ハンドラの中の変更は、JSで書いたときと同じく1回の描画にまとまる。
+`Setter`とdispatchは、どのgoroutineから呼んでもよい。変更は溜めておき、Goのハンドラを抜けるときか、次に手が空いたときにReactへ渡す。ハンドラの中の変更は、JSで書いたときと同じく1回の描画にまとまる。
 
 ### panic
 
@@ -36,9 +36,9 @@ Reactは`Object.is`で値を比べ、再描画、`deps`、`memo`を判断する�
 
 - `go/todo`は`web/App.jsx`をGoで書き直したもの。同じ操作のあとの画面が、属性まで一致する（`TestSame`、`e2e/test.py`の`todo`）
 - 速さは、JSXで書いたものとほぼ同じ（[性能](../performance.md)）
-- hooksは引数に文脈を取らないので、動いているルートをパッケージの変数に置いている。複数のルートを別々のgoroutineで使えるが、同時に動くのは1つ。サーバーで多数の要求をさばくときは見直しが要る
+- hooksは引数に文脈を取らないので、動いているルートをパッケージの変数に置いている。ブラウザのwasmは1スレッドなので問題ない。サーバーで動かすときは見直しが要る（[#6](https://github.com/rin2yh/react-go/issues/6)）
 - JSのGCからは、箱の中のGoの値の大きさが見えない。JSの側で循環しているものは、JSのGCが動くまで残る
 
 ## まだないもの
 
-ポータル、Suspense、`use`、transition、`useSyncExternalStore`、サーバーでの描画とhydration。
+ポータル、Suspense、`use`、transition、`useSyncExternalStore`、サーバーでの描画とhydration（[#6](https://github.com/rin2yh/react-go/issues/6)）。

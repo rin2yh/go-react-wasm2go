@@ -16,17 +16,15 @@ if (!baseOnly) fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(path.join(dist, "tests"), { recursive: true });
 
 const compile = (name, code) => {
-  const js = path.join(dist, "tmp.js"), out = path.join(dist, name + ".qjsbc");
+  const js = path.join(dist, name + ".js"), out = path.join(dist, name + ".qjsbc"); // .jsは run.py -plain が使う
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(js, code);
   execFileSync(path.join(here, "../bin/qjsc"), ["-b", "-C", "-P", "-n", name, "-o", out, js]);
-  fs.rmSync(js);
 };
 const bundle = async (options) => (await build({ bundle: true, write: false, format: "iife", logLevel: "error", ...options })).outputFiles[0].text;
 
-// 1. DOMあり・なしの実行環境
-compile("env-jsdom", await bundle({ entryPoints: [path.join(here, "../web/dom/index.js")] }));
-compile("env-node", await bundle({ entryPoints: [path.join(here, "../web/dom/loop.js")] }));
+// 1. Nodeの環境で動かすテストの目印
+compile("node", "globalThis.__node = true;");
 
 // 2. jestのパッケージと、テストが使うnpmパッケージ
 const vendor = ["expect", "jest-mock", "@jest/fake-timers", "jest-diff", "jest-matcher-utils", "pretty-format", "@jest/expect-utils", "prop-types",

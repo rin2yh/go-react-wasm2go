@@ -5,7 +5,7 @@
   const { LegacyFakeTimers } = __vendor["@jest/fake-timers"]();
   const { format, plugins } = __vendor["pretty-format"]();
   const real = __real;
-  const send = (kind, data) => globalThis.__op(16, 0, kind, JSON.stringify(data));
+  const send = (kind, data) => globalThis.__send(kind, JSON.stringify(data));
 
   // ---- モジュール ----
   let registry = new Map(), mocked = new Map();
@@ -48,9 +48,7 @@
   // isTrustedなイベントでは、リスナーを1つ呼ぶたびにmicrotaskが流れる。
   const userEvent = async (node, type) => {
     if (!node.isConnected) return;
-    const ev = new Event(type, { bubbles: true });
-    ev.isTrusted = true;
-    node.dispatchEvent(ev);
+    __asUser(() => node.dispatchEvent(new Event(type, { bubbles: true })));
   };
   const replace = { "packages/internal-test-utils/simulateBrowserEventDispatch.js": () => ({ __esModule: true, default: null }) };
   const patch = { "packages/internal-test-utils/ReactInternalTestUtils.js": (e) => { e.simulateEventDispatch = userEvent; } };
@@ -151,17 +149,21 @@
   });
   const text = (e) => { try { return `${e?.name ?? ""}: ${e?.message ?? e}\n${e?.stack ?? ""}`.slice(0, 3000); } catch { return "不明な例外"; } };
   // 誰も捕まえなかった例外は、jestと同じくテストの失敗にする。
-  const host = globalThis.__hostHooks;
   let errorListeners = 0; // テスト側がwindowのerrorを監視している間は、失敗にしない
   if (globalThis.window) {
     const { addEventListener: add, removeEventListener: remove } = window;
     window.addEventListener = (type, ...a) => { if (type === "error") errorListeners++; add(type, ...a); };
     window.removeEventListener = (type, ...a) => { if (type === "error") errorListeners--; remove(type, ...a); };
+    globalThis.reportError = (e) => {
+      const ev = new ErrorEvent("error", { error: e, message: String(e?.message ?? e), cancelable: true });
+      window.dispatchEvent(ev);
+      if (ev.defaultPrevented) return;
+      console.error(e); // jsdomと同じ
+      if (!errorListeners) uncaught.push(e);
+    };
+  } else {
+    globalThis.__uncaught = (e) => { if (!process.emit("uncaughtException", e)) uncaught.push(e); };
   }
-  host.uncaught = (e) => {
-    if (globalThis.window) console.error(e); // jsdomと同じ
-    if (globalThis.window ? !errorListeners : !process.emit("uncaughtException", e)) uncaught.push(e);
-  };
 
   async function runTest(t, path) {
     const id = [...path, t.name].join(" › ");
@@ -169,7 +171,7 @@
     for (let d = t.parent; d; d = d.parent) chain.unshift(d);
     const off = t.mode === "skip" || chain.some((d) => d.mode === "skip") || (focused && t.mode !== "only" && !chain.some((d) => d.mode === "only"));
     if (off) return send("result", { id, status: "skip" });
-    if (globalThis.__skip?.includes(id)) return send("result", { id, status: "fail", error: "時間切れ" });
+    if (__page("skipTests")?.includes(id)) return send("result", { id, status: "fail", error: "時間切れ" });
     send("start", { id });
     let error;
     const attempt = async (f) => { try { await call(f); } catch (e) { error ??= { e }; } };
@@ -185,8 +187,8 @@
     for (const k of d.kids) if (k.test) await runTest(k, path); else await runAll(k, [...path, k.name]);
     for (const f of d.afterAll) await call(f);
   }
-  const dispatch = host.dispatch;
-  host.dispatch = (d) => { if (d.type !== "__stalled") return dispatch(d); const f = stall; stall = null; f?.(); return !!f; };
+  // 何も起きなくなったら、外から呼ばれる
+  __page("stall", () => { const f = stall; stall = null; f?.(); });
 
   globalThis.__runTests = async (id) => {
     try {

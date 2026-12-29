@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>Goで動くReact SPA</title>
-<meta name="claude:search" content="React 19のSPAをwasm2goでGoコードに変換し、ブラウザで動かすデモ。TODO、カウンター、タイマーを操作すると、Goが実行したDOM操作と処理時間が横に表示される。">
+<meta name="claude:search" content="React 19のSPAをwasm2goでGoコードに変換し、ブラウザで動かすデモ。TODO、カウンター、タイマーを操作すると、Reactが変えた本物のDOMと処理時間が横に表示される。">
 <meta name="viewport" content="width=device-width">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Inter:wght@400;600&display=swap">
 <style>
@@ -41,31 +41,35 @@ aside{background:var(--zone)}h2{font-size:20px}
 #log{list-style:none;margin:14px 0 0;padding:0;height:330px;overflow-y:auto;font:13px/1.6 ui-monospace,Menlo,monospace}
 #log li{border-top:1px solid var(--line);padding:6px 0;overflow-wrap:anywhere}#log b{color:var(--link)}
 </style>
-<aside><h2>Goが行ったDOM操作</h2><output id="ms">–</output><span id="cause">操作すると、イベントからDOM反映までの時間が出ます</span><ol id="log"></ol></aside>
+<aside><h2>Reactが変えたDOM</h2><output id="ms">–</output><span id="cause">操作すると、イベントからDOM反映までの時間が出ます</span><ol id="log"></ol></aside>
 </main>
 <script src="wasm_exec.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id),log=$('log');
 const fail=m=>{const p=document.createElement('p');p.textContent='エラー: '+m;$('root').append(p)};
-window.onGoError=fail;
-window.onGoCommit=(cause,ms,count,head)=>{
-  if(cause==='createRoot'){$('msg').remove();$('bar').remove()}
-  if(!count)return;
-  $('ms').textContent=ms.toFixed(1)+' ms';$('cause').textContent=`${cause}：${count}件のDOM操作`;
-  const li=document.createElement('li'),b=document.createElement('b');b.textContent=cause;li.append(b);
-  for(const o of head){const d=document.createElement('div');d.textContent=o;li.append(d)}
-  if(count>head.length){const d=document.createElement('div');d.textContent=`ほか${count-head.length}件`;li.append(d)}
+window.addEventListener('error',e=>fail(e.message));
+let cause='',start=0;
+for(const t of ['click','input','submit'])window.addEventListener(t,()=>{cause=t;start=performance.now();setTimeout(()=>cause='')},true);
+const show=n=>n.nodeType===3?JSON.stringify(n.data):`<${n.nodeName.toLowerCase()}>`;
+const text=r=>r.type==='attributes'?`${show(r.target)} ${r.attributeName}="${r.target.getAttribute(r.attributeName)??''}"`:r.type==='characterData'?`文字 ${show(r.target)}`:[...[...r.addedNodes].map(n=>'追加 '+show(n)),...[...r.removedNodes].map(n=>'削除 '+show(n))].join('、');
+const watch=()=>new MutationObserver(list=>{
+  const ms=performance.now()-start,name=cause||'タイマー';
+  if(cause){$('ms').textContent=ms.toFixed(1)+' ms';$('cause').textContent=`${name}：${list.length}件の変更`}
+  cause='';
+  const li=document.createElement('li'),b=document.createElement('b');b.textContent=name;li.append(b);
+  for(const r of list.slice(0,6)){const d=document.createElement('div');d.textContent=text(r);li.append(d)}
+  if(list.length>6){const d=document.createElement('div');d.textContent=`ほか${list.length-6}件`;li.append(d)}
   log.prepend(li);while(log.children.length>30)log.lastChild.remove();
-};
+}).observe($('root'),{subtree:true,childList:true,attributes:true,characterData:true});
 (async()=>{
   const file=location.hash==='#go'?'go-app.wasm':'app.wasm'; // #go を付けると、Goで書いたほうを動かす
   const res=await fetch(file);if(!res.ok)throw Error(file+' '+res.status);
-  const total=15496408,parts=[];let got=0;$('bar').max=total;
+  const total=+res.headers.get('content-length')||14e6,parts=[];let got=0;$('bar').max=total;
   for(const r=res.body.getReader();;){const{done,value}=await r.read();if(done)break;parts.push(value);got+=value.length;$('bar').value=got;$('msg').textContent=`Goのバイナリを読み込んでいます ${(got/1e6).toFixed(1)} / ${(total/1e6).toFixed(1)} MB`}
   $('msg').textContent='起動しています';
   const go=new Go(),{instance}=await WebAssembly.instantiate(await new Blob(parts).arrayBuffer(),go.importObject);
-  go.run(instance);
+  $('msg').remove();$('bar').remove();go.run(instance);watch();
 })().catch(e=>fail(e.message));
 }
 </script>
