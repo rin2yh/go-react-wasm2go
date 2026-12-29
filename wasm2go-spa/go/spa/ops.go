@@ -1,9 +1,6 @@
 package spa
 
-import (
-	"encoding/binary"
-	"fmt"
-)
+import "fmt"
 
 // Code はDOM操作の種類。番号は web/dom/loop.js と揃える。
 type Code uint8
@@ -60,52 +57,4 @@ func (o Op) String() string {
 		}
 	}
 	return s
-}
-
-// decode は操作の列を読む。文字列は b の写しを共有し、個別には確保しない。
-func decode(b []byte, count int) ([]Op, error) {
-	s, pos, bad := string(b), 0, false
-	num := func() int {
-		v, n := binary.Uvarint(b[pos:])
-		if n <= 0 || v > 1<<32-1 {
-			bad = true
-			return 0
-		}
-		pos += n
-		return int(v)
-	}
-	str := func() string {
-		n := num()
-		if bad || n > len(s)-pos {
-			bad = true
-			return ""
-		}
-		pos += n
-		return s[pos-n : pos]
-	}
-	ops := make([]Op, 0, count)
-	for pos < len(b) {
-		start, code := pos, num()
-		if bad || code == 0 || code >= len(layouts) {
-			return nil, fmt.Errorf("spa: %dバイト目に不正な操作 %d", start, code)
-		}
-		o := Op{Code: Code(code), ID: num()}
-		for _, a := range layouts[code].args {
-			switch a {
-			case 'n':
-				o.Name = str()
-			case 'v':
-				o.Value = str()
-			case 'a':
-				o.Arg = num()
-			case 'r':
-				o.Ref = num()
-			}
-		}
-		if bad {
-			return nil, fmt.Errorf("spa: %dバイト目の操作が途中で切れている", start)
-		}
-		ops = append(ops, o)
-	}
-	return ops, nil
 }

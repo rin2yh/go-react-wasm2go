@@ -22,12 +22,12 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.13" }
-      - run: go vet ./react ./rows ./todo ./spa ./cmd/bench ./cmd/conformance && go test -race ./spa
+      - run: go vet ./js ./react ./rows ./todo ./spa ./cmd/bench ./cmd/conformance && go test -race ./js ./spa
         working-directory: wasm2go-spa/go
       - run: pip install ziglang==0.17.1 playwright && playwright install --with-deps chromium
       - run: npm ci && ./setup.sh
-      - run: rm -r go/quickjs go/spa/app.qjsbc && ./build.sh engine
-      - run: go vet ./spa && go test ./spa
+      - run: rm go/quickjs/quickjs.go go/spa/*.qjsbc && ./build.sh engine
+      - run: go vet ./js ./spa && go test ./js ./spa
         working-directory: wasm2go-spa/go
       - name: コミット済みの生成コードが、ソースから作ったものと一致する
         run: |

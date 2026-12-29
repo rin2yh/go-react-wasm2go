@@ -293,21 +293,6 @@ func testFree(t *testing.T, start start) {
 	}
 }
 
-func TestDecode(t *testing.T) {
-	good := []byte{byte(Attr), 0x81, 0x01, 2, 'i', 'd', 3, 0xe3, 0x81, 0x82, byte(Insert), 1, 2, 0}
-	ops, err := decode(good, 2)
-	if err != nil {
-		t.Fatal(err)
-	}
-	want(t, ops[0], Op{Code: Attr, ID: 129, Name: "id", Value: "あ"})
-	want(t, ops[1], Op{Code: Insert, ID: 1, Arg: 2})
-	for _, b := range [][]byte{good[:1], good[:5], good[:12], {0, 1}, {99, 1}} {
-		if _, err := decode(b, 0); err == nil {
-			t.Errorf("%v: エラーにならない", b)
-		}
-	}
-}
-
 func BenchmarkStart(b *testing.B) {
 	for b.Loop() {
 		if _, _, err := Start(); err != nil {

@@ -8,7 +8,7 @@
 
 ## 判断
 
-- `go/quickjs`: 汎用のQuickJS。`c/bridge.c`を変えたときだけ作り直す（`./build.sh engine`）
+- `go/quickjs`: 汎用のQuickJS。QuickJSの版や、`go/js`で使う関数を変えたときだけ作り直す（`./build.sh engine`）
 - `go/spa/app.qjsbc`: アプリのバイトコード。`go:embed`で取り込む（`./build.sh`）
 
 ## 結果

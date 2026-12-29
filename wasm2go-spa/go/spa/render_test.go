@@ -176,7 +176,7 @@ func TestHandles(t *testing.T) {
 			p.click("nav-counter")
 			p.click("nav-todo")
 		}
-		return p.app.Handles()
+		return p.app.Boxes()
 	}
 	if a, b := cycle(20), cycle(600); b > a+50 {
 		t.Fatalf("%d -> %d", a, b)

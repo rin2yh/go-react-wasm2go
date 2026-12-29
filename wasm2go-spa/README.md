@@ -7,7 +7,7 @@ React 19.3.1（`react-dom/client`）のSPAを、wasm2goでGoに変換したQuick
 
 - `web/App.jsx`: アプリ本体。普通のReactコード
 - `web/dom/`: QuickJSの中で動く小さなDOM
-- `c/bridge.c`: QuickJSとGoの橋渡し
+- `go/js`: 変換したQuickJSを、GoからJSエンジンとして使うパッケージ
 - `go/spa`: Goから使うAPIとテスト
 - `go/react`: コンポーネントをGoで書くためのパッケージ。Reactは本物のまま
 - `go/todo`: `web/App.jsx`をGoで書いたもの
@@ -54,7 +54,7 @@ browser.Run(func() (*spa.App, *spa.Update, error) { return spa.Render(react.C0(C
     npm ci
     ./setup.sh          # QuickJS-NG 0.19.0とwasm2goを取得（初回のみ）
     ./build.sh          # web/ を変えたとき
-    ./build.sh engine   # c/ を変えたとき
+    ./build.sh engine   # QuickJSの版や、go/js で使う関数を変えたとき
 
 ## ドキュメント
 
