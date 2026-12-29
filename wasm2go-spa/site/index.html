@@ -49,18 +49,18 @@ aside{background:var(--zone)}h2{font-size:20px}
 const $=id=>document.getElementById(id),log=$('log');
 const fail=m=>{const p=document.createElement('p');p.textContent='エラー: '+m;$('root').append(p)};
 window.onGoError=fail;
-window.onGoCommit=(cause,ms,ops)=>{
+window.onGoCommit=(cause,ms,count,head)=>{
   if(cause==='createRoot'){$('msg').remove();$('bar').remove()}
-  if(!ops.length)return;
-  $('ms').textContent=ms.toFixed(1)+' ms';$('cause').textContent=`${cause}：${ops.length}件のDOM操作`;
+  if(!count)return;
+  $('ms').textContent=ms.toFixed(1)+' ms';$('cause').textContent=`${cause}：${count}件のDOM操作`;
   const li=document.createElement('li'),b=document.createElement('b');b.textContent=cause;li.append(b);
-  for(const o of ops.slice(0,6)){const d=document.createElement('div');d.textContent=o.map(x=>x===''?'""':x).join(' ');li.append(d)}
-  if(ops.length>6){const d=document.createElement('div');d.textContent=`ほか${ops.length-6}件`;li.append(d)}
+  for(const o of head){const d=document.createElement('div');d.textContent=o;li.append(d)}
+  if(count>head.length){const d=document.createElement('div');d.textContent=`ほか${count-head.length}件`;li.append(d)}
   log.prepend(li);while(log.children.length>30)log.lastChild.remove();
 };
 (async()=>{
   const res=await fetch('app.wasm');if(!res.ok)throw Error('app.wasm '+res.status);
-  const total=16841726,parts=[];let got=0;$('bar').max=total;
+  const total=15466828,parts=[];let got=0;$('bar').max=total;
   for(const r=res.body.getReader();;){const{done,value}=await r.read();if(done)break;parts.push(value);got+=value.length;$('bar').value=got;$('msg').textContent=`Goのバイナリを読み込んでいます ${(got/1e6).toFixed(1)} / ${(total/1e6).toFixed(1)} MB`}
   $('msg').textContent='起動しています';
   const go=new Go(),{instance}=await WebAssembly.instantiate(await new Blob(parts).arrayBuffer(),go.importObject);

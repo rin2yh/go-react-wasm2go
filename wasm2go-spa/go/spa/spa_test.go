@@ -45,36 +45,49 @@ func (p *page) apply(u *Update, err error) {
 		}
 	}
 	for _, o := range u.Ops {
-		id := o.ID()
-		switch o.Name() {
-		case "root":
-			p.root = id
-			p.nodes[id] = &node{tag: "root"}
-		case "element":
-			p.nodes[id] = &node{tag: o[2].(string), attrs: map[string]string{}, props: map[string]any{}}
-		case "text", "comment":
-			p.nodes[id] = &node{text: o[2].(string)}
-		case "data":
-			p.nodes[id].text = o[2].(string)
-		case "attr":
-			p.nodes[id].attrs[o[2].(string)] = o[3].(string)
-		case "unattr":
-			delete(p.nodes[id].attrs, o[2].(string))
-		case "prop":
-			p.nodes[id].props[o[2].(string)] = o[3]
-		case "insert":
-			c, ref := int(o[2].(float64)), int(o[3].(float64))
-			detach(c)
-			par := p.nodes[id]
-			i := slices.Index(par.kids, ref)
-			if i < 0 {
-				i = len(par.kids)
+		n := p.nodes[o.ID]
+		switch o.Code {
+		case Root:
+			p.root = o.ID
+			p.nodes[o.ID] = &node{tag: "root"}
+		case Element:
+			p.nodes[o.ID] = &node{tag: o.Name, attrs: map[string]string{}, props: map[string]any{}}
+		case Text, Comment:
+			p.nodes[o.ID] = &node{text: o.Value}
+		case Data:
+			n.text = o.Value
+		case TextContent:
+			for _, k := range n.kids {
+				p.nodes[k].parent = 0
 			}
-			par.kids = slices.Insert(par.kids, i, c)
-			p.nodes[c].parent = id
-		case "remove":
-			detach(id)
-		case "log":
+			n.kids, n.text = nil, o.Value
+		case Attr:
+			n.attrs[o.Name] = o.Value
+		case Unattr:
+			delete(n.attrs, o.Name)
+		case Prop:
+			n.props[o.Name] = o.Value
+		case Flag:
+			n.props[o.Name] = o.Arg == 1
+		case Insert:
+			detach(o.Arg)
+			i := slices.Index(n.kids, o.Ref)
+			if i < 0 {
+				i = len(n.kids)
+			}
+			n.kids = slices.Insert(n.kids, i, o.Arg)
+			p.nodes[o.Arg].parent = o.ID
+		case Remove:
+			detach(o.ID)
+		case Free:
+			if n.parent != 0 && p.nodes[n.parent] != nil {
+				p.t.Fatalf("木に残っているノードが解放された: %v", o)
+			}
+			delete(p.nodes, o.ID)
+		case BindText:
+			p.nodes[o.Arg] = &node{text: n.text, parent: o.ID}
+			n.kids, n.text = []int{o.Arg}, ""
+		case Log:
 			p.t.Fatalf("console: %v", o)
 		}
 	}
@@ -194,6 +207,32 @@ func TestTimer(t *testing.T) {
 	want(t, p.next, -1)
 }
 
+// 画面を行き来しても、外した分のノードはすべて解放される。
+func TestFree(t *testing.T) {
+	p := open(t)
+	n := len(p.nodes)
+	for range 3 {
+		p.click("nav-counter")
+		p.click("nav-todo")
+		want(t, len(p.nodes), n)
+	}
+}
+
+func TestDecode(t *testing.T) {
+	good := []byte{byte(Attr), 0x81, 0x01, 2, 'i', 'd', 3, 0xe3, 0x81, 0x82, byte(Insert), 1, 2, 0}
+	ops, err := decode(good, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want(t, ops[0], Op{Code: Attr, ID: 129, Name: "id", Value: "あ"})
+	want(t, ops[1], Op{Code: Insert, ID: 1, Arg: 2})
+	for _, b := range [][]byte{good[:1], good[:5], good[:12], {0, 1}, {99, 1}} {
+		if _, err := decode(b, 0); err == nil {
+			t.Errorf("%v: エラーにならない", b)
+		}
+	}
+}
+
 func BenchmarkStart(b *testing.B) {
 	for b.Loop() {
 		if _, _, err := Start(); err != nil {
@@ -209,8 +248,8 @@ func BenchmarkClick(b *testing.B) {
 	}
 	click := func(id string, u *Update) *Update {
 		for _, o := range u.Ops {
-			if o.Name() == "attr" && o[2] == "id" && o[3] == id {
-				u, err := app.Dispatch(Event{Type: "click", Target: o.ID()})
+			if o.Code == Attr && o.Name == "id" && o.Value == id {
+				u, err := app.Dispatch(Event{Type: "click", Target: o.ID})
 				if err != nil {
 					b.Fatal(err)
 				}

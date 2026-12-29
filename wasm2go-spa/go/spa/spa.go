@@ -3,24 +3,19 @@ package spa
 
 import (
 	"crypto/rand"
+	_ "embed"
 	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"time"
 
-	"github.com/rin2yh/react-go/wasm2go-spa/go/reactvm"
+	"github.com/rin2yh/react-go/wasm2go-spa/go/quickjs"
 )
 
-// Op は本物のDOMに反映する1操作。[名前, ノードID, 引数...] の形。
-type Op []any
-
-func (o Op) Name() string { return o[0].(string) }
-func (o Op) ID() int      { return int(o[1].(float64)) }
-
 type Update struct {
-	Ops       []Op    `json:"ops"`
-	Next      float64 `json:"next"` // 次のタイマーまでのミリ秒。なければ負
-	Prevented bool    `json:"prevented"`
+	Ops       []Op
+	Next      float64 // 次のタイマーまでのミリ秒。なければ負
+	Prevented bool
 }
 
 type Event struct {
@@ -32,36 +27,66 @@ type Event struct {
 }
 
 // App は並行に使えない。呼び出しは1つのgoroutineから行う。
-type App struct{ m *reactvm.Module }
+type App struct{ m *quickjs.Module }
 
-// Start はReactを起動し、最初の描画のDOM操作を返す。
+//go:embed app.qjsbc
+var bundle []byte
+
+// Start はReactアプリを起動し、最初の描画のDOM操作を返す。
 func Start() (*App, *Update, error) {
-	w := &wasi{start: time.Now()}
-	a := &App{m: reactvm.New(w)}
-	w.m = a.m
-	a.m.X_initialize()
-	u, err := a.result(a.m.Xrg_init())
+	a, err := New()
+	if err != nil {
+		return nil, nil, err
+	}
+	u, err := a.Load(bundle)
 	return a, u, err
 }
+
+// New は空のQuickJSを作る。
+func New() (*App, error) {
+	w := &wasi{start: time.Now()}
+	a := &App{m: quickjs.New(w)}
+	w.m = a.m
+	a.m.X_initialize()
+	if a.m.Xrg_init() != 0 {
+		return nil, errors.New("spa: QuickJSを初期化できない")
+	}
+	return a, nil
+}
+
+// Load はqjscのバイトコードを実行する。
+func (a *App) Load(code []byte) (*Update, error) { return a.call(a.m.Xrg_load, code) }
+
+// Limit は、いまから d を過ぎたJSの実行を例外で止める。0以下なら無制限に戻す。
+func (a *App) Limit(d time.Duration) { a.m.Xrg_limit(float64(d) / 1e6) }
 
 func (a *App) Dispatch(e Event) (*Update, error) {
 	b, err := json.Marshal(e)
 	if err != nil {
 		return nil, err
 	}
-	return a.send(b)
+	return a.call(a.m.Xrg_event, b)
+}
+
+// Set はJSのグローバル変数に値を入れる。
+func (a *App) Set(name string, value any) error {
+	b, err := json.Marshal(map[string]any{"set": name, "value": value})
+	if err == nil {
+		_, err = a.call(a.m.Xrg_event, b)
+	}
+	return err
 }
 
 // Tick は期限の来たタイマーを処理する。
-func (a *App) Tick() (*Update, error) { return a.send(nil) }
+func (a *App) Tick() (*Update, error) { return a.call(a.m.Xrg_event, nil) }
 
-func (a *App) send(b []byte) (*Update, error) {
+func (a *App) call(f func(p, n int32) int32, b []byte) (*Update, error) {
 	p := a.m.Xrg_alloc(int32(len(b)))
 	if p == 0 {
 		return nil, errors.New("spa: out of memory")
 	}
 	copy((*a.m.Xmemory().Slice())[uint32(p):], b)
-	rc := a.m.Xrg_event(p, int32(len(b)))
+	rc := f(p, int32(len(b)))
 	a.m.Xrg_free(p)
 	return a.result(rc)
 }
@@ -72,13 +97,16 @@ func (a *App) result(rc int32) (*Update, error) {
 	if rc != 0 {
 		return nil, errors.New("spa: " + string(b))
 	}
-	u := new(Update)
-	return u, json.Unmarshal(b, u)
+	ops, err := decode(b, int(a.m.Xrg_op_count()))
+	if err != nil {
+		return nil, err
+	}
+	return &Update{Ops: ops, Next: a.m.Xrg_next(), Prevented: a.m.Xrg_prevented() != 0}, nil
 }
 
 // wasi はQuickJSが必要とする分だけのWASI実装。
 type wasi struct {
-	m     *reactvm.Module
+	m     *quickjs.Module
 	start time.Time
 }
 

@@ -1,7 +1,9 @@
 node_modules/
 bin/
 qjs/
-react.wasm
-c/bundle.*
+quickjs.wasm
+c/bundle.js
 site/app.wasm
 site/wasm_exec.js
+bench/dist/
+conformance/dist/
