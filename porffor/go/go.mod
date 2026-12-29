@@ -1,3 +1,3 @@
-module github.com/rin2yh/react-go/porffor/go
+module github.com/rin2yh/go-react-wasm2go/porffor/go
 
 go 1.27

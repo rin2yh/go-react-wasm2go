@@ -21,6 +21,12 @@ const go = (wasm, bundle = "") => page(`<script src="../../site/wasm_exec.js"></
 })();
 </script>`);
 fs.writeFileSync(path.join(dist, "go.html"), go("app.wasm", `appBundle = new Uint8Array(await (await fetch("app.qjsbc")).arrayBuffer());`));
+// Porffor版（../porffor/test.sh）。rawは、Goに変換する前のwasmを直接動かす
+fs.writeFileSync(path.join(dist, "porffor.html"), page(`<script src="wasm_exec.js"></script><script>
+const go = new Go();
+WebAssembly.instantiateStreaming(fetch("porffor.wasm"), go.importObject).then((r) => go.run(r.instance));
+</script>`));
+fs.writeFileSync(path.join(dist, "porffor-raw.html"), page(`<script src="raw.js"></script><script>startRaw("porffor-raw.wasm");</script>`));
 // 同じTODOアプリの、JSXで書いたものとGoで書いたもの
 fs.writeFileSync(path.join(dist, "todo-jsx.html"), go("app.wasm"));
 fs.writeFileSync(path.join(dist, "todo-go.html"), go("go-app.wasm"));

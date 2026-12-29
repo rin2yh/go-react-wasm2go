@@ -1,7 +1,9 @@
 """同じアプリを素のReactとGo版で操作し、結果が一致することをChromiumで確かめる。
 todo は、JSXで書いたアプリとGoで書いたアプリを比べる。
 
-    node e2e/build.mjs && python3 e2e/test.py
+    node e2e/build.mjs && python3 e2e/test.py [ページ]
+
+ページ（porffor か porffor-raw）を渡すと、Go版の代わりにそれを素のReactと比べる。
 
 wasm2go-spa で、build.sh のあとに実行する。"""
 import functools, http.server, json, pathlib, sys, threading
@@ -92,7 +94,7 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 failed = 0
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
-    for scenario, a, b, ready in [(s, "plain", "go", "#list") for s in (portal, title, events, form, list_, layout)] + [(todo, "todo-jsx", "todo-go", "#todo-text")]:
+    for scenario, a, b, ready in [(s, "plain", (sys.argv[1:] or ["go"])[0], "#list") for s in (portal, title, events, form, list_, layout)] + [(todo, "todo-jsx", "todo-go", "#todo-text")] * (not sys.argv[1:]):
         got = {}
         for kind, file in ("plain", a), ("go", b):
             page = browser.new_context(has_touch=True, viewport={"width": 900, "height": 900}).new_page()

@@ -2,7 +2,7 @@
 
 package main
 
-import "github.com/rin2yh/react-go/porffor/go/browser"
+import "github.com/rin2yh/go-react-wasm2go/porffor/go/browser"
 
 func main() {
 	browser.Run()

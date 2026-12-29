@@ -1,40 +1,44 @@
-# PorfforでReactをGoにする実験
+# PorfforでReactをGoにする
 
-React 19.3.1（react-domを含む）を、JSエンジンに解釈させずにGoの関数にし、ブラウザの本物のDOMにつなぐ。使う変換器はすべて既存のもの。
+React 19.3.1（react-domを含む）を、JSエンジンに解釈させずにGoの関数にし、ブラウザの本物のDOMにつなぐ。使う変換器はすべて既存のもの。こちらを本命とし、`../wasm2go-spa`（JSエンジンをGoにして、ReactはJSのまま動かす）から置き換えていく。
 
     JS -> Porffor -> C -> zig cc -> wasm -> goccy/wasm2go -> Go -> (GOOS=js) wasm
 
     (cd ../wasm2go-spa && ./setup.sh)
     ./setup.sh
-    ./build.sh button.jsx o/button.wasm && python3 test.py o/button.wasm   # playwrightが必要
+    ./build.sh button.jsx o/button.wasm && python3 test.py o/button.wasm   # 約1分。playwrightが必要
+    ./test.sh                                                               # 入力欄などの操作を、素のReactと比べる
     ./build.sh rows.jsx o/rows.wasm && python3 bench.py o/rows.wasm
 
 生成されるGoは約36MBあるため、リポジトリには入れない。
 
 ## 仕組み
 
-- `host.js`: 変換するJSに入れる橋渡し。ブラウザのオブジェクトを`Proxy`で見せ、読み書きと呼び出しを1つの関数`host_op`に頼む。`Porffor.c`でCを直接書く
+- `bridge.cjs`: 変換するJSに入れる橋渡し。ブラウザのオブジェクトを`Proxy`で見せ、読み書きと呼び出しを1つの関数`host_op`に頼む。`Porffor.c`でCを直接書く。アプリとReact本体のテストで同じものを使う
 - `go/browser`: その相手。`host_op`を`syscall/js`で実行する
+- `raw.js`: 同じ働きをJSで書いたもの。Goに変換する前のwasmを動かし、不具合がどちらにあるかを見分ける
+- `pack.mjs`: JSXを1つのJSにまとめる。`globals.mjs`で、Porfforが自分の組み込みにつなぐ名前（`setTimeout`など）をブラウザのものに変える
+- `porf.mjs`: Porfforのコンパイラを、Node用の代替を取り込まない設定で呼ぶ
+- `c.sh`: 生成されたCを書き換えてコンパイルする（GC、`main`、メモリの上限、深すぎる再帰の検査）
 - `entry.c`: 外から何度も入るための入口
-- `c.sh`: 生成されたCを3か所だけ書き換える（GC、`main`、メモリの上限）
 
 **GCは、JSが何も動いていないときにだけ動かす。** PorfforのGCはCのスタックを見て生きている値を探すが、wasmでは途中の値が局所変数にあり、見えないため。
 
 ## 結果（2026-12-29、4コア、Go 1.27.5、headless Chromium）
 
-ボタンの表示とクリックでの更新が動く。1000行のリストは、クリックからDOM反映までの中央値（ミリ秒）。同じ機械で続けて1回ずつ測った。
+ポータル、`<title>`、各種イベント、フォーム（入力欄、チェックボックス、ラジオ、選択、複数行、送信）、並べ替え、レイアウトの読み取りが、素のReactと同じ結果になる（`test.sh`。QuickJS版の`e2e`と同じアプリと操作）。日本語の変換中の入力と、文の途中への挿入も、手元で素のReactと比べて一致した。
+
+1000行のリストは、クリックからDOM反映までの中央値（ミリ秒）。QuickJS版は1回、Porffor版は2回測ったうちの1回目。2つは別の時刻に測っている。
 
 | | QuickJS版 | Porffor版 |
 |---|---:|---:|
-| カウンター +1 | 3.1 | 3.3 |
-| 追加 | 865 | 769 |
-| 更新 | 76 | 55 |
-| 1行を選択 | 41 | 19 |
-| 全行を削除 | 64 | 60 |
-| 作り直して表示 | 482 | 623 |
-| wasm（gzip） | 3.1MB | 7.3MB |
-
-「作り直して表示」が遅いのは、橋渡しがまだ素朴なためと見ている（未計測）。QuickJS版のように、メソッドを覚えて使い回していない。
+| カウンター +1 | 3.1 | 2.7 |
+| 追加 | 865 | 676 |
+| 更新 | 76 | 40 |
+| 1行を選択 | 41 | 13 |
+| 全行を削除 | 64 | 64 |
+| 作り直して表示 | 482 | 589 |
+| wasm（gzip） | 3.1MB | 6.2MB |
 
 ## React本体のテスト
 
@@ -61,7 +65,6 @@ QuickJS版だけが合格する35件（修正後）の理由:
 | 2 | 深すぎる再帰。うち1件はGo版だけで、300秒で終わらない |
 | 2 | 文字列をコードとして動かす機能（`new Function`など）がない |
 
-- `bridge.cjs`と`host.js`: ブラウザとの橋渡し。アプリ用の`../host.js`より多くの値（配列、BigInt、例外の種類など）を扱う
 - 深すぎる再帰は、関数の呼び出しとメモリの確保のときに調べて`RangeError`にする。Reactのサーバー側の描画は、これを捕まえて続ける
 - 1つのwasmは約260MB（圧縮前）。変換元に566個のモジュールとテストの約4分の1が入っているため
 
@@ -70,12 +73,13 @@ QuickJS版だけが合格する35件（修正後）の理由:
 ## まだのもの
 
 - ブラウザのオブジェクトの番号と、渡した関数を手放していない。使うほどメモリが増える
-- `getOwnPropertyDescriptor`、`Symbol`のプロパティ、`_reactRetry`などの共有。入力欄の値の追跡は動かない見込み
+- 橋渡しの一部が`new Function`を使う。`unsafe-eval`を禁じるCSPのページでは動かない
 - Goで書いたコンポーネント（`go/react`）との接続
 
 ## はまった点
 
-- 入力はモジュールとして渡す（`--module`）。スクリプトだと、`setTimeout`などの名前がNode用の実装に差し替わる
+- `setTimeout`などの名前はNode用の実装に差し替わる。`porf.mjs`で差し替えの表を空にして呼ぶ
+- wasi-libcの`mmap`は`malloc`で代用されていて、2倍の場所を使う。`wasi.h`でwasmのメモリを直接増やす
 - `"resize"`という文字列があると、Nodeの端末の処理（libuv）が取り込まれる
 - `Porffor.c`のうち、関数の定義で始まるものだけがCの先頭に置かれる
 - `-O0`ではコンパイルが100秒で終わらなかった。`-O1`は約50秒

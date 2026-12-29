@@ -13,8 +13,8 @@ import (
 	"unicode/utf8"
 	"unsafe"
 
-	"github.com/rin2yh/react-go/porffor/go/engine"
-	"github.com/rin2yh/react-go/porffor/go/engine/base"
+	"github.com/rin2yh/go-react-wasm2go/porffor/go/engine"
+	"github.com/rin2yh/go-react-wasm2go/porffor/go/engine/base"
 )
 
 // 受け渡す値の種類。host.jsのenumと同じ並び。
@@ -72,20 +72,22 @@ func Run() { open(192<<20, func() {}) }
 // RunConformance は、React本体のテストを動かす（../conformance）。どれを動かすかは、ページのtestNameで決まる。
 func RunConformance() {
 	now := sys.Global().Get("performance")
-	alive := func() { sys.Global().Set("last", now.Call("now")) } // まだ動いていることを知らせる
-	debug.SetGCPercent(10)                                        // JSのメモリの予約が大きいので、割合が既定のままだと、GoのGCがほとんど動かない
-	h := open(2300<<20, alive)                                    // 起動すると約2.2GB使う（実測）。予約が足りないと、倍の領域を取り直してあふれる
-	h.function(-1).Invoke()
+	debug.SetGCPercent(10)                                               // JSのメモリの予約が大きいので、割合が既定のままだと、GoのGCがほとんど動かない
+	open(1200<<20, func() { sys.Global().Set("last", now.Call("now")) }) // まだ動いていることを知らせる
 }
 
-func open(memory int, alive func()) *host {
+// open は、JSを読み込んで始める。memoryは、JSのメモリの上限（c.shのARENA）に、スタックとGCの表を足した大きさ。足りないと、倍の領域を取り直す。
+func open(memory int, alive func()) {
 	h := &host{alive: alive, ids: map[ref]int{}, guests: map[int]sys.Value{}, guest: map[ref]int{}}
 	h.id(sys.Global())
 	h.m = engine.NewWithWASIReserve(base.NewWASI(base.WASIConfig{Stdout: os.Stdout, Stderr: os.Stderr}), h, memory)
 	engine.Initialize(h.m)
 	h.buf = uint32(engine.Buf(h.m))
 	engine.Init(h.m)
-	return h
+	h.function(-1).Invoke()
+	if n := len(h.m.Memory); n > memory {
+		println("JSのメモリの予約が足りない:", n>>20, "MB")
+	}
 }
 
 func (h *host) id(v sys.Value) int {

@@ -3,21 +3,17 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
+import { define, clean } from "../globals.mjs";
 const here = import.meta.dirname, dist = process.env.DIST ?? path.join(here, "../../wasm2go-spa/conformance/dist");
 const { transform } = createRequire(path.join(here, "../../wasm2go-spa/package.json"))("esbuild");
 const out = path.resolve(process.argv[2]), pick = new RegExp(process.argv[3] ?? "");
 fs.mkdirSync(out, { recursive: true });
-// Porfforはこれらの名前を自分の組み込みに直接つなぐ。テストが差し替えられるように、必ずグローバル変数を見に行かせる
-const web = ["console", "performance", "setTimeout", "clearTimeout", "setInterval", "clearInterval", "setImmediate", "clearImmediate", "process", "Buffer", "fetch", "URL", "URLSearchParams",
-  "TextEncoder", "TextDecoder", "AbortController", "AbortSignal", "Event", "EventTarget", "CustomEvent", "MessageChannel", "MessagePort", "MessageEvent", "FormData", "File", "Blob", "Headers", "Request", "Response",
-  "ReadableStream", "WritableStream", "TransformStream", "navigator", "crypto", "structuredClone", "reportError", "DOMException", "WebSocket", "Worker", "atob", "btoa", "localStorage", "sessionStorage", "scheduler"];
-const define = { globalThis: "__g", "Math.random": "__g.Math.random", "Date.now": "__g.Date.now", AggregateError: "__g.AggregateError", ...Object.fromEntries(web.map((k) => [k, "__g." + k])) };
 const names = [], write = [];
 const add = (name, code) => {
   const file = name.replace(/[^\w.-]+/g, "_") + ".cjs";
   names.push(file);
   write.push(transform(code, { define, loader: "js", charset: "utf8" }).then(({ code }) => {
-    code = code.replace(/(["\s])resize(["\s])/g, "$1resi\\u007ae$2"); // この文字列があると、PorfforはNodeの端末の処理を取り込む
+    code = clean(code);
     const p = path.join(out, file);
     if (!fs.existsSync(p) || fs.readFileSync(p, "utf8") !== code) fs.writeFileSync(p, code);
   }));
@@ -38,7 +34,7 @@ for (const name of tests) {
   add("test_" + name, fs.readFileSync(path.join(dist, "tests", name + ".js"), "utf8").replace(/__runTests\(("[^"]*")\);\s*$/, (_, id) => `(__g.__tests ??= new Map()).set(${JSON.stringify(name)}, ${id});`));
 }
 await Promise.all(write);
-fs.copyFileSync(path.join(here, "bridge.cjs"), path.join(out, "bridge.cjs"));
+fs.copyFileSync(path.join(here, "../bridge.cjs"), path.join(out, "bridge.cjs"));
 fs.writeFileSync(path.join(out, "last.cjs"), `__g.__start = () => __g.__runTests(__g.__tests.get(__g.__page("testName")));\n`);
 fs.writeFileSync(path.join(out, "main.mjs"), ["bridge.cjs", ...names, "last.cjs"].map((f) => `import "./${f}";`).join("\n") + "\n");
 for (const f of fs.readdirSync(out)) if (f !== "main.mjs" && f !== "bridge.cjs" && f !== "last.cjs" && !names.includes(f)) fs.rmSync(path.join(out, f));
