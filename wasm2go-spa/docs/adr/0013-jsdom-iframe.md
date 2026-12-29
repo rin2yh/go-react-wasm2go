@@ -21,7 +21,9 @@ jsdomに合わせて、次のようにする。
 
 名前が`_`で始まるプロパティは、すべてQuickJSの中に置いていた。しかし`_reactRetry`と`_p`は、サーバーのHTMLに入る`<script>`とReactが、hydrationや読み込みの進み具合を伝え合うのに使う。互いに見えないので、サーバーの描画が遅れて届いた部分がhydrationされなかった。
 
-この2つと、ほかのwindowのグローバル変数は、ブラウザに置くようにした（`go/browser/window.go`）。Promiseを渡すときは`then`も渡し、ブラウザから待てるようにした。
+実行中のView Transitionを伝える`__reactViewTransition`も同じ。
+
+この3つと、ほかのwindowのグローバル変数は、ブラウザに置くようにした（`go/browser/window.go`）。Promiseを渡すときは`then`も渡し、ブラウザから待てるようにした。
 
 ## 制約
 

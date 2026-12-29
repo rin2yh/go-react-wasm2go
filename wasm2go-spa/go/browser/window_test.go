@@ -35,7 +35,7 @@ func TestRoundTrip(t *testing.T) {
 	}
 }
 
-// サーバーが作るHTMLの中の<script>とReactは、_pと_reactRetryで進み具合を伝え合う。
+// サーバーが作るHTMLの中の<script>とReactは、_p、_reactRetry、__reactViewTransitionで進み具合を伝え合う。
 func TestSharedWithScripts(t *testing.T) {
 	r := open()
 	vm := r.vm
@@ -58,6 +58,19 @@ func TestSharedWithScripts(t *testing.T) {
 		t.Error("Reactの目印が、ブラウザ側に置かれた")
 	}
 
+	// 実行中のView Transitionは、documentの上で伝え合う
+	d := r.in(doc)
+	dh, _ := vm.FromHost(d)
+	running := object.New()
+	doc.Set("__reactViewTransition", running)
+	defer doc.Delete("__reactViewTransition")
+	if v, _ := r.Get(dh, key("__reactViewTransition")); v.Kind() != js.KindObject || !r.outObject(v).Equal(running) {
+		t.Error("<script>が始めたView TransitionがReactから見えない")
+	}
+	if handled, _ := r.Set(dh, key("__reactViewTransition"), js.Null, d); !handled || !doc.Get("__reactViewTransition").IsNull() {
+		t.Error("Reactが終えたView Transitionが<script>から見えない")
+	}
+
 	// Promiseは、ブラウザからも待てる
 	p, thrown := vm.Call(vm.Get(vm.Global("Object"), "create"), vm.Object([]string{"then"}, []js.Value{vm.Dup(f)}))
 	if thrown {
@@ -77,5 +90,22 @@ func TestSharedWithScripts(t *testing.T) {
 	wh, _ := vm.FromHost(w)
 	if v, _ := r.Get(wh, key("__x")); v.Kind() != js.KindNumber || v.Number() != 3 {
 		t.Error("iframeの変数が見えない")
+	}
+}
+
+// 循環するオブジェクトを渡しても終わり、写しも同じ形になる。
+func TestCyclic(t *testing.T) {
+	r := open()
+	vm := r.vm
+	o := vm.Object([]string{"a"}, []js.Value{js.Int(1)})
+	list := vm.Array([]js.Value{vm.Dup(o)})
+	vm.Put(o, "self", o)
+	vm.Put(o, "list", list)
+	w := r.outObject(o)
+	if !w.Get("self").Equal(w) || !w.Get("list").Index(0).Equal(w) {
+		t.Error("写しの形が違う")
+	}
+	if len(r.copying) != 0 {
+		t.Error("途中の写しが残った")
 	}
 }

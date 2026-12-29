@@ -45,10 +45,11 @@ type realm struct {
 	targets   map[ref]*target // リスナーを付けた要素
 	owner     map[int]*target // sentの番号 → そのリスナーを付けた要素
 	nextSweep int
-	add       sys.Value // addEventListener
-	tags      sys.Value // WeakMap: ブラウザに渡したもの → sentの番号
-	objects   bool      // 関数以外を渡したことがあるか
-	gone      sys.Value // FinalizationRegistry
+	add       sys.Value              // addEventListener
+	copying   map[js.Value]sys.Value // 作っている途中の写し。循環していても終わるように覚えておく
+	tags      sys.Value              // WeakMap: ブラウザに渡したもの → sentの番号
+	objects   bool                   // 関数以外を渡したことがあるか
+	gone      sys.Value              // FinalizationRegistry
 
 	keys    js.Value // Object.getOwnPropertyNames。ReactはenumerableでないgetterでpassiveListenerへの対応を調べる
 	plain   js.Value // Object.prototype
@@ -84,7 +85,7 @@ type proto struct {
 }
 
 func newRealm(vm *js.VM) *realm {
-	r := &realm{vm: vm, enter: func(f func()) { f() }, protos: map[ref]*proto{}, replaced: map[string]bool{}, targets: map[ref]*target{}, owner: map[int]*target{}, nextSweep: minSweep, sent: map[int]sent{}, byValue: map[js.Value]int{}}
+	r := &realm{vm: vm, enter: func(f func()) { f() }, protos: map[ref]*proto{}, replaced: map[string]bool{}, targets: map[ref]*target{}, owner: map[int]*target{}, nextSweep: minSweep, sent: map[int]sent{}, byValue: map[js.Value]int{}, copying: map[js.Value]sys.Value{}}
 	r.add = window.Get("EventTarget").Get("prototype").Get("addEventListener")
 	r.base = refOf(object.Get("prototype"))
 	r.tags = window.Get("WeakMap").New()
@@ -211,6 +212,9 @@ func (r *realm) outObject(v js.Value) sys.Value {
 		}
 		r.forget(id)
 	}
+	if w, ok := r.copying[v]; ok {
+		return w
+	}
 	switch {
 	case r.vm.IsFunction(v):
 		f := sys.FuncOf(func(this sys.Value, a []sys.Value) any { return r.called(v, this, a) })
@@ -232,6 +236,8 @@ func (r *realm) outObject(v js.Value) sys.Value {
 		return w
 	case r.vm.IsArray(v):
 		w := array.New()
+		r.copying[v] = w
+		defer delete(r.copying, v)
 		for i, x := range r.vm.Items(v) {
 			w.SetIndex(i, r.out(x))
 			r.vm.Free(x)
@@ -240,6 +246,8 @@ func (r *realm) outObject(v js.Value) sys.Value {
 		return w
 	}
 	w := object.New()
+	r.copying[v] = w
+	defer delete(r.copying, v)
 	keys, thrown := r.vm.Call(r.keys, r.vm.Dup(v))
 	if !thrown {
 		for _, k := range r.vm.Items(keys) {
@@ -354,11 +362,13 @@ func (r *realm) report(e js.Value) {
 
 // local は、QuickJSの中に置くプロパティか。
 //
-// _pと_reactRetryは、サーバーが作るHTMLの中の<script>とReactが、読み込みやhydrationの進み具合を伝え合うのに使う。
+// sharedは、サーバーが作るHTMLの中の<script>とReactが、読み込みやhydrationの進み具合を伝え合うのに使う。
 // ほかのwindowのグローバル変数も、そこで動く<script>と共有するもの。
 func (r *realm) local(h *hostValue, k js.Key) bool {
-	return k.Name == "" || k.Name[0] == '_' && k.Name != "_p" && k.Name != "_reactRetry" && (h.function || !r.protoOf(h).window)
+	return k.Name == "" || k.Name[0] == '_' && !shared[k.Name] && (h.function || !r.protoOf(h).window)
 }
+
+var shared = map[string]bool{"_p": true, "_reactRetry": true, "__reactViewTransition": true}
 
 func realKey(k js.Key) any {
 	if k.Symbol {
