@@ -8,13 +8,7 @@ const (
 	extraRows  = 5
 )
 
-var fixedRow = react.Memo(func(p rowProps) react.Node {
-	class := ""
-	if p.on {
-		class = "done"
-	}
-	return H("li", P{"className": class, "style": P{"height": rowHeight}}, H("span", nil, p.r.id), H("a", P{"onClick": func() { p.pick(p.r.id) }}, p.r.label), H("button", nil, "x"))
-})
+var fixedRow = react.Memo(func(p rowProps) react.Node { return line(p, P{"style": P{"height": rowHeight}}) })
 
 // Window は、bench/window.jsx と同じもの。見える分の行だけを描画する。
 func Window() react.Node {
@@ -29,13 +23,6 @@ func Window() react.Node {
 	for _, r := range rows[from:to] {
 		list = append(list, react.C(fixedRow, rowProps{r, r.id == sel, pick.Set}).Key(r.id))
 	}
-	update := func() {
-		next := append([]item(nil), rows...)
-		for i := 0; i < len(next); i += 10 {
-			next[i].label += "!"
-		}
-		setRows.Set(next)
-	}
 	scroll := func(e *react.Event) {
 		y, _ := e.Get("currentTarget", "scrollTop").(float64)
 		setTop.Set(int(y) / rowHeight)
@@ -43,7 +30,7 @@ func Window() react.Node {
 	return H("div", nil,
 		H("button", P{"id": "inc", "onClick": func() { setN.Set(n + 1) }}, n),
 		H("button", P{"id": "create", "onClick": func() { setRows.Set(items()) }}, "create"),
-		H("button", P{"id": "update", "onClick": update}, "update"),
+		H("button", P{"id": "update", "onClick": func() { setRows.Set(bump(rows)) }}, "update"),
 		H("button", P{"id": "select", "onClick": func() { pick.Set(sel%1000 + 1) }}, "select"),
 		H("button", P{"id": "clear", "onClick": func() { setRows.Set(nil) }}, "clear"),
 		H("button", P{"id": "mount", "onClick": func() { setRows.Set(items()); setKey.Set(key + 1) }}, "mount"),

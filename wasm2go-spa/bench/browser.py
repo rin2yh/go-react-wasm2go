@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 ROWS = ["inc", "create", "update", "select", "clear", "mount", "clear"]
 WINDOW = ["inc", "create", "update", "select", "scroll", "jump", "clear", "mount", "clear"]
-STEPS = {"rows": ROWS, "rows-go": ROWS, "window": WINDOW, "window-go": WINDOW}  # -go はGoで書いたもの。window は見える分だけを描画する
+STEPS = {"rows": ROWS, "window": WINDOW}  # window は見える分だけを描画する。名前に -go を付けると、Goで書いたもの
 NAMES = ["rows", "rows-go", "window", "window-go", "pe-functional-components", "pe-class-components", "pe-no-components", "hacker-news"]
 RUN = """async ([steps, n]) => {
   // scrollイベントからDOM反映まで。scroll は3行分、jump は画面の外まで動かす
@@ -17,23 +17,22 @@ RUN = """async ([steps, n]) => {
     const view = document.getElementById("view");
     let t;
     document.addEventListener("scroll", () => { t = performance.now(); }, { capture: true, once: true });
-    const seen = new MutationObserver(() => { seen.disconnect(); done(performance.now() - t); });
+    const seen = new MutationObserver(() => { const d = performance.now() - t; seen.disconnect(); clearTimeout(timer); done(d); });
     seen.observe(view, { childList: true, subtree: true });
-    setTimeout(() => fail(new Error("スクロールがDOMに反映されない")), 5000);
+    const timer = setTimeout(() => fail(new Error("スクロールがDOMに反映されない")), 5000);
     view.scrollTop += y;
   });
+  const click = async (id) => {
+    const t = performance.now();
+    document.getElementById(id).click();
+    await null; await null;
+    return performance.now() - t;
+  };
   const out = Object.fromEntries(steps.map((s) => [s, []]));
   for (let i = 0; i < n + 2; i++) for (const s of steps) {
     await new Promise((r) => setTimeout(r, 20));
-    if (SCROLL[s]) {
-      const d = await scroll(SCROLL[s]);
-      if (i >= 2) out[s].push(d);
-      continue;
-    }
-    const t = performance.now();
-    document.getElementById(s).click();
-    await null; await null;
-    if (i >= 2) out[s].push(performance.now() - t);
+    const d = await (SCROLL[s] ? scroll(SCROLL[s]) : click(s));
+    if (i >= 2) out[s].push(d);
   }
   return Object.fromEntries(steps.map((s) => [s, out[s].sort((a, b) => a - b)[out[s].length >> 1]]));
 }"""
@@ -47,11 +46,12 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 with sync_playwright() as p:
     browser = p.chromium.launch()
     for name in sys.argv[1:] or NAMES:
-        steps, got = STEPS.get(name, ["mount", "update", "unmount"]), {}
+        base = name.removesuffix("-go")
+        steps, got = STEPS.get(base, ["mount", "update", "unmount"]), {}
         for kind in ("plain", "go"):
             page = browser.new_page()
             page.on("console", lambda m: "404" in m.text or print("  console:", m.text[:300]))
-            page.goto(f"http://127.0.0.1:{server.server_port}/bench/{kind}.html#{name.removesuffix('-go') if kind == 'plain' else name}")
+            page.goto(f"http://127.0.0.1:{server.server_port}/bench/{kind}.html#{base if kind == 'plain' else name}")
             page.wait_for_selector(f"#{steps[0]}", timeout=60000)
             page.wait_for_timeout(2500)
             got[kind] = page.evaluate(RUN, [steps, 9])
