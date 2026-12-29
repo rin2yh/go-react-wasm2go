@@ -270,6 +270,7 @@ react-dom/ReactDOMComponent › ReactDOMComponent › mountComponent › should 
 react-dom/ReactDOMComponent › ReactDOMComponent › mountComponent › should warn for uppercased selfclosing tags
 react-dom/ReactDOMComponent › ReactDOMComponent › mountComponent › should warn if the tag is unrecognized
 react-dom/ReactDOMComponent › ReactDOMComponent › mountComponent › should warn on props reserved for future use
+react-dom/ReactDOMComponent › ReactDOMComponent › mountComponent › should warn on upper case HTML tags, not SVG nor custom tags
 react-dom/ReactDOMComponent › ReactDOMComponent › mountComponent › should work error event on <source> element
 react-dom/ReactDOMComponent › ReactDOMComponent › mountComponent › should work load and error events on <image> element in SVG
 react-dom/ReactDOMComponent › ReactDOMComponent › nesting validation › gives source code refs for unknown prop warning
@@ -506,6 +507,43 @@ react-dom/ReactDOMEventPropagation › ReactDOMEventListener › polyfilled even
 react-dom/ReactDOMEventPropagation › ReactDOMEventListener › polyfilled events › onCompositionStart
 react-dom/ReactDOMEventPropagation › ReactDOMEventListener › polyfilled events › onCompositionUpdate
 react-dom/ReactDOMEventPropagation › ReactDOMEventListener › polyfilled events › onSelect
+react-dom/ReactDOMFiber › ReactDOMFiber › [GATED, SHOULD FAIL] should pass portal context when rendering subtree elsewhere
+react-dom/ReactDOMFiber › ReactDOMFiber › does not fire mouseEnter twice when relatedTarget is the root node
+react-dom/ReactDOMFiber › ReactDOMFiber › listens to events that do not exist in the Portal subtree
+react-dom/ReactDOMFiber › ReactDOMFiber › renders an empty fragment
+react-dom/ReactDOMFiber › ReactDOMFiber › should bubble events from the portal to the parent
+react-dom/ReactDOMFiber › ReactDOMFiber › should call an effect after mount/update (replacing render callback pattern)
+react-dom/ReactDOMFiber › ReactDOMFiber › should call an effect when the same element is re-rendered (replacing render callback pattern)
+react-dom/ReactDOMFiber › ReactDOMFiber › should keep track of namespace across portals (complex)
+react-dom/ReactDOMFiber › ReactDOMFiber › should keep track of namespace across portals (medium)
+react-dom/ReactDOMFiber › ReactDOMFiber › should keep track of namespace across portals (simple)
+react-dom/ReactDOMFiber › ReactDOMFiber › should mount into a document fragment
+react-dom/ReactDOMFiber › ReactDOMFiber › should not crash encountering low-priority tree
+react-dom/ReactDOMFiber › ReactDOMFiber › should not diff memoized host components
+react-dom/ReactDOMFiber › ReactDOMFiber › should not onMouseLeave when staying in the portal
+react-dom/ReactDOMFiber › ReactDOMFiber › should not update event handlers until commit
+react-dom/ReactDOMFiber › ReactDOMFiber › should not warn when doing an update to a container manually cleared outside of React
+react-dom/ReactDOMFiber › ReactDOMFiber › should not warn when doing an update to a container manually updated outside of React
+react-dom/ReactDOMFiber › ReactDOMFiber › should not warn when rendering into an empty container
+react-dom/ReactDOMFiber › ReactDOMFiber › should reconcile portal children
+react-dom/ReactDOMFiber › ReactDOMFiber › should render a component returning numbers directly from render
+react-dom/ReactDOMFiber › ReactDOMFiber › should render a component returning strings directly from render
+react-dom/ReactDOMFiber › ReactDOMFiber › should render a text component with a text DOM node on the same document as the container
+react-dom/ReactDOMFiber › ReactDOMFiber › should render bigints as children
+react-dom/ReactDOMFiber › ReactDOMFiber › should render many portals
+react-dom/ReactDOMFiber › ReactDOMFiber › should render nested portals
+react-dom/ReactDOMFiber › ReactDOMFiber › should render numbers as children
+react-dom/ReactDOMFiber › ReactDOMFiber › should render one portal
+react-dom/ReactDOMFiber › ReactDOMFiber › should render strings as children
+react-dom/ReactDOMFiber › ReactDOMFiber › should restore selection in the correct window
+react-dom/ReactDOMFiber › ReactDOMFiber › should throw on bad createPortal argument
+react-dom/ReactDOMFiber › ReactDOMFiber › should unmount empty portal component wherever it appears
+react-dom/ReactDOMFiber › ReactDOMFiber › should unwind namespaces on caught errors
+react-dom/ReactDOMFiber › ReactDOMFiber › should unwind namespaces on caught errors in a portal
+react-dom/ReactDOMFiber › ReactDOMFiber › should unwind namespaces on uncaught errors
+react-dom/ReactDOMFiber › ReactDOMFiber › should warn for non-functional event listeners
+react-dom/ReactDOMFiber › ReactDOMFiber › should warn when replacing a container which was manually updated outside of React
+react-dom/ReactDOMFiber › ReactDOMFiber › should warn with a special message for `false` event listeners
 react-dom/ReactDOMFiberAsync › ReactDOMFiberAsync › Should not flush transition lanes if there is no transition scheduled in popState
 react-dom/ReactDOMFiberAsync › ReactDOMFiberAsync › [GATED, SHOULD FAIL] renders synchronously by default in legacy mode
 react-dom/ReactDOMFiberAsync › ReactDOMFiberAsync › concurrent mode › deep updates (setState) are concurrent
@@ -542,6 +580,190 @@ react-dom/ReactDOMFizzForm › ReactDOMFizzForm › should warn when passing a f
 react-dom/ReactDOMFizzForm › ReactDOMFizzForm › useActionState returns initial state
 react-dom/ReactDOMFizzForm › ReactDOMFizzForm › useFormStatus is not pending during server render
 react-dom/ReactDOMFizzForm › ReactDOMFizzForm › useOptimistic returns passthrough value
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › #23331: does not warn about hydration mismatches if something suspended in an earlier sibling
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › #24384: Suspending should halt hydration warnings and not emit any if hydration completes successfully after unsuspending
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › #24384: Suspending should halt hydration warnings but still emit hydration warnings after unsuspending if mismatches are genuine
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › #24578 Hydration errors caused by a suspending component should not become recoverable when nested in an ancestor Suspense that is showing primary content
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › (outdated behavior) suspending after erroring will cause errors previously queued to be silenced until the boundary resolves
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › <style> textContent escaping › the "S" in "</?[Ss]style" strings are replaced with unicode escaped lowercase s or S depending on case, preserving case sensitivity of nearby characters
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › <style> textContent escaping › the "S" in "</?[Ss]style" strings are replaced with unicode escaped lowercase s or S depending on case, preserving case sensitivity of nearby characters inside hoistable style tags
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › Can render a <head> outside of a containing <html>
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › Can render a fallback <body> alongside a non-fallback head
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › Can render a fallback <head> alongside a non-fallback body
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › Errors in boundaries should be sent to the client and reported on client render - Error after flushing
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › Errors in boundaries should be sent to the client and reported on client render - Error before flushing
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › Supports custom abort reasons with a string
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › Supports custom abort reasons with an Error
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › Will wait to flush Document chunks until all boundaries which might contain a preamble are errored or resolved
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › [GATED, SHOULD FAIL] can get the component owner stacks during rendering in dev
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › [GATED, SHOULD FAIL] can get the component owner stacks for onError in dev
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › [GATED, SHOULD FAIL] does (unfortunately) send the external runtime for static pages
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › [GATED, SHOULD FAIL] does not recreate the fallback if server errors and hydration suspends
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › [GATED, SHOULD FAIL] does not recreate the fallback if server errors and hydration suspends and root receives a transition
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › [GATED, SHOULD FAIL] does not send script tags for SSR instructions when using the external runtime
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › [GATED, SHOULD FAIL] outlines deferred Suspense boundaries
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › [GATED, SHOULD FAIL] recreates the fallback if server errors and hydration suspends but client receives new props
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › [GATED, SHOULD FAIL] should can suspend in a class component with legacy context
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › [GATED, SHOULD FAIL] shows inserted items before pending in a SuspenseList as fallbacks while hydrating
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › [GATED, SHOULD FAIL] supports async generator component
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › [GATED, SHOULD FAIL] supports async iterable children
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › [GATED, SHOULD FAIL] supports option to load runtime as an external script
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › a transition that flows into a dehydrated boundary should not suspend if the boundary is showing a fallback
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › accepts a crossOrigin property for bootstrapScripts and bootstrapModules
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › accepts an integrity property for bootstrapScripts and bootstrapModules
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › accounts for the length of the interstitial between links when computing the headers length
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › applies the nonce option to the importmap script
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › basic use(context)
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › basic use(promise)
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › calls getServerSnapshot instead of getSnapshot
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › calls getServerSnapshot instead of getSnapshot (with selector and isEqual)
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can abort all pending boundaries into browser-only rendering
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can abort during a synchronous thenable resolution
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can abort during render in a lazy initializer for a component
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can abort during render in a lazy initializer for an element
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can abort synchronously during render
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can emit the preamble even if the head renders asynchronously
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can hydrate uSES in StrictMode with different client and server snapshot (concurrent)
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can hydrate uSES in StrictMode with different client and server snapshot (sync)
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can opt a component into browser-only rendering
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can opt a component into browser-only rendering after streaming the fallback
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can recover from very deep trees during resume to avoid stack overflow
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can recover from very deep trees to avoid stack overflow
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can render Suspense before, after, and around <body>
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can render Suspense before, after, and around <head>
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can render Suspense before, after, and around <html>
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can render custom elements with children on ther server
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can render preamble tags in deeply nested indirect component trees
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can render scripts with simple children
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can render styles with nonce
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can resolve async content in esoteric parents
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can resolve async content in table parents
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can resume a prerender that was aborted
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can stream into an SVG container
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can support throwing after aborting during a render
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can suspend inside the <head /> tag
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › client renders a boundary if it does not resolve before aborting
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › client renders a boundary if it errors before finishing the fallback
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › client renders incomplete Suspense boundaries when the document is no longer loading when hydration begins
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › client renders incomplete Suspense boundaries when the document stops loading during hydration
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › context as node
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › does not log for errors after a preceding fiber suspends
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › does not log for errors after the first hydration error
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › does not perform any additional work after fatally erroring
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › does not report a rejection reason after abort has finished
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › does not report aborts after fatally erroring
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › does not reserve the "" user error digest for browser rendering
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › does not reserve the "BROWSER" user error digest for browser rendering
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › does not try to write to the stream after it has been closed
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › emits nothing for headers if you pipe before work begins
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › error escaping › escapes error hash, message, and component stack values in clientRenderInstruction (javascript escaping)
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › error escaping › escapes error hash, message, and component stack values in directly flushed errors (html escaping)
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › error escaping › escapes such that attributes cannot be masked
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › errors during hydration force a client render at the nearest Suspense boundary, and during the client render it fails again
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › errors during hydration force a client render at the nearest Suspense boundary, and during the client render it recovers
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › errors during hydration force a client render at the nearest Suspense boundary, and during the client render it recovers, then a deeper child suspends
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › errors during hydration in the shell force a client render at the root, and during the client render it recovers
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › errors if aborted with browser() before the shell completes
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › errors if browser-only content is rendered outside Suspense
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › handles an error on the client if the server ends up erroring
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › handles stack overflows inside components themselves
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › holds back body and html closing tags (the postamble) until all pending tasks are completed
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › hydration warnings for mismatched text with multiple text nodes caused by suspending should be suppressed
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › initializes a shared browser reason at each use site
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › inline script escaping › bootstrapScriptContent › does not escape <, >, or & characters
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › inline script escaping › bootstrapScriptContent › does not escape \u2028, or \u2029 characters
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › inline script escaping › bootstrapScriptContent › the "S" in "</?[Ss]cript" strings are replaced with unicode escaped lowercase s or S depending on case, preserving case sensitivity of nearby characters
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › inline script escaping › importMaps › escapes </[sS]cirpt> in importMaps
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › inline script escaping › inline script › escapes </[sS]cirpt> in inline scripts
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › logs an error if onHeaders throws but continues the render
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › logs multiple hydration errors in the same render
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › logs regular (non-hydration) errors when the UI recovers
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › not error when a suspended fallback segment directly inside another Suspense is abandoned
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › omits images from preload headers if they contain srcset and sizes
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › only fires onAllReady once when a boundary with an instrumented sync-resolving thenable completes
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › only fires onAllReady once when both content and fallback suspend on real promises
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › only warns once on hydration mismatch while within a suspense boundary
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › outlines boundaries based on UTF-8 byte size, not code unit count
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › preserves referrerPolicy for image preload headers
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › promise as node
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › provides headers after initial work if onHeaders option used
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › recursive Usable as node
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › reports a root task before rendering a suspended child returned after aborting
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › reports a root task that suspends directly after aborting during render
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › reports abort errors for every suspended task when aborting fatals the shell
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › reports an in-flight browser bailout after another root task fatals while aborting
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › reports an in-flight root task after another root task fatals while aborting
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › reports nested browser bailouts if aborting fatals the shell
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › reports the browser value if it is thrown instead of passed to use
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should NOT warn for using generator functions as components
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should allow for different script and style nonces
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should allow for two containers to be written to the same document
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should always flush the boundaries contributing the preamble regardless of their size
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should asynchronously load a lazy component
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should asynchronously load a lazy element
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should asynchronously load the suspense boundary
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should be able to Suspend after aborting in the same component without hanging the render
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should be able to abort the fallback if the main content finishes first
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should client render a boundary if a lazy component rejects
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should client render a boundary if a lazy element rejects
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should correctly handle different promises in React.use() across lazy components
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should have special stacks if Suspense fallback
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should include a component stack across suspended boundaries
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should not automatically add nonce to rendered scripts
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should not error when discarding deeply nested Suspense boundaries in a parent fallback partially complete before the parent boundary resolves
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should not error when discarding deeply nested Suspense boundaries in a parent fallback partially complete before the parent boundary resolves with empty segments
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should recover the outer context when an error happens inside a provider
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should render styles without nonce when render call doesn't receive nonce
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should render styles without nonce when render call receives a string nonce dedicated to scripts
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should resume the context from where it left off
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should support nonce for bootstrap and runtime scripts
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should track byte size of shells that may contribute to the preamble when determining if the blocking render exceeds the max size
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should warn for using generators as children props
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should warn for using other types of iterators as children
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › shouldn't render styles with mismatched nonce
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › stops accumulating new headers once the maxHeadersLength limit is satisifed
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › supports any value returned by a browser reason initializer
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › supports bigint
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › supports iterable
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › supports omitted and direct string browser reasons
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › supresses hydration warnings when an error occurs within a Suspense boundary
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › takes an importMap option which emits an "importmap" script in the head
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › text separators › (only) includes extraneous text separators in segments that complete before flushing, followed by nothing or a non-Text node
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › text separators › does not insert text separators even when adjacent text is in a delayed segment
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › text separators › does not prepend a text separators if the segment follows a non-Text Node
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › text separators › does not prepend a text separators if the segments first emission is a non-Text Node
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › text separators › only includes separators between adjacent text nodes
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › text separators › should not insert separators for text inside Suspense boundaries even if they would otherwise be considered text-embedded
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › text separators › works when some segments are flushed and others are patched
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › text separators › works with multiple adjacent segments
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › title children › should accept a single bigint child
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › title children › should accept a single number child
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › title children › should accept a single string child
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › title children › should accept children array of length 1 containing a string
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › title children › should warn in dev if you pass a React Component as a child to <title>
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › title children › should warn in dev if you pass an object that does not implement toString as a child to <title>
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › title children › should warn in dev when given an array of length 2 or more
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › unwraps thenable that fulfills synchronously without suspending
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › use a promise that's already been instrumented and resolved
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › use(promise) in multiple components
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › useActionState hydrates without a mismatch
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › useActionState hydrates without a mismatch if there's a render phase update
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › useEffectEvent › can server render a component with useEffectEvent
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › useEffectEvent › does not guarantee useEffectEvent return values during server rendering are distinct
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › useEffectEvent › throws if useEffectEvent is called during a server render
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › useId is consistent for siblings when component suspends with nested lazy
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › uses a fallback if a browser reason initializer throws
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › uses a fallback if a browser reason initializer throws during abort
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › uses a rejection reason from a lazy component before the abort finishes
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › using a rejected promise will throw
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › waits for pending content to come in from the server and then hydrates it
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › warns if script has complex children
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › warns in dev if you access digest from errorInfo in onRecoverableError
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › will attempt to render the preamble inline to allow rendering before a later abort in the same task
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › will clean up the head when a hydration mismatch causes a boundary to recover on the client
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › will flush the preamble as soon as a complete preamble is available
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › will hoist resources and hositables from a primary tree into the <head> of a client rendered fallback
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › will render fallback Document when erroring a boundary above the body and recover on the client
 react-dom/ReactDOMFizzServerBrowser › ReactDOMFizzServerBrowser › emits all HTML as one unit if we wait until the end to start
 react-dom/ReactDOMFizzServerBrowser › ReactDOMFizzServerBrowser › should call renderToReadableStream
 react-dom/ReactDOMFizzServerBrowser › ReactDOMFizzServerBrowser › should emit DOCTYPE at the root of the document
@@ -578,11 +800,244 @@ react-dom/ReactDOMFizzServerNode › ReactDOMFizzServerNode › should not error
 react-dom/ReactDOMFizzServerNode › ReactDOMFizzServerNode › should not report aborts after the shell has fatally errored
 react-dom/ReactDOMFizzServerNode › ReactDOMFizzServerNode › should report abort errors for every suspended task but fail the shell only once
 react-dom/ReactDOMFizzServerNode › ReactDOMFizzServerNode › should start writing after pipe
+react-dom/ReactDOMFizzShellHydration › ReactDOMFizzShellHydration › client renders when a client error is thrown in an error boundary
+react-dom/ReactDOMFizzShellHydration › ReactDOMFizzShellHydration › client renders when a hydration pass error is thrown in an error boundary
+react-dom/ReactDOMFizzShellHydration › ReactDOMFizzShellHydration › client renders when an error is thrown in an error boundary
+react-dom/ReactDOMFizzShellHydration › ReactDOMFizzShellHydration › does not corrupt hooks during hydration when conditional use suspends after a cascading update (#33580)
+react-dom/ReactDOMFizzShellHydration › ReactDOMFizzShellHydration › handles suspending while recovering from a hydration error (in the shell, no Suspense boundary)
+react-dom/ReactDOMFizzShellHydration › ReactDOMFizzShellHydration › preserves hooks when suspension happens before the first tracked hook
+react-dom/ReactDOMFizzShellHydration › ReactDOMFizzShellHydration › recovers from a large component stack during SSR
+react-dom/ReactDOMFizzShellHydration › ReactDOMFizzShellHydration › suspending in the shell during a normal client render
+react-dom/ReactDOMFizzShellHydration › ReactDOMFizzShellHydration › suspending in the shell during hydration
+react-dom/ReactDOMFizzShellHydration › ReactDOMFizzShellHydration › updating the root at lower priority than initial hydration does not force a client render
+react-dom/ReactDOMFizzShellHydration › ReactDOMFizzShellHydration › updating the root at same priority as initial hydration does not force a client render
+react-dom/ReactDOMFizzShellHydration › ReactDOMFizzShellHydration › updating the root while the shell is suspended forces a client render
+react-dom/ReactDOMFizzStatic › ReactDOMFizzStatic › should render a fully static document, send it and then hydrate it
+react-dom/ReactDOMFizzStatic › ReactDOMFizzStatic › should support importMap option
+react-dom/ReactDOMFizzStatic › ReactDOMFizzStatic › supports onHeaders
+react-dom/ReactDOMFizzStatic › ReactDOMFizzStatic › will halt a prerender when aborting with an error during a render
+react-dom/ReactDOMFizzStatic › ReactDOMFizzStatic › will halt a prerender when aborting with an error in a microtask
+react-dom/ReactDOMFizzStatic › ReactDOMFizzStatic › will prerender Suspense fallbacks before children
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › [GATED, SHOULD FAIL] can resume a partially prerendered SuspenseList
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › [GATED, SHOULD FAIL] can resume an optimistic keyed slot
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › abort signal lifetime › attaches no listener when the signal is already aborted
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › abort signal lifetime › constructs no abort controller when no signal is passed
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › abort signal lifetime › detaches the listener when a prerender completes
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › abort signal lifetime › detaches the listener when a render completes
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › abort signal lifetime › detaches the listener when the shell errors
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › abort signal lifetime › detaches the listener when the signal aborts mid-render
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › abort signal lifetime › detaches the listener when the stream is cancelled
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › can abort and suspend while replaying a prerendered tree
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › can abort while rendering a resumed segment
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › can abort while replaying a prerendered tree
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › can omit a preamble with an empty shell if no preamble is ready when prerendering finishes
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › can prerender a preamble
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › can resume render of a prerender
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › can suspend inside <head> tag
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › emits all HTML as one unit
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › logs an error if onHeaders throws but continues the prerender
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › reports the abort reason if a task suspends after aborting a prerender
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › reveals a resumed boundary even when the shell outlined a completed boundary
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › should call prerender
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › should emit DOCTYPE at the root of the document
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › should emit bootstrap script src at the end
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › should not error the stream when an error is thrown inside suspense boundary
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › should reject the promise when an error is thrown at the root
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › should reject the promise when an error is thrown inside a fallback
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › should resolve an empty prelude if aborting before the shell is complete
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › should resolve an empty prelude if passing an already aborted signal
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › supports custom abort reasons with a string
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › supports custom abort reasons with an Error
+react-dom/ReactDOMFizzStaticBrowser › ReactDOMFizzStaticBrowser › uses a rejection reason when an abort listener rejects pending work before the abort finishes
+react-dom/ReactDOMFizzStaticNode › ReactDOMFizzStaticNode › emits all HTML as one unit
+react-dom/ReactDOMFizzStaticNode › ReactDOMFizzStaticNode › reports the abort reason if a task suspends after aborting a prerender
+react-dom/ReactDOMFizzStaticNode › ReactDOMFizzStaticNode › should be able to abort before something suspends
+react-dom/ReactDOMFizzStaticNode › ReactDOMFizzStaticNode › should be able to complete by aborting even if the promise never resolves
+react-dom/ReactDOMFizzStaticNode › ReactDOMFizzStaticNode › should call prerenderToNodeStream
+react-dom/ReactDOMFizzStaticNode › ReactDOMFizzStaticNode › should emit DOCTYPE at the root of the document
+react-dom/ReactDOMFizzStaticNode › ReactDOMFizzStaticNode › should emit bootstrap script src at the end
+react-dom/ReactDOMFizzStaticNode › ReactDOMFizzStaticNode › should not error the stream when an error is thrown inside suspense boundary
 react-dom/ReactDOMFizzStaticNode › ReactDOMFizzStaticNode › should reject the promise when an error is thrown at the root
 react-dom/ReactDOMFizzStaticNode › ReactDOMFizzStaticNode › should reject the promise when an error is thrown inside a fallback
+react-dom/ReactDOMFizzStaticNode › ReactDOMFizzStaticNode › should resolve an empty shell if aborting before the shell is complete
+react-dom/ReactDOMFizzStaticNode › ReactDOMFizzStaticNode › should resolve with an empty prelude if passing an already aborted signal
 react-dom/ReactDOMFizzStaticNode › ReactDOMFizzStaticNode › supports custom abort reasons with a string
 react-dom/ReactDOMFizzStaticNode › ReactDOMFizzStaticNode › supports custom abort reasons with an Error
 react-dom/ReactDOMFizzStaticNode › ReactDOMFizzStaticNode › uses a rejection reason when an abort listener rejects pending work before the abort finishes
+react-dom/ReactDOMFizzStaticNode › ReactDOMFizzStaticNode › with real timers › includes the suspended call site when aborting in the same rendering task
+react-dom/ReactDOMFizzSuppressHydrationWarning › ReactDOMFizzServerHydrationWarning › errors on client-only extra text node mismatches with suppressHydrationWarning
+react-dom/ReactDOMFizzSuppressHydrationWarning › ReactDOMFizzServerHydrationWarning › errors on deletions with suppressHydrationWarning
+react-dom/ReactDOMFizzSuppressHydrationWarning › ReactDOMFizzServerHydrationWarning › errors on element-to-text mismatches with suppressHydrationWarning
+react-dom/ReactDOMFizzSuppressHydrationWarning › ReactDOMFizzServerHydrationWarning › errors on insertions with suppressHydrationWarning
+react-dom/ReactDOMFizzSuppressHydrationWarning › ReactDOMFizzServerHydrationWarning › errors on server-only extra text node mismatches with suppressHydrationWarning
+react-dom/ReactDOMFizzSuppressHydrationWarning › ReactDOMFizzServerHydrationWarning › errors on server-only single text node mismatches with suppressHydrationWarning
+react-dom/ReactDOMFizzSuppressHydrationWarning › ReactDOMFizzServerHydrationWarning › errors on text-to-element mismatches with suppressHydrationWarning
+react-dom/ReactDOMFizzSuppressHydrationWarning › ReactDOMFizzServerHydrationWarning › suppresses and does not fix html mismatches with suppressHydrationWarning
+react-dom/ReactDOMFizzSuppressHydrationWarning › ReactDOMFizzServerHydrationWarning › suppresses but does not fix attribute mismatches with suppressHydrationWarning
+react-dom/ReactDOMFizzSuppressHydrationWarning › ReactDOMFizzServerHydrationWarning › suppresses but does not fix client-only single text node mismatches with suppressHydrationWarning
+react-dom/ReactDOMFizzSuppressHydrationWarning › ReactDOMFizzServerHydrationWarning › suppresses but does not fix multiple text node mismatches with suppressHydrationWarning
+react-dom/ReactDOMFizzSuppressHydrationWarning › ReactDOMFizzServerHydrationWarning › suppresses but does not fix text mismatches with suppressHydrationWarning
+react-dom/ReactDOMFizzSuspenseList › ReactDOMFizzSuspenseList › [GATED, SHOULD FAIL] can abort a pending SuspenseList
+react-dom/ReactDOMFizzSuspenseList › ReactDOMFizzSuspenseList › [GATED, SHOULD FAIL] can error a pending SuspenseList
+react-dom/ReactDOMFizzSuspenseList › ReactDOMFizzSuspenseList › [GATED, SHOULD FAIL] displays all "together"
+react-dom/ReactDOMFizzSuspenseList › ReactDOMFizzSuspenseList › [GATED, SHOULD FAIL] displays all "together" even when nested as siblings
+react-dom/ReactDOMFizzSuspenseList › ReactDOMFizzSuspenseList › [GATED, SHOULD FAIL] displays all "together" in a single pass
+react-dom/ReactDOMFizzSuspenseList › ReactDOMFizzSuspenseList › [GATED, SHOULD FAIL] displays all "together" in nested SuspenseLists
+react-dom/ReactDOMFizzSuspenseList › ReactDOMFizzSuspenseList › [GATED, SHOULD FAIL] displays all "together" in nested SuspenseLists where the inner is "independent"
+react-dom/ReactDOMFizzSuspenseList › ReactDOMFizzSuspenseList › [GATED, SHOULD FAIL] displays each items in "backwards" mount order
+react-dom/ReactDOMFizzSuspenseList › ReactDOMFizzSuspenseList › [GATED, SHOULD FAIL] displays each items in "backwards" order in legacy mode
+react-dom/ReactDOMFizzSuspenseList › ReactDOMFizzSuspenseList › [GATED, SHOULD FAIL] displays each items in "forwards" order
+react-dom/ReactDOMFizzSuspenseList › ReactDOMFizzSuspenseList › [GATED, SHOULD FAIL] independently with revealOrder="independent"
+react-dom/ReactDOMFizzSuspenseList › ReactDOMFizzSuspenseList › [GATED, SHOULD FAIL] shows content forwards by default
+react-dom/ReactDOMFizzSuspenseList › ReactDOMFizzSuspenseList › [GATED, SHOULD FAIL] waits for a nested SuspenseList to complete before resolving "forwards"
+react-dom/ReactDOMFizzViewTransition › ReactDOMFizzViewTransition › [GATED, SHOULD FAIL] applies view-transition-name to nested parentEnter/parentExit on streaming reveal
+react-dom/ReactDOMFizzViewTransition › ReactDOMFizzViewTransition › [GATED, SHOULD FAIL] relays the parentEnter chain through a handler-only ViewTransition
+react-dom/ReactDOMFizzViewTransition › ReactDOMFizzViewTransition › [GATED, SHOULD FAIL] relays the parentExit chain through a handler-only ViewTransition
+react-dom/ReactDOMFizzViewTransition › ReactDOMFizzViewTransition › [GATED, SHOULD FAIL] relays the parentExit chain through an "auto" parentExit
+react-dom/ReactDOMFizzViewTransition › ReactDOMFizzViewTransition › [GATED, SHOULD FAIL] stops the parentEnter relay when an intermediate class is "none"
+react-dom/ReactDOMFizzViewTransition › ReactDOMFizzViewTransition › [GATED, SHOULD FAIL] stops the parentExit relay when an intermediate class is "none"
+react-dom/ReactDOMFizzViewTransition › ReactDOMFizzViewTransition › breaks the parentExit relay through a ViewTransition without parentExit
+react-dom/ReactDOMFizzViewTransition › ReactDOMFizzViewTransition › emits annotations for view transitions
+react-dom/ReactDOMFloat › ReactDOMFloat › Does not preload lazy images
+react-dom/ReactDOMFloat › ReactDOMFloat › Hoistables › adds title tags when Activity transitions from hidden to visible
+react-dom/ReactDOMFloat › ReactDOMFloat › Hoistables › can hoist link (non-stylesheet) tags on the client
+react-dom/ReactDOMFloat › ReactDOMFloat › Hoistables › can hoist link (non-stylesheet) tags on the server and hydrate them on the client
+react-dom/ReactDOMFloat › ReactDOMFloat › Hoistables › can hoist meta tags on the client
+react-dom/ReactDOMFloat › ReactDOMFloat › Hoistables › can hoist meta tags on the server and hydrate them on the client
+react-dom/ReactDOMFloat › ReactDOMFloat › Hoistables › can hoist title tags on the client
+react-dom/ReactDOMFloat › ReactDOMFloat › Hoistables › can hoist title tags on the server and hydrate them on the client
+react-dom/ReactDOMFloat › ReactDOMFloat › Hoistables › can hydrate hoistable tags inside late suspense boundaries
+react-dom/ReactDOMFloat › ReactDOMFloat › Hoistables › can render a title before a singleton even if that singleton clears its contents
+react-dom/ReactDOMFloat › ReactDOMFloat › Hoistables › can update title tags
+react-dom/ReactDOMFloat › ReactDOMFloat › Hoistables › does not hoist a hoistable nested under a HostComponent inside a hidden Activity
+react-dom/ReactDOMFloat › ReactDOMFloat › Hoistables › does not hoist hidden Activity metadata during hydration
+react-dom/ReactDOMFloat › ReactDOMFloat › Hoistables › does not hoist inside an <svg> context
+react-dom/ReactDOMFloat › ReactDOMFloat › Hoistables › does not hoist inside noscript context
+react-dom/ReactDOMFloat › ReactDOMFloat › Hoistables › does not hoist title tags inside hidden Activity boundaries
+react-dom/ReactDOMFloat › ReactDOMFloat › Hoistables › handles StrictMode without leaving duplicate or missing hoistables
+react-dom/ReactDOMFloat › ReactDOMFloat › Hoistables › handles meta tags inside hidden Activity boundaries
+react-dom/ReactDOMFloat › ReactDOMFloat › Hoistables › handles multiple Activity boundaries with different visibility states
+react-dom/ReactDOMFloat › ReactDOMFloat › Hoistables › handles nested Activity boundaries correctly
+react-dom/ReactDOMFloat › ReactDOMFloat › Hoistables › mounts nested hoistables when their ancestor Activity transitions to visible
+react-dom/ReactDOMFloat › ReactDOMFloat › Hoistables › prioritizes ordering for certain hoistables over others when rendering on the server
+react-dom/ReactDOMFloat › ReactDOMFloat › Hoistables › removes a previously-mounted title when its Activity is deleted while hidden
+react-dom/ReactDOMFloat › ReactDOMFloat › Hoistables › removes title tags when Activity transitions from visible to hidden
+react-dom/ReactDOMFloat › ReactDOMFloat › Hoistables › supports rendering hoistables outside of <html> scope
+react-dom/ReactDOMFloat › ReactDOMFloat › Hoistables › updates a hidden title without inserting it into the head
+react-dom/ReactDOMFloat › ReactDOMFloat › ReactDOM.preconnect(href, { crossOrigin }) › creates a preconnect resource when called
+react-dom/ReactDOMFloat › ReactDOMFloat › ReactDOM.prefetchDNS(href) › creates a dns-prefetch resource when called
+react-dom/ReactDOMFloat › ReactDOMFloat › ReactDOM.preinit(href, { as: ... }) › accepts a `nonce` option for `as: "script"`
+react-dom/ReactDOMFloat › ReactDOMFloat › ReactDOM.preinit(href, { as: ... }) › accepts an `integrity` option for `as: "script"`
+react-dom/ReactDOMFloat › ReactDOMFloat › ReactDOM.preinit(href, { as: ... }) › accepts an `integrity` option for `as: "style"`
+react-dom/ReactDOMFloat › ReactDOMFloat › ReactDOM.preinit(href, { as: ... }) › creates a script resource when ReactDOM.preinit(..., {as: "script" }) is called
+react-dom/ReactDOMFloat › ReactDOMFloat › ReactDOM.preinit(href, { as: ... }) › creates a script resource when ReactDOM.preinit(..., {as: "script" }) is called outside of render on the client
+react-dom/ReactDOMFloat › ReactDOMFloat › ReactDOM.preinit(href, { as: ... }) › creates a stylesheet resource in the ownerDocument when ReactDOM.preinit(..., {as: "style" }) is called in shadowRoot
+react-dom/ReactDOMFloat › ReactDOMFloat › ReactDOM.preinit(href, { as: ... }) › creates a stylesheet resource in the ownerDocument when ReactDOM.preinit(..., {as: "style" }) is called outside of render on the client
+react-dom/ReactDOMFloat › ReactDOMFloat › ReactDOM.preinit(href, { as: ... }) › creates a stylesheet resource when ReactDOM.preinit(..., {as: "style" }) is called
+react-dom/ReactDOMFloat › ReactDOMFloat › ReactDOM.preinit(href, { as: ... }) › supports fetchPriority
+react-dom/ReactDOMFloat › ReactDOMFloat › ReactDOM.preinit(href, { as: ... }) › warns if you do not pass in a valid href argument or options argument
+react-dom/ReactDOMFloat › ReactDOMFloat › ReactDOM.preinitModule(href, options) › creates a script module resources
+react-dom/ReactDOMFloat › ReactDOMFloat › ReactDOM.preinitModule(href, options) › supports fetchPriority
+react-dom/ReactDOMFloat › ReactDOMFloat › ReactDOM.preinitModule(href, options) › warns if you provide invalid arguments
+react-dom/ReactDOMFloat › ReactDOMFloat › ReactDOM.preload(href, { as: ... }) › can seed connection props for stylesheet and script resources
+react-dom/ReactDOMFloat › ReactDOMFloat › ReactDOM.preload(href, { as: ... }) › creates a preload resource when called
+react-dom/ReactDOMFloat › ReactDOMFloat › ReactDOM.preload(href, { as: ... }) › supports fetchPriority
+react-dom/ReactDOMFloat › ReactDOMFloat › ReactDOM.preload(href, { as: ... }) › supports nonce
+react-dom/ReactDOMFloat › ReactDOMFloat › ReactDOM.preload(href, { as: ... }) › warns if you do not pass in a valid href argument or options argument
+react-dom/ReactDOMFloat › ReactDOMFloat › ReactDOM.preloadModule(href, options) › preloads multiple non-script modules with the same as type
+react-dom/ReactDOMFloat › ReactDOMFloat › ReactDOM.preloadModule(href, options) › preloads scripts as modules
+react-dom/ReactDOMFloat › ReactDOMFloat › ReactDOM.preloadModule(href, options) › supports fetchPriority
+react-dom/ReactDOMFloat › ReactDOMFloat › ReactDOM.preloadModule(href, options) › supports nonce
+react-dom/ReactDOMFloat › ReactDOMFloat › ReactDOM.preloadModule(href, options) › warns if you provide invalid arguments
+react-dom/ReactDOMFloat › ReactDOMFloat › Script Resources › does not create script resources when inside a <noscript> context
+react-dom/ReactDOMFloat › ReactDOMFloat › Script Resources › does not create script resources when inside an <svg> context
+react-dom/ReactDOMFloat › ReactDOMFloat › Script Resources › treats async scripts without onLoad or onError as Resources
+react-dom/ReactDOMFloat › ReactDOMFloat › Style Resource › can emit multiple style rules into a single style tag for a given precedence
+react-dom/ReactDOMFloat › ReactDOMFloat › Style Resource › can emit styles early when a partial boundary flushes
+react-dom/ReactDOMFloat › ReactDOMFloat › Style Resource › can emit styles with nonce
+react-dom/ReactDOMFloat › ReactDOMFloat › Style Resource › can hoist styles flushed early even when no other style dependencies are flushed on completion
+react-dom/ReactDOMFloat › ReactDOMFloat › Style Resource › can insert style resources as part of a boundary reveal
+react-dom/ReactDOMFloat › ReactDOMFloat › Style Resource › treats <style href="..." precedence="..."> elements as a style resource when server rendering
+react-dom/ReactDOMFloat › ReactDOMFloat › Style Resource › warns if you render a <style> with an href with a space on the server
+react-dom/ReactDOMFloat › ReactDOMFloat › Stylesheet Resources › can support styles inside portals to a shadowRoot
+react-dom/ReactDOMFloat › ReactDOMFloat › Stylesheet Resources › can support styles inside portals to an element in shadowRoots
+react-dom/ReactDOMFloat › ReactDOMFloat › Stylesheet Resources › does not create stylesheet resources when inside a <noscript> context
+react-dom/ReactDOMFloat › ReactDOMFloat › Stylesheet Resources › does not create stylesheet resources when inside an <svg> context
+react-dom/ReactDOMFloat › ReactDOMFloat › Stylesheet Resources › escapes hrefs when selecting matching elements in the document when rendering Resources
+react-dom/ReactDOMFloat › ReactDOMFloat › Stylesheet Resources › escapes hrefs when selecting matching elements in the document when using preload and preinit
+react-dom/ReactDOMFloat › ReactDOMFloat › Stylesheet Resources › hoists stylesheet resources to the correct precedence
+react-dom/ReactDOMFloat › ReactDOMFloat › Stylesheet Resources › retains styles even after the last referring Resource unmounts
+react-dom/ReactDOMFloat › ReactDOMFloat › Stylesheet Resources › retains styles even when a new html, head, and/body mount
+react-dom/ReactDOMFloat › ReactDOMFloat › Stylesheet Resources › retains styles in head through head remounts
+react-dom/ReactDOMFloat › ReactDOMFloat › Stylesheet Resources › treats link rel stylesheet elements as a stylesheet resource when it includes a precedence when client rendering
+react-dom/ReactDOMFloat › ReactDOMFloat › Stylesheet Resources › treats link rel stylesheet elements as a stylesheet resource when it includes a precedence when hydrating
+react-dom/ReactDOMFloat › ReactDOMFloat › Stylesheet Resources › treats link rel stylesheet elements as a stylesheet resource when it includes a precedence when server rendering
+react-dom/ReactDOMFloat › ReactDOMFloat › Stylesheet Resources › warns if you provide a `precedence` prop with other props that invalidate the creation of a stylesheet resource
+react-dom/ReactDOMFloat › ReactDOMFloat › Stylesheet Resources › will not block displaying a Suspense boundary on a stylesheet with media that does not match
+react-dom/ReactDOMFloat › ReactDOMFloat › [GATED, SHOULD FAIL] delays "forwards" SuspenseList rows until the css of previous rows have completed
+react-dom/ReactDOMFloat › ReactDOMFloat › [GATED, SHOULD FAIL] delays "together" SuspenseList rows until the css of previous rows have completed
+react-dom/ReactDOMFloat › ReactDOMFloat › always enforces crossOrigin "anonymous" for font preloads
+react-dom/ReactDOMFloat › ReactDOMFloat › assumes stylesheets that load in the shell loaded already
+react-dom/ReactDOMFloat › ReactDOMFloat › avoids flushing hoistables from completed boundaries nested inside fallbacks
+react-dom/ReactDOMFloat › ReactDOMFloat › boundary stylesheet resource dependencies hoist to a parent boundary when flushed inline
+react-dom/ReactDOMFloat › ReactDOMFloat › can acquire a resource after releasing it in the same commit
+react-dom/ReactDOMFloat › ReactDOMFloat › can avoid inserting a late stylesheet if it already rendered on the client
+react-dom/ReactDOMFloat › ReactDOMFloat › can delay commit until css resources load
+react-dom/ReactDOMFloat › ReactDOMFloat › can emit preloads for non-lazy images that are rendered
+react-dom/ReactDOMFloat › ReactDOMFloat › can hoist <link rel="stylesheet" .../> and <style /> tags together, respecting order of discovery
+react-dom/ReactDOMFloat › ReactDOMFloat › can hydrate non Resources in head when Resources are also inserted there
+react-dom/ReactDOMFloat › ReactDOMFloat › can hydrate resources and components in the head and body even if a browser or 3rd party script injects extra html nodes
+react-dom/ReactDOMFloat › ReactDOMFloat › can interrupt a suspended commit with a new transition
+react-dom/ReactDOMFloat › ReactDOMFloat › can interrupt a suspended commit with a new update
+react-dom/ReactDOMFloat › ReactDOMFloat › can promote images to high priority when at least one instance specifies a high fetchPriority
+react-dom/ReactDOMFloat › ReactDOMFloat › can render resources before singletons
+react-dom/ReactDOMFloat › ReactDOMFloat › can send style insertion implementation independent of boundary commpletion instruction implementation
+react-dom/ReactDOMFloat › ReactDOMFloat › can suspend commits on more than one root for the same resource at the same time
+react-dom/ReactDOMFloat › ReactDOMFloat › client renders a boundary if a style Resource dependency fails to load
+react-dom/ReactDOMFloat › ReactDOMFloat › dedupes if the external runtime is explicitly loaded using preinit
+react-dom/ReactDOMFloat › ReactDOMFloat › does not flush hoistables for fallbacks
+react-dom/ReactDOMFloat › ReactDOMFloat › does not hoist anything with an itemprop prop
+react-dom/ReactDOMFloat › ReactDOMFloat › does not outline a boundary with suspensey CSS when flushing the shell
+react-dom/ReactDOMFloat › ReactDOMFloat › does not preload nomodule scripts
+react-dom/ReactDOMFloat › ReactDOMFloat › does not reinsert already inserted stylesheets during a delayed commit
+react-dom/ReactDOMFloat › ReactDOMFloat › does not suspend a transition on a stylesheet whose preload has already loaded
+react-dom/ReactDOMFloat › ReactDOMFloat › does not wait for stylesheets of completed fallbacks
+react-dom/ReactDOMFloat › ReactDOMFloat › emits an implicit <head> element to hold resources when none is rendered but an <html> is rendered
+react-dom/ReactDOMFloat › ReactDOMFloat › encodes attributes consistently whether resources are flushed in shell or in late boundaries
+react-dom/ReactDOMFloat › ReactDOMFloat › hoists late stylesheets the correct precedence
+react-dom/ReactDOMFloat › ReactDOMFloat › inserts preloads in render phase eagerly
+react-dom/ReactDOMFloat › ReactDOMFloat › inserts text separators following text when followed by an element that is converted to a resource and thus removed from the html inline
+react-dom/ReactDOMFloat › ReactDOMFloat › loading a stylesheet as part of an error boundary UI, during initial render
+react-dom/ReactDOMFloat › ReactDOMFloat › normalizes stylesheet resource precedence for all boundaries inlined as part of the shell flush
+react-dom/ReactDOMFloat › ReactDOMFloat › omits preloads for images inside noscript tags
+react-dom/ReactDOMFloat › ReactDOMFloat › omits preloads when an <img> is inside a <picture>
+react-dom/ReactDOMFloat › ReactDOMFloat › outlines a boundary with suspensey CSS when flushing a streamed completion
+react-dom/ReactDOMFloat › ReactDOMFloat › preloads from rendered images properly use srcSet and sizes
+react-dom/ReactDOMFloat › ReactDOMFloat › preloads up to 10 suspensey images as high priority when fetchPriority is not specified
+react-dom/ReactDOMFloat › ReactDOMFloat › should handle media on image preload
+react-dom/ReactDOMFloat › ReactDOMFloat › should handle referrerPolicy on image preload
+react-dom/ReactDOMFloat › ReactDOMFloat › should never flush hoistables before the preamble
+react-dom/ReactDOMFloat › ReactDOMFloat › should not preload images that have a data URIs for src or srcSet
+react-dom/ReactDOMFloat › ReactDOMFloat › should warn if you preload a stylesheet and then render a style tag with the same href
+react-dom/ReactDOMFloat › ReactDOMFloat › still outlines a boundary with a suspensey image inside a ViewTransition when flushing the shell
+react-dom/ReactDOMFloat › ReactDOMFloat › stylesheet resources are inserted according to precedence order on the client
+react-dom/ReactDOMFloat › ReactDOMFloat › stylesheets block render, with a really long timeout
+react-dom/ReactDOMFloat › ReactDOMFloat › suspends a transition on a stylesheet whose preload has not loaded yet
+react-dom/ReactDOMFloat › ReactDOMFloat › treats stylesheet links with a precedence as a resource
+react-dom/ReactDOMFloat › ReactDOMFloat › uses imageSrcSet and imageSizes when keying image preloads
+react-dom/ReactDOMFloat › ReactDOMFloat › warns if you render <meta> tag with itemProp outside <body> or <head>
+react-dom/ReactDOMFloat › ReactDOMFloat › warns if you render a <link> tag with itemProp outside <body> or <head>
+react-dom/ReactDOMFloat › ReactDOMFloat › warns if you render a <script> tag with itemProp outside <body> or <head>
+react-dom/ReactDOMFloat › ReactDOMFloat › warns if you render a <style> tag with itemProp outside <body> or <head>
+react-dom/ReactDOMFloat › ReactDOMFloat › warns if you render a <title> tag with itemProp outside <body> or <head>
+react-dom/ReactDOMFloat › ReactDOMFloat › warns if you render resource-like elements above <head> or <body>
+react-dom/ReactDOMFloat › ReactDOMFloat › will assume stylesheets already in the document have loaded if it cannot confirm it is not yet loaded
+react-dom/ReactDOMFloat › ReactDOMFloat › will assume wait for loading stylesheets to load before continuing
+react-dom/ReactDOMFloat › ReactDOMFloat › will hoist resources of child boundaries emitted as part of a partial boundary to the parent boundary
+react-dom/ReactDOMFloat › ReactDOMFloat › will include child boundary stylesheet resources in the boundary reveal instruction
+react-dom/ReactDOMFloat › ReactDOMFloat › will not flush a preload for a new preinitialized Stylesheet Resource if one was already flushed
+react-dom/ReactDOMFloat › ReactDOMFloat › will not flush a preload for a new rendered Stylesheet Resource if one was already flushed
+react-dom/ReactDOMFloat › ReactDOMFloat › will not insert a preload if the underlying resource already exists in the Document
 react-dom/ReactDOMForm › ReactDOMForm › allows a non-function formaction to override a function one
 react-dom/ReactDOMForm › ReactDOMForm › allows a non-react html formaction to be invoked
 react-dom/ReactDOMForm › ReactDOMForm › async errors in form actions can be captured by an error boundary
@@ -711,10 +1166,22 @@ react-dom/ReactDOMFragmentRefs › FragmentRefs › with text nodes › scrollIn
 react-dom/ReactDOMFragmentRefs › FragmentRefs › with text nodes › scrollIntoView works on text-only fragment using Range API
 react-dom/ReactDOMFragmentRefs › FragmentRefs › with text nodes › treats passive:true and passive:false as same listener per DOM spec
 react-dom/ReactDOMFragmentRefs › FragmentRefs › with text nodes › warns when observeUsing is called on text-only fragment
+react-dom/ReactDOMFragmentRefsDocument › FragmentRefs › compareDocumentPosition › treats documentElement as containing the fragment
+react-dom/ReactDOMFragmentRefsDocument › FragmentRefs › events › addEventListener() › attaches listeners to a singleton mounted into the fragment, but not to its content
+react-dom/ReactDOMFragmentRefsDocument › FragmentRefs › events › addEventListener() › attaches listeners to the host children inside singletons
+react-dom/ReactDOMFragmentRefsDocument › FragmentRefs › events › addEventListener() › attributes new children inside a singleton to fragments below it, not above it
+react-dom/ReactDOMFragmentRefsDocument › FragmentRefs › events › dispatchEvent() › dispatches non-bubbling events when the container is a Document
+react-dom/ReactDOMFragmentRefsDocument › FragmentRefs › events › dispatchEvent() › dispatches to its own listeners when the container is a Document
+react-dom/ReactDOMFragmentRefsDocument › FragmentRefs › events › dispatchEvent() › does not propagate through its own children when wrapping documentElement
+react-dom/ReactDOMFragmentRefsDocument › FragmentRefs › events › dispatchEvent() › fires events when the fragment is a child of a HostSingleton in a document root
+react-dom/ReactDOMFragmentRefsDocument › FragmentRefs › focus methods › blur() › throws when the nearest host parent is a Document container
+react-dom/ReactDOMFragmentRefsDocument › FragmentRefs › getClientRects() › measures the host children inside singletons
 react-dom/ReactDOMHooks › ReactDOMHooks › [GATED, SHOULD FAIL] can ReactDOM.render() from useEffect
 react-dom/ReactDOMHooks › ReactDOMHooks › [GATED, SHOULD FAIL] should not bail out when an update is scheduled from within an event handler
 react-dom/ReactDOMHooks › ReactDOMHooks › can render() from useEffect
 react-dom/ReactDOMHooks › ReactDOMHooks › should not bail out when an update is scheduled from within an event handler in Concurrent Mode
+react-dom/ReactDOMHostComponentTransitions › ReactDOM HostSingleton › errors when a hoistable Resource becomes an instance
+react-dom/ReactDOMHostComponentTransitions › ReactDOM HostSingleton › errors when a hoistable component becomes a Resource
 react-dom/ReactDOMHydrationDiff › ReactDOMServerHydration › attribute mismatch › [GATED, SHOULD FAIL] picks the DFS-first Fiber as the error Owner
 react-dom/ReactDOMHydrationDiff › ReactDOMServerHydration › attribute mismatch › [GATED, SHOULD FAIL] warns when both client and server render extra attributes
 react-dom/ReactDOMHydrationDiff › ReactDOMServerHydration › attribute mismatch › [GATED, SHOULD FAIL] warns when client and server render different attributes
@@ -2822,6 +3289,27 @@ react-dom/ReactDOMServerSuspense.internal › ReactDOMServerSuspense › should 
 react-dom/ReactDOMServerSuspense.internal › ReactDOMServerSuspense › should work with nested suspense components
 react-dom/ReactDOMServerSuspense.internal › ReactDOMServerSuspense › throws when rendering a suspending component outside a Suspense node
 react-dom/ReactDOMShorthandCSSPropertyCollision › ReactDOMShorthandCSSPropertyCollision › should warn for conflicting CSS shorthand updates
+react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › [GATED, SHOULD FAIL] (#26128) does not throw when rendering at <html> in legacy mode
+react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › [GATED, SHOULD FAIL] (#26128) does not throw when rendering at body in legacy mode
+react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › [GATED, SHOULD FAIL] (#26128) does not throw when rendering at document in legacy mode
+react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › [GATED, SHOULD FAIL] clears dangerouslySetInnerHTML when __html becomes undefined
+react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › [GATED, SHOULD FAIL] clears dangerouslySetInnerHTML when it becomes undefined
+react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › [GATED, SHOULD FAIL] does not release or reacquire singletons when double invoking effects during hydration
+react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › [GATED, SHOULD FAIL] preserves imperative attributes when acquiring a singleton
+react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › [GATED, SHOULD FAIL] preserves imperative attributes when clearing a preamble contribution
+react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › [GATED, SHOULD FAIL] replaces dangerouslySetInnerHTML with singleton children
+react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › allows for hydrating without a head
+react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › clears persistent body when it is the container
+react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › clears persistent head and body when html is the container
+react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › clears persistent head when it is the container
+react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › does not duplicate native listeners when a singleton is reacquired
+react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › renders into html, head, and body persistently so the node identities never change and extraneous styles are retained
+react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › renders single Text children into HostSingletons correctly
+react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › replaces singleton children with dangerouslySetInnerHTML
+react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › resets property-backed state when a singleton is released
+react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › supports going from single text child to many children back to single text child in body
+react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › updates dangerouslySetInnerHTML on a singleton
+react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › warns if you render the same singleton twice at the same time
 react-dom/ReactDOMSrcObject › ReactDOMSrcObject › [GATED, SHOULD FAIL] can SSR a Blob as an img src
 react-dom/ReactDOMSrcObject › ReactDOMSrcObject › [GATED, SHOULD FAIL] can render a Blob as a picture img src
 react-dom/ReactDOMSrcObject › ReactDOMSrcObject › [GATED, SHOULD FAIL] can render a Blob as a video and audio src
@@ -2932,6 +3420,23 @@ react-dom/ReactDOMTextarea › ReactDOMTextarea › should warn about missing on
 react-dom/ReactDOMTextarea › ReactDOMTextarea › should warn if value and defaultValue are specified
 react-dom/ReactDOMTextarea › ReactDOMTextarea › should warn if value is null
 react-dom/ReactDOMTextarea › ReactDOMTextarea › will not initially assign an empty value (covers case where firefox throws a validation error when required attribute is set)
+react-dom/ReactDOMUseId › useId › StrictMode double rendering
+react-dom/ReactDOMUseId › useId › [GATED, SHOULD FAIL] Supports SuspenseList (reveal order "backwards")
+react-dom/ReactDOMUseId › useId › [GATED, SHOULD FAIL] Supports SuspenseList (reveal order "backwards") with a single child in a list of many
+react-dom/ReactDOMUseId › useId › [GATED, SHOULD FAIL] Supports SuspenseList (reveal order "forwards")
+react-dom/ReactDOMUseId › useId › [GATED, SHOULD FAIL] Supports SuspenseList (reveal order "together")
+react-dom/ReactDOMUseId › useId › [GATED, SHOULD FAIL] Supports SuspenseList (reveal order independent)
+react-dom/ReactDOMUseId › useId › basic example
+react-dom/ReactDOMUseId › useId › basic incremental hydration
+react-dom/ReactDOMUseId › useId › does not forget it mounted an id when re-rendering in dev
+react-dom/ReactDOMUseId › useId › empty (null) children
+react-dom/ReactDOMUseId › useId › identifierPrefix option
+react-dom/ReactDOMUseId › useId › indirections
+react-dom/ReactDOMUseId › useId › inserting/deleting siblings inside a dehydrated Suspense boundary
+react-dom/ReactDOMUseId › useId › inserting/deleting siblings outside a dehydrated Suspense boundary
+react-dom/ReactDOMUseId › useId › large ids
+react-dom/ReactDOMUseId › useId › local render phase updates
+react-dom/ReactDOMUseId › useId › multiple ids in a single component
 react-dom/ReactDOMViewTransition › ReactDOMViewTransition › ViewTransition event callbacks › [GATED, SHOULD FAIL] breaks parentExit chain when intermediate ViewTransition lacks parentExit
 react-dom/ReactDOMViewTransition › ReactDOMViewTransition › ViewTransition event callbacks › [GATED, SHOULD FAIL] fires onParentEnter when ancestor ViewTransition enters
 react-dom/ReactDOMViewTransition › ReactDOMViewTransition › ViewTransition event callbacks › [GATED, SHOULD FAIL] fires onParentEnter when ancestor ViewTransition enters with handler only
@@ -3038,6 +3543,7 @@ react-dom/ReactErrorBoundaries.internal › ReactErrorBoundaries › should prot
 react-dom/ReactErrorBoundaries.internal › ReactErrorBoundaries › should warn if an error boundary with only componentDidCatch does not update state
 react-dom/ReactErrorBoundaries.internal › ReactErrorBoundaries › successfully mounts if no error occurs
 react-dom/ReactErrorBoundariesHooks.internal › ReactErrorBoundariesHooks › should preserve hook order if errors are caught
+react-dom/ReactErrorLoggingRecovery › ReactErrorLoggingRecovery › should recover from errors in console.error
 react-dom/ReactEventIndependence › ReactEventIndependence › does not crash with other react inside
 react-dom/ReactEventIndependence › ReactEventIndependence › does not crash with other react outside
 react-dom/ReactEventIndependence › ReactEventIndependence › does not when event fired on unmounted tree

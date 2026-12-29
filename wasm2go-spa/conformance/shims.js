@@ -17,6 +17,10 @@ if (globalThis.__node) {
   Object.setPrototypeOf(globalThis, Object.prototype);
   delete globalThis.window; delete globalThis.self;
   Object.assign(globalThis, keep);
+} else if (!globalThis.__scope) {
+  // テストが差し替えたタイマーを、流し込まれた<script>も使う。-plainではwindowが同じなので要らない
+  for (const k of ["setTimeout", "clearTimeout"]) { globalThis[k] = window[k]; __page(k, (...a) => globalThis[k](...a)); }
+  Object.defineProperty(globalThis, "requestAnimationFrame", { configurable: true, get: () => __page("requestAnimationFrame"), set: (f) => __page("requestAnimationFrame", f) });
 }
 globalThis.__vendor = {};
 globalThis.process = {
@@ -109,9 +113,14 @@ globalThis.__shims = (() => {
     pipe(d) { this.on("data", (c) => d.write(c)); this.on("end", () => d.end()); return d; }
     async *[Symbol.asyncIterator]() { const q = []; let wake, end = false; this.on("data", (c) => { q.push(c); wake?.(); }); this.on("end", () => { end = true; wake?.(); }); for (;;) { while (q.length) yield q.shift(); if (end) return; await new Promise((r) => { wake = r; }); } }
   }
+  // read() は、読み手が付いてから1回だけ呼ぶ。流量制御はしない。
+  class Readable extends PassThrough {
+    on(t, f) { super.on(t, f); if (t === "data" && !this.reading) { this.reading = true; later(() => this.options?.read?.call(this)); } return this; }
+    push(c) { if (c === null) this.end(); else this.write(c); return true; }
+  }
   const toText = (b) => new TextDecoder().decode(b);
   util.TextEncoder = TextEncoder; util.TextDecoder = TextDecoder;
-  const Stream = Object.assign(class extends EventEmitter {}, { Writable, PassThrough, Readable: PassThrough, Duplex: PassThrough, Transform: PassThrough, Stream: EventEmitter });
+  const Stream = Object.assign(class extends EventEmitter {}, { Writable, PassThrough, Readable, Duplex: PassThrough, Transform: PassThrough, Stream: EventEmitter });
   const table = {
     stream: Stream, events: Object.assign(EventEmitter, { EventEmitter }),
     async_hooks: { AsyncLocalStorage: class { run(s, f, ...a) { const p = this.s; this.s = s; try { return f(...a); } finally { this.s = p; } } getStore() { return this.s; } enterWith(s) { this.s = s; } },

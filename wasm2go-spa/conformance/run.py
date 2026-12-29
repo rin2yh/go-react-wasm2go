@@ -2,7 +2,7 @@
 
     node conformance/pack.mjs <reactのチェックアウト>
     python3 conformance/run.py [-run 正規表現] [-v] [-expect ファイル | -write ファイル]"""
-import argparse, functools, http.server, json, os, pathlib, re, shutil, subprocess, sys, threading, time
+import argparse, functools, http.server, json, os, pathlib, re, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from playwright.sync_api import sync_playwright
 
@@ -21,7 +21,8 @@ args = p.parse_args()
 root = pathlib.Path(__file__).resolve().parent.parent
 subprocess.run(["go", "build", "-ldflags=-s -w", "-o", str(root / "conformance/dist/run.wasm"), "./cmd/conformance"], cwd=root / "go", check=True, env={**os.environ, "GOOS": "js", "GOARCH": "wasm"})
 goroot = subprocess.check_output(["go", "env", "GOROOT"], text=True).strip()
-shutil.copy(pathlib.Path(goroot, "lib/wasm/wasm_exec.js"), root / "conformance/dist/")
+# テストがタイマーを差し替えても、Goのランタイムは本物を使う
+(root / "conformance/dist/wasm_exec.js").write_text("{ const setTimeout = window.setTimeout.bind(window), clearTimeout = window.clearTimeout.bind(window);\n" + pathlib.Path(goroot, "lib/wasm/wasm_exec.js").read_text() + "}")
 PAGE = """<!DOCTYPE html><meta charset="utf-8"><script src="/conformance/dist/wasm_exec.js"></script><script>
 events = []; last = performance.now();
 send = (kind, data) => { last = performance.now(); events.push([kind, JSON.parse(data)]); };
@@ -35,9 +36,17 @@ start = async (names) => {
 plain = async (names) => {
   document.querySelectorAll("script").forEach((s) => s.remove());
   __send = (kind, data) => send(kind, data); __asUser = (f) => f(); __page = (k, v) => (v === undefined ? window[k] : void (window[k] = v));
+  // テストは global.document などを差し替えるが、本物のwindowでは変えられない。withで、コードから見えるものだけを差し替える。
+  const own = Object.assign(Object.create(null), { window, document, navigator });
+  const at = (k) => (k in own ? own : window);
+  own.global = new Proxy({}, {
+    get: (_, k) => at(k)[k], set: (_, k, v) => { at(k)[k] = v; return true; }, has: (_, k) => k in window,
+    deleteProperty: (_, k) => delete window[k], defineProperty: (_, k, d) => Reflect.defineProperty(at(k), k, d),
+  });
+  __scope = own;
   for (const n of names) {
-    const s = document.createElement("script"); s.src = "/conformance/dist/" + n + ".js";
-    await new Promise((ok) => { s.onload = ok; document.head.append(s); }); s.remove();
+    const s = document.createElement("script"); s.textContent = "with (__scope) {" + (await (await fetch("/conformance/dist/" + n + ".js")).text()) + "\\n}//# sourceURL=" + n;
+    document.head.append(s); s.remove();
   }
 };
 take = () => [events.splice(0), last];
@@ -58,12 +67,14 @@ def attempt(name, env, skip):
     """結果、ファイル全体の失敗、時間切れになったテストを返す。"""
     if not hasattr(local, "browser"): local.browser = sync_playwright().start().chromium.launch()
     results, running, begun, seen, since, polls = [], None, time.time(), None, 0, 0
-    ctx = local.browser.new_context()
+    ctx, held, home = local.browser.new_context(), [], f"http://localhost:{server.server_port}/"
     try:
         page = ctx.new_page(); page.set_default_timeout(args.limit * 1000)
         crash = []
         page.on("console", lambda m: crash.append(m.text) if m.text.startswith(("panic:", "fatal error:", "exit code")) else None)
-        page.goto(f"http://localhost:{server.server_port}/")
+        # jsdomと同じく、外部のサイトと、テストが作ったdocumentのCSSや画像は読み込まない。失敗にするとerrorイベントが起きるので、返事をしないでおく
+        ctx.route(lambda url: "/conformance/dist/" not in url, lambda r: held.append(r) if r.request.frame.parent_frame or not r.request.url.startswith(home) else r.continue_())
+        page.goto(home)
         if skip: page.evaluate("(s) => { skipTests = s; }", skip)
         page.evaluate("(n) => plain(n)" if args.plain else "(n) => start(n)", (["node"] if env == "node" else []) + ["base", "tests/" + name])
         while True:
@@ -86,7 +97,9 @@ def attempt(name, env, skip):
     except Exception as e:
         return results, str(e).split("\n")[0], running
     finally:
-        try: ctx.close()
+        try:
+            for r in held: r.abort()
+            ctx.close()
         except Exception: pass
 
 def run(item):

@@ -16,3 +16,4 @@
 | [0010](0010-real-dom.md) | 自作のDOMをやめ、本物のDOMを使う |
 | [0011](0011-chromium-baseline.md) | 互換性の基準を、同じChromiumで動く素のReactにする |
 | [0012](0012-goccy-wasm2go.md) | 変換にgoccy/wasm2goを使う |
+| [0013](0013-jsdom-iframe.md) | テストのjsdomを、本物のiframeで置き換える |

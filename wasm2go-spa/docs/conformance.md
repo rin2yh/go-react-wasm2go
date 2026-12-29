@@ -1,42 +1,56 @@
 # 互換性
 
-React v19.3.1のテストを、Go化したQuickJSと、Chromiumの本物のDOMの上で動かした結果（2026-12-29）。**5241件が通る。**
+React v19.3.1のテストを、Go化したQuickJSと、Chromiumの本物のDOMの上で動かした結果（2026-12-29）。**5747件が通る。**
 
 基準は、同じテストを同じChromiumのJSエンジン（V8）で動かした、素のReactの結果（[ADR 0011](adr/0011-chromium-baseline.md)）。
 
 | パッケージ | 素のReactで通る | そのうちGo版でも通る | Nodeの環境のテストで通る |
 |---|---:|---:|---:|
-| react-dom | 3595 | 3595 | 67 |
+| react-dom | 4080 | 4079 | 89 |
 | react | 346 | 340 | 38 |
 | react-reconciler | 547 | 546 | 569 |
 | scheduler | 26 | 26 | 37 |
 | use-sync-external-store | 18 | 18 | 3 |
-| 合計 | 4532 | 4525 | 714 |
+| 合計 | 5017 | 5009 | 736 |
 
 ほかに、素のReactでは通らずGo版だけで通るものが2件ある。
 
 Nodeの環境のテスト（55ファイル）はDOMを使わないので、素のReactとChromiumで比べる対象から外した。以前通っていたものは、すべて通っている。
 
-## 差の7件
+## 差の8件
 
-すべて、JSエンジン自身が出すエラーの文面の違い。例外の種類と起きる場所は同じで、許容する。
+7件は、JSエンジン自身が出すエラーの文面の違い。例外の種類と起きる場所は同じで、許容する。
 
 | 起きたこと | V8 | QuickJS |
 |---|---|---|
 | undefinedのプロパティを読んだ（4件） | `Cannot read properties of undefined (reading 'x')` | `cannot read property 'x' of undefined` |
 | 関数でないものを呼んだ（3件） | `… is not a function` | `not a function` |
 
+残りの1件は`ReactDOMFloat`の`should preload only once even if you discover a stylesheet, script, or moduleScript late`。`await 0`を2回待つ間に、流し込まれた`<script>`のPromiseが進むことを前提にしている。Go版ではmicrotaskの列がQuickJSとブラウザに分かれているので、まだ進んでいない（[ADR 0013](adr/0013-jsdom-iframe.md)）。
+
+## jsdomを使うテスト
+
+サーバーからのストリーミング描画とハイドレーションなど、テストの中で`new JSDOM(...)`を呼ぶ13ファイル。`document`を作るたびに本物の`<iframe>`を使う（[ADR 0013](adr/0013-jsdom-iframe.md)）。Nodeとjsdomで通る501件のうち、493件が通る。
+
+通らない8件のうち1件は上に書いたもの。残りの7件は、素のReactでもChromiumでは通らない。
+
+| 理由 | 件数 |
+|---|---:|
+| 中断したときのエラーの文面が、NodeとChromiumで違う | 3 |
+| `view-transition-name`を、jsdomは知らないがChromiumは`style`に残す | 3 |
+| `display: none !important`の`!important`が、jsdomでは表示されない | 1 |
+
 ## 素のReactでも通らないもの
 
-- **jsdomが必要なテスト**: 新しい`document`を次々に作る、サーバーからのストリーミング描画とハイドレーションのテスト。[#2](https://github.com/rin2yh/react-go/issues/2)で扱う
 - **jsdomに合わせた期待値**: `display: none !important`の`!important`がない、URLが`http://localhost/`であることを前提にする、など
 
-自作のDOMで通っていて、本物のDOMで通らなくなったものは39件ある。すべて素のReactでも通らず、このどちらかにあたる。逆に、新しく通るようになったものは45件ある。
+自作のDOMで通っていて、本物のDOMで通らなくなったものは39件ある。すべて素のReactでも通らない。逆に、新しく通るようになったものは45件ある。
 
 ## テストの環境
 
 - `expect`、モック、偽タイマーはjestのパッケージをそのまま使う。変換もReactのjest設定を使う
 - ユーザー操作を模す`simulateEventDispatch`は、jsdomの内部に依存するため、リスナーを1つ呼ぶたびにmicrotaskを流す形に差し替えている
+- 外部のサイトと、テストが作った`document`のCSSや画像は、jsdomと同じく読み込まない
 - 設定は本番ビルド相当（`NODE_ENV=production`、stableチャンネル）
 
 ## アプリでの確認
