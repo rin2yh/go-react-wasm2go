@@ -2,7 +2,7 @@ node_modules/
 bin/
 qjs/
 quickjs.wasm
-c/bundle.js
+bundle.js
 site/*.wasm
 site/wasm_exec.js
 bench/dist/

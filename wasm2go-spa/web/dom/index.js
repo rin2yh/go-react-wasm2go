@@ -1,4 +1,4 @@
-// QuickJSの中に置くDOM。変更は __op でCのバッファに書き、Go側が本物のDOMへ反映する。
+// QuickJSの中に置くDOM。変更は __op でGoに渡し、Goが本物のDOMへ反映する。
 import { host, mute, op, ROOT } from "./loop.js";
 import { EventTarget, events } from "./events.js";
 import { Comment, Node, nodes, Text } from "./node.js";

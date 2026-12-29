@@ -1,251 +1,196 @@
 package react
 
 import (
-	"encoding/binary"
 	"fmt"
-	"math"
 	"reflect"
 	"slices"
 	"unsafe"
-)
 
-// 値の種類。c/bridge.c と揃える。
-const (
-	tagUndefined = iota
-	tagNull
-	tagFalse
-	tagTrue
-	tagInt
-	tagFloat
-	tagString
-	tagArray
-	tagObject
-	tagBox
-	tagFunc
-	tagRef
-	tagElement
-	tagError
+	"github.com/rin2yh/react-go/wasm2go-spa/go/js"
 )
 
 // boxed は、JSから戻ってきたGoの値。
 type boxed struct{ v any }
 
-type reader struct {
-	rt *Runtime
-	b  []byte
-}
-
-func (r *reader) uint() int {
-	v, n := binary.Uvarint(r.b)
-	r.b = r.b[n:]
-	return int(v)
-}
-
-func (r *reader) value() any {
-	t := r.b[0]
-	r.b = r.b[1:]
-	switch t {
-	case tagFalse, tagTrue:
-		return t == tagTrue
-	case tagFloat:
-		v := math.Float64frombits(binary.LittleEndian.Uint64(r.b))
-		r.b = r.b[8:]
-		return v
-	case tagString:
-		n := r.uint()
-		s := string(r.b[:n])
-		r.b = r.b[n:]
-		return s
-	case tagArray:
-		a := make([]any, r.uint())
-		for i := range a {
-			a[i] = r.value()
+// peek は、見せられたJSの値をGoの値にする。
+func (rt *Runtime) peek(v js.Value) any {
+	switch v.Kind() {
+	case js.KindBool:
+		return v.Bool()
+	case js.KindNumber:
+		return v.Number()
+	case js.KindString:
+		return rt.vm.Text(v)
+	case js.KindObject:
+		if x, ok := rt.vm.Unbox(v); ok {
+			return boxed{x}
 		}
-		return a
-	case tagBox:
-		return boxed{r.rt.handles[r.uint()].v}
-	case tagRef:
-		return r.rt.object(r.uint())
+		if rt.vm.IsArray(v) {
+			a := rt.vm.Items(v)
+			r := make([]any, len(a))
+			for i, x := range a {
+				r[i] = rt.take(x)
+			}
+			return r
+		}
+		return rt.object(rt.vm.Dup(v))
+	case js.KindOther: // SymbolやBigInt
+		return rt.object(rt.vm.Dup(v))
 	}
 	return nil
 }
 
-type writer struct {
-	rt *Runtime
-	b  []byte
+// take は、渡されたJSの値をGoの値にする。
+func (rt *Runtime) take(v js.Value) any {
+	r := rt.peek(v)
+	rt.vm.Free(v)
+	return r
 }
 
-func (w *writer) tag(t byte)    { w.b = append(w.b, t) }
-func (w *writer) uint(n int)    { w.b = binary.AppendUvarint(w.b, uint64(n)) }
-func (w *writer) text(s string) { w.uint(len(s)); w.b = append(w.b, s...) }
-func (w *writer) str(s string)  { w.tag(tagString); w.text(s) }
-func (w *writer) array(n int)   { w.tag(tagArray); w.uint(n) }
-func (w *writer) object(n int)  { w.tag(tagObject); w.uint(n) }
+// 以下は、Goの値をJSの値にする。
 
-func (w *writer) bool(v bool) {
-	if v {
-		w.tag(tagTrue)
-	} else {
-		w.tag(tagFalse)
-	}
-}
-
-func (w *writer) int(v int64) {
+func (rt *Runtime) int(v int64) js.Value {
 	if v != int64(int32(v)) {
-		w.float(float64(v))
-		return
+		return js.Float(float64(v))
 	}
-	w.tag(tagInt)
-	w.b = binary.AppendUvarint(w.b, uint64(uint32(v<<1)^uint32(v>>31)))
-}
-
-func (w *writer) float(v float64) {
-	w.tag(tagFloat)
-	w.b = binary.LittleEndian.AppendUint64(w.b, math.Float64bits(v))
+	return js.Int(int32(v))
 }
 
 // box は、Goの値を中身の見えない箱として渡す。等しい値は同じ箱になる。
-func (w *writer) box(v any) {
-	k := ident(v)
-	id, ok := w.rt.ids[k]
-	if !ok {
-		id = w.rt.add(handle{v: v, key: k})
-		w.rt.ids[k] = id
-	}
-	w.rt.hold(id)
-	w.tag(tagBox)
-	w.uint(id)
-}
+func (rt *Runtime) box(v any) js.Value { return rt.vm.Box(v, ident(v)) }
 
 // fn は、Goの関数をJSの関数として渡す。
-func (w *writer) fn(f func(args []any) any) {
-	id := w.rt.add(handle{fn: f})
-	w.rt.hold(id)
-	w.tag(tagFunc)
-	w.uint(id)
+func (rt *Runtime) fn(f func(args []any) any) js.Value {
+	return rt.vm.Func(func(args []js.Value) (js.Value, bool) {
+		return rt.enter(func() any {
+			a := make([]any, len(args))
+			for i, x := range args {
+				a[i] = rt.peek(x)
+			}
+			return f(a)
+		})
+	})
 }
 
 // raw は、JSから受け取った値をそのまま返す。
-func (w *writer) raw(v any) {
+func (rt *Runtime) raw(v any) js.Value {
 	switch v := v.(type) {
-	case nil:
-		w.tag(tagNull)
 	case boxed:
-		w.box(v.v)
+		return rt.box(v.v)
 	case *Object:
-		if v.id < 0 {
+		if v.v == js.Undefined {
 			panic("react: イベントはハンドラの中でだけ使える")
 		}
-		w.tag(tagRef)
-		w.uint(v.id)
+		return rt.vm.Dup(v.v)
 	case *NodeRef:
-		w.box(v)
-	default:
-		w.node(v)
+		return rt.box(v)
 	}
+	return rt.node(v)
+}
+
+func (rt *Runtime) list(n int, at func(int) any) js.Value {
+	a := make([]js.Value, n)
+	for i := range a {
+		a[i] = rt.node(at(i))
+	}
+	return rt.vm.Array(a)
 }
 
 // node は、描画できる値を渡す。
-func (w *writer) node(v any) {
+func (rt *Runtime) node(v any) js.Value {
 	switch v := v.(type) {
 	case nil:
-		w.tag(tagNull)
+		return js.Null
 	case string:
-		w.str(v)
+		return rt.vm.String(v)
 	case int:
-		w.int(int64(v))
+		return rt.int(int64(v))
 	case bool:
-		w.bool(v)
+		return js.Bool(v)
 	case *Element:
 		if v == nil {
-			w.tag(tagNull)
-		} else {
-			v.write(w)
+			return js.Null
 		}
+		return v.build(rt)
 	case []Node:
-		w.array(len(v))
-		for _, x := range v {
-			w.node(x)
-		}
+		return rt.list(len(v), func(i int) any { return v[i] })
 	case undef:
-		w.tag(tagUndefined)
+		return js.Undefined
 	case jsFunc:
-		w.fn(v)
+		return rt.fn(v)
 	case box:
-		w.box(v.v)
-	default:
-		if !w.basic(v) {
-			panic(fmt.Sprintf("react: %T は描画できない", v))
-		}
+		return rt.box(v.v)
 	}
+	r, ok := rt.basic(v)
+	if !ok {
+		panic(fmt.Sprintf("react: %T は描画できない", v))
+	}
+	return r
 }
 
 // basic は、名前付きの型も含めて、数、文字列、スライスを渡す。
-func (w *writer) basic(v any) bool {
+func (rt *Runtime) basic(v any) (js.Value, bool) {
 	r := reflect.ValueOf(v)
 	switch r.Kind() {
 	case reflect.String:
-		w.str(r.String())
+		return rt.vm.String(r.String()), true
 	case reflect.Bool:
-		w.bool(r.Bool())
+		return js.Bool(r.Bool()), true
 	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
-		w.int(r.Int())
+		return rt.int(r.Int()), true
 	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr:
-		w.float(float64(r.Uint()))
+		return js.Float(float64(r.Uint())), true
 	case reflect.Float32, reflect.Float64:
-		w.float(r.Float())
+		return js.Float(r.Float()), true
 	case reflect.Slice, reflect.Array:
-		w.array(r.Len())
-		for i := range r.Len() {
-			w.node(r.Index(i).Interface())
-		}
-	default:
-		return false
+		return rt.list(r.Len(), func(i int) any { return r.Index(i).Interface() }), true
 	}
-	return true
+	return js.Undefined, false
 }
 
 // prop は、HTML要素のpropの値を渡す。
-func (w *writer) prop(name string, v any) {
+func (rt *Runtime) prop(name string, v any) js.Value {
 	switch v := v.(type) {
 	case func():
-		w.fn(func([]any) any { v(); return nil })
+		return rt.fn(func([]any) any { v(); return nil })
 	case func(*Event):
-		w.fn(func(a []any) any {
+		return rt.fn(func(a []any) any {
 			o := a[0].(*Object)
 			defer o.free()
 			v(&Event{o})
 			return nil
 		})
-	case *NodeRef:
-		w.box(v)
-	case *Object:
-		w.raw(v)
+	case *NodeRef, *Object:
+		return rt.raw(v)
 	case P:
-		w.props(v, 0)
+		return rt.props(v, nil)
 	case nil, string, int, bool, *Element, []Node:
-		w.node(v)
-	default:
-		if !w.basic(v) {
-			panic(fmt.Sprintf("react: %s に %T は渡せない", name, v))
-		}
+		return rt.node(v)
 	}
+	r, ok := rt.basic(v)
+	if !ok {
+		panic(fmt.Sprintf("react: %s に %T は渡せない", name, v))
+	}
+	return r
 }
 
-// props は、キーの順に渡す。mapの順番は毎回変わるため。
-func (w *writer) props(p P, extra int) {
-	keys := make([]string, 0, 8)
+// props は、キーの順に渡す。mapの順番は毎回変わるため。childrenがあれば最後に足す。
+func (rt *Runtime) props(p P, c []Node) js.Value {
+	keys := make([]string, 0, len(p)+1)
 	for k := range p {
 		if k != "key" {
 			keys = append(keys, k)
 		}
 	}
 	slices.Sort(keys)
-	w.object(len(keys) + extra)
+	v := make([]js.Value, 0, len(p)+1)
 	for _, k := range keys {
-		w.text(k)
-		w.prop(k, p[k])
+		v = append(v, rt.prop(k, p[k]))
 	}
+	if len(c) > 0 {
+		keys, v = append(keys, "children"), append(v, rt.children(c))
+	}
+	return rt.vm.Object(keys, v)
 }
 
 var undefined undef

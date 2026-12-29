@@ -7,6 +7,8 @@ import (
 	"runtime"
 	"runtime/debug"
 	"sync"
+
+	"github.com/rin2yh/react-go/wasm2go-spa/go/js"
 )
 
 // JSの関数の番号。web/go/runtime.js と揃える。
@@ -31,41 +33,33 @@ const (
 	fnVersion
 )
 
-// Engine は、Reactを動かしているJSエンジン。
-type Engine interface {
-	// Call は fn 番の関数を呼ぶ。返す値は次の呼び出しまで有効。
-	Call(fn int, args []byte) (val []byte, thrown bool)
-	// Unref は、Goが受け取ったJSの値を手放す。
-	Unref(id int)
-}
-
 // Runtime は、1つのReactのルートとGoの間を取り持つ。
 type Runtime struct {
-	e       Engine
-	handles []handle
-	unused  []int
-	ids     map[any]int // identの値 → handles の番号
-	held    []int       // JSがまだ読んでいない値の中にある番号
-	marks   []int       // 値を書き始めたときの len(held)。書いている途中に別の値を渡すことがあるので重ねる
-	types   map[uintptr]*Object
-	fixed   map[int]*Object
+	vm    *js.VM
+	table []js.Value // web/go/runtime.js の関数
+	types map[uintptr]*Object
+	fixed map[int]*Object
 
 	mu    sync.Mutex
 	posts []func()
-	dead  []int
+	dead  []js.Value
 	wake  chan struct{}
 }
 
-// handle はJSに渡したGoの値か関数。JS側の箱が消えると空く。
-type handle struct {
-	v    any
-	key  any
-	fn   func(args []any) any
-	held bool // JSがまだ読んでいない値の中にある
-}
-
-func NewRuntime(e Engine) *Runtime {
-	return &Runtime{e: e, handles: make([]handle, 1), ids: map[any]int{}, types: map[uintptr]*Object{}, fixed: map[int]*Object{}, wake: make(chan struct{}, 1)}
+// NewRuntime は、web/go/runtime.js が使う関数を vm に用意する。
+func NewRuntime(vm *js.VM) *Runtime {
+	rt := &Runtime{vm: vm, types: map[uintptr]*Object{}, fixed: map[int]*Object{}, wake: make(chan struct{}, 1)}
+	vm.SetGlobal("__table", vm.Func(func(a []js.Value) (js.Value, bool) {
+		rt.table = vm.Items(a[0])
+		return js.Undefined, false
+	}))
+	// __go(コンポーネント, props)
+	vm.SetGlobal("__go", vm.Func(func(a []js.Value) (js.Value, bool) {
+		c, _ := vm.Unbox(a[0])
+		p, _ := vm.Unbox(a[1])
+		return rt.enter(func() any { return c.(renderer).render(p) })
+	}))
+	return rt
 }
 
 // hooksは引数にRuntimeを取らないので、いま動いているものをここに置く。entryで同時に1つに絞る。
@@ -134,88 +128,20 @@ func (rt *Runtime) Render(n Node) (err error) {
 			err = toError(r)
 		}
 	}()
-	rt.call(fnRender, func(w *writer) { w.array(1); w.node(n) })
+	rt.call(fnRender, rt.node(n))
 	return nil
 }
 
-// HandleCall は、JSからGoの関数が呼ばれたときの処理。panicはJSの例外にする。
-func (rt *Runtime) HandleCall(id int, args []byte) (val []byte, thrown bool) {
-	h := rt.handles[id]
-	r := reader{rt: rt, b: args}
-	in := r.value().([]any)
+// enter は、JSから呼ばれたGoの関数を実行する。panicはJSの例外にする。
+func (rt *Runtime) enter(f func() any) (ret js.Value, thrown bool) {
 	defer func() {
 		if p := recover(); p != nil {
-			val, thrown = rt.encode(func(w *writer) { w.thrown(p) }), true
+			ret, thrown = rt.thrown(p), true
 		}
 	}()
-	var out any
-	if h.fn != nil {
-		out = h.fn(in)
-	} else {
-		out = h.v.(renderer).render(in[0].(boxed).v)
-	}
+	out := f()
 	rt.Flush()
-	return rt.encode(func(w *writer) { w.node(out) }), false
-}
-
-// HandleFree は、JS側の箱が消えたときの処理。
-func (rt *Runtime) HandleFree(id int) {
-	h := &rt.handles[id]
-	if h.held {
-		return // まもなく同じ番号で作り直される
-	}
-	if h.key != nil {
-		delete(rt.ids, h.key)
-	}
-	*h = handle{}
-	rt.unused = append(rt.unused, id)
-}
-
-func (rt *Runtime) add(h handle) int {
-	if n := len(rt.unused); n > 0 {
-		id := rt.unused[n-1]
-		rt.unused = rt.unused[:n-1]
-		rt.handles[id] = h
-		return id
-	}
-	rt.handles = append(rt.handles, h)
-	return len(rt.handles) - 1
-}
-
-// Handles は、JSが持っているGoの値の数。
-func (rt *Runtime) Handles() int { return len(rt.handles) - 1 - len(rt.unused) }
-
-func (rt *Runtime) hold(id int) {
-	if h := &rt.handles[id]; !h.held {
-		h.held = true
-		rt.held = append(rt.held, id)
-	}
-}
-
-// encode が返した値は、すぐにJSへ渡すこと。
-func (rt *Runtime) encode(f func(*writer)) []byte {
-	rt.marks = append(rt.marks, len(rt.held))
-	ok := false
-	defer func() {
-		if !ok {
-			rt.HandleRead()
-		}
-	}()
-	w := writer{rt: rt, b: make([]byte, 0, 256)}
-	f(&w)
-	ok = true
-	return w.b
-}
-
-// HandleRead は、encodeした値をJSが読み終えたときの処理。
-func (rt *Runtime) HandleRead() {
-	n := len(rt.marks) - 1
-	m := rt.marks[n]
-	rt.marks = rt.marks[:n]
-	for _, id := range rt.held[m:] {
-		rt.handles[id].held = false
-	}
-	rt.held = rt.held[:m]
+	return rt.node(out), false
 }
 
 // jsError はJSで投げられた値。Goの関数を抜けてJSへ戻る。
@@ -233,15 +159,14 @@ func (e jsError) Error() string {
 	return fmt.Sprint(e.v)
 }
 
-func (rt *Runtime) call(fn int, args func(*writer)) any {
-	b := rt.encode(args)
-	val, thrown := rt.e.Call(fn, b)
-	r := reader{rt: rt, b: val}
-	v := r.value()
+// call は、fn 番のJSの関数を呼ぶ。JSの例外はpanicになる。
+func (rt *Runtime) call(fn int, args ...js.Value) any {
+	v, thrown := rt.vm.Call(rt.table[fn], args...)
+	r := rt.take(v)
 	if thrown {
-		panic(jsError{v})
+		panic(jsError{r})
 	}
-	return v
+	return r
 }
 
 // PanicError は、コンポーネントやイベントハンドラのpanic。
@@ -263,35 +188,33 @@ func toError(v any) error {
 	return errors.New(fmt.Sprint(v))
 }
 
-func (w *writer) thrown(p any) {
+func (rt *Runtime) thrown(p any) js.Value {
 	switch e := p.(type) {
 	case jsError:
-		w.raw(e.v)
+		return rt.raw(e.v)
 	case *PanicError:
-		w.tag(tagError)
-		w.str(e.Error())
-		w.box(e)
-	default:
-		w.thrown(&PanicError{p, debug.Stack()})
+		return rt.vm.Error(e.Error(), []string{"go"}, []js.Value{rt.box(e)})
 	}
+	return rt.thrown(&PanicError{p, debug.Stack()})
 }
 
 // Object はJSの値への参照。Goから参照されなくなると手放される。
 type Object struct {
 	rt      *Runtime
-	id      int
+	v       js.Value
 	cleanup runtime.Cleanup
 }
 
-func (rt *Runtime) object(id int) *Object {
-	o := &Object{rt: rt, id: id}
-	o.cleanup = runtime.AddCleanup(o, rt.unref, id)
+func (rt *Runtime) object(v js.Value) *Object {
+	o := &Object{rt: rt, v: v}
+	o.cleanup = runtime.AddCleanup(o, rt.unref, v)
 	return o
 }
 
-func (rt *Runtime) unref(id int) {
+// unref は別のgoroutineから呼ばれるので、次にJSを動かすときまで溜めておく。
+func (rt *Runtime) unref(v js.Value) {
 	rt.mu.Lock()
-	rt.dead = append(rt.dead, id)
+	rt.dead = append(rt.dead, v)
 	rt.mu.Unlock()
 }
 
@@ -300,15 +223,15 @@ func (rt *Runtime) release() {
 	d := rt.dead
 	rt.dead = nil
 	rt.mu.Unlock()
-	for _, id := range d {
-		rt.e.Unref(id)
+	for _, v := range d {
+		rt.vm.Free(v)
 	}
 }
 
 func (o *Object) free() {
 	o.cleanup.Stop()
-	o.rt.e.Unref(o.id)
-	o.id = -1
+	o.rt.vm.Free(o.v)
+	o.v = js.Undefined
 }
 
 // Get はプロパティをたどる。途中がundefinedならnilになる。
@@ -317,26 +240,19 @@ func (o *Object) Get(path ...string) any { return get(o.rt, o, path) }
 
 // Call はメソッドを呼ぶ。
 func (o *Object) Call(name string, args ...any) any {
-	return unbox(o.rt.call(fnCall, func(w *writer) {
-		w.array(3)
-		w.raw(o)
-		w.str(name)
-		w.array(len(args))
-		for _, a := range args {
-			w.prop(name, a)
-		}
-	}))
+	a := make([]js.Value, len(args))
+	for i, x := range args {
+		a[i] = o.rt.prop(name, x)
+	}
+	return unbox(o.rt.call(fnCall, o.rt.raw(o), o.rt.vm.String(name), o.rt.vm.Array(a)))
 }
 
 func get(rt *Runtime, o any, path []string) any {
-	return unbox(rt.call(fnGet, func(w *writer) {
-		w.array(2)
-		w.raw(o)
-		w.array(len(path))
-		for _, p := range path {
-			w.str(p)
-		}
-	}))
+	p := make([]js.Value, len(path))
+	for i, k := range path {
+		p[i] = rt.vm.String(k)
+	}
+	return unbox(rt.call(fnGet, rt.raw(o), rt.vm.Array(p)))
 }
 
 func unbox(v any) any {
@@ -350,7 +266,7 @@ func unbox(v any) any {
 func (rt *Runtime) static(fn int) *Object {
 	o := rt.fixed[fn]
 	if o == nil {
-		o = rt.call(fn, func(w *writer) { w.array(0) }).(*Object)
+		o = rt.call(fn).(*Object)
 		rt.fixed[fn] = o
 	}
 	return o
