@@ -10,8 +10,11 @@ import (
 	"path/filepath"
 	"runtime/pprof"
 	"slices"
+	"strings"
 	"time"
 
+	"github.com/rin2yh/react-go/wasm2go-spa/go/react"
+	"github.com/rin2yh/react-go/wasm2go-spa/go/rows"
 	"github.com/rin2yh/react-go/wasm2go-spa/go/spa"
 )
 
@@ -28,11 +31,27 @@ func check(err error) {
 	}
 }
 
+func open(name string) (*spa.App, *spa.Update, error) {
+	if name == "rows-go" { // Goで書いたもの
+		return spa.Render(react.C0(rows.App))
+	}
+	code, err := os.ReadFile(filepath.Join(*dir, name+".qjsbc"))
+	if err != nil {
+		return nil, nil, err
+	}
+	app, err := spa.New()
+	if err != nil {
+		return nil, nil, err
+	}
+	u, err := app.Load(code)
+	return app, u, err
+}
+
 func main() {
 	flag.Parse()
 	names := flag.Args()
 	if len(names) == 0 {
-		names = []string{"rows", "pe-functional-components", "pe-class-components", "pe-no-components", "hacker-news"}
+		names = []string{"rows", "rows-go", "pe-functional-components", "pe-class-components", "pe-no-components", "hacker-news"}
 	}
 	if *profile != "" {
 		f, err := os.Create(*profile)
@@ -41,14 +60,10 @@ func main() {
 		defer pprof.StopCPUProfile()
 	}
 	for _, name := range names {
-		code, err := os.ReadFile(filepath.Join(*dir, name+".qjsbc"))
-		check(err)
-		app, err := spa.New()
-		check(err)
-		u, err := app.Load(code)
+		app, u, err := open(name)
 		check(err)
 		steps := []string{"mount", "update", "unmount"}
-		if name == "rows" {
+		if strings.HasPrefix(name, "rows") {
 			steps = []string{"inc", "create", "update", "select", "clear", "mount", "clear"}
 		}
 		ids := map[string]int{}

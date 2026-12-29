@@ -14,11 +14,15 @@ for (const [name, host] of [["plain", `const host = document.getElementById("roo
 execFileSync(path.join(here, "../bin/qjsc"), ["-b", "-C", "-P", "-s", "-s", "-o", path.join(dist, "app.qjsbc"), path.join(dist, "go.js")]);
 const page = (scripts) => `<!DOCTYPE html><meta charset="utf-8"><title>page</title><body><div id="root"></div>${scripts}`;
 fs.writeFileSync(path.join(dist, "plain.html"), page(`<script src="plain.js"></script>`));
-fs.writeFileSync(path.join(dist, "go.html"), page(`<script src="../../site/wasm_exec.js"></script><script>
+const go = (wasm, bundle = "") => page(`<script src="../../site/wasm_exec.js"></script><script>
 onGoError = (e) => console.error(e); onGoCommit = () => {};
 (async () => {
-  appBundle = new Uint8Array(await (await fetch("app.qjsbc")).arrayBuffer());
+  ${bundle}
   const go = new Go();
-  go.run((await WebAssembly.instantiateStreaming(fetch("../../site/app.wasm"), go.importObject)).instance);
+  go.run((await WebAssembly.instantiateStreaming(fetch("../../site/${wasm}"), go.importObject)).instance);
 })();
-</script>`));
+</script>`);
+fs.writeFileSync(path.join(dist, "go.html"), go("app.wasm", `appBundle = new Uint8Array(await (await fetch("app.qjsbc")).arrayBuffer());`));
+// 同じTODOアプリの、JSXで書いたものとGoで書いたもの
+fs.writeFileSync(path.join(dist, "todo-jsx.html"), go("app.wasm"));
+fs.writeFileSync(path.join(dist, "todo-go.html"), go("go-app.wasm"));

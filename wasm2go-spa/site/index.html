@@ -59,7 +59,8 @@ window.onGoCommit=(cause,ms,count,head)=>{
   log.prepend(li);while(log.children.length>30)log.lastChild.remove();
 };
 (async()=>{
-  const res=await fetch('app.wasm');if(!res.ok)throw Error('app.wasm '+res.status);
+  const file=location.hash==='#go'?'go-app.wasm':'app.wasm'; // #go を付けると、Goで書いたほうを動かす
+  const res=await fetch(file);if(!res.ok)throw Error(file+' '+res.status);
   const total=15496408,parts=[];let got=0;$('bar').max=total;
   for(const r=res.body.getReader();;){const{done,value}=await r.read();if(done)break;parts.push(value);got+=value.length;$('bar').value=got;$('msg').textContent=`Goのバイナリを読み込んでいます ${(got/1e6).toFixed(1)} / ${(total/1e6).toFixed(1)} MB`}
   $('msg').textContent='起動しています';
