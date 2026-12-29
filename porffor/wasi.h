@@ -6,7 +6,7 @@
 #undef MAP_NORESERVE
 #define MAP_NORESERVE 0
 #define madvise(a, n, c) 0
-static int host_gc_due, host_gc_open;
+extern int host_gc_due, host_gc_open;
 static inline void tzset(void) {}
 #define ESOCKTNOSUPPORT 1001
 #define ESHUTDOWN 1002

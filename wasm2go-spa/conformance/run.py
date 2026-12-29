@@ -14,6 +14,7 @@ p.add_argument("-idle", type=float, default=3, help="この秒数、何も起き
 p.add_argument("-limit", type=float, default=300, help="1つのテストの上限（秒）")
 p.add_argument("-plain", action="store_true", help="QuickJSを使わず、ブラウザのJSエンジンで動かす。ブラウザとjsdomの違いを見分けるため")
 p.add_argument("-expect", help="一覧にあるテストが失敗したら、終了コードを1にする")
+p.add_argument("-porffor", choices=["raw", "go"], help="PorfforでCにしたものを動かす（../porffor/conformance）。rawは、Goに変換する前のwasm")
 p.add_argument("-write", help="Passしたテストの一覧を書き出す")
 p.add_argument("-json", help="全結果をJSONで書き出す")
 args = p.parse_args()
@@ -30,6 +31,13 @@ start = async (names) => {
   scripts = await Promise.all(names.map(async (n) => new Uint8Array(await (await fetch("/conformance/dist/" + n + ".qjsbc")).arrayBuffer())));
   const go = new Go();
   const { instance } = await WebAssembly.instantiateStreaming(fetch("/conformance/dist/run.wasm"), go.importObject);
+  document.querySelectorAll("script").forEach((s) => s.remove());
+  go.run(instance);
+};
+porffor = async (names, wasm) => { // 複数のテストが1つのwasmに入っていて、名前で選ぶ
+  nodeEnv = names[0] === "node"; testName = names.at(-1).slice("tests/".length);
+  if (wasm.endsWith(".raw.wasm")) return startRaw(wasm);
+  const go = new Go(), { instance } = await WebAssembly.instantiateStreaming(fetch(wasm), go.importObject);
   document.querySelectorAll("script").forEach((s) => s.remove());
   go.run(instance);
 };
@@ -65,7 +73,7 @@ local = threading.local()
 
 def attempt(name, env, skip):
     """結果、ファイル全体の失敗、時間切れになったテストを返す。"""
-    if not hasattr(local, "browser"): local.browser = sync_playwright().start().chromium.launch()
+    if not hasattr(local, "browser"): local.browser = sync_playwright().start().chromium.launch(args=["--js-flags=--stack-size=7000"] if args.porffor == "raw" else [])
     results, running, begun, seen, since, polls = [], None, time.time(), None, 0, 0
     ctx, held, home = local.browser.new_context(), [], f"http://localhost:{server.server_port}/"
     try:
@@ -76,7 +84,8 @@ def attempt(name, env, skip):
         ctx.route(lambda url: "/conformance/dist/" not in url, lambda r: held.append(r) if r.request.frame.parent_frame or not r.request.url.startswith(home) else r.continue_())
         page.goto(home)
         if skip: page.evaluate("(s) => { skipTests = s; }", skip)
-        page.evaluate("(n) => plain(n)" if args.plain else "(n) => start(n)", (["node"] if env == "node" else []) + ["base", "tests/" + name])
+        if args.porffor: page.add_script_tag(url="/conformance/dist/porffor/host.js")
+        page.evaluate("(n) => plain(n)" if args.plain else f"(n) => void porffor(n, '/conformance/dist/porffor/{group[name]}.{args.porffor}.wasm')" if args.porffor else "(n) => start(n)", (["node"] if env == "node" else []) + ["base", "tests/" + name])
         while True:
             page.wait_for_timeout(50)
             if crash: return results, crash[0], running
@@ -113,6 +122,12 @@ def run(item):
 
 files = [l.split(" ", 1) for l in (root / "conformance/dist/tests.txt").read_text().splitlines()]
 files = [f for f in files if re.search(args.run, f[1]) and not (args.plain and f[0] == "node")] # Nodeの環境のテストにDOMは関係ない
+group = {} # Porfforでは、テストがどのwasmに入っているか。まだ作っていない組のテストは動かさない
+if args.porffor:
+    for g in sorted((root / "conformance/dist/porffor").glob(f"*.{args.porffor}.wasm")):
+        name = g.name.split(".")[0]
+        group |= dict.fromkeys(g.with_name(name + ".txt").read_text().split(), name)
+    files = [f for f in files if f[1] in group]
 begun, passed, total, out = time.time(), set(), {"pass": 0, "fail": 0, "skip": 0}, {}
 with ThreadPoolExecutor(args.j) as pool:
     for name, results, err, took in pool.map(run, files):

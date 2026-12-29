@@ -36,9 +36,38 @@ React 19.3.1（react-domを含む）を、JSエンジンに解釈させずにGo�
 
 「作り直して表示」が遅いのは、橋渡しがまだ素朴なためと見ている（未計測）。QuickJS版のように、メソッドを覚えて使い回していない。
 
+## React本体のテスト
+
+`conformance/`で、QuickJS版と同じ261ファイルのテストを、同じ仕組み（`wasm2go-spa/conformance/run.py`）で動かす。ReactもテストもすべてPorfforで変換する。
+
+    (cd ../wasm2go-spa && node conformance/pack.mjs <reactのチェックアウト>)
+    ./conformance/build.sh                                      # 4組。1組に約20分、メモリ約12GB
+    (cd ../wasm2go-spa && python3 conformance/run.py -porffor go -j 3)   # rawなら、Goにする前のwasmを動かす
+
+| | 合格 | 失敗 | 対象外 |
+|---|---:|---:|---:|
+| QuickJS版 | 5747 | 92 | 22 |
+| Porffor版（Goにする前のwasm） | 5711 | 128 | 22 |
+| Porffor版（Go） | 5710 | 129 | 22 |
+
+Porffor版だけが合格するものはない。wasm2goでGoにしたことによる違いは1件だけだった。Go版の全件は、3並列で約20分。
+
+QuickJS版だけが合格するものの理由:
+
+| 件数 | 理由 |
+|---:|---|
+| 28 | Porfforの`Error.stack`に、呼び出し元の関数の一覧がない。Reactがエラーに付ける「どのコンポーネントの中か」が出ない |
+| 3 | 同じ名前の関数があると`Foo2`のように変わる（2件）。関数の`toString()`が`[native code]`になる（1件） |
+| 2 | 深すぎる再帰。うち1件はGo版だけで、300秒で終わらない |
+| 2 | 文字列をコードとして動かす機能（`new Function`など）がない |
+| 2 | 未調査（ReactDOMFloatの遅れて届くスタイルシート、ReactIncrementalの壊れた`Map`） |
+
+- `bridge.cjs`と`host.js`: ブラウザとの橋渡し。アプリ用の`../host.js`より多くの値（配列、BigInt、例外の種類など）を扱う
+- 深すぎる再帰は、関数の呼び出しとメモリの確保のときに調べて`RangeError`にする。Reactのサーバー側の描画は、これを捕まえて続ける
+- 1つのwasmは約260MB（圧縮前）。変換元に566個のモジュールとテストの約4分の1が入っているため
+
 ## まだのもの
 
-- React本体のテスト
 - ブラウザのオブジェクトの番号と、渡した関数を手放していない。使うほどメモリが増える
 - `getOwnPropertyDescriptor`、`Symbol`のプロパティ、`_reactRetry`などの共有。入力欄の値の追跡は動かない見込み
 - Goで書いたコンポーネント（`go/react`）との接続

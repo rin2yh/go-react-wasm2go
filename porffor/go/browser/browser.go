@@ -7,6 +7,7 @@ import (
 	"encoding/binary"
 	"math"
 	"os"
+	"runtime/debug"
 	sys "syscall/js"
 	"unicode/utf16"
 	"unicode/utf8"
@@ -28,6 +29,8 @@ const (
 	tagFunction
 	tagGuest // JSの関数
 	tagThrow
+	tagArray
+	tagBigInt
 )
 
 const (
@@ -55,18 +58,34 @@ type host struct {
 	ids    map[ref]int
 	guests map[int]sys.Value // JSの関数 -> ブラウザに見せた関数
 	guest  map[ref]int
+	alive  func() // JSを動かすたびに呼ぶ
 }
 
-var reflect = sys.Global().Get("Reflect")
+var (
+	reflect = sys.Global().Get("Reflect")
+	array   = sys.Global().Get("Array")
+)
 
 // Run は、変換したアプリを動かす。以後はブラウザのイベントで動く。
-func Run() {
-	h := &host{ids: map[ref]int{}, guests: map[int]sys.Value{}, guest: map[ref]int{}}
+func Run() { open(192<<20, func() {}) }
+
+// RunConformance は、React本体のテストを動かす（../conformance）。どれを動かすかは、ページのtestNameで決まる。
+func RunConformance() {
+	now := sys.Global().Get("performance")
+	alive := func() { sys.Global().Set("last", now.Call("now")) } // まだ動いていることを知らせる
+	debug.SetGCPercent(10) // JSのメモリの予約が大きいので、割合が既定のままだと、GoのGCがほとんど動かない
+	h := open(2300<<20, alive) // 起動すると約2.2GB使う（実測）。予約が足りないと、倍の領域を取り直してあふれる
+	h.function(-1).Invoke()
+}
+
+func open(memory int, alive func()) *host {
+	h := &host{alive: alive, ids: map[ref]int{}, guests: map[int]sys.Value{}, guest: map[ref]int{}}
 	h.id(sys.Global())
-	h.m = engine.NewWithWASIReserve(base.NewWASI(base.WASIConfig{Stdout: os.Stdout, Stderr: os.Stderr}), h, 192<<20)
+	h.m = engine.NewWithWASIReserve(base.NewWASI(base.WASIConfig{Stdout: os.Stdout, Stderr: os.Stderr}), h, memory)
 	engine.Initialize(h.m)
 	h.buf = uint32(engine.Buf(h.m))
 	engine.Init(h.m)
+	return h
 }
 
 func (h *host) id(v sys.Value) int {
@@ -109,7 +128,9 @@ func (h *host) read(i int) any {
 			u[i] = binary.LittleEndian.Uint16(b[i*2:])
 		}
 		return string(utf16.Decode(u))
-	case tagObject, tagFunction:
+	case tagBigInt:
+		return sys.Global().Call("BigInt", string(h.m.Memory[uint32(v):][:n]))
+	case tagObject, tagFunction, tagArray:
 		return h.values[int(v)]
 	case tagGuest:
 		return h.function(int(v))
@@ -153,6 +174,9 @@ func (h *host) write(i int, v sys.Value) {
 		}
 	case sys.TypeObject:
 		tag, x = tagObject, float64(h.id(v))
+		if v.InstanceOf(array) {
+			tag = tagArray
+		}
 	case sys.TypeFunction:
 		if g, ok := h.guest[refOf(v)]; ok {
 			tag, x = tagGuest, float64(g)
@@ -180,7 +204,9 @@ func (h *host) function(g int) sys.Value {
 		for i, v := range a {
 			h.write(i+1, v)
 		}
+		h.alive()
 		engine.Call(h.m, int32(g), int32(len(a)+1))
+		h.alive()
 		return h.read(0)
 	}).Value
 	h.guests[g], h.guest[refOf(f)] = f, g
@@ -222,12 +248,18 @@ func (h *host) do(op int32, a []any) sys.Value {
 	case opObject:
 		return sys.Global().Get("Object").New()
 	case opArray:
-		return sys.Global().Get("Array").New()
+		return array.New()
 	case opInstance:
 		return sys.ValueOf(a[0].(sys.Value).InstanceOf(a[1].(sys.Value)))
 	case opError:
-		e := sys.Global().Get("Error").New(a[1])
-		e.Set("name", a[0])
+		c := sys.Global().Get(a[0].(string))
+		if c.Type() != sys.TypeFunction {
+			c = sys.Global().Get("Error")
+		}
+		e := c.New(a[1])
+		if e.Get("name").String() != a[0] {
+			e.Set("name", a[0])
+		}
 		e.Set("stack", a[2])
 		return e
 	}

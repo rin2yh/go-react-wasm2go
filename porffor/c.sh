@@ -15,7 +15,7 @@ def sub(a, b):
     global s
     assert s.count(a) == 1, (s.count(a), a)
     s = s.replace(a, b)
-sub("static void porf_gc_collect(int minor) {\n", "static void porf_gc_collect(int minor) {\n  if (!host_gc_open) { host_gc_due = 1; return; }\n")
+sub("static void porf_gc_collect(int minor) {\n", "int host_gc_due, host_gc_open;\nstatic void porf_gc_collect(int minor) {\n  if (!host_gc_open) { host_gc_due = 1; return; }\n")
 sub("int main(int argc, char** argv) {", "static int porf_guest_main(int argc, char** argv) {")
 sub("#define PORF_ARENA_RESERVE (1ull << 26)", "#define PORF_ARENA_RESERVE (1ull << 27)")
 open(sys.argv[1], "w").write(s + open(sys.argv[2]).read())
