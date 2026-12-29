@@ -11,7 +11,7 @@ if [ "${1:-}" = engine ]; then
   python3 -m ziglang cc -target wasm32-wasi -mexec-model=reactor -O2 -w -D_GNU_SOURCE \
     -Iqjs qjs/quickjs.c qjs/libregexp.c qjs/libunicode.c qjs/dtoa.c \
     -Wl,-z,stack-size=2097152 -Wl,--strip-all $exports -o quickjs.wasm
-  bin/wasm2go -pure -i quickjs.wasm -o go/quickjs/quickjs.go -pkg quickjs -import github.com/rin2yh/react-go/wasm2go-spa/go/quickjs 2> wasm2go.log || { cat wasm2go.log; exit 1; }
+  bin/wasm2go -pure -i quickjs.wasm -o go/quickjs/quickjs.go -pkg quickjs -import github.com/rin2yh/go-react-wasm2go/wasm2go-spa/go/quickjs 2> wasm2go.log || { cat wasm2go.log; exit 1; }
 fi
 pack() { # <入口> <出力>
   npx esbuild "$1" --bundle --minify --format=iife --jsx=automatic --define:process.env.NODE_ENV='"production"' --outfile=bundle.js --log-level=warning

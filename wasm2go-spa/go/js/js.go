@@ -9,7 +9,7 @@ import (
 	"math"
 	"time"
 
-	"github.com/rin2yh/react-go/wasm2go-spa/go/quickjs"
+	"github.com/rin2yh/go-react-wasm2go/wasm2go-spa/go/quickjs"
 )
 
 // Value はJSの値。数えられている参照で、持ち主がFreeする。

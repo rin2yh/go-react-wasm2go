@@ -6,7 +6,7 @@ import (
 	sys "syscall/js"
 	"testing"
 
-	"github.com/rin2yh/react-go/wasm2go-spa/go/js"
+	"github.com/rin2yh/go-react-wasm2go/wasm2go-spa/go/js"
 )
 
 // 値は、QuickJSからブラウザへ渡して戻しても同じ。
