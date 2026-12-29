@@ -30,7 +30,10 @@ jobs:
       - run: go vet ./spa && go test ./spa
         working-directory: wasm2go-spa/go
       - name: コミット済みの生成コードが、ソースから作ったものと一致する
-        run: git diff --stat -I '^// Code generated' --exit-code -- go
+        run: |
+          git diff --exit-code --stat -- go/spa
+          # 1行目はwasm2goの版の表記なので除く
+          diff <(git show HEAD:./go/quickjs/quickjs.go | tail -n +2) <(tail -n +2 go/quickjs/quickjs.go)
       - run: node e2e/build.mjs && python3 e2e/test.py
   # React本体のテスト。以前通っていたものが落ちたら失敗にする
   conformance:
