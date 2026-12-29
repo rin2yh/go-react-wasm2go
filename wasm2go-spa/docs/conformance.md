@@ -52,6 +52,7 @@ Nodeの環境のテスト（55ファイル）はDOMを使わないので、素�
 | events | マウス、pointer、touch、wheel、scroll、キー、フォーカス、クリップボード、ドラッグ、アニメーション、読み込み |
 | form | 制御された入力、チェックボックス、ラジオ、セレクト、送信ボタンごとの`FormData` |
 | list | 並べ替え、削除、SVG、`ref`からのフォーカス、`window`のリスナー |
+| layout | `getBoundingClientRect`、`offsetWidth`、`scrollHeight`、`getComputedStyle`などの値 |
 | todo | JSXで書いたTODOアプリと、Goで書いた同じアプリの比較 |
 
 確かめていないもの: 日本語入力の変換中の動き、動画や音声の再生状態、Chromium以外のブラウザ。

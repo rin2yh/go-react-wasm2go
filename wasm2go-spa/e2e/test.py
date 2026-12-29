@@ -62,6 +62,9 @@ def list_(p):
     p.evaluate("document.activeElement.blur()"); p.keyboard.press("Escape")
     yield p.inner_text("#key")
 
+def layout(p):
+    for k, v in json.loads(p.inner_text("#layout")).items(): yield k, v
+
 def todo(p):
     html = lambda: p.evaluate("""() => { const f = (n) => n.nodeType === 3 ? n.data : `<${n.nodeName} ${[...n.attributes].map((a) => a.name + '=' + a.value).sort().join(' ')}>${[...n.childNodes].map(f).join('')}</>`; return f(document.getElementById('root')); }""")
     yield html()
@@ -89,7 +92,7 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 failed = 0
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
-    for scenario, a, b, ready in [(s, "plain", "go", "#list") for s in (portal, title, events, form, list_)] + [(todo, "todo-jsx", "todo-go", "#todo-text")]:
+    for scenario, a, b, ready in [(s, "plain", "go", "#list") for s in (portal, title, events, form, list_, layout)] + [(todo, "todo-jsx", "todo-go", "#todo-text")]:
         got = {}
         for kind, file in ("plain", a), ("go", b):
             page = browser.new_context(has_touch=True, viewport={"width": 900, "height": 900}).new_page()
