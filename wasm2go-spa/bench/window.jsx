@@ -15,7 +15,7 @@ function App() {
   const [sel, pick] = useState(0);
   const [key, setKey] = useState(0);
   const [top, setTop] = useState(0); // 一番上に見えている行
-  const from = Math.max(0, top - EXTRA), to = Math.min(rows.length, top + VIEW / H + EXTRA);
+  const from = Math.min(Math.max(0, top - EXTRA), rows.length), to = Math.min(rows.length, top + VIEW / H + EXTRA);
   return (
     <div>
       <button id="inc" onClick={() => setN(n + 1)}>{n}</button>
