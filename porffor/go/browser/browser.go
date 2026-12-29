@@ -73,8 +73,8 @@ func Run() { open(192<<20, func() {}) }
 func RunConformance() {
 	now := sys.Global().Get("performance")
 	alive := func() { sys.Global().Set("last", now.Call("now")) } // まだ動いていることを知らせる
-	debug.SetGCPercent(10) // JSのメモリの予約が大きいので、割合が既定のままだと、GoのGCがほとんど動かない
-	h := open(2300<<20, alive) // 起動すると約2.2GB使う（実測）。予約が足りないと、倍の領域を取り直してあふれる
+	debug.SetGCPercent(10)                                        // JSのメモリの予約が大きいので、割合が既定のままだと、GoのGCがほとんど動かない
+	h := open(2300<<20, alive)                                    // 起動すると約2.2GB使う（実測）。予約が足りないと、倍の領域を取り直してあふれる
 	h.function(-1).Invoke()
 }
 
