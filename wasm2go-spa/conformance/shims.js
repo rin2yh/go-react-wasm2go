@@ -8,11 +8,6 @@ globalThis.__page = globalThis.__page ?? ((w) => (k, v) => (v === undefined ? w[
   globalThis.setImmediate = (f, ...a) => { const t = { f, a }; queue.push(t); port2.postMessage(0); return t; };
   globalThis.clearImmediate = (t) => { if (t) t.off = true; };
 }
-if (!globalThis.__scope) {
-  // テストが差し替えたタイマーを、流し込まれた<script>も使う。-plainではwindowが同じなので要らない
-  for (const k of ["setTimeout", "clearTimeout"]) { globalThis[k] = window[k]; __page(k, (...a) => globalThis[k](...a)); }
-  Object.defineProperty(globalThis, "requestAnimationFrame", { configurable: true, get: () => __page("requestAnimationFrame"), set: (f) => __page("requestAnimationFrame", f) });
-}
 if (globalThis.__node) {
   // Nodeの環境。ブラウザのものは見えないようにし、タイマーとconsoleだけを残す。
   const w = window, keep = {}, perf = w.performance, log = w.console;
@@ -20,8 +15,12 @@ if (globalThis.__node) {
   keep.console = Object.fromEntries(["log", "info", "debug", "warn", "error"].map((k) => [k, (...a) => log[k](...a.map(String))]));
   keep.performance = { now: () => perf.now() };
   Object.setPrototypeOf(globalThis, Object.prototype);
-  delete globalThis.window; delete globalThis.self; delete globalThis.requestAnimationFrame;
+  delete globalThis.window; delete globalThis.self;
   Object.assign(globalThis, keep);
+} else if (!globalThis.__scope) {
+  // テストが差し替えたタイマーを、流し込まれた<script>も使う。-plainではwindowが同じなので要らない
+  for (const k of ["setTimeout", "clearTimeout"]) { globalThis[k] = window[k]; __page(k, (...a) => globalThis[k](...a)); }
+  Object.defineProperty(globalThis, "requestAnimationFrame", { configurable: true, get: () => __page("requestAnimationFrame"), set: (f) => __page("requestAnimationFrame", f) });
 }
 globalThis.__vendor = {};
 globalThis.process = {

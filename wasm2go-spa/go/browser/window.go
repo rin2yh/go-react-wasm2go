@@ -260,7 +260,9 @@ func (r *realm) outObject(v js.Value) sys.Value {
 	}
 	r.vm.Free(keys)
 	r.copied(v, w)
-	if p := r.vm.Prototype(v); p != r.plain && p.Kind() == js.KindObject { // クラスのtoStringは、ブラウザが文字列にするときに使う。thenがあれば、Promiseとして待てる
+	p := r.vm.Prototype(v)
+	defer r.vm.Free(p)
+	if p != r.plain && p.Kind() == js.KindObject { // クラスのtoStringは、ブラウザが文字列にするときに使う。thenがあれば、Promiseとして待てる
 		for _, name := range []string{"toString", "then"} {
 			f := r.vm.Get(v, name)
 			if r.vm.IsFunction(f) {
@@ -268,9 +270,6 @@ func (r *realm) outObject(v js.Value) sys.Value {
 			}
 			r.vm.Free(f)
 		}
-		r.vm.Free(p)
-	} else {
-		r.vm.Free(p)
 	}
 	return w
 }
@@ -459,6 +458,9 @@ func (r *realm) Set(o any, k js.Key, v, this js.Value) (bool, js.Value) {
 
 // forgetMethod は、メソッドが差し替えられたかもしれないときに呼ぶ。
 func (r *realm) forgetMethod(name string) {
+	if r.replaced[name] {
+		return
+	}
 	r.replaced[name] = true
 	for _, p := range r.protos {
 		if m, ok := p.methods[name]; ok {

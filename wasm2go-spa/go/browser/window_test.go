@@ -72,10 +72,8 @@ func TestSharedWithScripts(t *testing.T) {
 	}
 
 	// Promiseは、ブラウザからも待てる
-	p, thrown := vm.Call(vm.Get(vm.Global("Object"), "create"), vm.Object([]string{"then"}, []js.Value{vm.Dup(f)}))
-	if thrown {
-		t.Fatal(vm.Text(p))
-	}
+	p := vm.Object(nil, nil)
+	vm.SetPrototype(p, vm.Object([]string{"then"}, []js.Value{vm.Dup(f)}))
 	if w := r.outObject(p); w.Get("then").Type() != sys.TypeFunction {
 		t.Error("thenが渡らない")
 	}

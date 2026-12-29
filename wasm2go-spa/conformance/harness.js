@@ -14,11 +14,13 @@
   const chalk = new Proxy(function (...a) { return a.join(" "); }, { get: (t, k) => (k === "supportsColor" || typeof k === "symbol" ? false : chalk) });
   // jsdomの代わり。documentを1つ作るたびに、本物のiframeを1つ使う。流し込まれた<script>はブラウザが実行する。
   const page = __page("document"), Parser = __page("DOMParser"); // Nodeの環境のテストからも使えるように、外側から取る
+  let frames = []; // 動いているテストが作ったもの。終わったら外す
   class JSDOM {
     constructor(html = "", { runScripts } = {}) {
-      const frame = page.createElement("iframe");
-      if (runScripts !== "dangerously") frame.setAttribute("sandbox", "allow-same-origin"); // 中の<script>は動かさない
+      const frame = page.createElement("iframe"), inert = runScripts !== "dangerously"; // 中の<script>は動かさない
+      if (inert) frame.setAttribute("sandbox", "allow-same-origin");
       page.documentElement.appendChild(frame);
+      frames.push(frame);
       this.window = frame.contentWindow;
       const { document: doc, reportError } = this.window;
       // jestの中のjsdomは、documentのタイマーもjestの偽タイマーで動かす
@@ -30,7 +32,7 @@
       doc.open(); if (parsed.doctype) doc.write("<!DOCTYPE html>"); doc.close();
       doc.replaceChildren();
       for (const n of [...parsed.childNodes]) doc.appendChild(n);
-      if (runScripts !== "dangerously") return;
+      if (inert) return;
       for (const old of [...doc.querySelectorAll("script")]) {
         const s = doc.createElement("script");
         for (const { name, value } of [...old.attributes]) s.setAttribute(name, value);
@@ -84,7 +86,7 @@
     // 流し込んだ<script>のmicrotaskはブラウザ側にあり、QuickJSのmicrotaskとは別に流れる。先に進む前に流し切る。
     "packages/react-dom/src/test-utils/FizzTestUtils.js": (e) => {
       const insert = e.insertNodesAndExecuteScripts;
-      e.insertNodesAndExecuteScripts = async (...a) => { await insert(...a); await new Promise((ok) => __real.setImmediate(ok)); };
+      e.insertNodesAndExecuteScripts = async (...a) => { await insert(...a); await new Promise((ok) => real.setImmediate(ok)); };
     },
   };
   globalThis.__requireReact = (spec) => load(resolve("", spec));
@@ -210,10 +212,11 @@
     send("start", { id });
     let error;
     const attempt = async (f) => { try { await call(f); } catch (e) { error ??= { e }; } };
-    uncaught = [];
+    uncaught = []; frames = [];
     for (const d of chain) for (const f of d.before) if (!error) await attempt(f);
     if (!error) await attempt(t.fn);
     for (const d of [...chain].reverse()) for (const f of d.after) await attempt(f);
+    for (const f of frames) f.remove();
     if (uncaught.length) error ??= { e: uncaught[0] };
     send("result", error ? { id, status: "fail", error: text(error.e) } : { id, status: "pass" });
   }
