@@ -33,14 +33,11 @@ jobs:
         working-directory: wasm2go-spa/go
       - run: pip install ziglang==0.17.1 playwright && playwright install --with-deps chromium
       - run: npm ci && ./setup.sh
-      - run: rm go/quickjs/quickjs.go go/react/react.qjsbc go/cmd/web/app.qjsbc && ./build.sh engine
-      - run: go vet ./js && go test ./js && GOOS=js GOARCH=wasm go vet ./... && GOOS=js GOARCH=wasm go test -exec "$PWD/../e2e/gotest.py" ./browser
+      - run: git ls-files go/quickjs | grep -v table.go | xargs rm && rm go/react/react.qjsbc go/cmd/web/app.qjsbc && ./build.sh engine
+      - run: go vet ./js && go test ./js && GOOS=js GOARCH=wasm go vet ./js ./react ./rows ./todo ./browser ./cmd/... && GOOS=js GOARCH=wasm go test -exec "$PWD/../e2e/gotest.py" ./browser
         working-directory: wasm2go-spa/go
       - name: コミット済みの生成コードが、ソースから作ったものと一致する
-        run: |
-          git diff --exit-code --stat -- go/react go/cmd
-          # 1行目はwasm2goの版の表記なので除く
-          diff <(git show HEAD:./go/quickjs/quickjs.go | tail -n +2) <(tail -n +2 go/quickjs/quickjs.go)
+        run: git add -N go && git diff --exit-code --stat -- go
       - run: node e2e/build.mjs && python3 e2e/test.py
   # React本体のテスト。以前通っていたものが落ちたら失敗にする
   conformance:

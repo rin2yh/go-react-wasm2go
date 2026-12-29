@@ -63,7 +63,7 @@ Reactのチェックアウトに、jestやBabelなどの依存が`yarn.lock`の�
 
     git clone --depth 1 --branch v19.3.1 https://github.com/react/react ../../react
     node conformance/pack.mjs ../../react                    # 変換。--base を付けると土台だけ作り直す
-    python3 conformance/run.py                               # 全件。2コアで約14分
+    python3 conformance/run.py                               # 全件。2コアで約10分
     python3 conformance/run.py -v -run ReactDOMInput         # 絞り込んで、失敗の内容も表示
     python3 conformance/run.py -plain                        # 素のReact。約1分
     python3 conformance/run.py -expect conformance/passing.txt

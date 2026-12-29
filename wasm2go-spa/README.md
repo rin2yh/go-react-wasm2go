@@ -1,10 +1,10 @@
 # wasm2go-spa
 
-React 19.3.1（`react-dom/client`）のSPAを、wasm2goでGoに変換したQuickJSの上で動かす実験です。
+React 19.3.1（`react-dom/client`）のSPAを、[goccy/wasm2go](https://github.com/goccy/wasm2go)でGoに変換したQuickJSの上で動かす実験です。
 
     web/*.jsx  → esbuild → QuickJSバイトコード → go/cmd/web/app.qjsbc
     React      → esbuild → QuickJSバイトコード → go/react/react.qjsbc
-    QuickJS-NG → wasm (zig cc) → wasm2go → go/quickjs/quickjs.go
+    QuickJS-NG → wasm (zig cc) → wasm2go → go/quickjs/
 
 - `web/App.jsx`: アプリ本体。普通のReactコード
 - `web/go/runtime.js`: Goのコンポーネントを本物のReactにつなぐ窓口

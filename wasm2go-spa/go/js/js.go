@@ -140,16 +140,16 @@ const (
 
 func New() (*VM, error) {
 	vm := &VM{atoms: map[string]int32{}, names: map[Value]string{}, boxes: make([]box, 1), ids: map[any]int32{}, start: time.Now()}
-	m := quickjs.New(wasi{vm})
+	m := quickjs.NewWithWASI(wasi{vm})
 	vm.m = m
-	m.X_initialize()
+	m.Initialize()
 	vm.scratch(256)
-	if vm.rt = m.XJS_NewRuntime(); vm.rt == 0 {
+	if vm.rt = m.JSNewRuntime(); vm.rt == 0 {
 		return nil, errors.New("js: QuickJSを初期化できない")
 	}
-	m.XJS_SetMaxStackSize(vm.rt, maxStack)
-	m.XJS_SetInterruptHandler(vm.rt, m.AddFunc(vm.interrupt), 0)
-	if vm.ctx = m.XJS_NewContext(vm.rt); vm.ctx == 0 {
+	m.JSSetMaxStackSize(vm.rt, maxStack)
+	m.JSSetInterruptHandler(vm.rt, m.AddFunc(vm.interrupt), 0)
+	if vm.ctx = m.JSNewContext(vm.rt); vm.ctx == 0 {
 		return nil, errors.New("js: QuickJSを初期化できない")
 	}
 	vm.final = m.AddFunc(vm.finalize)
@@ -161,34 +161,34 @@ func New() (*VM, error) {
 // newClass は、箱と同じく番号を1つ持つオブジェクトの種類を作る。
 func (vm *VM) newClass(name string, call, exotic int32) int32 {
 	// JSClassDef{class_name, finalizer, gc_mark, call, exotic}
-	def, s := vm.m.Xmalloc(20), vm.cstring(name)
+	def, s := vm.m.Malloc(20), vm.cstring(name)
 	for i, v := range []int32{s, vm.final, 0, call, exotic} {
 		vm.put32(def+int32(4*i), uint32(v))
 	}
 	vm.put32(vm.buf, 0)
-	id := vm.m.XJS_NewClassID(vm.rt, vm.buf)
-	vm.m.XJS_NewClass(vm.rt, id, def)
-	vm.m.Xfree(def)
-	vm.m.Xfree(s)
+	id := vm.m.JSNewClassID(vm.rt, vm.buf)
+	vm.m.JSNewClass(vm.rt, id, def)
+	vm.m.Free(def)
+	vm.m.Free(s)
 	return id
 }
 
 func (vm *VM) opaque(v Value) int32 {
-	return vm.m.XJS_GetOpaque(int64(v), vm.m.XJS_GetClassID(int64(v)))
+	return vm.m.JSGetOpaque(int64(v), vm.m.JSGetClassID(int64(v)))
 }
 
-func (vm *VM) mem() []byte             { return *vm.m.Xmemory().Slice() }
+func (vm *VM) mem() []byte             { return vm.m.Memory() }
 func (vm *VM) put32(p int32, v uint32) { binary.LittleEndian.PutUint32(vm.mem()[uint32(p):], v) }
 func (vm *VM) get32(p int32) uint32    { return binary.LittleEndian.Uint32(vm.mem()[uint32(p):]) }
-func (vm *VM) cstring(s string) int32  { p := vm.m.Xmalloc(int32(len(s) + 1)); vm.copy(p, s); return p }
+func (vm *VM) cstring(s string) int32  { p := vm.m.Malloc(int32(len(s) + 1)); vm.copy(p, s); return p }
 func (vm *VM) copy(p int32, s string)  { b := vm.mem()[uint32(p):]; b[copy(b, s)] = 0 }
 
 // scratch は、次に使うまでの間だけ有効な領域を返す。
 func (vm *VM) scratch(n int) int32 {
 	if n > vm.bufCap {
-		vm.m.Xfree(vm.buf)
+		vm.m.Free(vm.buf)
 		vm.bufCap = n * 2
-		vm.buf = vm.m.Xmalloc(int32(vm.bufCap))
+		vm.buf = vm.m.Malloc(int32(vm.bufCap))
 	}
 	return vm.buf
 }
@@ -206,31 +206,31 @@ func (vm *VM) Dup(v Value) Value {
 	if !v.counted() {
 		return v
 	}
-	return Value(vm.m.XJS_DupValue(vm.ctx, int64(v)))
+	return Value(vm.m.JSDupValue(vm.ctx, int64(v)))
 }
 
 func (vm *VM) Free(v Value) {
 	if v.counted() {
-		vm.m.XJS_FreeValue(vm.ctx, int64(v))
+		vm.m.JSFreeValue(vm.ctx, int64(v))
 	}
 }
 
 func (vm *VM) String(s string) Value {
 	p := vm.scratch(len(s) + 1)
 	vm.copy(p, s)
-	return Value(vm.m.XJS_NewStringLen(vm.ctx, p, int32(len(s))))
+	return Value(vm.m.JSNewStringLen(vm.ctx, p, int32(len(s))))
 }
 
 // Text は、見せた値を文字列にする。変換が例外になる値では空文字列を返す。
 func (vm *VM) Text(v Value) string {
-	p := vm.m.XJS_ToCStringLen2(vm.ctx, vm.buf, int64(v), 0)
+	p := vm.m.JSToCStringLen2(vm.ctx, vm.buf, int64(v), 0)
 	if p == 0 {
 		vm.Free(vm.exception())
 		return ""
 	}
 	n := vm.get32(vm.buf)
 	s := string(vm.mem()[uint32(p):][:n])
-	vm.m.XJS_FreeCString(vm.ctx, p)
+	vm.m.JSFreeCString(vm.ctx, p)
 	return s
 }
 
@@ -254,7 +254,7 @@ func (vm *VM) atom(s string) int32 {
 	if !ok {
 		p := vm.scratch(len(s) + 1)
 		vm.copy(p, s)
-		a = vm.m.XJS_NewAtomLen(vm.ctx, p, int32(len(s)))
+		a = vm.m.JSNewAtomLen(vm.ctx, p, int32(len(s)))
 		vm.atoms[s] = a
 	}
 	return a
@@ -264,7 +264,7 @@ func (vm *VM) atom(s string) int32 {
 func (vm *VM) Array(v []Value) Value {
 	p := vm.scratch(8 * len(v))
 	vm.values(p, v)
-	return Value(vm.m.XJS_NewArrayFrom(vm.ctx, int32(len(v)), p))
+	return Value(vm.m.JSNewArrayFrom(vm.ctx, int32(len(v)), p))
 }
 
 // Object は、渡した値をプロパティに持つオブジェクトを作る。
@@ -278,32 +278,32 @@ func (vm *VM) Object(keys []string, v []Value) Value {
 	for i, s := range keys {
 		vm.put32(k+int32(4*i), uint32(vm.atoms[s]))
 	}
-	return Value(vm.m.XJS_NewObjectFrom(vm.ctx, int32(len(v)), k, p))
+	return Value(vm.m.JSNewObjectFrom(vm.ctx, int32(len(v)), k, p))
 }
 
 // Error は、渡した値を props に持つErrorを作る。
 func (vm *VM) Error(message string, keys []string, v []Value) Value {
-	e := vm.m.XJS_NewError(vm.ctx)
-	vm.m.XJS_DefinePropertyValue(vm.ctx, e, vm.atom("message"), int64(vm.String(message)), propCWE)
+	e := vm.m.JSNewError(vm.ctx)
+	vm.m.JSDefinePropertyValue(vm.ctx, e, vm.atom("message"), int64(vm.String(message)), propCWE)
 	for i, k := range keys {
-		vm.m.XJS_DefinePropertyValue(vm.ctx, e, vm.atom(k), int64(v[i]), propCWE)
+		vm.m.JSDefinePropertyValue(vm.ctx, e, vm.atom(k), int64(v[i]), propCWE)
 	}
 	return Value(e)
 }
 
-func (vm *VM) IsArray(v Value) bool { return vm.m.XJS_IsArray(int64(v)) != 0 }
+func (vm *VM) IsArray(v Value) bool { return vm.m.JSIsArray(int64(v)) != 0 }
 
 // Items は、見せた配列の要素を渡す。
 func (vm *VM) Items(v Value) []Value {
-	vm.m.XJS_GetLength(vm.ctx, int64(v), vm.buf)
+	vm.m.JSGetLength(vm.ctx, int64(v), vm.buf)
 	a := make([]Value, vm.get32(vm.buf))
 	for i := range a {
-		a[i] = Value(vm.m.XJS_GetPropertyInt64(vm.ctx, int64(v), int64(i)))
+		a[i] = Value(vm.m.JSGetPropertyInt64(vm.ctx, int64(v), int64(i)))
 	}
 	return a
 }
 
-func (vm *VM) exception() Value { return Value(vm.m.XJS_GetException(vm.ctx)) }
+func (vm *VM) exception() Value { return Value(vm.m.JSGetException(vm.ctx)) }
 
 // result は、例外なら投げられた値を取り出す。
 func (vm *VM) result(v int64) (Value, bool) {
@@ -320,10 +320,10 @@ func (vm *VM) Call(f Value, args ...Value) (ret Value, thrown bool) {
 
 // CallThis は、thisを見せてfを呼ぶ。
 func (vm *VM) CallThis(f, this Value, args ...Value) (ret Value, thrown bool) {
-	p := vm.m.Xmalloc(int32(8*len(args) + 8)) // 呼んでいる間に別の呼び出しが入るのでscratchは使えない
+	p := vm.m.Malloc(int32(8*len(args) + 8)) // 呼んでいる間に別の呼び出しが入るのでscratchは使えない
 	vm.values(p, args)
-	r := vm.m.XJS_Call(vm.ctx, int64(f), int64(this), int32(len(args)), p)
-	vm.m.Xfree(p)
+	r := vm.m.JSCall(vm.ctx, int64(f), int64(this), int32(len(args)), p)
+	vm.m.Free(p)
 	for _, a := range args {
 		vm.Free(a)
 	}
@@ -332,7 +332,7 @@ func (vm *VM) CallThis(f, this Value, args ...Value) (ret Value, thrown bool) {
 
 // Get は、見せた値のプロパティを渡す。取り出しに失敗したらUndefinedを返す。
 func (vm *VM) Get(o Value, name string) Value {
-	v, thrown := vm.result(vm.m.XJS_GetProperty(vm.ctx, int64(o), vm.atom(name)))
+	v, thrown := vm.result(vm.m.JSGetProperty(vm.ctx, int64(o), vm.atom(name)))
 	if thrown {
 		vm.Free(v)
 		return Undefined
@@ -342,54 +342,54 @@ func (vm *VM) Get(o Value, name string) Value {
 
 // Put は、見せた o の普通のプロパティに、見せた v を置く。
 func (vm *VM) Put(o Value, name string, v Value) {
-	vm.m.XJS_DefinePropertyValue(vm.ctx, int64(o), vm.atom(name), int64(vm.Dup(v)), propCWE)
+	vm.m.JSDefinePropertyValue(vm.ctx, int64(o), vm.atom(name), int64(vm.Dup(v)), propCWE)
 }
 
 // Global はグローバル変数の値を渡す。
 func (vm *VM) Global(name string) Value {
-	g := vm.m.XJS_GetGlobalObject(vm.ctx)
+	g := vm.m.JSGetGlobalObject(vm.ctx)
 	v := vm.Get(Value(g), name)
 	vm.Free(Value(g))
 	return v
 }
 
-func (vm *VM) IsFunction(v Value) bool { return vm.m.XJS_IsFunction(vm.ctx, int64(v)) != 0 }
+func (vm *VM) IsFunction(v Value) bool { return vm.m.JSIsFunction(vm.ctx, int64(v)) != 0 }
 
-func (vm *VM) IsError(v Value) bool { return vm.m.XJS_IsError(int64(v)) != 0 }
+func (vm *VM) IsError(v Value) bool { return vm.m.JSIsError(int64(v)) != 0 }
 
 // GlobalObject はグローバルオブジェクトを見せる。
 func (vm *VM) GlobalObject() Value {
-	g := Value(vm.m.XJS_GetGlobalObject(vm.ctx))
+	g := Value(vm.m.JSGetGlobalObject(vm.ctx))
 	vm.Free(g) // vmが持っている
 	return g
 }
 
 // SetPrototype は、見せた o の原型を、見せた p にする。
-func (vm *VM) SetPrototype(o, p Value) { vm.m.XJS_SetPrototype(vm.ctx, int64(o), int64(p)) }
+func (vm *VM) SetPrototype(o, p Value) { vm.m.JSSetPrototype(vm.ctx, int64(o), int64(p)) }
 
 // Prototype は、見せた o の原型を渡す。
-func (vm *VM) Prototype(o Value) Value { return Value(vm.m.XJS_GetPrototype(vm.ctx, int64(o))) }
+func (vm *VM) Prototype(o Value) Value { return Value(vm.m.JSGetPrototype(vm.ctx, int64(o))) }
 
 // Delete は、見せた o のプロパティを消す。
 func (vm *VM) Delete(o Value, name string) {
-	vm.m.XJS_DeleteProperty(vm.ctx, int64(o), vm.atom(name), 0)
+	vm.m.JSDeleteProperty(vm.ctx, int64(o), vm.atom(name), 0)
 }
 
 // SetGlobal は、渡した値をグローバル変数に入れる。
 func (vm *VM) SetGlobal(name string, v Value) {
-	g := vm.m.XJS_GetGlobalObject(vm.ctx)
-	vm.m.XJS_SetProperty(vm.ctx, g, vm.atom(name), int64(v))
+	g := vm.m.JSGetGlobalObject(vm.ctx)
+	vm.m.JSSetProperty(vm.ctx, g, vm.atom(name), int64(v))
 	vm.Free(Value(g))
 }
 
 // Run は、qjscが出力したバイトコードを実行する。
 func (vm *VM) Run(code []byte) (ret Value, thrown bool) {
-	p := vm.m.Xmalloc(int32(len(code)))
+	p := vm.m.Malloc(int32(len(code)))
 	copy(vm.mem()[uint32(p):], code)
-	f := vm.m.XJS_ReadObject(vm.ctx, p, int32(len(code)), bytecode)
-	vm.m.Xfree(p)
+	f := vm.m.JSReadObject(vm.ctx, p, int32(len(code)), bytecode)
+	vm.m.Free(p)
 	if Value(f) != exception {
-		f = vm.m.XJS_EvalFunction(vm.ctx, f)
+		f = vm.m.JSEvalFunction(vm.ctx, f)
 	}
 	return vm.result(f)
 }
@@ -397,7 +397,7 @@ func (vm *VM) Run(code []byte) (ret Value, thrown bool) {
 // Jobs は溜まっているmicrotaskを流し切る。例外が起きたら、投げられた値を返す。
 func (vm *VM) Jobs() (thrown Value, ok bool) {
 	for {
-		switch n := vm.m.XJS_ExecutePendingJob(vm.rt, vm.buf); {
+		switch n := vm.m.JSExecutePendingJob(vm.rt, vm.buf); {
 		case n == 0:
 			return Undefined, true
 		case n < 0:
@@ -407,7 +407,7 @@ func (vm *VM) Jobs() (thrown Value, ok bool) {
 }
 
 // GC は、循環しているものを回収する。普段はメモリの量に応じて自動で動く。
-func (vm *VM) GC() { vm.m.XJS_RunGC(vm.rt) }
+func (vm *VM) GC() { vm.m.JSRunGC(vm.rt) }
 
 // Limit は、いまから d を過ぎたJSの実行を例外で止める。0以下なら無制限に戻す。
 func (vm *VM) Limit(d time.Duration) {
@@ -417,7 +417,7 @@ func (vm *VM) Limit(d time.Duration) {
 	}
 }
 
-func (vm *VM) interrupt(_, _ int32) int32 {
+func (vm *VM) interrupt(_ *quickjs.Module, _, _ int32) int32 {
 	if !vm.deadline.IsZero() && time.Now().After(vm.deadline) {
 		return 1
 	}
@@ -432,7 +432,7 @@ func (vm *VM) Box(v, key any) Value {
 			return vm.Dup(vm.boxes[id].js)
 		}
 	}
-	return vm.box(vm.m.XJS_NewObjectClass(vm.ctx, vm.class), v, key)
+	return vm.box(vm.m.JSNewObjectClass(vm.ctx, vm.class), v, key)
 }
 
 // box は、oに番号を付けてvを結びつける。
@@ -444,7 +444,7 @@ func (vm *VM) box(o int64, v, key any) Value {
 		id = int32(len(vm.boxes))
 		vm.boxes = append(vm.boxes, box{})
 	}
-	vm.m.XJS_SetOpaque(o, id)
+	vm.m.JSSetOpaque(o, id)
 	vm.boxes[id] = box{v, key, Value(o)}
 	if key != nil {
 		vm.ids[key] = id
@@ -454,17 +454,17 @@ func (vm *VM) box(o int64, v, key any) Value {
 
 // Unbox は、見せた値が箱なら中身を返す。
 func (vm *VM) Unbox(v Value) (any, bool) {
-	if v.Kind() != KindObject || vm.m.XJS_GetClassID(int64(v)) != vm.class {
+	if v.Kind() != KindObject || vm.m.JSGetClassID(int64(v)) != vm.class {
 		return nil, false
 	}
-	return vm.boxes[vm.m.XJS_GetOpaque(int64(v), vm.class)].v, true
+	return vm.boxes[vm.m.JSGetOpaque(int64(v), vm.class)].v, true
 }
 
 // Boxes は、JSにある箱の数。
 func (vm *VM) Boxes() int { return len(vm.boxes) - 1 - len(vm.unused) }
 
 // finalize は、箱がJSから消えたときに呼ばれる。
-func (vm *VM) finalize(_ int32, v int64) {
+func (vm *VM) finalize(_ *quickjs.Module, _ int32, v int64) {
 	id := vm.opaque(Value(v))
 	if k := vm.boxes[id].key; k != nil {
 		delete(vm.ids, k)
@@ -481,13 +481,13 @@ func (vm *VM) finalize(_ int32, v int64) {
 func (vm *VM) Func(f Func) Value {
 	b := vm.Box(f, nil)
 	vm.values(vm.buf, []Value{b})
-	v := vm.m.XJS_NewCFunctionData(vm.ctx, vm.goFunc, 0, 0, 1, vm.buf)
+	v := vm.m.JSNewCFunctionData(vm.ctx, vm.goFunc, 0, 0, 1, vm.buf)
 	vm.Free(b)
 	return Value(v)
 }
 
-func (vm *VM) call(_ int32, _ int64, argc, argv, _, data int32) int64 {
-	f := vm.boxes[vm.m.XJS_GetOpaque(int64(vm.value(data)), vm.class)].v.(Func)
+func (vm *VM) call(_ *quickjs.Module, _ int32, _ int64, argc, argv, _, data int32) int64 {
+	f := vm.boxes[vm.m.JSGetOpaque(int64(vm.value(data)), vm.class)].v.(Func)
 	return vm.withArgs(argc, argv, f)
 }
 
@@ -503,7 +503,7 @@ func (vm *VM) withArgs(argc, argv int32, f Func) int64 {
 
 func (vm *VM) ret(v Value, thrown bool) int64 {
 	if thrown {
-		return vm.m.XJS_Throw(vm.ctx, int64(v))
+		return vm.m.JSThrow(vm.ctx, int64(v))
 	}
 	return int64(v)
 }
@@ -516,7 +516,7 @@ const (
 	ebadf = 8
 )
 
-func (w wasi) Xclock_time_get(id int32, _ int64, p int32) int32 {
+func (w wasi) Clock_time_get(_ *quickjs.Module, id int32, _ int64, p int32) int32 {
 	t := time.Now().UnixNano()
 	if id != 0 {
 		t = int64(time.Since(w.vm.start))
@@ -525,12 +525,12 @@ func (w wasi) Xclock_time_get(id int32, _ int64, p int32) int32 {
 	return ok
 }
 
-func (w wasi) Xrandom_get(p, n int32) int32 {
+func (w wasi) Random_get(_ *quickjs.Module, p, n int32) int32 {
 	rand.Read(w.vm.mem()[uint32(p):][:uint32(n)])
 	return ok
 }
 
-func (wasi) Xfd_close(int32) int32                       { return ebadf }
-func (wasi) Xfd_fdstat_get(_, _ int32) int32             { return ebadf }
-func (wasi) Xfd_seek(_ int32, _ int64, _, _ int32) int32 { return ebadf }
-func (wasi) Xfd_write(_, _, _, _ int32) int32            { return ebadf }
+func (wasi) Fd_close(_ *quickjs.Module, _ int32) int32                     { return ebadf }
+func (wasi) Fd_fdstat_get(_ *quickjs.Module, _, _ int32) int32             { return ebadf }
+func (wasi) Fd_seek(_ *quickjs.Module, _ int32, _ int64, _, _ int32) int32 { return ebadf }
+func (wasi) Fd_write(_ *quickjs.Module, _, _, _, _ int32) int32            { return ebadf }

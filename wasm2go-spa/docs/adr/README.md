@@ -9,9 +9,10 @@
 | [0003](0003-binary-ops.md) | DOM操作はバイナリの列で渡す（0009で置き換え） |
 | [0004](0004-split-engine.md) | エンジンとアプリを分ける |
 | [0005](0005-react-tests.md) | React本体のテストを互換性の基準にする |
-| [0006](0006-wasm2go-unsafe.md) | wasm2goの`-unsafe`を使う |
+| [0006](0006-wasm2go-unsafe.md) | wasm2goの`-unsafe`を使う（0012で置き換え） |
 | [0007](0007-compare-in-browser.md) | 本物のブラウザで、素のReactと結果を比べる |
 | [0008](0008-go-components.md) | コンポーネントをGoで書き、本物のReactに呼ばせる |
 | [0009](0009-no-c-bridge.md) | QuickJSとの橋渡しをGoで書く |
 | [0010](0010-real-dom.md) | 自作のDOMをやめ、本物のDOMを使う |
 | [0011](0011-chromium-baseline.md) | 互換性の基準を、同じChromiumで動く素のReactにする |
+| [0012](0012-goccy-wasm2go.md) | 変換にgoccy/wasm2goを使う |

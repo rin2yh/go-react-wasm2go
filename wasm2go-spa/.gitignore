@@ -2,6 +2,7 @@ node_modules/
 bin/
 qjs/
 quickjs.wasm
+wasm2go.log
 bundle.js
 site/*.wasm
 site/wasm_exec.js

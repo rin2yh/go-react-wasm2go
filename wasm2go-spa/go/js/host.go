@@ -1,5 +1,7 @@
 package js
 
+import "github.com/rin2yh/react-go/wasm2go-spa/go/quickjs"
+
 // Host は、QuickJSの外にあるオブジェクト（ブラウザのDOMなど）の扱いを受け持つ。
 // o はHostObjectに渡した値。Valueの引数は見せるだけで、戻り値は渡す。
 type Host interface {
@@ -69,7 +71,7 @@ func (vm *VM) SetHost(h Host) {
 	}
 	// JSClassExoticMethods の順
 	table := []any{
-		func(_, desc int32, o int64, a int32) int32 { // get_own_property
+		func(_ *quickjs.Module, _, desc int32, o int64, a int32) int32 { // get_own_property
 			p := h.Own(vm.hostOf(o), vm.key(a))
 			if p == nil {
 				return 0
@@ -88,11 +90,11 @@ func (vm *VM) SetHost(h Host) {
 			vm.values(desc+8, []Value{p.Value, p.Get, p.Set})
 			return 1
 		},
-		func(_, tab, n int32, o int64) int32 { // get_own_property_names
+		func(_ *quickjs.Module, _, tab, n int32, o int64) int32 { // get_own_property_names
 			keys := h.Keys(vm.hostOf(o))
-			p := m.Xjs_malloc(vm.ctx, int32(8*len(keys)+8))
+			p := m.JsMalloc(vm.ctx, int32(8*len(keys)+8))
 			for i, k := range keys {
-				a := m.XJS_DupAtom(vm.ctx, vm.atom(k))
+				a := m.JSDupAtom(vm.ctx, vm.atom(k))
 				vm.put32(p+int32(8*i), 1)
 				vm.put32(p+int32(8*i)+4, uint32(a))
 			}
@@ -100,39 +102,43 @@ func (vm *VM) SetHost(h Host) {
 			vm.put32(n, uint32(len(keys)))
 			return 0
 		},
-		func(_ int32, o int64, a int32) int32 { return b2i(h.Delete(vm.hostOf(o), vm.key(a))) },
-		func(_ int32, o int64, a int32, v, get, set int64, flags int32) int32 { // define_own_property
+		func(_ *quickjs.Module, _ int32, o int64, a int32) int32 {
+			return b2i(h.Delete(vm.hostOf(o), vm.key(a)))
+		},
+		func(_ *quickjs.Module, _ int32, o int64, a int32, v, get, set int64, flags int32) int32 { // define_own_property
 			d := Descriptor{Value(v), Value(get), Value(set), flags&1 != 0, flags&2 != 0, flags&4 != 0, flags}
 			if handled, ok := h.Define(vm.hostOf(o), vm.key(a), d); handled {
 				return b2i(ok)
 			}
-			return m.XJS_DefineProperty(vm.ctx, o, a, v, get, set, flags|propNoExotic)
+			return m.JSDefineProperty(vm.ctx, o, a, v, get, set, flags|propNoExotic)
 		},
-		func(_ int32, o int64, a int32) int32 { return b2i(h.Has(vm.hostOf(o), vm.key(a))) },
-		func(_ int32, o int64, a int32, _ int64) int64 { return vm.ret(h.Get(vm.hostOf(o), vm.key(a))) },
-		func(_ int32, o int64, a int32, v, this int64, _ int32) int32 {
+		func(_ *quickjs.Module, _ int32, o int64, a int32) int32 { return b2i(h.Has(vm.hostOf(o), vm.key(a))) },
+		func(_ *quickjs.Module, _ int32, o int64, a int32, _ int64) int64 {
+			return vm.ret(h.Get(vm.hostOf(o), vm.key(a)))
+		},
+		func(_ *quickjs.Module, _ int32, o int64, a int32, v, this int64, _ int32) int32 {
 			handled, ex := h.Set(vm.hostOf(o), vm.key(a), Value(v), Value(this))
 			if ex != Undefined {
-				m.XJS_Throw(vm.ctx, int64(ex))
+				m.JSThrow(vm.ctx, int64(ex))
 				return -1
 			}
 			if handled {
 				return 1
 			}
-			return m.XJS_DefinePropertyValue(vm.ctx, this, a, int64(vm.Dup(Value(v))), propCWE)
+			return m.JSDefinePropertyValue(vm.ctx, this, a, int64(vm.Dup(Value(v))), propCWE)
 		},
 	}
-	exotic := m.Xmalloc(int32(4 * len(table)))
+	exotic := m.Malloc(int32(4 * len(table)))
 	for i, f := range table {
 		vm.put32(exotic+int32(4*i), uint32(m.AddFunc(f)))
 	}
-	call := m.AddFunc(func(_ int32, f, this int64, argc, argv, flags int32) int64 {
+	call := m.AddFunc(func(_ *quickjs.Module, _ int32, f, this int64, argc, argv, flags int32) int64 {
 		return vm.withArgs(argc, argv, func(a []Value) (Value, bool) { return h.Call(vm.hostOf(f), Value(this), a, flags&1 != 0) })
 	})
 	vm.host.obj = vm.newClass("Host", 0, exotic)
 	vm.host.fn = vm.newClass("HostFunction", call, exotic)
 	fp := vm.Get(vm.Global("Function"), "prototype") // callやbindを使えるようにする
-	m.XJS_SetClassProto(vm.ctx, vm.host.fn, int64(fp))
+	m.JSSetClassProto(vm.ctx, vm.host.fn, int64(fp))
 }
 
 func (vm *VM) hostOf(o int64) any { return vm.boxes[vm.opaque(Value(o))].v }
@@ -141,17 +147,17 @@ func (vm *VM) hostOf(o int64) any { return vm.boxes[vm.opaque(Value(o))].v }
 func (vm *VM) key(a int32) Key {
 	k, ok := vm.host.keys[a]
 	if !ok {
-		v := Value(vm.m.XJS_AtomToValue(vm.ctx, a))
-		p := vm.m.XJS_AtomToCStringLen(vm.ctx, vm.buf, a)
+		v := Value(vm.m.JSAtomToValue(vm.ctx, a))
+		p := vm.m.JSAtomToCStringLen(vm.ctx, vm.buf, a)
 		k.Name = string(vm.mem()[uint32(p):][:vm.get32(vm.buf)])
-		vm.m.XJS_FreeCString(vm.ctx, p)
+		vm.m.JSFreeCString(vm.ctx, p)
 		if k.Symbol = v.Kind() == KindOther; k.Symbol {
 			if len(k.Name) < 7 || k.Name[:7] != "Symbol." {
 				k.Name = ""
 			}
 		}
 		vm.Free(v)
-		vm.m.XJS_DupAtom(vm.ctx, a) // 番号が使い回されないように持っておく
+		vm.m.JSDupAtom(vm.ctx, a) // 番号が使い回されないように持っておく
 		vm.host.keys[a] = k
 	}
 	return k
@@ -160,13 +166,13 @@ func (vm *VM) key(a int32) Key {
 // HostObject は、外のオブジェクトをJSに見せる。keyは同一性で、JSにある間はBoxedで取り出せる。
 // protoは見せるだけ。
 func (vm *VM) HostObject(v, key any, proto Value) Value {
-	return vm.box(vm.m.XJS_NewObjectProtoClass(vm.ctx, int64(proto), vm.host.obj), v, key)
+	return vm.box(vm.m.JSNewObjectProtoClass(vm.ctx, int64(proto), vm.host.obj), v, key)
 }
 
 // HostFunction は、外の関数をJSに見せる。
 func (vm *VM) HostFunction(v, key any) Value {
-	f := vm.box(vm.m.XJS_NewObjectClass(vm.ctx, vm.host.fn), v, key)
-	vm.m.XJS_SetConstructorBit(vm.ctx, int64(f), 1)
+	f := vm.box(vm.m.JSNewObjectClass(vm.ctx, vm.host.fn), v, key)
+	vm.m.JSSetConstructorBit(vm.ctx, int64(f), 1)
 	return f
 }
 
@@ -187,7 +193,7 @@ func (vm *VM) FromHost(v Value) (any, bool) {
 	if v.Kind() != KindObject {
 		return nil, false
 	}
-	if c := vm.m.XJS_GetClassID(int64(v)); c != vm.host.obj && c != vm.host.fn || c == 0 {
+	if c := vm.m.JSGetClassID(int64(v)); c != vm.host.obj && c != vm.host.fn || c == 0 {
 		return nil, false
 	}
 	return vm.hostOf(int64(v)), true
