@@ -12,15 +12,45 @@
   const factories = new Map(), plain = new Map();
   const vendorCache = new Map();
   const chalk = new Proxy(function (...a) { return a.join(" "); }, { get: (t, k) => (k === "supportsColor" || typeof k === "symbol" ? false : chalk) });
+  // jsdomの代わり。documentを1つ作るたびに、本物のiframeを1つ使う。流し込まれた<script>はブラウザが実行する。
+  const page = __page("document"), Parser = __page("DOMParser"); // Nodeの環境のテストからも使えるように、外側から取る
+  let frames = []; // 動いているテストが作ったもの。終わったら外す
+  class JSDOM {
+    constructor(html = "", { runScripts } = {}) {
+      const frame = page.createElement("iframe"), inert = runScripts !== "dangerously"; // 中の<script>は動かさない
+      if (inert) frame.setAttribute("sandbox", "allow-same-origin");
+      page.documentElement.appendChild(frame);
+      frames.push(frame);
+      this.window = frame.contentWindow;
+      const { document: doc, reportError } = this.window;
+      // jestの中のjsdomは、documentのタイマーもjestの偽タイマーで動かす
+      for (const k of ["setTimeout", "setInterval"]) this.window[k] = (f, ms, ...a) => globalThis[k](() => { try { f(...a); } catch (e) { reportError(e); } }, ms);
+      for (const k of ["clearTimeout", "clearInterval"]) this.window[k] = (id) => globalThis[k](id);
+      doc.startViewTransition = undefined; // jsdomにはない
+      // 解析を先に済ませてから移し、<script>を順に入れ直して動かす。documentに直接書くと、CSSの読み込みを待って解析が止まる。
+      const parsed = new Parser().parseFromString(html, "text/html");
+      doc.open(); if (parsed.doctype) doc.write("<!DOCTYPE html>"); doc.close();
+      doc.replaceChildren();
+      for (const n of [...parsed.childNodes]) doc.appendChild(n);
+      if (inert) return;
+      for (const old of [...doc.querySelectorAll("script")]) {
+        const s = doc.createElement("script");
+        for (const { name, value } of [...old.attributes]) s.setAttribute(name, value);
+        s.textContent = old.textContent;
+        old.replaceWith(s);
+      }
+    }
+  }
   const node = { chalk, ansi: {} };
   function resolve(from, spec) {
     const name = spec.replace(/^node:/, "");
-    if (__vendor[name] || node[name] || /^(fs|path|util|os|worker_threads|child_process|async_hooks|stream|events|crypto|url)$/.test(name)) return "npm:" + name;
+    if (__vendor[name] || node[name] || /^(fs|path|util|os|worker_threads|child_process|async_hooks|stream|events|crypto|url|jsdom)$/.test(name)) return "npm:" + name;
     let id = spec.startsWith("/react/") ? spec.slice(7) : spec.startsWith(".") ? __shims("path").join(from, "..", spec) : "packages/" + spec;
     for (const x of [id, id + ".js", id + ".json", id + "/index.js"]) if (__modules.has(x)) return x;
     return "missing:" + spec;
   }
   function loadNpm(name) {
+    if (name === "jsdom") return { JSDOM }; // ReactJSDOM.jsが書き換えるので、毎回新しいものを渡す
     if (!vendorCache.has(name)) vendorCache.set(name, node[name] ?? (__vendor[name] ? __vendor[name]() : __shims(name)));
     return vendorCache.get(name);
   }
@@ -51,7 +81,14 @@
     __asUser(() => node.dispatchEvent(new Event(type, { bubbles: true })));
   };
   const replace = { "packages/internal-test-utils/simulateBrowserEventDispatch.js": () => ({ __esModule: true, default: null }) };
-  const patch = { "packages/internal-test-utils/ReactInternalTestUtils.js": (e) => { e.simulateEventDispatch = userEvent; } };
+  const patch = {
+    "packages/internal-test-utils/ReactInternalTestUtils.js": (e) => { e.simulateEventDispatch = userEvent; },
+    // 流し込んだ<script>のmicrotaskはブラウザ側にあり、QuickJSのmicrotaskとは別に流れる。先に進む前に流し切る。
+    "packages/react-dom/src/test-utils/FizzTestUtils.js": (e) => {
+      const insert = e.insertNodesAndExecuteScripts;
+      e.insertNodesAndExecuteScripts = async (...a) => { await insert(...a); await new Promise((ok) => real.setImmediate(ok)); };
+    },
+  };
   globalThis.__requireReact = (spec) => load(resolve("", spec));
   globalThis.__define = (id, f) => __modules.set(id, replace[id] ? (m) => { m.exports = replace[id](); } : f);
 
@@ -151,7 +188,7 @@
   // 誰も捕まえなかった例外は、jestと同じくテストの失敗にする。
   let errorListeners = 0; // テスト側がwindowのerrorを監視している間は、失敗にしない
   if (globalThis.window) {
-    const { addEventListener: add, removeEventListener: remove } = window;
+    const main = window, { addEventListener: add, removeEventListener: remove } = window;
     window.addEventListener = (type, ...a) => { if (type === "error") errorListeners++; add(type, ...a); };
     window.removeEventListener = (type, ...a) => { if (type === "error") errorListeners--; remove(type, ...a); };
     globalThis.reportError = (e) => {
@@ -159,7 +196,7 @@
       window.dispatchEvent(ev);
       if (ev.defaultPrevented) return;
       console.error(e); // jsdomと同じ
-      if (!errorListeners) uncaught.push(e);
+      if (window === main && !errorListeners) uncaught.push(e); // テストが作ったwindowのエラーは、jestも失敗にしない
     };
   } else {
     globalThis.__uncaught = (e) => { if (!process.emit("uncaughtException", e)) uncaught.push(e); };
@@ -175,10 +212,11 @@
     send("start", { id });
     let error;
     const attempt = async (f) => { try { await call(f); } catch (e) { error ??= { e }; } };
-    uncaught = [];
+    uncaught = []; frames = [];
     for (const d of chain) for (const f of d.before) if (!error) await attempt(f);
     if (!error) await attempt(t.fn);
     for (const d of [...chain].reverse()) for (const f of d.after) await attempt(f);
+    for (const f of frames) f.remove();
     if (uncaught.length) error ??= { e: uncaught[0] };
     send("result", error ? { id, status: "fail", error: text(error.e) } : { id, status: "pass" });
   }
