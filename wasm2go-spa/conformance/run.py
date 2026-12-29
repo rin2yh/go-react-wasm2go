@@ -40,7 +40,7 @@ plain = async (names) => {
     await new Promise((ok) => { s.onload = ok; document.head.append(s); }); s.remove();
   }
 };
-take = () => [events.splice(0), performance.now() - last];
+take = () => [events.splice(0), last];
 </script><body></body>"""
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -57,7 +57,7 @@ local = threading.local()
 def attempt(name, env, skip):
     """結果、ファイル全体の失敗、時間切れになったテストを返す。"""
     if not hasattr(local, "browser"): local.browser = sync_playwright().start().chromium.launch()
-    results, running, begun = [], None, time.time()
+    results, running, begun, seen, since, polls = [], None, time.time(), None, 0, 0
     ctx = local.browser.new_context()
     try:
         page = ctx.new_page(); page.set_default_timeout(args.limit * 1000)
@@ -69,13 +69,19 @@ def attempt(name, env, skip):
         while True:
             page.wait_for_timeout(50)
             if crash: return results, crash[0], running
-            events, idle = page.evaluate("take()")
+            events, last = page.evaluate("take()")
             for kind, d in events:
                 begun = time.time()
                 if kind == "start": running = d["id"]
                 elif kind == "result": results.append(d); running = None
                 elif kind == "done": return results, d.get("error"), None
-            if idle > args.idle * 1000: page.evaluate("globalThis.stall?.()")
+            # QuickJSが動いた時刻が変わらないまま、手すきのページから何度も返事があったときだけ、止まったとみなす。
+            # 1回の返事では、長い処理の後始末に時間がかかっただけのことがある。
+            if last != seen: seen, since, polls = last, time.time(), 0
+            polls += 1
+            if polls > 10 and time.time() - since > args.idle:
+                page.evaluate("globalThis.stall?.()")
+                seen = None
             if time.time() - begun > args.limit: return results, "途中で止まった", running
     except Exception as e:
         return results, str(e).split("\n")[0], running
@@ -112,7 +118,10 @@ if args.write: pathlib.Path(args.write).write_text("\n".join(sorted(passed)) + "
 bad = 0
 if args.expect:
     for l in pathlib.Path(args.expect).read_text().splitlines():
-        if re.search(args.run, l.split(" › ")[0]) and l not in passed: print("以前はPass:", l); bad += 1
+        if re.search(args.run, l.split(" › ")[0]) and l not in passed:
+            name, _, id = l.partition(" › ")
+            why = next((r["error"] for r in out.get(name, {}).get("results", []) if r["id"].replace("\n", "\\n") == id and r.get("error")), "結果がない")
+            print("以前はPass:", l, "\n      " + "\n      ".join(why.split("\n")[:12])); bad += 1
     if bad: print(bad, "件")
 sys.stdout.flush()
 os._exit(bad > 0)
