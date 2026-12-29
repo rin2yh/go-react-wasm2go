@@ -4,8 +4,8 @@
 
 | ファイル | もとになったもの | 著作権表示 |
 |---|---|---|
-| `go/quickjs/quickjs.go` | [QuickJS-NG](https://github.com/quickjs-ng/quickjs) 0.19.0 | [LICENSE.quickjs](LICENSE.quickjs) |
-| `go/quickjs/quickjs.go`（変換ツールが加えた部分） | [ncruces/wasm2go](https://github.com/ncruces/wasm2go) | Copyright (c) 2026 Nuno Cruces |
+| `go/quickjs/`（`table.go`を除く） | [QuickJS-NG](https://github.com/quickjs-ng/quickjs) 0.19.0 | [LICENSE.quickjs](LICENSE.quickjs) |
+| `go/quickjs/`（変換ツールが加えた部分） | [goccy/wasm2go](https://github.com/goccy/wasm2go) | Copyright (c) 2026 Masaaki Goshima |
 | `go/react/react.qjsbc`、`go/cmd/web/app.qjsbc` | [React](https://github.com/react/react) 19.3.1（react、react-dom、scheduler） | Copyright (c) Meta Platforms, Inc. and affiliates. |
 
 ## MIT License
