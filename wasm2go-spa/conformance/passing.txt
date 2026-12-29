@@ -18,6 +18,7 @@ react-dom/DOMPropertyOperations › DOMPropertyOperations › deleteValueForProp
 react-dom/DOMPropertyOperations › DOMPropertyOperations › deleteValueForProperty › should not remove attributes for special properties
 react-dom/DOMPropertyOperations › DOMPropertyOperations › deleteValueForProperty › should remove attributes for normal properties
 react-dom/DOMPropertyOperations › DOMPropertyOperations › setValueForProperty › <input is=...> should have the same onChange/onInput/onClick behavior as <input>
+react-dom/DOMPropertyOperations › DOMPropertyOperations › setValueForProperty › <input type=radio is=...> should have the same onChange/onInput/onClick behavior as <input type=radio>
 react-dom/DOMPropertyOperations › DOMPropertyOperations › setValueForProperty › <select is=...> should have the same onChange/onInput/onClick behavior as <select>
 react-dom/DOMPropertyOperations › DOMPropertyOperations › setValueForProperty › assigning to a custom element property should not remove attributes
 react-dom/DOMPropertyOperations › DOMPropertyOperations › setValueForProperty › boolean props should not be stringified in attributes
@@ -185,6 +186,7 @@ react-dom/ReactDOM › ReactDOM › [GATED, SHOULD FAIL] throws in render() if t
 react-dom/ReactDOM › ReactDOM › allows a DOM element to be used with a string
 react-dom/ReactDOM › ReactDOM › calls focus() on autoFocus elements after they have been mounted to the DOM
 react-dom/ReactDOM › ReactDOM › can render a Suspense boundary above the <html> tag
+react-dom/ReactDOM › ReactDOM › preserves focus
 react-dom/ReactDOM › ReactDOM › reports stacks with re-entrant renderToString() calls on the client
 react-dom/ReactDOM › ReactDOM › should allow children to be passed as an argument
 react-dom/ReactDOM › ReactDOM › should bubble onSubmit
@@ -402,6 +404,8 @@ react-dom/ReactDOMConsoleErrorReportingLegacy › ReactDOMConsoleErrorReporting 
 react-dom/ReactDOMConsoleErrorReportingLegacy › ReactDOMConsoleErrorReporting › ReactDOM.render › [GATED, SHOULD FAIL] logs passive effect errors without an error boundary
 react-dom/ReactDOMConsoleErrorReportingLegacy › ReactDOMConsoleErrorReporting › ReactDOM.render › [GATED, SHOULD FAIL] logs render errors with an error boundary
 react-dom/ReactDOMConsoleErrorReportingLegacy › ReactDOMConsoleErrorReporting › ReactDOM.render › [GATED, SHOULD FAIL] logs render errors without an error boundary
+react-dom/ReactDOMEventListener › ReactDOMEventListener › Propagation › should batch between handlers from different roots (continuous)
+react-dom/ReactDOMEventListener › ReactDOMEventListener › Propagation › should batch between handlers from different roots (discrete)
 react-dom/ReactDOMEventListener › ReactDOMEventListener › Propagation › should not get confused by disappearing elements
 react-dom/ReactDOMEventListener › ReactDOMEventListener › Propagation › should propagate events one level down
 react-dom/ReactDOMEventListener › ReactDOMEventListener › Propagation › should propagate events two levels down
@@ -589,6 +593,7 @@ react-dom/ReactDOMFizzStaticNode › ReactDOMFizzStaticNode › uses a rejection
 react-dom/ReactDOMForm › ReactDOMForm › allows a non-function formaction to override a function one
 react-dom/ReactDOMForm › ReactDOMForm › allows a non-react html formaction to be invoked
 react-dom/ReactDOMForm › ReactDOMForm › async errors in form actions can be captured by an error boundary
+react-dom/ReactDOMForm › ReactDOMForm › can read the clicked button in the formdata event
 react-dom/ReactDOMForm › ReactDOMForm › excludes the submitter name when the submitter is a function action
 react-dom/ReactDOMForm › ReactDOMForm › form actions are transitions
 react-dom/ReactDOMForm › ReactDOMForm › form actions can be asynchronous
@@ -633,8 +638,17 @@ react-dom/ReactDOMForm › ReactDOMForm › warns if requestFormReset is called 
 react-dom/ReactDOMFragmentRefs › FragmentRefs › accepts a ref callback
 react-dom/ReactDOMFragmentRefs › FragmentRefs › attaches a ref to Fragment
 react-dom/ReactDOMFragmentRefs › FragmentRefs › attaches fragment handles to nodes
+react-dom/ReactDOMFragmentRefs › FragmentRefs › compareDocumentPosition › compares a root-level Fragment
+react-dom/ReactDOMFragmentRefs › FragmentRefs › compareDocumentPosition › handles empty fragment instances
+react-dom/ReactDOMFragmentRefs › FragmentRefs › compareDocumentPosition › handles empty fragments nested inside non-host wrappers
+react-dom/ReactDOMFragmentRefs › FragmentRefs › compareDocumentPosition › handles fragment instances with one child
 react-dom/ReactDOMFragmentRefs › FragmentRefs › compareDocumentPosition › handles nested children
 react-dom/ReactDOMFragmentRefs › FragmentRefs › compareDocumentPosition › returns disconnected for comparison with an unmounted fragment instance
+react-dom/ReactDOMFragmentRefs › FragmentRefs › compareDocumentPosition › returns the relationship between the fragment instance and a given node
+react-dom/ReactDOMFragmentRefs › FragmentRefs › compareDocumentPosition › with portals › handles empty fragments
+react-dom/ReactDOMFragmentRefs › FragmentRefs › compareDocumentPosition › with portals › handles multiple portals to the same element
+react-dom/ReactDOMFragmentRefs › FragmentRefs › compareDocumentPosition › with portals › handles portaled elements
+react-dom/ReactDOMFragmentRefs › FragmentRefs › compareDocumentPosition › with portals › positions empty portaled fragments against the portal container
 react-dom/ReactDOMFragmentRefs › FragmentRefs › detaches and reattaches Fragment refs when StrictMode double invokes
 react-dom/ReactDOMFragmentRefs › FragmentRefs › events › add/remove event listeners › adds an event listener to a newly added child
 react-dom/ReactDOMFragmentRefs › FragmentRefs › events › add/remove event listeners › adds an event listener to a newly added text child
@@ -800,6 +814,8 @@ react-dom/ReactDOMInput › ReactDOMInput › should display `value` of bigint 5
 react-dom/ReactDOMInput › ReactDOMInput › should display `value` of number 0
 react-dom/ReactDOMInput › ReactDOMInput › should have a this value of undefined if bind is not used
 react-dom/ReactDOMInput › ReactDOMInput › should have the correct target value
+react-dom/ReactDOMInput › ReactDOMInput › should hydrate controlled radio buttons
+react-dom/ReactDOMInput › ReactDOMInput › should hydrate uncontrolled radio buttons
 react-dom/ReactDOMInput › ReactDOMInput › should not incur unnecessary DOM mutations
 react-dom/ReactDOMInput › ReactDOMInput › should not incur unnecessary DOM mutations for numeric type conversion
 react-dom/ReactDOMInput › ReactDOMInput › should not incur unnecessary DOM mutations for the boolean type conversion
@@ -2607,7 +2623,11 @@ react-dom/ReactDOMServerIntegrationUntrustedURL › ReactDOMServerIntegration - 
 react-dom/ReactDOMServerIntegrationUntrustedURL › ReactDOMServerIntegration - Untrusted URLs › renders passes through data on non-object tags with client render on top of good server markup
 react-dom/ReactDOMServerIntegrationUntrustedURL › ReactDOMServerIntegration - Untrusted URLs › renders passes through data on non-object tags with server stream render
 react-dom/ReactDOMServerIntegrationUntrustedURL › ReactDOMServerIntegration - Untrusted URLs › renders passes through data on non-object tags with server string render
+react-dom/ReactDOMServerIntegrationUntrustedURL › ReactDOMServerIntegration - Untrusted URLs › renders sanitizes on various tags with clean client render
 react-dom/ReactDOMServerIntegrationUntrustedURL › ReactDOMServerIntegration - Untrusted URLs › renders sanitizes on various tags with client render on top of bad server markup
+react-dom/ReactDOMServerIntegrationUntrustedURL › ReactDOMServerIntegration - Untrusted URLs › renders sanitizes on various tags with client render on top of good server markup
+react-dom/ReactDOMServerIntegrationUntrustedURL › ReactDOMServerIntegration - Untrusted URLs › renders sanitizes on various tags with server stream render
+react-dom/ReactDOMServerIntegrationUntrustedURL › ReactDOMServerIntegration - Untrusted URLs › renders sanitizes on various tags with server string render
 react-dom/ReactDOMServerIntegrationUserInteraction › ReactDOMServerIntegrationUserInteraction › user interaction with controlled inputs › renders a controlled checkbox with clean client render
 react-dom/ReactDOMServerIntegrationUserInteraction › ReactDOMServerIntegrationUserInteraction › user interaction with controlled inputs › renders a controlled checkbox with client render on top of bad server markup
 react-dom/ReactDOMServerIntegrationUserInteraction › ReactDOMServerIntegrationUserInteraction › user interaction with controlled inputs › renders a controlled checkbox with client render on top of good server markup

@@ -31,7 +31,7 @@ compile("env-node", await bundle({ entryPoints: [path.join(here, "../web/dom/loo
 // 2. jestのパッケージと、テストが使うnpmパッケージ
 const vendor = ["expect", "jest-mock", "@jest/fake-timers", "jest-diff", "jest-matcher-utils", "pretty-format", "@jest/expect-utils", "prop-types",
   "create-react-class/factory", "immutable", "random-seed", "react-lifecycles-compat", "web-streams-polyfill/ponyfill/es6",
-  "abortcontroller-polyfill/dist/cjs-ponyfill", "react-17", "react-dom-17", "react-17/umd/react.production.min.js", "react-dom-17/umd/react-dom.production.min.js"];
+  "abortcontroller-polyfill/dist/cjs-ponyfill"];
 const shims = path.join(here, "shims.js");
 const vendorCode = await bundle({
   stdin: { contents: vendor.map((v) => `__vendor[${JSON.stringify(v)}] = () => require(${JSON.stringify(v)});`).join("\n"), resolveDir: react },
@@ -64,6 +64,11 @@ const sources = [
   "scripts/shared/inlinedHostConfigs.js", "scripts/error-codes/codes.json",
 ];
 let base = fs.readFileSync(shims, "utf8") + vendorCode + fs.readFileSync(path.join(here, "harness.js"), "utf8");
+// 古いReactは、resetModulesのたびに作り直せるようにモジュールとして登録する
+for (const id of ["react-17/umd/react.production.min.js", "react-dom-17/umd/react-dom.production.min.js"]) {
+  const code = fs.readFileSync(createRequire(path.join(react, "package.json")).resolve(id), "utf8");
+  base += `__define(${JSON.stringify("packages/" + id)}, function (module, exports, require) {${code}\n});\n`;
+}
 for (const id of sources) {
   try { base += wrap(id); } catch (e) { console.warn(`skip ${id}: ${e.message.split("\n")[0]}`); }
 }

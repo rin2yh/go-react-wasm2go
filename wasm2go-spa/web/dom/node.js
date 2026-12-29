@@ -73,9 +73,11 @@ export class Node extends EventTarget {
     if (prev) prev.next_ = n; else this.first_ = n;
     if (ref) ref.prev_ = n; else this.last_ = n;
   }
-  insertBefore(n, ref) {
+  insertBefore(n, ref) { return this._insert(n, ref); }
+  appendChild(n) { return this._insert(n, null); }
+  _insert(n, ref) {
     if (!(n instanceof Node)) throw new TypeError("parameter 1 is not of type 'Node'.");
-    if (n.nodeType === 11) { for (const c of n.childNodes) this.insertBefore(c, ref); return n; }
+    if (n.nodeType === 11) { for (const c of n.childNodes) this._insert(c, ref); return n; }
     if (n.contains(this)) throw error("HierarchyRequestError", "The operation would yield an incorrect node tree.");
     if (this.text_) this._materialize();
     if (ref && ref.parentNode !== this) throw error("NotFoundError", "The object can not be found here.");
@@ -88,8 +90,7 @@ export class Node extends EventTarget {
     n._inserted?.();
     return n;
   }
-  appendChild(n) { return this.insertBefore(n, null); }
-  replaceChild(n, old) { this.insertBefore(n, old); return this.removeChild(old); }
+  replaceChild(n, old) { this._insert(n, old); return this.removeChild(old); }
   removeChild(n) {
     if (n?.parentNode !== this) throw error("NotFoundError", "The object can not be found here.");
     n._detach();
@@ -127,9 +128,9 @@ export class Node extends EventTarget {
 }
 Object.assign(Node, { ELEMENT_NODE: 1, TEXT_NODE: 3, COMMENT_NODE: 8, DOCUMENT_NODE: 9, DOCUMENT_FRAGMENT_NODE: 11 });
 Object.assign(Node.prototype, { DOCUMENT_POSITION_DISCONNECTED: 1, DOCUMENT_POSITION_PRECEDING: 2, DOCUMENT_POSITION_FOLLOWING: 4,
-  DOCUMENT_POSITION_CONTAINS: 8, DOCUMENT_POSITION_CONTAINED_BY: 16 });
+  DOCUMENT_POSITION_CONTAINS: 8, DOCUMENT_POSITION_CONTAINED_BY: 16, DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC: 32 });
 Object.assign(Node, { DOCUMENT_POSITION_DISCONNECTED: 1, DOCUMENT_POSITION_PRECEDING: 2, DOCUMENT_POSITION_FOLLOWING: 4,
-  DOCUMENT_POSITION_CONTAINS: 8, DOCUMENT_POSITION_CONTAINED_BY: 16 });
+  DOCUMENT_POSITION_CONTAINS: 8, DOCUMENT_POSITION_CONTAINED_BY: 16, DOCUMENT_POSITION_IMPLEMENTATION_SPECIFIC: 32 });
 
 // 木から外れたノードをGo側の対応表から外す。再び挿入されたら _revive() で作り直す。
 function release(n) {

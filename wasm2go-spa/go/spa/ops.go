@@ -9,7 +9,7 @@ import (
 type Code uint8
 
 const (
-	Root        Code = iota + 1 // ID
+	Root        Code = iota + 1 // ID, Name=ページにある要素 (root, html, head, body)
 	Element                     // ID, Name=タグ, Value=名前空間（HTMLなら空）
 	Text                        // ID, Value
 	Comment                     // ID, Value
@@ -30,7 +30,7 @@ const (
 
 // 引数の並び。n: Name, v: Value, a: Arg, r: Ref
 var layouts = [...]struct{ name, args string }{
-	Root: {"root", ""}, Element: {"element", "nv"}, Text: {"text", "v"}, Comment: {"comment", "v"},
+	Root: {"root", "n"}, Element: {"element", "nv"}, Text: {"text", "v"}, Comment: {"comment", "v"},
 	Data: {"data", "v"}, TextContent: {"textContent", "v"}, Attr: {"attr", "nv"}, Unattr: {"unattr", "n"},
 	Prop: {"prop", "nv"}, Flag: {"flag", "na"}, Style: {"style", "nv"}, Insert: {"insert", "ar"},
 	Remove: {"remove", ""}, Free: {"free", ""}, Focus: {"focus", ""}, Log: {"log", "nv"}, BindText: {"bindText", "a"},

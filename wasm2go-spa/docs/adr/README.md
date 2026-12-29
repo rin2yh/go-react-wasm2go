@@ -10,3 +10,4 @@
 | [0004](0004-split-engine.md) | エンジンとアプリを分ける |
 | [0005](0005-react-tests.md) | React本体のテストを互換性の基準にする |
 | [0006](0006-wasm2go-unsafe.md) | wasm2goの`-unsafe`を使う |
+| [0007](0007-compare-in-browser.md) | 本物のブラウザで、素のReactと結果を比べる |

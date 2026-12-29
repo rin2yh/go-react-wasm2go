@@ -58,6 +58,14 @@ static JSValue js_op(JSContext *c, JSValueConst self, int argc, JSValueConst *ar
   return JS_UNDEFINED;
 }
 
+/* 溜まっているmicrotaskをその場で流す。ブラウザはユーザー操作のリスナーを1つ呼ぶたびにこれを行う */
+static JSValue js_jobs(JSContext *c, JSValueConst self, int argc, JSValueConst *argv) {
+  JSContext *x;
+  int n;
+  while ((n = JS_ExecutePendingJob(rt, &x)) > 0) {}
+  return n < 0 ? JS_EXCEPTION : JS_UNDEFINED;
+}
+
 static int fail(void) {
   JSValue e = JS_GetException(ctx);
   JSValue stack = JS_GetPropertyStr(ctx, e, "stack");
@@ -130,6 +138,7 @@ EXPORT("rg_init") int rg_init(void) {
   if (!ctx) return 1;
   JSValue g = JS_GetGlobalObject(ctx);
   JS_SetPropertyStr(ctx, g, "__op", JS_NewCFunction(ctx, js_op, "__op", 4));
+  JS_SetPropertyStr(ctx, g, "__jobs", JS_NewCFunction(ctx, js_jobs, "__jobs", 0));
   JS_FreeValue(ctx, g);
   return 0;
 }

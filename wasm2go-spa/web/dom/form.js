@@ -55,7 +55,7 @@ class HTMLInputElement extends FormControl {
     return select(f ?? this.getRootNode(), "input").filter((e) => e !== this && e.type === "radio" && e.name === this.name && e.form === f);
   }
   // 同じグループの他のラジオを外す。本物のDOMでは自動で外れるので、操作は送らない。
-  _only() { for (const e of this._group()) e.checked_ = false; }
+  _only() { for (const e of this._group()) if (e.checked) e.checked_ = false; }
   _inserted() { super._inserted(); if (this.type === "radio" && this.checked) this._only(); }
   _preActivate() {
     const t = this.type;
@@ -183,6 +183,7 @@ globalThis.FormData = class FormData {
     for (const e of form?.elements ?? []) {
       if (!e.name || e.disabled) continue;
       const t = e.type;
+      if (t === "image" && e === submitter) { this.append(e.name + ".x", 0); this.append(e.name + ".y", 0); continue; }
       if (t === "submit" || t === "button" || t === "reset" || t === "image" ? e !== submitter : (t === "checkbox" || t === "radio") && !e.checked) continue;
       if (e.localName === "select") for (const o of e.selectedOptions) this.append(e.name, o.value);
       else this.append(e.name, e.value);

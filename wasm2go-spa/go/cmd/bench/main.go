@@ -61,7 +61,7 @@ func main() {
 		for i := range *n + 2 {
 			for _, s := range steps {
 				t := time.Now()
-				u, err := app.Dispatch(spa.Event{Type: "click", Target: ids[s]})
+				u, err := app.Dispatch(spa.Event{Type: "click", Target: ids[s], Bubbles: true})
 				check(err)
 				if i >= 2 {
 					took[s] = append(took[s], time.Since(t))

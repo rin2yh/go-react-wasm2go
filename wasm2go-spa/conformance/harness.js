@@ -35,6 +35,7 @@
       require.requireActual = (spec) => actual(resolve(id, spec));
       try { __modules.get(id).call(m.exports, m, m.exports, require, jestFor(id), "/react/" + id, "/react/" + id.slice(0, id.lastIndexOf("/"))); }
       catch (e) { registry.delete(id); throw e; }
+      patch[id]?.(m.exports);
     }
     return m.exports;
   }
@@ -43,11 +44,16 @@
     if (!mocked.has(id)) mocked.set(id, factories.get(id)());
     return mocked.get(id);
   }
-  // jsdomの内部に依存する部品。DOM側のdispatchEventが、ブラウザと同じくリスナーごとにmicrotaskを流せないため、
-  // 同期のdispatchで代用する。
-  const replace = { "packages/internal-test-utils/simulateBrowserEventDispatch.js": () => ({
-    __esModule: true, default: async (node, ev) => node.dispatchEvent(ev),
-  }) };
+  // jsdomの内部に依存する部品を、ユーザー操作と同じ経路で送るものに差し替える。
+  // isTrustedなイベントでは、リスナーを1つ呼ぶたびにmicrotaskが流れる。
+  const userEvent = async (node, type) => {
+    if (!node.isConnected) return;
+    const ev = new Event(type, { bubbles: true });
+    ev.isTrusted = true;
+    node.dispatchEvent(ev);
+  };
+  const replace = { "packages/internal-test-utils/simulateBrowserEventDispatch.js": () => ({ __esModule: true, default: null }) };
+  const patch = { "packages/internal-test-utils/ReactInternalTestUtils.js": (e) => { e.simulateEventDispatch = userEvent; } };
   globalThis.__requireReact = (spec) => load(resolve("", spec));
   globalThis.__define = (id, f) => __modules.set(id, replace[id] ? (m) => { m.exports = replace[id](); } : f);
 

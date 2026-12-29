@@ -173,7 +173,7 @@ func main() {
 			n[r.Status]++
 			total[r.Status]++
 			if r.Status == "pass" {
-				passed[f.name+" › "+r.ID] = true
+				passed[strings.ReplaceAll(f.name+" › "+r.ID, "\n", "\\n")] = true
 			}
 		}
 		mark := "ok  "
@@ -210,7 +210,7 @@ func main() {
 		}
 		names := make([]string, 0, len(passed))
 		for k := range passed {
-			names = append(names, strings.ReplaceAll(k, "\n", "\\n"))
+			names = append(names, k)
 		}
 		slices.Sort(names)
 		fmt.Fprintln(w, strings.Join(names, "\n"))
@@ -225,7 +225,7 @@ func main() {
 		bad := 0
 		for s := bufio.NewScanner(r); s.Scan(); {
 			name, _, _ := strings.Cut(s.Text(), " › ")
-			if re.MatchString(name) && !passed[strings.ReplaceAll(s.Text(), "\\n", "\n")] {
+			if re.MatchString(name) && !passed[s.Text()] {
 				fmt.Println("以前はPass:", s.Text())
 				bad++
 			}

@@ -65,16 +65,28 @@ mute(() => {
   html.appendChild(document.createElement("body"));
 });
 
+// ページにすでにある要素を、Go側の対応表に登録する。
+for (const name of ["html", "head", "body"]) op(ROOT, document[name === "html" ? "documentElement" : name].id_, name);
+
 // ユーザー操作のイベント。既定動作はブラウザが行うので、結果の値だけ先に反映する。
-const classOf = (t) => /^(click|dblclick|contextmenu|mouse|pointer)/.test(t) ? events.MouseEvent : /^key/.test(t) ? events.KeyboardEvent
-  : t === "input" ? events.InputEvent : /^focus/.test(t) ? events.FocusEvent : t === "submit" ? events.SubmitEvent : events.Event;
+const kinds = [
+  [/^(click|dblclick|auxclick|contextmenu|mouse)/, events.MouseEvent], [/^(pointer|gotpointer|lostpointer)/, events.PointerEvent],
+  [/^wheel/, events.WheelEvent], [/^touch/, events.TouchEvent], [/^key/, events.KeyboardEvent], [/^(beforeinput|input)$/, events.InputEvent],
+  [/^composition/, events.CompositionEvent], [/^focus/, events.FocusEvent], [/^submit$/, events.SubmitEvent], [/^animation/, events.AnimationEvent],
+  [/^transition/, events.TransitionEvent], [/^(copy|cut|paste)$/, events.ClipboardEvent], [/^drag|^drop$/, events.DragEvent],
+];
+const classOf = (t) => kinds.find(([re]) => re.test(t))?.[1] ?? events.Event;
 host.dispatch = (d) => {
   const target = nodes.get(d.target);
   if (!target) return false;
   target._sync?.(d);
+  if (d.scroll) target.scroll_ = d.scroll;
   if (d.type === "focusin") document.active_ = target;
   if (d.type === "focusout" && document.active_ === target) document.active_ = null;
-  const ev = new (classOf(d.type))(d.type, { ...d.init, bubbles: true, cancelable: true });
+  const init = { ...d.init, bubbles: d.bubbles, cancelable: d.cancelable, view: globalThis, relatedTarget: nodes.get(d.related) ?? null, submitter: nodes.get(d.submitter) ?? null };
+  for (const k of ["touches", "targetTouches", "changedTouches"]) if (d[k]) init[k] = d[k].map((t) => ({ ...t, target: nodes.get(t.target) ?? null }));
+  if (d.text !== undefined) init.clipboardData = { getData: (t) => (/^text/i.test(t) ? d.text : ""), types: ["text/plain"] };
+  const ev = new (classOf(d.type))(d.type, init);
   ev.isTrusted = true;
   return !target.dispatchEvent(ev);
 };
@@ -82,6 +94,6 @@ host.dispatch = (d) => {
 // ページ側の #root に対応する要素を作る。
 export function createHostRoot() {
   const root = mute(() => document.body.appendChild(document.createElement("div")));
-  op(ROOT, root.id_);
+  op(ROOT, root.id_, "root");
   return root;
 }

@@ -1,4 +1,4 @@
-import { op, ELEMENT, ATTR, UNATTR, FLAG, STYLE, FOCUS } from "./loop.js";
+import { op, ELEMENT, ATTR, UNATTR, PROP, FLAG, STYLE, FOCUS } from "./loop.js";
 import { events } from "./events.js";
 import { Node } from "./node.js";
 import { inner, outer, parse } from "./html.js";
@@ -135,6 +135,11 @@ export class Element extends Node {
   getBoundingClientRect() { return { x: 0, y: 0, top: 0, left: 0, right: 0, bottom: 0, width: 0, height: 0 }; }
   getClientRects() { return []; }
   scrollIntoView() {}
+  // スクロール位置は、scrollイベントで届いた値を覚えておく。
+  get scrollTop() { return this.scroll_?.[0] ?? 0; }
+  set scrollTop(v) { this.scroll_ = [+v || 0, this.scrollLeft]; op(PROP, this.id_, "scrollTop", String(+v || 0)); }
+  get scrollLeft() { return this.scroll_?.[1] ?? 0; }
+  set scrollLeft(v) { this.scroll_ = [this.scrollTop, +v || 0]; op(PROP, this.id_, "scrollLeft", String(+v || 0)); }
 
   get tabIndex() { return +(this.getAttribute("tabindex") ?? (this._focusable() ? 0 : -1)); }
   set tabIndex(v) { this.setAttribute("tabindex", v); }
@@ -165,7 +170,7 @@ export class Element extends Node {
   }
   // クリックの既定動作。ユーザー操作 (isTrusted) の分はブラウザが済ませているので行わない。
   _before(ev) {
-    if (ev.type !== "click" || ev.isTrusted) return;
+    if (ev.type !== "click" || ev.isTrusted || !(ev instanceof events.MouseEvent)) return;
     let el = this;
     while (el && !el._activate) el = ev.bubbles ? el.parentElement : null;
     return el && !el.disabled ? { el, state: el._preActivate?.() } : undefined;
@@ -231,6 +236,7 @@ simple("span", "HTMLSpanElement", "");
 simple("a area", "HTMLAnchorElement", "target rel download hreflang type", "", "href");
 simple("img", "HTMLImageElement", "srcset alt sizes loading decoding", "", "src");
 simple("iframe", "HTMLIFrameElement", "srcdoc name", "", "src");
+simple("embed", "HTMLEmbedElement", "type", "", "src");
 simple("script", "HTMLScriptElement", "type", "async defer", "src");
 simple("link", "HTMLLinkElement", "rel media as type", "", "href");
 simple("object", "HTMLObjectElement", "type name", "", "data");

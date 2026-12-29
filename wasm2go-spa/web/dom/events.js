@@ -95,6 +95,7 @@ export class EventTarget {
       ev.passive_ = x.passive;
       call(x.fn);
       ev.passive_ = false;
+      if (ev.isTrusted) __jobs();
       if (ev.stoppedNow_) return;
     }
     const on = phase !== 1 && this["on" + ev.type];

@@ -11,6 +11,7 @@ React 19.3.1（`react-dom/client`）のSPAを、wasm2goでGoに変換したQuick
 - `go/spa`: Goから使うAPIとテスト
 - `go/cmd/web`: ブラウザ側。DOM操作を本物のDOMへ反映する
 - `conformance/`, `go/cmd/conformance`: React本体のテストの実行
+- `e2e/`: 素のReactとGo版の結果を、本物のブラウザで比べるテスト
 - `bench/`, `go/cmd/bench`: ベンチマーク
 
 ## 動かす

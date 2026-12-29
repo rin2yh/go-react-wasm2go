@@ -35,11 +35,13 @@ func apply(o spa.Op) {
 	add := func(v js.Value) { v.Set("__rid", o.ID); nodes[o.ID] = v }
 	switch o.Code {
 	case spa.Root:
-		root := doc.Call("getElementById", "root")
-		add(root)
-		h := js.FuncOf(onEvent)
-		for _, t := range []string{"click", "input", "change", "submit", "keydown", "keyup", "focusin", "focusout"} {
-			root.Call("addEventListener", t, h)
+		switch o.Name {
+		case "root":
+			add(doc.Call("getElementById", "root"))
+		case "html":
+			add(doc.Get("documentElement"))
+		default:
+			add(doc.Get(o.Name))
 		}
 	case spa.Element:
 		if o.Value != "" {
@@ -67,7 +69,13 @@ func apply(o spa.Op) {
 		nodes[o.ID].Get("style").Call("setProperty", name(o.Name), o.Value)
 	case spa.Insert:
 		if o.Ref == 0 {
-			nodes[o.ID].Call("appendChild", nodes[o.Arg])
+			parent, child := nodes[o.ID], nodes[o.Arg]
+			// Reactは<title>を既存のものより前に置く。ページに元からある分はdom.js側から見えないので、ここで補う。
+			if parent.Equal(doc.Get("head")) && child.Get("nodeName").String() == "TITLE" {
+				parent.Call("insertBefore", child, parent.Call("querySelector", "title"))
+			} else {
+				parent.Call("appendChild", child)
+			}
 		} else {
 			nodes[o.ID].Call("insertBefore", nodes[o.Arg], nodes[o.Ref])
 		}
@@ -112,39 +120,17 @@ func commit(cause string, start float64, u *spa.Update, err error) bool {
 var busy bool
 
 func onEvent(_ js.Value, args []js.Value) any {
+	if busy {
+		return nil
+	}
 	e := args[0]
-	id := e.Get("target").Get("__rid")
-	if busy || id.Type() != js.TypeNumber {
+	ev, ok := read(e)
+	if !ok {
 		return nil
 	}
 	busy = true
 	defer func() { busy = false }()
 	start := now()
-	t := e.Get("target")
-	ev := spa.Event{Type: e.Get("type").String(), Target: id.Int(), Init: map[string]any{}}
-	if v := t.Get("value"); v.Type() == js.TypeString {
-		s := v.String()
-		ev.Value = &s
-	}
-	if v := t.Get("checked"); v.Type() == js.TypeBoolean {
-		b := v.Bool()
-		ev.Checked = &b
-	}
-	for _, k := range []string{"key", "code"} {
-		if v := e.Get(k); v.Type() == js.TypeString {
-			ev.Init[k] = v.String()
-		}
-	}
-	for _, k := range []string{"clientX", "clientY", "button", "detail", "keyCode", "charCode"} {
-		if v := e.Get(k); v.Type() == js.TypeNumber {
-			ev.Init[k] = v.Float()
-		}
-	}
-	for _, k := range []string{"ctrlKey", "shiftKey", "altKey", "metaKey", "isComposing"} {
-		if v := e.Get(k); v.Type() == js.TypeBoolean {
-			ev.Init[k] = v.Bool()
-		}
-	}
 	u, err := app.Dispatch(ev)
 	if commit(ev.Type, start, u, err) {
 		e.Call("preventDefault")
@@ -175,6 +161,7 @@ func main() {
 		commit("timer", start, u, err)
 		return nil
 	})
+	listen()
 	start := now()
 	a, u, err := boot()
 	app = a

@@ -60,7 +60,7 @@ window.onGoCommit=(cause,ms,count,head)=>{
 };
 (async()=>{
   const res=await fetch('app.wasm');if(!res.ok)throw Error('app.wasm '+res.status);
-  const total=15466828,parts=[];let got=0;$('bar').max=total;
+  const total=15496408,parts=[];let got=0;$('bar').max=total;
   for(const r=res.body.getReader();;){const{done,value}=await r.read();if(done)break;parts.push(value);got+=value.length;$('bar').value=got;$('msg').textContent=`Goのバイナリを読み込んでいます ${(got/1e6).toFixed(1)} / ${(total/1e6).toFixed(1)} MB`}
   $('msg').textContent='起動しています';
   const go=new Go(),{instance}=await WebAssembly.instantiate(await new Blob(parts).arrayBuffer(),go.importObject);

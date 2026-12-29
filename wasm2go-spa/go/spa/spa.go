@@ -18,12 +18,33 @@ type Update struct {
 	Prevented bool
 }
 
+// Event はユーザー操作のイベント。TargetなどのIDは操作の列に出てきたもの。
 type Event struct {
-	Type    string         `json:"type"`
-	Target  int            `json:"target"`
-	Value   *string        `json:"value,omitempty"`
-	Checked *bool          `json:"checked,omitempty"`
-	Init    map[string]any `json:"init,omitempty"`
+	Type       string         `json:"type"`
+	Target     int            `json:"target"`
+	Bubbles    bool           `json:"bubbles"`
+	Cancelable bool           `json:"cancelable"`
+	Value      *string        `json:"value,omitempty"`
+	Checked    *bool          `json:"checked,omitempty"`
+	Scroll     *[2]float64    `json:"scroll,omitempty"` // scrollTop, scrollLeft
+	Text       *string        `json:"text,omitempty"`   // クリップボードの文字列
+	Related    int            `json:"related,omitempty"`
+	Submitter  int            `json:"submitter,omitempty"`
+	Touches    []Touch        `json:"touches,omitempty"`
+	OnTarget   []Touch        `json:"targetTouches,omitempty"`
+	Changed    []Touch        `json:"changedTouches,omitempty"`
+	Init       map[string]any `json:"init,omitempty"` // そのほかのプロパティ
+}
+
+type Touch struct {
+	ID      int     `json:"identifier"`
+	Target  int     `json:"target"`
+	ClientX float64 `json:"clientX"`
+	ClientY float64 `json:"clientY"`
+	PageX   float64 `json:"pageX"`
+	PageY   float64 `json:"pageY"`
+	ScreenX float64 `json:"screenX"`
+	ScreenY float64 `json:"screenY"`
 }
 
 // App は並行に使えない。呼び出しは1つのgoroutineから行う。

@@ -48,8 +48,10 @@ func (p *page) apply(u *Update, err error) {
 		n := p.nodes[o.ID]
 		switch o.Code {
 		case Root:
-			p.root = o.ID
-			p.nodes[o.ID] = &node{tag: "root"}
+			if o.Name == "root" {
+				p.root = o.ID
+			}
+			p.nodes[o.ID] = &node{tag: o.Name}
 		case Element:
 			p.nodes[o.ID] = &node{tag: o.Name, attrs: map[string]string{}, props: map[string]any{}}
 		case Text, Comment:
@@ -137,6 +139,7 @@ func (p *page) items() (out []string) {
 
 func (p *page) fire(e Event) bool {
 	p.t.Helper()
+	e.Bubbles, e.Cancelable = true, true
 	u, err := p.app.Dispatch(e)
 	p.apply(u, err)
 	return u.Prevented
@@ -249,7 +252,7 @@ func BenchmarkClick(b *testing.B) {
 	click := func(id string, u *Update) *Update {
 		for _, o := range u.Ops {
 			if o.Code == Attr && o.Name == "id" && o.Value == id {
-				u, err := app.Dispatch(Event{Type: "click", Target: o.ID})
+				u, err := app.Dispatch(Event{Type: "click", Target: o.ID, Bubbles: true})
 				if err != nil {
 					b.Fatal(err)
 				}

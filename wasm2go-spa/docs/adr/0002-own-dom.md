@@ -18,7 +18,9 @@ npmの`react-dom/client`を無改造で使い、QuickJSの中に必要な範囲�
 - 要素の直下がテキストだけなら、テキストノードを作らず文字列で持つ。`firstChild`などで参照されたときに本物のノードにする
 - チェックボックスなどの既定動作は、内部の値を直接変える。Reactはノードごとに`checked`のsetterを差し替えて変更を検知するため、setterを通すと変更に気づかない
 - ユーザー操作の既定動作はブラウザが行う。`dom`側は結果の値だけを受け取る
+- イベントは`document`でまとめて受け、対応するノードへ送る。`document.body`へのポータルにも届く
+- ブラウザと同じく、ユーザー操作ではリスナーを1つ呼ぶたびにmicrotaskを流す
 
 ## 範囲外
 
-レイアウト（`getBoundingClientRect`は常に0）、テキスト選択、history、iframe、Shadow DOM、複数の`document`。HTMLの解析は整ったHTMLだけを対象にする。
+レイアウト（`getBoundingClientRect`は常に0。[#3](https://github.com/rin2yh/react-go/issues/3)で扱う）、テキスト選択、history、iframe、Shadow DOM、複数の`document`。HTMLの解析は整ったHTMLだけを対象にする。
