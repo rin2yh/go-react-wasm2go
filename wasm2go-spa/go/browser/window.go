@@ -24,7 +24,7 @@ var (
 //
 // ブラウザのオブジェクトは、QuickJSからは読み書きがそのまま本物に届くオブジェクトに見える。
 // 名前が _ で始まるプロパティだけはQuickJSの中に置く。Reactが要素に付ける目印がこれにあたり、
-// QuickJSのオブジェクトを指すので、中に置けばQuickJSのGCで回収できる。
+// QuickJSのオブジェクトを指すので、中に置けばQuickJSのGCで回収できる。例外はlocalにある。
 //
 // QuickJSの関数は、ブラウザからは普通の関数に見える。そのほかのオブジェクトは写しを渡す。
 type realm struct {
@@ -80,6 +80,7 @@ type proto struct {
 	v       sys.Value // refが使い回されないように持っておく
 	js      js.Value  // vをQuickJSに見せたもの。0ならまだない
 	methods map[string]js.Value
+	window  bool // iframeなど、ほかのwindowのもの
 }
 
 func newRealm(vm *js.VM) *realm {
@@ -251,12 +252,14 @@ func (r *realm) outObject(v js.Value) sys.Value {
 	}
 	r.vm.Free(keys)
 	r.copied(v, w)
-	if p := r.vm.Prototype(v); p != r.plain && p.Kind() == js.KindObject { // クラスのtoStringは、ブラウザが文字列にするときに使う
-		f := r.vm.Get(v, "toString")
-		if r.vm.IsFunction(f) {
-			w.Set("toString", r.out(f))
+	if p := r.vm.Prototype(v); p != r.plain && p.Kind() == js.KindObject { // クラスのtoStringは、ブラウザが文字列にするときに使う。thenがあれば、Promiseとして待てる
+		for _, name := range []string{"toString", "then"} {
+			f := r.vm.Get(v, name)
+			if r.vm.IsFunction(f) {
+				w.Set(name, r.out(f))
+			}
+			r.vm.Free(f)
 		}
-		r.vm.Free(f)
 		r.vm.Free(p)
 	} else {
 		r.vm.Free(p)
@@ -350,7 +353,12 @@ func (r *realm) report(e js.Value) {
 // ---- js.Host ----
 
 // local は、QuickJSの中に置くプロパティか。
-func local(k js.Key) bool { return k.Name == "" || k.Name[0] == '_' }
+//
+// _pと_reactRetryは、サーバーが作るHTMLの中の<script>とReactが、読み込みやhydrationの進み具合を伝え合うのに使う。
+// ほかのwindowのグローバル変数も、そこで動く<script>と共有するもの。
+func (r *realm) local(h *hostValue, k js.Key) bool {
+	return k.Name == "" || k.Name[0] == '_' && k.Name != "_p" && k.Name != "_reactRetry" && (h.function || !r.protoOf(h).window)
+}
 
 func realKey(k js.Key) any {
 	if k.Symbol {
@@ -364,12 +372,15 @@ func (r *realm) protoOf(h *hostValue) *proto {
 		p := reflect.Call("getPrototypeOf", h.Value)
 		k := refOf(p)
 		if h.proto = r.protos[k]; h.proto == nil {
-			h.proto = &proto{v: p, methods: map[string]js.Value{}}
+			h.proto = &proto{v: p, methods: map[string]js.Value{}, window: !h.Equal(window) && strings.HasPrefix(tag(h.Value), "[object Window")}
 			r.protos[k] = h.proto
 		}
 	}
 	return h.proto
 }
+
+// tag は、別のwindowのオブジェクトでも種類が分かる名前。
+func tag(v sys.Value) string { return object.Get("prototype").Get("toString").Call("call", v).String() }
 
 func (r *realm) try(f func() js.Value) (v js.Value, thrown bool) {
 	defer func() {
@@ -386,7 +397,7 @@ func (r *realm) try(f func() js.Value) (v js.Value, thrown bool) {
 
 func (r *realm) Get(o any, k js.Key) (js.Value, bool) {
 	h := o.(*hostValue)
-	if local(k) {
+	if r.local(h, k) {
 		return js.Undefined, false
 	}
 	if k.Symbol {
@@ -411,7 +422,7 @@ func (r *realm) Get(o any, k js.Key) (js.Value, bool) {
 
 func (r *realm) Set(o any, k js.Key, v, this js.Value) (bool, js.Value) {
 	h := o.(*hostValue)
-	if local(k) {
+	if r.local(h, k) {
 		return false, js.Undefined
 	}
 	if t, ok := r.vm.FromHost(this); ok {
@@ -451,11 +462,11 @@ func (r *realm) forgetMethod(name string) {
 var settable = map[string]bool{"location": true, "name": true, "status": true, "opener": true}
 
 func (r *realm) Has(o any, k js.Key) bool {
-	return !local(k) && reflect.Call("has", o.(*hostValue).Value, realKey(k)).Bool()
+	return !r.local(o.(*hostValue), k) && reflect.Call("has", o.(*hostValue).Value, realKey(k)).Bool()
 }
 
 func (r *realm) Delete(o any, k js.Key) bool {
-	if local(k) {
+	if r.local(o.(*hostValue), k) {
 		return true
 	}
 	r.forgetMethod(k.Name)
@@ -463,7 +474,7 @@ func (r *realm) Delete(o any, k js.Key) bool {
 }
 
 func (r *realm) Own(o any, k js.Key) *js.Property {
-	if local(k) {
+	if r.local(o.(*hostValue), k) {
 		return nil
 	}
 	d := reflect.Call("getOwnPropertyDescriptor", o.(*hostValue).Value, realKey(k))
@@ -480,7 +491,7 @@ func (r *realm) Own(o any, k js.Key) *js.Property {
 }
 
 func (r *realm) Define(o any, k js.Key, d js.Descriptor) (handled, ok bool) {
-	if local(k) {
+	if r.local(o.(*hostValue), k) {
 		return false, false
 	}
 	r.forgetMethod(k.Name)

@@ -34,3 +34,48 @@ func TestRoundTrip(t *testing.T) {
 		t.Error("document")
 	}
 }
+
+// サーバーが作るHTMLの中の<script>とReactは、_pと_reactRetryで進み具合を伝え合う。
+func TestSharedWithScripts(t *testing.T) {
+	r := open()
+	vm := r.vm
+	doc := window.Get("document")
+	node := doc.Call("createElement", "link")
+	n := r.in(node)
+	key := func(name string) js.Key { return js.Key{Name: name} }
+	f := vm.Func(func([]js.Value) (js.Value, bool) { return js.Int(7), false })
+	h, _ := vm.FromHost(n)
+
+	r.Set(h, key("_reactRetry"), f, n)
+	if got := node.Get("_reactRetry"); got.Type() != sys.TypeFunction || got.Invoke().Int() != 7 {
+		t.Error("_reactRetryが<script>から見えない")
+	}
+	node.Set("_p", 1)
+	if v, _ := r.Get(h, key("_p")); v.Kind() != js.KindNumber || v.Number() != 1 {
+		t.Error("_pがReactから見えない")
+	}
+	if handled, _ := r.Set(h, key("__reactFiber$x"), js.Int(1), n); handled || !node.Get("__reactFiber$x").IsUndefined() {
+		t.Error("Reactの目印が、ブラウザ側に置かれた")
+	}
+
+	// Promiseは、ブラウザからも待てる
+	p, thrown := vm.Call(vm.Get(vm.Global("Object"), "create"), vm.Object([]string{"then"}, []js.Value{vm.Dup(f)}))
+	if thrown {
+		t.Fatal(vm.Text(p))
+	}
+	if w := r.outObject(p); w.Get("then").Type() != sys.TypeFunction {
+		t.Error("thenが渡らない")
+	}
+
+	// ほかのwindowのグローバル変数は、そこで動く<script>と共有する
+	frame := doc.Call("createElement", "iframe")
+	doc.Get("body").Call("appendChild", frame)
+	defer frame.Call("remove")
+	win := frame.Get("contentWindow")
+	win.Set("__x", 3)
+	w := r.in(win)
+	wh, _ := vm.FromHost(w)
+	if v, _ := r.Get(wh, key("__x")); v.Kind() != js.KindNumber || v.Number() != 3 {
+		t.Error("iframeの変数が見えない")
+	}
+}

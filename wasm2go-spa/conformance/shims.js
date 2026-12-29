@@ -8,6 +8,11 @@ globalThis.__page = globalThis.__page ?? ((w) => (k, v) => (v === undefined ? w[
   globalThis.setImmediate = (f, ...a) => { const t = { f, a }; queue.push(t); port2.postMessage(0); return t; };
   globalThis.clearImmediate = (t) => { if (t) t.off = true; };
 }
+if (!globalThis.__scope) {
+  // テストが差し替えたタイマーを、流し込まれた<script>も使う。-plainではwindowが同じなので要らない
+  for (const k of ["setTimeout", "clearTimeout"]) { globalThis[k] = window[k]; __page(k, (...a) => globalThis[k](...a)); }
+  Object.defineProperty(globalThis, "requestAnimationFrame", { configurable: true, get: () => __page("requestAnimationFrame"), set: (f) => __page("requestAnimationFrame", f) });
+}
 if (globalThis.__node) {
   // Nodeの環境。ブラウザのものは見えないようにし、タイマーとconsoleだけを残す。
   const w = window, keep = {}, perf = w.performance, log = w.console;
@@ -15,7 +20,7 @@ if (globalThis.__node) {
   keep.console = Object.fromEntries(["log", "info", "debug", "warn", "error"].map((k) => [k, (...a) => log[k](...a.map(String))]));
   keep.performance = { now: () => perf.now() };
   Object.setPrototypeOf(globalThis, Object.prototype);
-  delete globalThis.window; delete globalThis.self;
+  delete globalThis.window; delete globalThis.self; delete globalThis.requestAnimationFrame;
   Object.assign(globalThis, keep);
 }
 globalThis.__vendor = {};
@@ -109,9 +114,14 @@ globalThis.__shims = (() => {
     pipe(d) { this.on("data", (c) => d.write(c)); this.on("end", () => d.end()); return d; }
     async *[Symbol.asyncIterator]() { const q = []; let wake, end = false; this.on("data", (c) => { q.push(c); wake?.(); }); this.on("end", () => { end = true; wake?.(); }); for (;;) { while (q.length) yield q.shift(); if (end) return; await new Promise((r) => { wake = r; }); } }
   }
+  // read() は、読み手が付いてから1回だけ呼ぶ。流量制御はしない。
+  class Readable extends PassThrough {
+    on(t, f) { super.on(t, f); if (t === "data" && !this.reading) { this.reading = true; later(() => this.options?.read?.call(this)); } return this; }
+    push(c) { if (c === null) this.end(); else this.write(c); return true; }
+  }
   const toText = (b) => new TextDecoder().decode(b);
   util.TextEncoder = TextEncoder; util.TextDecoder = TextDecoder;
-  const Stream = Object.assign(class extends EventEmitter {}, { Writable, PassThrough, Readable: PassThrough, Duplex: PassThrough, Transform: PassThrough, Stream: EventEmitter });
+  const Stream = Object.assign(class extends EventEmitter {}, { Writable, PassThrough, Readable, Duplex: PassThrough, Transform: PassThrough, Stream: EventEmitter });
   const table = {
     stream: Stream, events: Object.assign(EventEmitter, { EventEmitter }),
     async_hooks: { AsyncLocalStorage: class { run(s, f, ...a) { const p = this.s; this.s = s; try { return f(...a); } finally { this.s = p; } } getStore() { return this.s; } enterWith(s) { this.s = s; } },
