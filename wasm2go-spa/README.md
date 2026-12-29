@@ -65,4 +65,4 @@ func main() { browser.Render("root", react.C0(Counter)) }
 
 ## ライセンス
 
-`go/quickjs/quickjs.go`はQuickJS-NG（`LICENSE.quickjs`）から変換したものです。`*.qjsbc`にはReact（MIT）が含まれます。
+[MIT License](../LICENSE)。QuickJS-NGとReactから作ったファイルが含まれます。詳しくは[THIRD_PARTY.md](THIRD_PARTY.md)にあります。
