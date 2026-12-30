@@ -12,6 +12,10 @@ Go 1.27とNode.jsが要る。アプリをJSXで書き、Reactと一緒にGoへ�
     dev/convert/build.sh engine               # internal/engine を作り直す。dev/convert/ を変えたとき。約1分
     dev/convert/build.sh 入力.jsx 出力.wasm    # JSXで書いたアプリを作る。約1分
 
+## 依存を更新する
+
+公開から7日たった版だけを使う。npm、Goのモジュール、GitHub Actionsは、Dependabotが7日待ってから提案する。`setup.sh`と`gomu.sh`、`dev/convert/porffor/zig.go`に版を書いた道具は、手で更新するときに公開日を確かめる。
+
 ## テスト
 
 本物のブラウザ（Chromium）の中で動かす。

@@ -4,7 +4,7 @@
 set -eu
 [ $# -ne 2 ] || { IN=$(realpath "$1"); OUT=$(realpath -m "$2"); }
 cd "$(dirname "$0")/.."; T=$PWD/convert/tools
-export NODE="${NODE:-$T/node_modules/.bin/node}" PORF_SRC="${PORF_SRC:-$T/porffor}" ZIG="${ZIG:-$T/zig/zig}" OPT="${OPT:--O2}"
+export NODE="${NODE:-$PWD/node_modules/.bin/node}" PORF_SRC="${PORF_SRC:-$T/porffor}" ZIG="${ZIG:-$T/zig/zig}" OPT="${OPT:--O2}"
 go build -o bin/ ./convert/porffor
 wasm() { # JSを、Goにする前のwasmにする。dev/e2e/main.jsx なら dev/convert/o/e2e-main.wasm
   N=${1#"$PWD"/}; N=convert/o/$(echo "${N%.*}" | tr / -); mkdir -p convert/o
