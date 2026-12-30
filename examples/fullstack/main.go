@@ -24,8 +24,8 @@ const (
 
 func main() {
 	log.SetFlags(0)
-	addr := flag.String("addr", "localhost:8080", "待ち受けるアドレス")
-	dist := flag.String("dist", "", "goreact buildで作った画面のディレクトリ。空なら起動のたびに作る")
+	addr := flag.String("addr", "localhost:8080", "address to listen on")
+	dist := flag.String("dist", "", "directory of the UI built with goreact build. If empty, build it on every start")
 	flag.Parse()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
@@ -41,7 +41,7 @@ func run(ctx context.Context, addr, dist string) error {
 			return err
 		}
 		defer os.RemoveAll(tmp)
-		log.Print("画面をビルドしています。初回は1〜2分かかります")
+		log.Print("Building the UI. The first build takes one to two minutes")
 		if err := compile(ctx, tmp); err != nil {
 			return err
 		}
@@ -49,7 +49,7 @@ func run(ctx context.Context, addr, dist string) error {
 	}
 	server := &http.Server{Addr: addr, Handler: handler(dist)}
 	defer context.AfterFunc(ctx, func() { server.Close() })()
-	log.Printf("http://%s を開いてください", addr)
+	log.Printf("Open http://%s", addr)
 	if err := server.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
 		return err
 	}

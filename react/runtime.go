@@ -65,7 +65,7 @@ func (rt *Runtime) Enter(f func()) {
 
 func current() *Runtime {
 	if cur == nil {
-		panic("react: コンポーネントの外でhookが呼ばれた")
+		panic("react: hook called outside a component")
 	}
 	return cur
 }
@@ -242,7 +242,7 @@ func (o *Object) free() {
 	o.v = -1
 }
 
-func (o *Object) Get(path ...string) any { return property(o.rt, o, path) } //nolint:funcname // syscall/jsのValue.Getと同じ名前にする
+func (o *Object) Get(path ...string) any { return property(o.rt, o, path) } //nolint:funcname // same name as Value.Get in syscall/js
 
 func (o *Object) Call(name string, args ...any) any {
 	return unbox(o.rt.call(fnCall, o, name, callArgs(args)))
@@ -269,7 +269,7 @@ func (rt *Runtime) static(fn int) *Object {
 func as[T any](v any) T {
 	t, ok := v.(boxed).v.(T)
 	if !ok && v.(boxed).v != nil {
-		panic(fmt.Sprintf("react: %v が必要なところに %T がある（hookの順番が変わった？）", reflect.TypeFor[T](), v.(boxed).v))
+		panic(fmt.Sprintf("react: want %v, got %T (did the order of hooks change?)", reflect.TypeFor[T](), v.(boxed).v))
 	}
 	return t
 }

@@ -3,21 +3,21 @@
   "jsPlugins": ["./oxlint/plugin.mjs"],
   "categories": { "correctness": "error" },
   "rules": {
-    // 動いている間に中身が変わるものを、先に写しておくために使う
+    // Used to copy things in advance when their contents change while running
     "unicorn/no-useless-spread": "off",
-    // bridge.cjsは、Porffor.c`…`でCを書く
+    // bridge.cjs writes C in Porffor.c`…`
     "no-unused-expressions": ["error", { "allowTaggedTemplates": true }],
     "rinlint/funcname": "error",
     "rinlint/nocomment": "error"
   },
   "overrides": [
     {
-      // 変数への代入を、Porffor.cのCで行う
+      // Variables are assigned in the C of Porffor.c
       "files": ["**/convert/bridge.cjs"],
       "rules": { "no-unassigned-vars": "off" }
     },
     {
-      // ファイル全体が、browser.goに渡す1つの式
+      // The whole file is a single expression passed to browser.go
       "files": ["**/browser/weak.js"],
       "rules": { "no-unused-expressions": "off" }
     }

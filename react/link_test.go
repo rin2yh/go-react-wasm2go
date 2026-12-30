@@ -11,7 +11,7 @@ import (
 	"unicode/utf16"
 )
 
-type fake struct { //nolint:mimicmock // 値の並びを組み立てて返すので、生成したモックでは代えられない
+type fake struct { //nolint:mimicmock // builds and returns a sequence of values, which a generated mock cannot do
 	rt      *Runtime
 	log     []string
 	replies [][]any
@@ -82,7 +82,7 @@ func dump(slots, text []byte) string {
 		n, v := int(binary.LittleEndian.Uint32(s[4:])), math.Float64frombits(binary.LittleEndian.Uint64(s[8:]))
 		tag := binary.LittleEndian.Uint32(s)
 		if n != 0 && tag != tagLatin1 && tag != tagUTF16 {
-			return fmt.Sprintf("長さが%d", n)
+			return fmt.Sprintf("length %d", n)
 		}
 		at := int(v)
 		switch tag {
@@ -98,7 +98,7 @@ func dump(slots, text []byte) string {
 			return strconv.Quote(string(text[at:][:n]))
 		case tagUTF16:
 			if at%2 != 0 {
-				return "奇数の番地"
+				return "odd address"
 			}
 			u := make([]uint16, n)
 			for i := range u {
@@ -120,7 +120,7 @@ func dump(slots, text []byte) string {
 		case tagError:
 			return "error" + strings.Repeat("!", at) + "(" + list(2, next) + ")"
 		}
-		return fmt.Sprint("種類が", tag)
+		return fmt.Sprint("kind ", tag)
 	}
 	var all []string
 	for len(slots) > 0 {
@@ -141,7 +141,7 @@ func panics(t *testing.T, want string, f func()) {
 	defer func() {
 		t.Helper()
 		if s := fmt.Sprint(recover()); !strings.Contains(s, want) {
-			t.Errorf("panicが %q、期待は %q", s, want)
+			t.Errorf("panicked with %q, want %q", s, want)
 		}
 	}()
 	f()

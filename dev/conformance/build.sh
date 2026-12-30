@@ -1,7 +1,7 @@
 #!/bin/sh
-# React本体のテストを、JS -> C -> wasm（-> Go -> ブラウザ用のwasm）にする。メモリは約12GB必要。先に dev/convert/setup.sh と dev/conformance/pack.mjs を済ませておく
-#   dev/conformance/build.sh              すべてを1つのwasmにする。Goにはしない。4コアで約3分
-#   dev/conformance/build.sh go [組...]   4組に分けて、Goにする。1組に約20分
+# Turn React's own tests from JS -> C -> wasm (-> Go -> wasm for the browser). Needs about 12 GB of memory. Run dev/convert/setup.sh and dev/conformance/pack.mjs first
+#   dev/conformance/build.sh              Build a single wasm, without converting to Go. About 3 minutes on 4 cores
+#   dev/conformance/build.sh go [group...]   Split into 4 groups and convert to Go. About 20 minutes per group
 set -eu
 cd "$(dirname "$0")/.."; T=$PWD/convert/tools; O=convert/o
 export NODE="${NODE:-$PWD/node_modules/.bin/node}" PORF_SRC="${PORF_SRC:-$T/porffor}" ZIG="${ZIG:-$T/zig/zig}" ARENA=30 OPT="${OPT:--Os}"

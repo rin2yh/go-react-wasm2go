@@ -5,14 +5,14 @@ on:
     paths: ["**", "!**/*.md"]
   pull_request:
   workflow_dispatch:
-# 同じブランチに続けてpushしたら、古いほうは止める
+# Cancel the older run when the same branch is pushed again
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
 jobs:
-  # 何もない環境で全部作り直し、Goのテストとブラウザのテストを通す
+  # Rebuild everything from scratch, then run the Go tests and the browser tests
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -26,14 +26,14 @@ jobs:
       - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium && go -C dev/e2e build -o ../bin/ ./cmd/...
       - run: dev/convert/setup.sh
       - run: rm -r internal/engine internal/enginedev && dev/convert/build.sh engine && dev/convert/build.sh enginedev
-      - name: コミット済みの生成コードが、ソースから作ったものと一致する
+      - name: Committed generated code matches the source
         run: git add -N internal/engine internal/enginedev && git diff --exit-code --stat -- internal/engine internal/enginedev
       - run: go vet ./cmd/goreact ./dev/convert/porffor ./examples/fullstack/... && go test ./examples/fullstack/... && go -C dev/e2e vet ./... && GOOS=js GOARCH=wasm go vet ./react ./browser ./examples/... ./dev/... && GOOS=js GOARCH=wasm go test -exec "$PWD/dev/bin/gotest" ./react ./browser
-      - name: Reactの開発版でも、Goのテストが通る
+      - name: Go tests pass with the development build of React
         run: GOOS=js GOARCH=wasm go test -short -tags goreact_dev -exec "$PWD/dev/bin/gotest" ./react ./browser
       - run: go -C dev/e2e test -v -run 'Start|Fullstack' .
       - run: dev/e2e/test.sh
-  # go-rinlintとoxlintで、書き方をそろえる
+  # Keep the style consistent with go-rinlint and oxlint
   lint:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -45,14 +45,14 @@ jobs:
       - uses: actions/setup-node@v7.2.0
         with: { node-version: 22 }
       - run: dev/lint.sh
-  # 変えた行をわざと壊し、テストが気づくかを調べる。結果はジョブの概要とプルリクエストのコメントに出し、気づかないものがあっても失敗にはしない
+  # Break the changed lines on purpose to see whether the tests notice. The result goes to the job summary and a pull request comment, and changes the tests miss do not fail the job
   gomu:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
       contents: read
-      pull-requests: write # コメント
+      pull-requests: write # Comments
     steps:
       - uses: actions/checkout@v7.0.1
         with: { persist-credentials: false, fetch-depth: 2 }
@@ -60,15 +60,15 @@ jobs:
         with: { go-version: "1.27", cache: false }
       - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium
       - name: gomu
-        shell: bash # パイプの途中の失敗も拾う
+        shell: bash # Catch failures in the middle of a pipe
         env:
-          CI_MODE: true # 次の2つと合わせて、コメントを出す設定。2回目からは同じコメントを書き換える
+          CI_MODE: true # With the next two, posts a comment. Later runs rewrite the same comment
           GITHUB_PR_NUMBER: ${{ github.event.pull_request.number }}
           GOMU_GITHUB_TOKEN: ${{ github.token }}
         run: |
           dev/e2e/gomu.sh --ci-mode --threshold 0 --changed-lines --base-sha "$(git rev-parse HEAD^1)" | tee gomu.txt
           { echo '```'; cat gomu.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-  # React本体のテスト。以前通っていたものが落ちたら失敗にする
+  # React's own tests. Fail if a test that used to pass fails
   conformance:
     runs-on: ubuntu-24.04
     timeout-minutes: 60

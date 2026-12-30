@@ -1,4 +1,4 @@
-// wasi-libcにないもの。どれもReactは使わない。
+// Things missing from wasi-libc. React uses none of them.
 #pragma once
 #include <errno.h>
 #include <sys/mman.h>
@@ -6,7 +6,7 @@
 #undef MAP_NORESERVE
 #define MAP_NORESERVE 0
 #define madvise(a, n, c) 0
-// wasi-libcのmmapはmallocで代用していて、2倍の場所を使い、全体を0で埋める。wasmのメモリを直接増やせば、どちらも要らない
+// mmap in wasi-libc is built on malloc, uses twice the space, and fills all of it with 0. Growing the wasm memory directly avoids both
 static inline void* host_mmap(size_t n, int flags) { if (flags & MAP_FIXED) return MAP_FAILED; const size_t p = __builtin_wasm_memory_grow(0, (n + 65535) >> 16); return p == (size_t)-1 ? MAP_FAILED : (void*)(p << 16); }
 #define mmap(a, n, p, f, d, o) host_mmap(n, f)
 extern int host_gc_due, host_gc_open;
@@ -15,11 +15,11 @@ static inline void tzset(void) {}
 #define ESHUTDOWN 1002
 #define EHOSTDOWN 1003
 #define ENODATA 1004
-// 深すぎる再帰の検査（entry.c）。JSから作られた関数の初めに、patch.goが入れる。
-// 配列を置いて、wasmのメモリ上のスタックをSTACK_FRAMEバイトは使わせる。entry.cのSTACK_MAXをこれで割ったものが、再帰できる段数の上限になる。小さな関数はスタックをほとんど使わず、深さを数えられない。
-// スタックの初めのSTACK_FREEは、定数と比べるだけで通す。ふだんの呼び出しは、ほぼここに収まる
+// The check for recursion that is too deep (entry.c). patch.go inserts it at the start of functions generated from JS.
+// An array makes each function use at least STACK_FRAME bytes of the stack in wasm memory. STACK_MAX in entry.c divided by this is the maximum recursion depth. Small functions use hardly any stack, so their depth could not be counted otherwise.
+// The first STACK_FREE of the stack passes with only a comparison against a constant. Almost all ordinary calls stay within it
 #include <stdint.h>
-extern char __stack_high; // スタックの初め。リンカーが決める
+extern char __stack_high; // Start of the stack, set by the linker
 extern uintptr_t host_stack_base;
 void host_stack_check(uintptr_t at);
 #define STACK_FREE (512u << 10)
