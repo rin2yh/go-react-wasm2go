@@ -218,7 +218,11 @@ func (w *writer) writeNode(v any) {
 			w.writeSlot(tagNull, 0, 0)
 			return
 		}
-		w.writeSlot(tagElement, 0, 0)
+		if v.fixed {
+			w.writeSlot(tagElement, 0, 1)
+		} else {
+			w.writeSlot(tagElement, 0, 0)
+		}
 		if v.key == nil {
 			w.writeSlot(tagUndefined, 0, 0)
 		} else {

@@ -45,7 +45,7 @@ func main() { browser.Render("root", react.CreateElement(Counter, react.Props{})
    go run github.com/rin2yh/go-react-wasm2go/cmd/goreact dev
    ```
 
-コードを直してページを読み直すと、ビルドし直します。画像やCSSは`public/`に置きます。
+コードを直してページを読み直すと、ビルドし直します。`onclick`のような属性名の間違いは、Reactがブラウザのコンソールで知らせます。画像やCSSは`public/`に置きます。
 
 配るファイルを`dist/`に作るには:
 

@@ -14,8 +14,7 @@ import (
 	"unicode/utf8"
 	"unsafe"
 
-	"github.com/rin2yh/go-react-wasm2go/internal/engine"
-	"github.com/rin2yh/go-react-wasm2go/internal/engine/base"
+	"github.com/rin2yh/go-react-wasm2go/internal/guest"
 	"github.com/rin2yh/go-react-wasm2go/react"
 )
 
@@ -60,7 +59,7 @@ type ref uint64
 func refOf(v sys.Value) ref { return *(*ref)(unsafe.Pointer(&v)) }
 
 type host struct {
-	m      *base.Module
+	m      *guest.Module
 	buf    uint32
 	values []sys.Value
 	ids    map[ref]int
@@ -113,18 +112,18 @@ func open(memory int, alive func()) *host {
 	h := &host{alive: alive, ids: map[ref]int{}, guests: map[int]sys.Func{}}
 	h.weak = newWeak(func(a []sys.Value) {
 		h.free = append(h.free, a[0].Int())
-		engine.Drop(h.m, 0, int32(a[0].Int()))
+		guest.Drop(h.m, 0, int32(a[0].Int()))
 	}, func(a []sys.Value) {
 		id := a[0].Int()
 		h.guests[id].Release()
 		delete(h.guests, id)
-		engine.Drop(h.m, 1, int32(id))
+		guest.Drop(h.m, 1, int32(id))
 	})
 	h.id(sys.Global())
-	h.m = engine.NewWithWASIReserve(base.NewWASI(base.WASIConfig{Stdout: os.Stdout, Stderr: os.Stderr}), h, memory)
-	engine.Initialize(h.m)
-	h.buf = uint32(engine.Buf(h.m))
-	engine.Init(h.m)
+	h.m = guest.New(guest.NewWASI(guest.WASIConfig{Stdout: os.Stdout, Stderr: os.Stderr}), h, memory)
+	guest.Initialize(h.m)
+	h.buf = uint32(guest.Buf(h.m))
+	guest.Init(h.m)
 	h.function(-1).Invoke()
 	if n := len(h.m.Memory); n > memory {
 		println("JSのメモリの予約が足りない:", n>>20, "MB")
@@ -220,13 +219,13 @@ func (h *host) write(i int, v sys.Value) {
 			}
 		}
 		if tag == tagLatin1 {
-			p := uint32(engine.Alloc(h.m, int32(n)+1))
+			p := uint32(guest.Alloc(h.m, int32(n)+1))
 			copy(h.m.Memory[p:], s)
 			x = float64(p)
 		} else {
 			u := utf16.Encode([]rune(s))
 			n = uint32(len(u))
-			p := uint32(engine.Alloc(h.m, int32(n*2)))
+			p := uint32(guest.Alloc(h.m, int32(n*2)))
 			for i, c := range u {
 				binary.LittleEndian.PutUint16(h.m.Memory[p+uint32(i)*2:], c)
 			}
@@ -275,7 +274,7 @@ func (h *host) function(g int) sys.Value {
 			h.write(i+1, v)
 		}
 		h.alive()
-		engine.Call(h.m, int32(g), int32(len(a)+1))
+		guest.Call(h.m, int32(g), int32(len(a)+1))
 		h.alive()
 		return h.read(0)
 	})
@@ -285,7 +284,7 @@ func (h *host) function(g int) sys.Value {
 	return v
 }
 
-func (h *host) Unwind(*base.Module) (done int32) { //nolint:funcname // 名前は、wasm2goがinternal/engineに作るインターフェースで決まる
+func (h *host) Unwind(*guest.Module) (done int32) { //nolint:funcname // 名前は、wasm2goがinternal/engineに作るインターフェースで決まる
 	defer func() {
 		_ = recover()
 		done = 1
@@ -293,7 +292,7 @@ func (h *host) Unwind(*base.Module) (done int32) { //nolint:funcname // 名前�
 	panic("browser: 巻き戻す")
 }
 
-func (h *host) Op(_ *base.Module, op, n int32) { //nolint:funcname // 名前は、wasm2goがinternal/engineに作るインターフェースで決まる
+func (h *host) Op(_ *guest.Module, op, n int32) { //nolint:funcname // 名前は、wasm2goがinternal/engineに作るインターフェースで決まる
 	if op == opGo {
 		h.react.Execute(uint32(h.read(0).(float64)))
 		return

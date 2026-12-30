@@ -7,7 +7,7 @@ import (
 	"syscall/js"
 	"testing"
 
-	"github.com/rin2yh/go-react-wasm2go/internal/engine"
+	"github.com/rin2yh/go-react-wasm2go/internal/guest"
 	"github.com/rin2yh/go-react-wasm2go/internal/page"
 )
 
@@ -17,7 +17,7 @@ func echo(v js.Value) any {
 }
 
 func readText(tag, n uint32, b string) any {
-	p := engine.Alloc(shared.m, int32(len(b))+1)
+	p := guest.Alloc(shared.m, int32(len(b))+1)
 	copy(shared.m.Memory[uint32(p):], b)
 	shared.put(1, tag, n, float64(uint32(p)))
 	return shared.read(1)

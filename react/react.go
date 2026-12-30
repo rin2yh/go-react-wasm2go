@@ -16,6 +16,7 @@ type Props map[string]any
 type Element struct {
 	write func(w *writer)
 	key   any
+	fixed bool
 }
 
 func (e *Element) Key(k any) *Element { e.key = k; return e }
@@ -29,7 +30,7 @@ func CreateElement[E string | ~func() Node | ~func(T) Node, T any](typ E, props 
 		if !plain {
 			panic(fmt.Sprintf("react: %s のpropsに %T は渡せない。Propsを使う", tag, props))
 		}
-		return &Element{key: attrs["key"], write: func(w *writer) {
+		return &Element{key: attrs["key"], fixed: len(children) > 1, write: func(w *writer) {
 			w.writeString(tag)
 			w.writeProps(attrs, children)
 		}}
@@ -63,14 +64,14 @@ func convert[F any](f any) (F, bool) {
 }
 
 func Fragment(children ...Node) *Element {
-	return &Element{write: func(w *writer) {
+	return &Element{fixed: len(children) > 1, write: func(w *writer) {
 		w.writeArg(w.rt.static(fnFragment))
 		w.writeProps(nil, children)
 	}}
 }
 
 func ErrorBoundary(fallback func(error) Node, children ...Node) *Element {
-	return &Element{write: func(w *writer) {
+	return &Element{fixed: len(children) > 1, write: func(w *writer) {
 		w.writeArg(w.rt.static(fnErrorBoundary))
 		w.writeObject(2)
 		w.writeString("fallback")
@@ -231,7 +232,7 @@ func (c *Context[T]) object(rt *Runtime) *Object {
 }
 
 func (c *Context[T]) Provider(v T, children ...Node) *Element {
-	return &Element{write: func(w *writer) {
+	return &Element{fixed: len(children) > 1, write: func(w *writer) {
 		w.writeArg(c.object(w.rt))
 		w.writeObject(2)
 		w.writeString("value")

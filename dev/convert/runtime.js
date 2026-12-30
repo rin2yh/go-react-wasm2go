@@ -1,5 +1,5 @@
 import * as R from "react";
-import { jsx } from "react/jsx-runtime";
+import { jsx, jsxs } from "react/jsx-runtime";
 import { createRoot } from "react-dom/client";
 
 class ErrorBoundary extends R.Component {
@@ -17,7 +17,7 @@ const stateful = ([state, set], make) => {
 };
 
 const roots = {};
-globalThis.__element = jsx;
+globalThis.__element = (type, props, key, fixed) => (fixed ? jsxs : jsx)(type, props, key);
 /* oxlint-disable rinlint/nocomment -- react/runtime.goのfn…と揃える番号 */
 globalThis.__table = [
   /*  0 report          */ (message) => { reportError(new Error(message)); },

@@ -10,11 +10,27 @@ Go 1.27とNode.jsが要る。アプリをJSXで書き、Reactと一緒にGoへ�
 
     dev/convert/setup.sh                      # 変換の道具をそろえる（初回のみ）
     dev/convert/build.sh engine               # internal/engine を作り直す。dev/convert/ を変えたとき。約1分
+    dev/convert/build.sh enginedev            # internal/enginedev（Reactの開発版）を作り直す。engineと一緒に作り直す
     dev/convert/build.sh 入力.jsx 出力.wasm    # JSXで書いたアプリを作る。約1分
+
+`goreact dev`は、ビルドタグ`goreact_dev`を付けて開発版を使う。どちらを使うかは`internal/guest`で決まる。開発版でテストするには、`go test`に`-tags goreact_dev`を付ける。
 
 ## 依存を更新する
 
 公開から7日たった版だけを使う。npm、Goのモジュール、GitHub Actionsは、Dependabotが7日待ってから提案する。`setup.sh`と`gomu.sh`、`dev/convert/porffor/zig.go`に版を書いた道具は、手で更新するときに公開日を確かめる。
+
+GitHub Actionsは、`.github/workflows/actions.lock`でコミットに固定している。`uses:`にはタグを書き、足したり変えたりしたら、[gh actions-lock](https://github.com/github/gh-actions-lock)でロックも更新する。Dependabotの提案では、ロックも一緒に更新される。ずれていれば、CIの`verify-lockfile`が失敗する。
+
+    gh extension install github/gh-actions-lock    # 初回のみ
+    gh actions-lock
+
+## リリースする
+
+[tagpr](https://github.com/Songmu/tagpr)が、`main`への変更をまとめたリリース用のプルリクエストを作り、`main`が進むたびに更新する。マージすると、タグ（`v0.1.0`など）とGitHubのリリースができ、`go get`の`@latest`がその版になる。
+
+版は、何もしなければ最後の数字が上がる。真ん中の数字を上げるときは、リリース用のプルリクエストに`tagpr:minor`のラベルを付ける（初回はラベルを作る）。変更の一覧は`CHANGELOG.md`に入る。設定は`.tagpr`と`.github/release.yml`にある。
+
+動かすには、リポジトリのSettings > Actions > Generalで「Allow GitHub Actions to create and approve pull requests」を有効にする。
 
 ## テスト
 
@@ -69,6 +85,8 @@ React本体のテストは[互換性](conformance.md)、ベンチマークは[�
 内部のGoのコード（`internal/`）:
 
 - `internal/engine`: 変換したReact（生成物）
+- `internal/enginedev`: 変換したReactの開発版（生成物）
+- `internal/guest`: 2つのうち、使うほうを選ぶ
 - `internal/page`: `react`と`browser`のテストで使う、画面を操作する補助
 
 このリポジトリを変更する人向け（`dev/`）:
