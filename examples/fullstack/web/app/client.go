@@ -26,12 +26,12 @@ func create(ctx context.Context, d message.Draft) (m message.Message, p message.
 }
 
 func send(ctx context.Context, method, target string, body any, replies map[int]any) error {
-	data, err := json.Marshal(body)
-	if err != nil {
-		return err
-	}
-	if body == nil {
-		data = nil
+	var data []byte
+	if body != nil {
+		var err error
+		if data, err = json.Marshal(body); err != nil {
+			return err
+		}
 	}
 	req, err := http.NewRequestWithContext(ctx, method, target, bytes.NewReader(data))
 	if err != nil {

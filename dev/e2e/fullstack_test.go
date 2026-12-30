@@ -26,12 +26,8 @@ func TestE2EFullstack(t *testing.T) {
 	defer browser.Close()
 	p := web.Must(browser.NewPage())
 	p.SetDefaultTimeout(10_000)
-	var log web.Log
-	p.OnPageError(func(err error) { log.Add(err.Error()) })
-	p.OnConsole(func(m playwright.ConsoleMessage) {
-		if strings.Contains(m.Text(), "panic") || strings.Contains(m.Text(), "Warning") {
-			log.Add(m.Text())
-		}
+	log := watch(p, func(m playwright.ConsoleMessage) bool {
+		return strings.Contains(m.Text(), "panic") || strings.Contains(m.Text(), "Warning")
 	})
 	web.Must(p.Goto(url))
 	web.Must(p.WaitForSelector("#nav-list", playwright.PageWaitForSelectorOptions{Timeout: playwright.Float(60_000)}))
@@ -73,7 +69,7 @@ func TestE2EFullstack(t *testing.T) {
 	})
 	step("返事の途中で止まっても、読み込みを中断する", func(t *testing.T) {
 		held := g.hold("GET "+messages+"?q=Go", search("Go"))
-		web.Must(p.ExpectResponse("**"+messages+"?q=Go", func() error { held.release <- stalled; return nil }))
+		web.Must(p.ExpectResponse("**"+messages+"?q=Go", func() error { held.release <- http.HandlerFunc(hang); return nil }))
 		search("Alice")()
 		held.waitCanceled()
 		waitText(p, "#status", "0件")
@@ -90,13 +86,13 @@ func TestE2EFullstack(t *testing.T) {
 		}
 		click(p, "#nav-list")
 		waitText(p, "#status", "1件")
-		web.Must(p.ExpectResponse("**"+messages, func() error { held.release <- http.StatusOK; return nil }))
+		web.Must(p.ExpectResponse("**"+messages, func() error { held.release <- g.next; return nil }))
 		search("Bob")()
 		waitText(p, "#messages", "Bob あとから届く")
 	})
 	step("サーバーの失敗を画面に出し、次は読み込める", func(t *testing.T) {
 		held := g.hold("GET "+messages+"?q=x", search("x"))
-		held.release <- http.StatusInternalServerError
+		held.release <- http.HandlerFunc(fail)
 		waitText(p, "#load-error", "サーバーとの通信に失敗しました: サーバーの返事が 500 Internal Server Error でした")
 		search("")()
 		waitText(p, "#status", "2件")

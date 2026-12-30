@@ -46,22 +46,20 @@ func listPage() Node {
 	for i, m := range r.messages {
 		items[i] = H("li", nil, H("b", nil, m.Name), " ", m.Text).Key(m.ID)
 	}
-	var status Node
+	var status, problem Node
 	switch {
 	case loading:
 		status = "読み込んでいます"
-	case r.err == nil:
+	case r.err != nil:
+		problem = alert("load-error", r.err)
+	default:
 		status = fmt.Sprintf("%d件", len(items))
-	}
-	var problem error
-	if !loading {
-		problem = r.err
 	}
 	return H("section", nil,
 		H("input", P{"id": "q", "type": "search", "aria-label": "探す", "placeholder": "名前か本文で探す", "value": q, "onChange": func(e *react.Event) { setQ.Set(e.Value()) }}),
 		H("ul", P{"id": "messages", "aria-busy": loading}, items),
 		H("p", P{"id": "status", "role": "status"}, status),
-		alert("load-error", problem))
+		problem)
 }
 
 type sending struct {
@@ -76,9 +74,6 @@ func writePage() Node {
 	s, setSending := react.UseState(sending{})
 	submit := func(e *react.Event) {
 		e.PreventDefault()
-		if s.busy {
-			return
-		}
 		if p := draft.Validate(); p != (message.Problems{}) {
 			setSending.Set(sending{problems: p})
 			return

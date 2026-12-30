@@ -22,9 +22,7 @@ func leak(t *testing.T, name string) {
 	browser := web.Must(web.Launch())
 	defer browser.Close()
 	p := web.Must(browser.NewPage())
-	var errs web.Log
-	p.OnConsole(func(m playwright.ConsoleMessage) { errs.Add(m.Text()) })
-	p.OnPageError(func(err error) { errs.Add(err.Error()) })
+	errs := watch(p, func(playwright.ConsoleMessage) bool { return true })
 	web.Must(p.Goto(fmt.Sprintf("http://localhost:%d/leak-%s.html", port, name), playwright.PageGotoOptions{WaitUntil: playwright.WaitUntilStateCommit}))
 	web.Must(p.WaitForSelector("#toggle", playwright.PageWaitForSelectorOptions{Timeout: playwright.Float(10000)}))
 	cdp := web.Must(p.Context().NewCDPSession(p))

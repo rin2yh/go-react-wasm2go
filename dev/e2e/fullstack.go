@@ -15,10 +15,7 @@ import (
 	"github.com/rin2yh/go-react-wasm2go/dev/e2e/web"
 )
 
-const (
-	messages = "/api/messages"
-	stalled  = 0
-)
+const messages = "/api/messages"
 
 type gate struct {
 	next  http.Handler
@@ -28,7 +25,7 @@ type gate struct {
 
 type heldRequest struct {
 	canceled <-chan struct{}
-	release  chan int
+	release  chan http.Handler
 }
 
 func newGate(addr string) *gate {
@@ -42,22 +39,14 @@ func (g *gate) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	delete(g.holds, key)
 	g.mu.Unlock()
 	if ok {
-		h := heldRequest{r.Context().Done(), make(chan int, 1)}
+		h := heldRequest{r.Context().Done(), make(chan http.Handler, 1)}
 		held <- h
 		select {
 		case <-h.canceled:
 			return
-		case status := <-h.release:
-			if status == stalled {
-				w.WriteHeader(http.StatusOK)
-				w.(http.Flusher).Flush()
-				<-h.canceled
-				return
-			}
-			if status != http.StatusOK {
-				w.WriteHeader(status)
-				return
-			}
+		case next := <-h.release:
+			next.ServeHTTP(w, r)
+			return
 		}
 	}
 	g.next.ServeHTTP(w, r)
@@ -73,6 +62,14 @@ func (g *gate) hold(key string, act func()) heldRequest {
 }
 
 func (h heldRequest) waitCanceled() { receive(h.canceled, "通信が中断されない") }
+
+func hang(w http.ResponseWriter, r *http.Request) {
+	w.WriteHeader(http.StatusOK)
+	w.(http.Flusher).Flush()
+	<-r.Context().Done()
+}
+
+func fail(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusInternalServerError) }
 
 func receive[T any](c <-chan T, problem string) T {
 	select {
