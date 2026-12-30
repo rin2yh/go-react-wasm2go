@@ -4,7 +4,7 @@
 #   dev/conformance/build.sh go [組...]   4組に分けて、Goにする。1組に約20分
 set -eu
 cd "$(dirname "$0")/.."; T=$PWD/convert/tools; O=convert/o
-export NODE="${NODE:-$T/node_modules/.bin/node}" PORF_SRC="${PORF_SRC:-$T/porffor}" ZIG="${ZIG:-$T/zig/zig}" ARENA=30 OPT="${OPT:--Os}"
+export NODE="${NODE:-$PWD/node_modules/.bin/node}" PORF_SRC="${PORF_SRC:-$T/porffor}" ZIG="${ZIG:-$T/zig/zig}" ARENA=30 OPT="${OPT:--Os}"
 DIST=$(realpath "${DIST:-conformance/dist}"); export DIST; P=$DIST/porffor; mkdir -p $O "$P"
 go build -o bin/ ./convert/porffor
 convert/raw.sh "$P/host.js"

@@ -1,0 +1,15 @@
+# 新しい版は、公開から7日たってから提案する
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /dev
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+  - package-ecosystem: gomod
+    directory: /dev/e2e
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
