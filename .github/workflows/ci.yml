@@ -160,7 +160,7 @@ jobs:
       - run: dev/conformance/build.sh
       - run: dev/bin/conformance -expect dev/conformance/passing.txt
   # The only check that the rules for main need to require. It must fail, not be skipped, when a job does not succeed. Only conformance may be skipped
-  ci-ok:
+  gate:
     if: always()
     needs: [build, test-go, e2e-apps, e2e-compare, lint, conformance]
     runs-on: ubuntu-slim
