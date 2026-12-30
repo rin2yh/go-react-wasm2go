@@ -5,36 +5,32 @@ import (
 	"testing"
 )
 
+const plain = "import \"" + reactPath + "\"\n"
+
+func wantFound(t *testing.T, src string, want ...string) {
+	t.Helper()
+	got, err := checkSource("a.go", []byte("package p\n"+src))
+	if err != nil || !slices.Equal(got, want) {
+		t.Errorf("%s\ngot  %q, %v\nwant %q", src, got, err, want)
+	}
+}
+
 func Test_checkSource(t *testing.T) {
-	const plain = `import "` + reactPath + `"`
+	const wrong = " の class は className の間違いです"
 	for _, c := range []struct {
-		name, imports, src string
-		want               []string
+		name, src string
+		want      []string
 	}{
-		{"イベント", plain, `react.CreateElement("button", react.Props{"onclick": f})`, []string{"a.go:3:51: button の onclick は onClick の間違いです"}},
-		{"HTMLでの名前", plain, `react.CreateElement("label", react.Props{"class": "a", "for": "b"})`, []string{"a.go:3:50: label の class は className の間違いです", "a.go:3:64: label の for は htmlFor の間違いです"}},
-		{"大文字と小文字", plain, `react.CreateElement("a", react.Props{"TabIndex": 1})`, []string{"a.go:3:46: a の TabIndex は tabIndex の間違いです"}},
-		{"aria", plain, `react.CreateElement("a", react.Props{"ariaLabel": "a", "aria-Label": "b"})`, []string{"a.go:3:46: a の ariaLabel は aria-label の間違いです", "a.go:3:64: a の aria-Label は aria-label の間違いです"}},
-		{"innerHTML", plain, `react.CreateElement("a", react.Props{"innerHTML": "a"})`, []string{"a.go:3:46: a の innerHTML は dangerouslySetInnerHTML の間違いです"}},
-		{"map", plain, `react.CreateElement("a", map[string]any{"class": "a"})`, []string{"a.go:3:49: a の class は className の間違いです"}},
-		{"子の中", plain, `react.CreateElement(page, nil, react.CreateElement("a", react.Props{"class": "a"}))`, []string{"a.go:3:77: a の class は className の間違いです"}},
-		{"別名で読み込む", `import r "` + reactPath + `"`, `r.CreateElement("a", r.Props{"class": "a"})`, []string{"a.go:3:38: a の class は className の間違いです"}},
-		{"名前なしで使う", `import . "` + reactPath + `"`, `CreateElement("a", Props{"class": "a"})`, []string{"a.go:3:34: a の class は className の間違いです"}},
-		{"正しい名前", plain, `react.CreateElement("a", react.Props{"key": 1, "className": "a", "onClick": f, "aria-label": "a", "onDoubleClick": f})`, nil},
-		{"独自の名前", plain, `react.CreateElement("a", react.Props{"data-id": 1, "myattr": "a"})`, nil},
-		{"styleの中", plain, `react.CreateElement("a", react.Props{"style": react.Props{"class": "a"}})`, nil},
-		{"コンポーネント", plain, `react.CreateElement(page, react.Props{"class": "a"})`, nil},
-		{"カスタム要素", plain, `react.CreateElement("my-a", react.Props{"class": "a"})`, nil},
-		{"変数のprops", plain, `react.CreateElement("a", props)`, nil},
-		{"変数の名前", plain, `react.CreateElement("a", react.Props{name: "a"})`, nil},
-		{"ほかの関数", plain, `react.Create("a", react.Props{"class": "a"})`, nil},
-		{"ほかのreact", `import "example.com/react"`, `react.CreateElement("a", react.Props{"class": "a"})`, nil},
+		{"子の中", plain + `var x = react.CreateElement(page, nil, react.CreateElement("a", react.Props{"class": "a"}))`, []string{"a.go:3:77: a" + wrong}},
+		{"上から順に並べる", plain + `var x = react.CreateElement("a", react.Props{"class": "a"}, react.CreateElement("b", react.Props{"class": "a"}))`, []string{"a.go:3:46: a" + wrong, "a.go:3:98: b" + wrong}},
+		{"別名で読み込む", `import r "` + reactPath + "\"\n" + `var x = r.CreateElement("a", r.Props{"class": "a"})`, []string{"a.go:3:38: a" + wrong}},
+		{"名前なしで使う", `import . "` + reactPath + "\"\n" + `var x = CreateElement("a", Props{"class": "a"})`, []string{"a.go:3:34: a" + wrong}},
+		{"型を書く", plain + `var x = react.CreateElement[string, react.Props]("a", react.Props{"class": "a"})`, []string{"a.go:3:67: a" + wrong}},
+		{"その行だけ止める", plain + `var x = react.CreateElement("a", react.Props{"class": "a"}) //nolint:goreact // 理由`, nil},
+		{"ほかの関数", plain + `var x = react.Create("a", react.Props{"class": "a"})`, nil},
+		{"ほかのreact", "import \"example.com/react\"\n" + `var x = react.CreateElement("a", react.Props{"class": "a"})`, nil},
+		{"同じ名前の変数", plain + `func f(react T) { react.CreateElement("a", Props{"class": "a"}) }`, nil},
 	} {
-		t.Run(c.name, func(t *testing.T) {
-			got, err := checkSource("a.go", []byte("package p\n"+c.imports+"\nvar x = "+c.src+"\n"))
-			if err != nil || !slices.Equal(got, c.want) {
-				t.Errorf("got %q, %v\nwant %q", got, err, c.want)
-			}
-		})
+		t.Run(c.name, func(t *testing.T) { wantFound(t, c.src, c.want...) })
 	}
 }

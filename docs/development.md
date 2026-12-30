@@ -10,7 +10,7 @@ Go 1.27とNode.jsが要る。アプリをJSXで書き、Reactと一緒にGoへ�
 
     dev/convert/setup.sh                      # 変換の道具をそろえる（初回のみ）
     dev/convert/build.sh engine               # internal/engine を作り直す。dev/convert/ を変えたとき。約1分
-    dev/convert/build.sh enginedev            # internal/enginedev（Reactの開発版）と属性名の一覧を作り直す。engineと一緒に作り直す
+    dev/convert/build.sh enginedev            # internal/enginedev（Reactの開発版）と cmd/goreact/react.json を作り直す。engineと一緒に作り直す
     dev/convert/build.sh 入力.jsx 出力.wasm    # JSXで書いたアプリを作る。約1分
 
 `goreact dev`は、ビルドタグ`goreact_dev`を付けて開発版を使う。どちらを使うかは`internal/guest`で決まる。開発版でテストするには、`go test`に`-tags goreact_dev`を付ける。
@@ -76,7 +76,7 @@ React本体のテストは[互換性](conformance.md)、ベンチマークは[�
 
 - `react`: コンポーネントをGoで書く
 - `browser`: ブラウザに表示する
-- `cmd/goreact`: アプリをビルドし、確認用のサーバーを動かし、属性名を調べる。`names.json`はReactの開発版から作る
+- `cmd/goreact`: アプリをビルドし、確認用のサーバーを動かし、書き間違いを調べる。`react.json`はReactの開発版から作る
 - `examples/todo`: Goで書いたTODOアプリ
 - `examples/fullstack`: サーバーと画面をGoで書いた伝言板
 

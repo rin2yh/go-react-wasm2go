@@ -1,8 +1,7 @@
 package main
 
 import (
-	_ "embed"
-	"encoding/json"
+	"cmp"
 	"errors"
 	"flag"
 	"fmt"
@@ -11,14 +10,17 @@ import (
 	"go/token"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 )
 
 const reactPath = "github.com/rin2yh/go-react-wasm2go/react"
 
-//go:embed names.json
-var namesJSON []byte
+type mistake struct {
+	pos  token.Pos
+	text string
+}
 
 func vet(*flag.FlagSet) func(string) error {
 	return func(pkg string) error {
@@ -57,12 +59,8 @@ func checkPackage(pkg string) (found []string, err error) {
 }
 
 func checkSource(file string, src []byte) (found []string, err error) {
-	names := map[string]string{}
-	if err := json.Unmarshal(namesJSON, &names); err != nil {
-		return nil, err
-	}
 	fset := token.NewFileSet()
-	f, err := parser.ParseFile(fset, file, src, parser.SkipObjectResolution)
+	f, err := parser.ParseFile(fset, file, src, parser.ParseComments)
 	if err != nil {
 		return nil, err
 	}
@@ -70,28 +68,36 @@ func checkSource(file string, src []byte) (found []string, err error) {
 	if react == "" {
 		return nil, nil
 	}
-	ast.Inspect(f, func(n ast.Node) bool {
+	allowed := map[int]bool{}
+	for _, group := range f.Comments {
+		for _, c := range group.List {
+			if strings.HasPrefix(c.Text, "//nolint:goreact") {
+				allowed[fset.Position(c.Pos()).Line] = true
+			}
+		}
+	}
+	var mistakes []mistake
+	ast.PreorderStack(f, nil, func(n ast.Node, stack []ast.Node) bool {
 		call, ok := n.(*ast.CallExpr)
-		if !ok || len(call.Args) < 2 || !isCreateElement(call.Fun, react) {
+		if !ok {
 			return true
 		}
-		tag := readString(call.Args[0])
-		props, ok := call.Args[1].(*ast.CompositeLit)
-		if !ok || tag == "" || strings.Contains(tag, "-") {
-			return true
+		name := findName(call.Fun, react)
+		if name == "CreateElement" {
+			mistakes = append(mistakes, checkElement(call, react)...)
 		}
-		for _, e := range props.Elts {
-			kv, ok := e.(*ast.KeyValueExpr)
-			if !ok {
-				continue
-			}
-			name := readString(kv.Key)
-			if want := names[strings.ToLower(name)]; want != "" && want != name {
-				found = append(found, fmt.Sprintf("%s: %s の %s は %s の間違いです", fset.Position(kv.Pos()), tag, name, want))
-			}
+		if isHook(call.Fun, name) {
+			mistakes = append(mistakes, checkHook(call, stack)...)
+			mistakes = append(mistakes, checkDeps(call, name, stack, react)...)
 		}
 		return true
 	})
+	slices.SortStableFunc(mistakes, func(a, b mistake) int { return cmp.Compare(a.pos, b.pos) })
+	for _, m := range mistakes {
+		if p := fset.Position(m.pos); !allowed[p.Line] {
+			found = append(found, fmt.Sprintf("%s: %s", p, m.text))
+		}
+	}
 	return found, nil
 }
 
@@ -108,15 +114,22 @@ func findReact(f *ast.File) string {
 	return ""
 }
 
-func isCreateElement(fun ast.Expr, react string) bool {
+func findName(fun ast.Expr, react string) string {
 	switch f := fun.(type) {
+	case *ast.IndexExpr:
+		return findName(f.X, react)
+	case *ast.IndexListExpr:
+		return findName(f.X, react)
 	case *ast.Ident:
-		return react == "." && f.Name == "CreateElement"
+		if react == "." && f.Obj == nil {
+			return f.Name
+		}
 	case *ast.SelectorExpr:
-		x, ok := f.X.(*ast.Ident)
-		return ok && x.Name == react && f.Sel.Name == "CreateElement"
+		if x, ok := f.X.(*ast.Ident); ok && x.Name == react && x.Obj == nil {
+			return f.Sel.Name
+		}
 	}
-	return false
+	return ""
 }
 
 func readString(e ast.Expr) string {
