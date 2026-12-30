@@ -1,6 +1,6 @@
 #!/bin/sh
 # dev/convert/build.sh engine              Rebuild internal/engine (the React used by apps written in Go) after changing dev/convert/. About 1 minute
-# dev/convert/build.sh enginedev           Rebuild internal/enginedev (the development build of React used by goreact dev). About a minute and a half
+# dev/convert/build.sh enginedev           Rebuild internal/enginedev (the development build of React used by goreact dev) and cmd/goreact/react.json. About a minute and a half
 # dev/convert/build.sh input.jsx output.wasm   Build an app written in JSX. JSX -> C -> wasm -> Go -> wasm for the browser. About 1 minute
 set -eu
 [ $# -ne 2 ] || { IN=$(realpath "$1"); OUT=$(realpath -m "$2"); }
@@ -18,7 +18,7 @@ react() { # Place the converted React under internal/
 }
 case $#${1:-} in
 1engine) react engine ;;
-1enginedev) export REACT=development; react enginedev ;;
+1enginedev) export REACT=development; react enginedev; "$NODE" convert/rules.mjs ;;
 2*) wasm "$IN"; convert/go.sh "$N.wasm" "$OUT" convert/app ;;
 *) sed -n 2,4p convert/build.sh; exit 2 ;;
 esac
