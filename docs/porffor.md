@@ -43,7 +43,6 @@ React 19.3.1（react-domを含む）を、JSエンジンに解釈させずにGo�
 - symbolは、ブラウザにもあるもの（`Symbol.iterator`など）だけを渡す
 - `_`で始まるプロパティはJSの中に置く。新しいグローバル変数と、ブラウザのオブジェクトを原型に持つものへの書き込みも、JSの中に置く
 - `addEventListener`の間は、付ける先の要素を覚えておく。リスナーを、付けた要素と一緒に手放せる。`addEventListener`自体は、番号が変わらないように持っておく
-- getterと`Symbol.iterator`も`Proxy`を受け付けないので、`callable`で普通の関数に包む
 - テストが`WeakMap.prototype.set`などを差し替えても、橋渡しの中の表は元のものを使う
 - Reactは、深すぎる再帰を`Maximum call stack size exceeded`の文面で見分ける
 - `js(...)`で作った関数は、`this`が付かないように1つずつ変数に置く
@@ -75,7 +74,7 @@ GCが動くまでの分が残るので、数は上下する。
 ## 制約
 
 - 橋渡しの一部が`new Function`を使う。`unsafe-eval`を禁じるCSPのページでは動かない
-- Porfforの`Promise.prototype.then`は、`Proxy`を渡すと黙って無視する。ブラウザの関数は`Proxy`で見せているので、`bridge.cjs`で普通の関数に包む。`Promise.resolve(1).then(ブラウザの関数)`のように、変換時に`Promise`とわかる書き方では、この対策が効かない
+- Porfforの`Promise.prototype.then`は、`Proxy`を渡すと黙って無視する。ブラウザの関数は`Proxy`で見せているので、`bridge.cjs`の`callable`で普通の関数に包む。getterと`Symbol.iterator`も同じ。`Promise.resolve(1).then(ブラウザの関数)`のように、変換時に`Promise`とわかる書き方では、この対策が効かない
 
 ## はまった点
 

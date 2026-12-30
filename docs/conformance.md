@@ -33,7 +33,7 @@ QuickJS版で失敗した92件のほとんどは、素のReactでもChromiumで�
 - `expect`、モック、偽タイマーはjestのパッケージをそのまま使う。変換もReactのjest設定を使う
 - jest-mockは、名前のあるモックを`new Function`で作る。変換したものでは動かせないので、同じ働きの関数を返す（`dev/conformance/harness.js`）
 - esbuildは、外側と同じ名前の関数やクラスを`Foo2`のように変える。テストのファイルでは、元の名前を付け直させる（`keepNames`）
-- ユーザー操作を模す`simulateEventDispatch`は、jsdomの内部に依存するため、リスナーを1つ呼ぶたびにmicrotaskを流す形に差し替えている
+- ユーザー操作を模す`simulateEventDispatch`は、jsdomの内部に依存するため、`bridge.cjs`の`__asUser`（[変換の仕組み](porffor.md#ブラウザとの受け渡し)）を使う形に差し替えている
 - `new JSDOM(...)`を呼ぶテストは、本物の`<iframe>`を使う（[ADR: jsdomとiframe](adr/20261230075402-jsdom-iframe.md)）
 - `harness.js`がjestの代わりに、モジュールの管理と`describe` / `it`の実行を受け持つ。`shims.js`は、Node.jsの標準モジュールのうち、テストに要る分だけの代わり。ストリームは流量を制御しない
 - サーバーの描画を流し込む`insertNodesAndExecuteScripts`は、ブラウザ側のmicrotaskを流し切ってから先に進む形に差し替えている

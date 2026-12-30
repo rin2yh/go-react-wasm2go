@@ -5,14 +5,21 @@
   "rules": {
     // 動いている間に中身が変わるものを、先に写しておくために使う
     "unicorn/no-useless-spread": "off",
+    // bridge.cjsは、Porffor.c`…`でCを書く
+    "no-unused-expressions": ["error", { "allowTaggedTemplates": true }],
     "rinlint/funcname": "error",
     "rinlint/nocomment": "error"
   },
   "overrides": [
     {
-      // Porffor.cに書いたCと、1つの式だけのファイル（weak.js）は、使われていないように見える
-      "files": ["**/convert/bridge.cjs", "**/browser/weak.js"],
-      "rules": { "no-unassigned-vars": "off", "no-unused-expressions": "off" }
+      // 変数への代入を、Porffor.cのCで行う
+      "files": ["**/convert/bridge.cjs"],
+      "rules": { "no-unassigned-vars": "off" }
+    },
+    {
+      // ファイル全体が、browser.goに渡す1つの式
+      "files": ["**/browser/weak.js"],
+      "rules": { "no-unused-expressions": "off" }
     }
   ]
 }

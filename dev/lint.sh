@@ -8,15 +8,16 @@ if [ ! -x "$lint" ] || [ .custom-gcl.yml -nt "$lint" ]; then
 fi
 [ -x node_modules/.bin/oxlint ] || npm ci
 # 関数名の動詞は、go-rinlintの一覧と.golangci.ymlのverbsを、JSでも使う
-rinlint=$(sed -n '/go-rinlint$/,/version:/s/.*version: *//p' .custom-gcl.yml | head -n 1)
+rinlint=github.com/rin2yh/go-rinlint@$(go version -m "$lint" | awk '$2 == "github.com/rin2yh/go-rinlint" { print $3 }')
+go mod download "$rinlint"
 {
-  cat "$(go mod download -json "github.com/rin2yh/go-rinlint@$rinlint" | sed -n 's/^\t"Dir": "\(.*\)",*$/\1/p')/funcname/verbs.txt"
-  sed -n 's/^ *verbs: \[\(.*\)\]$/\1/p' ../.golangci.yml | tr -d ' ' | tr , '\n'
+  cat "$(go list -m -f '{{.Dir}}' "$rinlint")/funcname/verbs.txt"
+  sed -n 's/^ *verbs: \[\(.*\)\]$/\1/p' ../.golangci.yml | tr , ' '
 } > bin/verbs.txt
 status=0
-(cd e2e && "$lint" run ./...) || status=1
 cd ..
 dev/node_modules/.bin/oxlint -c dev/.oxlintrc.json || status=1
+(cd dev/e2e && "$lint" run ./...) || status=1
 "$lint" run ./cmd/goreact ./dev/convert/porffor || status=1
 # ブラウザで動くもの
 GOOS=js GOARCH=wasm "$lint" run ./react ./browser ./internal/page ./examples/... ./dev/... || status=1

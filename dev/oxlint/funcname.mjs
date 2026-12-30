@@ -11,13 +11,13 @@ export const funcname = {
   create(context) {
     const returns = [];
     return {
-      [functions]() { returns.push(false); },
+      [functions](fn) { returns.push(fn.body.type !== "BlockStatement"); },
       ReturnStatement(node) { if (node.argument) returns[returns.length - 1] = true; },
       [`${functions}:exit`](fn) {
         const returnsValue = returns.pop(), id = idOf(fn);
         if (!id) return;
-        const word = firstWord(id.name), isExpression = fn.body.type !== "BlockStatement";
-        if (isExpression || returnsValue) {
+        const word = firstWord(id.name);
+        if (returnsValue) {
           if (word === "get") context.report({ node: id, message: `${id.name} は値を返すので、get を外して返すものの名前にする` });
         } else if (word !== "on" && !verbs.has(word)) {
           context.report({ node: id, message: `${id.name} は処理をする関数なので、動詞から始める。"${word}" が動詞なら .golangci.yml の verbs に足す` });
