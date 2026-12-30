@@ -22,11 +22,19 @@ const go = (wasm, bundle = "") => page(`<script src="../../site/wasm_exec.js"></
 </script>`);
 fs.writeFileSync(path.join(dist, "go.html"), go("app.wasm", `appBundle = new Uint8Array(await (await fetch("app.qjsbc")).arrayBuffer());`));
 // Porffor版（../porffor/test.sh）。rawは、Goに変換する前のwasmを直接動かす
-fs.writeFileSync(path.join(dist, "porffor.html"), page(`<script src="wasm_exec.js"></script><script>
+const goPage = (wasm) => page(`<script src="wasm_exec.js"></script><script>
 const go = new Go();
-WebAssembly.instantiateStreaming(fetch("porffor.wasm"), go.importObject).then((r) => go.run(r.instance));
-</script>`));
-fs.writeFileSync(path.join(dist, "porffor-raw.html"), page(`<script src="raw.js"></script><script>startRaw("porffor-raw.wasm");</script>`));
+WebAssembly.instantiateStreaming(fetch("${wasm}.wasm"), go.importObject).then((r) => go.run(r.instance));
+</script>`);
+const rawPage = (wasm) => page(`<script src="raw.js"></script><script>startRaw("${wasm}-raw.wasm");</script>`);
+fs.writeFileSync(path.join(dist, "porffor.html"), goPage("porffor"));
+fs.writeFileSync(path.join(dist, "porffor-raw.html"), rawPage("porffor"));
+// 使い終えたものが残らないことのテスト（../porffor/leak.py）
+await build({ entryPoints: [path.join(here, "../../porffor/leak.jsx")], outfile: path.join(dist, "leak.js"), bundle: true, minify: true, format: "iife", jsx: "automatic",
+  nodePaths: [path.join(here, "../node_modules")], define: { "process.env.NODE_ENV": '"production"' }, logLevel: "error" });
+fs.writeFileSync(path.join(dist, "leak-plain.html"), page(`<script src="leak.js"></script>`));
+fs.writeFileSync(path.join(dist, "leak-go.html"), goPage("leak"));
+fs.writeFileSync(path.join(dist, "leak-raw.html"), rawPage("leak"));
 // 同じTODOアプリの、JSXで書いたものとGoで書いたもの
 fs.writeFileSync(path.join(dist, "todo-jsx.html"), go("app.wasm"));
 fs.writeFileSync(path.join(dist, "todo-go.html"), go("go-app.wasm"));

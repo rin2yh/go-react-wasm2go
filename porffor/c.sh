@@ -11,7 +11,18 @@ def sub(name, a, b):
     hit = [p for p in new.glob(name) if a in p.read_text(errors="surrogateescape")]
     assert hit, (name, a)
     for p in hit: p.write_text(p.read_text(errors="surrogateescape").replace(a, b), errors="surrogateescape")
-sub("porf_runtime*.c", "void porf_gc_collect(int minor) {\n", "int host_gc_due, host_gc_open;\nvoid porf_gc_collect(int minor) {\n  if (!host_gc_open) { host_gc_due = 1; return; }\n")
+sub("porf_runtime*.c", "void porf_gc_collect(int minor) {\n", "int host_gc_due, host_gc_open;\nvoid host_gc_mark(void);\nvoid host_gc_sweep(void);\nvoid porf_gc_collect(int minor) {\n  if (!host_gc_open) { host_gc_due = 1; return; }\n")
+sub("porf_runtime*.c", "  porf_gc_mark_global_raw_roots();\n  porf_gc_drain_mark_queue();\n  porf_gc_process_weakmaps();\n  porf_gc_drain_mark_queue();\n",
+    "  porf_gc_mark_global_raw_roots();\n  host_gc_mark();\n  porf_gc_process_weakmaps();\n  porf_gc_drain_mark_queue();\n  host_gc_sweep();\n")
+sub("porf_runtime*.c", "      if ((mw[PORF_GC_B_MARK] & bit) != 0ull) {\n", "      if ((mw[PORF_GC_B_MARK] & bit) != 0ull) {\n        host_reach(body, type, 1);\n")
+sub("porf_runtime*.c", "      mw[PORF_GC_B_MARK] |= bit;\n", "      mw[PORF_GC_B_MARK] |= bit;\n      host_reach(body, type, 0);\n")
+sub("porf_runtime*.c", "  if (!porf_gc_mark_static(body, type)) return;\n", "  const int fresh = porf_gc_mark_static(body, type);\n  host_reach(body, type, !fresh);\n  if (!fresh) return;\n")
+sub("porf_runtime*.c", "      porf_gc_mark_js_now(val.val, val.type);\n", "      host_reach_through(porf_unpack(key_bits), body, val);\n")
+sub("porf_runtime*.c", "      porf_gc_mark_js_now((f64)(u32)underlying, 7);\n", "      host_reach_through(original, 0, porf_box((f64)(u32)underlying, 7));\n")
+sub("porf_runtime*.c", "\nvoid porf_gc_mark_js_now(f64 value, i32 type) {\n", "\nvoid host_reach(u32 body, i32 type, int again);\nvoid host_reach_through(jsval key, u32 map, jsval v);\nvoid porf_gc_mark_js_now(f64 value, i32 type) {\n")
+# 何も動いていないときにだけ集めるので、Cのスタックに生きた値はない。古い値を参照と見誤らないように、見ない
+sub("porf_runtime*.c", "  if (_setjmp(regs) == 0) {\n    porf_gc_cons_scan_range(", "  if (0) {\n    porf_gc_cons_scan_range(")
+sub("porf_runtime*.c", "  if (lo < hi) porf_gc_cons_scan_range(lo, hi);\n", "")
 sub("porf_main*.c", "int main(int argc, char** argv) {", "int porf_guest_main(int argc, char** argv) {")
 sub("porf*", "#define PORF_ARENA_RESERVE (1ull << 26)", f"#define PORF_ARENA_RESERVE (1ull << {sys.argv[4]})")
 # 深すぎる再帰は、V8と同じくRangeErrorにする。Reactはこれを捕まえて続ける。関数の呼び出しとメモリの確保のときに調べる

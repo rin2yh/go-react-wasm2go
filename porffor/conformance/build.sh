@@ -5,7 +5,7 @@ set -eu
 cd "$(dirname "$0")"; T=$PWD/../tools
 export NODE="${NODE:-$T/node_modules/.bin/node}" PORF_SRC="${PORF_SRC:-$T/porffor}" ZIG="${ZIG:-$T/venv/bin/python -m ziglang}" OPT=-Os
 DIST=$(realpath "${DIST:-../../wasm2go-spa/conformance/dist}"); export DIST
-GO=../go; mkdir -p o "$DIST/porffor"; cp ../raw.js "$DIST/porffor/host.js"
+GO=../go; mkdir -p o "$DIST/porffor"; ../raw.sh "$DIST/porffor/host.js"
 for i in ${*:-1 2 3 4}; do
   GROUP=$i/4 "$NODE" pack.mjs "o/g$i" "${TESTS:-}"
   ARENA=30 ../c.sh "o/g$i" "o/g$i.wasm"

@@ -4,10 +4,12 @@
 package browser
 
 import (
+	_ "embed"
 	"encoding/binary"
 	"math"
 	"os"
 	"runtime/debug"
+	"strings"
 	sys "syscall/js"
 	"unicode/utf16"
 	"unicode/utf8"
@@ -45,6 +47,12 @@ const (
 	opArray
 	opInstance
 	opError
+	// 使い終えたものの解放（../entry.c）
+	opRelease
+	opCopies
+	opTrees
+	opWeaken
+	opFree
 )
 
 type ref uint64
@@ -54,11 +62,28 @@ func refOf(v sys.Value) ref { return *(*ref)(unsafe.Pointer(&v)) }
 type host struct {
 	m      *base.Module
 	buf    uint32
-	values []sys.Value // 番号 -> ブラウザの値。まだ手放さない
+	values []sys.Value // 番号 -> ブラウザの値。弱く持っているものはundefined
 	ids    map[ref]int
-	guests map[int]sys.Value // JSの関数 -> ブラウザに見せた関数
-	guest  map[ref]int
-	alive  func() // JSを動かすたびに呼ぶ
+	free   []int
+	weak   weak
+	weakly int              // 弱く持っている組の数。0なら、関数が呼ばれるたびに調べなくてよい
+	guests map[int]sys.Func // JSの関数 -> ブラウザに見せた関数。関数そのものは、weak.jsが弱く持つ
+	forgot int              // 前のGoのGCのあとに手放した数
+	alive  func()           // JSを動かすたびに呼ぶ
+}
+
+//go:embed weak.js
+var weakJS string
+
+// weak は、weak.jsの表。
+type weak struct{ find, copyOf, functionOf, shown, show, copy, roots, tree, restore, weaken sys.Value }
+
+func newWeak(drop, dropFunction func(a []sys.Value)) weak {
+	fn := func(f func([]sys.Value)) sys.Func {
+		return sys.FuncOf(func(_ sys.Value, a []sys.Value) any { f(a); return nil })
+	}
+	t := sys.Global().Get("Function").New("return "+weakJS[strings.Index(weakJS, "(drop"):]).Invoke().Invoke(fn(drop), fn(dropFunction))
+	return weak{t.Get("find"), t.Get("copyOf"), t.Get("functionOf"), t.Get("shown"), t.Get("show"), t.Get("copy"), t.Get("roots"), t.Get("tree"), t.Get("restore"), t.Get("weaken")}
 }
 
 var (
@@ -67,18 +92,30 @@ var (
 )
 
 // Run は、変換したアプリを動かす。以後はブラウザのイベントで動く。
-func Run() { open(192<<20, func() {}) }
+func Run() {
+	debug.SetGCPercent(10)
+	open(208<<20, func() {})
+}
 
 // RunConformance は、React本体のテストを動かす（../conformance）。どれを動かすかは、ページのtestNameで決まる。
 func RunConformance() {
 	now := sys.Global().Get("performance")
 	debug.SetGCPercent(10)                                               // JSのメモリの予約が大きいので、割合が既定のままだと、GoのGCがほとんど動かない
-	open(1200<<20, func() { sys.Global().Set("last", now.Call("now")) }) // まだ動いていることを知らせる
+	open(1400<<20, func() { sys.Global().Set("last", now.Call("now")) }) // まだ動いていることを知らせる
 }
 
 // open は、JSを読み込んで始める。memoryは、JSのメモリの上限（c.shのARENA）に、スタックとGCの表を足した大きさ。足りないと、倍の領域を取り直す。
 func open(memory int, alive func()) {
-	h := &host{alive: alive, ids: map[ref]int{}, guests: map[int]sys.Value{}, guest: map[ref]int{}}
+	h := &host{alive: alive, ids: map[ref]int{}, guests: map[int]sys.Func{}}
+	h.weak = newWeak(func(a []sys.Value) {
+		h.free = append(h.free, a[0].Int())
+		engine.Drop(h.m, 0, int32(a[0].Int()))
+	}, func(a []sys.Value) {
+		id := a[0].Int()
+		h.guests[id].Release()
+		delete(h.guests, id)
+		engine.Drop(h.m, 1, int32(id))
+	})
 	h.id(sys.Global())
 	h.m = engine.NewWithWASIReserve(base.NewWASI(base.WASIConfig{Stdout: os.Stdout, Stderr: os.Stderr}), h, memory)
 	engine.Initialize(h.m)
@@ -91,12 +128,28 @@ func open(memory int, alive func()) {
 }
 
 func (h *host) id(v sys.Value) int {
-	r := refOf(v)
-	i, ok := h.ids[r]
-	if !ok {
-		i = len(h.values)
-		h.values, h.ids[r] = append(h.values, v), i
+	if i, ok := h.ids[refOf(v)]; ok {
+		return i
 	}
+	switch t := h.weak.find.Invoke(v); t.Type() {
+	case sys.TypeNumber:
+		return t.Int()
+	case sys.TypeObject:
+		h.restore(t)
+		if i, ok := h.ids[refOf(v)]; ok {
+			return i
+		}
+		if t := h.weak.copyOf.Invoke(v); t.Type() == sys.TypeNumber {
+			return t.Int()
+		}
+	}
+	var i int
+	if n := len(h.free); n > 0 {
+		i, h.free = h.free[n-1], h.free[:n-1]
+	} else {
+		i, h.values = len(h.values), append(h.values, sys.Value{})
+	}
+	h.values[i], h.ids[refOf(v)] = v, i
 	return i
 }
 
@@ -180,10 +233,13 @@ func (h *host) write(i int, v sys.Value) {
 			tag = tagArray
 		}
 	case sys.TypeFunction:
-		if g, ok := h.guest[refOf(v)]; ok {
-			tag, x = tagGuest, float64(g)
+		tag = tagFunction
+		if i, ok := h.ids[refOf(v)]; ok {
+			x = float64(i)
+		} else if g := h.weak.functionOf.Invoke(v); g.Type() == sys.TypeNumber {
+			tag, x = tagGuest, g.Float()
 		} else {
-			tag, x = tagFunction, float64(h.id(v))
+			x = float64(h.id(v))
 		}
 	}
 	h.put(i, tag, n, x)
@@ -198,10 +254,18 @@ func (h *host) put(i int, tag, n uint32, x float64) {
 
 // function は、JSの関数をブラウザの関数にする。同じ関数には同じものを返すので、removeEventListenerも効く。
 func (h *host) function(g int) sys.Value {
-	if f, ok := h.guests[g]; ok {
-		return f
+	if old, ok := h.guests[g]; ok {
+		if f := h.weak.shown.Invoke(g); f.Type() == sys.TypeFunction {
+			return f
+		}
+		old.Release()
 	}
 	f := sys.FuncOf(func(this sys.Value, a []sys.Value) any {
+		if h.weakly > 0 {
+			if t := h.weak.find.Invoke(h.weak.shown.Invoke(g)); t.Type() == sys.TypeObject {
+				h.restore(t)
+			}
+		}
 		h.write(0, this)
 		for i, v := range a {
 			h.write(i+1, v)
@@ -210,13 +274,19 @@ func (h *host) function(g int) sys.Value {
 		engine.Call(h.m, int32(g), int32(len(a)+1))
 		h.alive()
 		return h.read(0)
-	}).Value
-	h.guests[g], h.guest[refOf(f)] = f, g
-	return f
+	})
+	v := h.weak.show.Invoke(f.Value, g)
+	f.Value = sys.Undefined() // 強く持たない
+	h.guests[g] = f
+	return v
 }
 
 // Op は、変換したReactからの頼み。例外はpanicのまま通さず、JSの例外として返す。
 func (h *host) Op(_ *base.Module, op, n int32) {
+	if op >= opRelease {
+		h.sweep(op)
+		return
+	}
 	a := make([]any, n)
 	for i := range a {
 		a[i] = h.read(i)
