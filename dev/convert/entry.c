@@ -1,24 +1,34 @@
 // bridge.cjsのCの最後に付ける。mainの代わりに、外から何度も入れるようにする。
 int porf_guest_main(int argc, char** argv);
 PORF_CC jsval p_builtins___Porffor_promise_runJobs(void);
-uintptr_t host_stack_end = 0;
-static uintptr_t host_stack_limit = 0; // 本来の上限
-#define STACK_MAX (4u << 20)
-#define STACK_SPARE (256u << 10)
-#define STACK_LENT UINTPTR_MAX
-// 深すぎる再帰のRangeErrorを投げる。投げたあとは、受け止める側（catch）が後始末を終えられるように、少しだけ余裕を貸す。
-// 上限のすぐ下で受け止めると、後始末の途中でまた深すぎることになり、Reactが状態を戻し切れない。
-// 貸している間はhost_stack_endを最大にして、すべての検査がここを通るようにする。上限より浅い所まで戻ったら、貸すのをやめる。
-void host_too_deep(void) {
-  const uintptr_t at = (uintptr_t)__builtin_frame_address(0);
-  if (host_stack_end == STACK_LENT) {
-    if (at >= host_stack_limit) { host_stack_end = host_stack_limit; return; }
-    if (at >= host_stack_limit - STACK_SPARE) return;
+
+// --- 深すぎる再帰 ---
+//
+// JSから作られた関数は、初めにHOST_CALL（wasi.h）で、wasmのメモリ上のスタックをどこまで使ったかを調べる。
+// 前に覚えた所より浅いか、STACK_STEPより深ければ、host_stack_checkに来る。ここで2つのことをする。
+//  1. STACK_MAXより深ければ、V8と同じくRangeErrorにする。Reactのサーバー側の描画は、これを捕まえて、浅い所からやり直す
+//  2. そうでなければ、ブラウザのスタックを巻き戻す（host_unwind）。Goにすると、Cの関数1つがGoの関数1つになり、
+//     数千段でブラウザ自身のスタックがあふれる。Goはそれを受け止められず、プログラムごと止まる
+// Goにする前のwasmは、巻き戻せない（host_unwindが0を返す）。guest_initで確かめて、上限をSTACK_FIXEDに下げ、あふれる前に投げる
+uintptr_t host_stack_base = 0; // 最後に調べた所
+static uintptr_t host_stack_limit, host_stack_end; // 本来の上限と、いまの上限
+#define STACK_MAX (16u << 20) // 全体は32MB（c.shのstack-size）
+#define STACK_SPARE (8u << 20)
+#define STACK_FIXED (4u << 20)
+extern int host_unwind(void) __attribute__((import_module("host"), import_name("unwind")));
+void host_stack_check(uintptr_t at) {
+  const int shallower = at > host_stack_base;
+  host_stack_base = at;
+  if (shallower) {
+    if (at >= host_stack_limit) host_stack_end = host_stack_limit;
+    return;
   }
-  host_stack_end = 0; // 例外を作る間は調べない
+  if (at >= host_stack_end) { host_unwind(); return; }
+  // 投げたあとは、受け止める側（catch）が後始末を終えられるように、上限より浅い所に戻るまで、余裕を貸す。
+  // 上限のすぐ下で受け止めると、後始末の途中でまた深すぎることになり、Reactが状態を戻し切れない
+  host_stack_end = host_stack_limit - STACK_SPARE;
   const u32 p = porf_alloc(8, 45); // RangeError
   *(jsbits*)(MEM + p) = porf_pack(host_too_deep_text);
-  host_stack_end = STACK_LENT;
   porf_throw(porf_box((f64)p, 45));
 }
 
@@ -207,7 +217,7 @@ __attribute__((export_name("drop"))) void guest_drop(u32 function, u32 n) {
   host_guest[n] = 0; host_owner[n] = -1; host_free[host_frees++] = n;
 }
 
-__attribute__((export_name("init"))) void guest_init(void) { host_depth = 1; porf_guest_main(0, 0); p_builtins___Porffor_promise_runJobs(); host_depth = 0; host_stack_end = host_stack_limit = (uintptr_t)__builtin_frame_address(0) - STACK_MAX; }
+__attribute__((export_name("init"))) void guest_init(void) { host_stack_end = host_stack_limit = (uintptr_t)__builtin_frame_address(0) - (host_unwind() ? STACK_MAX : STACK_FIXED); host_depth = 1; porf_guest_main(0, 0); p_builtins___Porffor_promise_runJobs(); host_depth = 0; }
 static void dispatch(u32 id, u32 n) {
   jsbits a[2] = { porf_pack(porf_box_num((i32)id)), porf_pack(porf_box_num(n)) };
   host_depth++;

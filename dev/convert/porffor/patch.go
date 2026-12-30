@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 )
 
@@ -22,15 +23,9 @@ var rules = []struct{ files, old, new string }{
 	{"porf_main*.c", "int main(int argc, char** argv) {", "int porf_guest_main(int argc, char** argv) {"},
 }
 
-var guarded = []string{
-	"jsval porf_call_dynamic(jsval fn, jsval thisv, jsval newtv, i32 argc, jsbits* argv) {",
-	"PORF_NOINLINE u32 porf_alloc_cls(u32 ci, u32 typeId) {",
-}
+var compiled = regexp.MustCompile(`(?m)^PORF_CC \w+ p_\w+\([^\n]*\) \{$`)
 
-const (
-	declare = "extern uintptr_t host_stack_end;\nvoid host_too_deep(void);\n"
-	check   = "  if ((uintptr_t)__builtin_frame_address(0) < host_stack_end) host_too_deep();\n"
-)
+const check = "\n  HOST_CALL"
 
 func patch(args []string) error {
 	fresh, old, home := args[0], args[1], os.Getenv("H")
@@ -42,10 +37,8 @@ func patch(args []string) error {
 	if err := replace(fresh, "porf*", "#define PORF_ARENA_RESERVE (1ull << 26)", "#define PORF_ARENA_RESERVE (1ull << "+os.Getenv("ARENA")+")"); err != nil {
 		return err
 	}
-	for _, f := range guarded {
-		if err := replace(fresh, "porf_*.c", "\n"+f, "\n"+declare+f+"\n"+check); err != nil {
-			return err
-		}
+	if err := addChecks(fresh); err != nil {
+		return err
 	}
 	if err := appendEntry(fresh, filepath.Join(home, "entry.c")); err != nil {
 		return err
@@ -60,29 +53,57 @@ func patch(args []string) error {
 	return update(fresh, old)
 }
 
+func addChecks(dir string) error {
+	found, err := rewrite(dir, "*.c", func(data []byte) []byte {
+		if !compiled.Match(data) {
+			return nil
+		}
+		return compiled.ReplaceAllFunc(data, func(head []byte) []byte {
+			if bytes.Contains(head, []byte(" p_builtins_")) {
+				return head
+			}
+			return []byte(string(head) + check)
+		})
+	})
+	if err == nil && !found {
+		return fmt.Errorf("%s に、JSから作られた関数がありません", dir)
+	}
+	return err
+}
+
 func replace(dir, files, old, new string) error {
+	found, err := rewrite(dir, files, func(data []byte) []byte {
+		if !bytes.Contains(data, []byte(old)) {
+			return nil
+		}
+		return bytes.ReplaceAll(data, []byte(old), []byte(new))
+	})
+	if err == nil && !found {
+		return fmt.Errorf("%s に、書き換えるところがありません: %s", files, old)
+	}
+	return err
+}
+
+func rewrite(dir, files string, edit func([]byte) []byte) (found bool, err error) {
 	paths, err := filepath.Glob(filepath.Join(dir, files))
 	if err != nil {
-		return err
+		return false, err
 	}
-	found := false
 	for _, p := range paths {
 		data, err := os.ReadFile(p)
 		if err != nil {
-			return err
+			return false, err
 		}
-		if !bytes.Contains(data, []byte(old)) {
+		out := edit(data)
+		if out == nil || bytes.Equal(out, data) {
 			continue
 		}
 		found = true
-		if err := os.WriteFile(p, bytes.ReplaceAll(data, []byte(old), []byte(new)), 0o644); err != nil {
-			return err
+		if err := os.WriteFile(p, out, 0o644); err != nil {
+			return false, err
 		}
 	}
-	if !found {
-		return fmt.Errorf("%s に、書き換えるところがありません: %s", files, old)
-	}
-	return nil
+	return found, nil
 }
 
 func appendEntry(dir, entry string) error {

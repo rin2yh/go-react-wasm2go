@@ -75,6 +75,23 @@ func Test_host_function(t *testing.T) {
 	page.Want(t, shared.function(-1).Equal(f), true)
 }
 
+func descend(n int) int {
+	if n == 0 {
+		return 0
+	}
+	if n%500 == 0 && shared.Unwind(shared.m) != 1 {
+		return -1
+	}
+	return descend(n-1) + 1
+}
+
+func Test_host_Unwind(t *testing.T) {
+	page.Mount(t, Mount, "x")
+	for range 3 {
+		page.Want(t, descend(50000), 50000)
+	}
+}
+
 func Test_host_do(t *testing.T) {
 	page.Mount(t, Mount, "x")
 	o := shared.do(opObject, nil)

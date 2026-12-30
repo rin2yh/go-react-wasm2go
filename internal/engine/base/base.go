@@ -50,6 +50,7 @@ type Wasi_snapshot_preview1Imports interface {
 	Random_get(m *Module, l0 int32, l1 int32) int32
 }
 type HostImports interface {
+	Unwind(m *Module) int32
 	Op(m *Module, l0 int32, l1 int32)
 }
 type Module struct {

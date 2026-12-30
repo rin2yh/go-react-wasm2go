@@ -25,6 +25,7 @@ var scenarios = []struct {
 	{"list", operateList},
 	{"layout", operateLayout},
 	{"bridge", operateBridge},
+	{"deep", operateDeep},
 }
 
 func operate(browser playwright.Browser, url, ready string, s scenario) (got []any, errs []string) {
@@ -157,6 +158,13 @@ func operateList(p playwright.Page, out func(...any)) {
 	eval(p, "document.activeElement.blur()")
 	press(p, "Escape")
 	out(text(p, "#key"))
+}
+
+func operateDeep(p playwright.Page, out func(...any)) {
+	for range 3 {
+		click(p, "#deep")
+	}
+	out(decode(text(p, "#deepest")))
 }
 
 func operateLayout(p playwright.Page, out func(...any)) {

@@ -11,4 +11,4 @@ CC="${ZIG:-zig} cc -target wasm32-wasi -w -DPORF_IGNORE_UNHANDLED_REJECTIONS -ml
 export CC
 for f in *.c; do [ -e "$f.o" ] || echo "$f"; done | xargs -r -P 4 -n 1 sh -c '$CC $OPT -c -include "$H/wasi.h" -D_WASI_EMULATED_SIGNAL -D_WASI_EMULATED_MMAN -D_WASI_EMULATED_PROCESS_CLOCKS -D_WASI_EMULATED_GETPID "$0" -o "$0.o" || exit 255'
 ls *.o > objects
-$CC -mexec-model=reactor -s @objects "$H/longjmp.s" -o "$OUT" -Wl,-z,stack-size=16777216 -Wl,--gc-sections -lsetjmp -lwasi-emulated-signal -lwasi-emulated-mman -lwasi-emulated-process-clocks -lwasi-emulated-getpid
+$CC -mexec-model=reactor -s @objects "$H/longjmp.s" -o "$OUT" -Wl,-z,stack-size=33554432 -Wl,--gc-sections -lsetjmp -lwasi-emulated-signal -lwasi-emulated-mman -lwasi-emulated-process-clocks -lwasi-emulated-getpid
