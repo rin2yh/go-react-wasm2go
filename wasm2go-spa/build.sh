@@ -1,23 +1,25 @@
 #!/bin/sh
-# 使い方: ./build.sh [engine]
-#   引数なし  アプリ: JS -> QuickJSバイトコード -> ブラウザ用wasm
-#   engine    エンジン: QuickJS-NG -> wasm -> Go。QuickJSの版や、go/js で使う関数を変えたときだけ必要
+# ./build.sh                     site/ のアプリを2つ作る。JSXで書いたもの（web/main.jsx）と、Goで書いたもの（go/todo、go/rows）。約2分
+# ./build.sh 入力.jsx 出力.wasm   JSXで書いたアプリを作る。JSX -> C -> wasm -> Go -> ブラウザ用のwasm。約1分
+# ./build.sh engine              go/engine（Goで書いたアプリが使うReact）を作り直す。porffor/ や web/runtime.js を変えたとき。約1分
 set -eu
-cd "$(dirname "$0")"
-if [ "${1:-}" = engine ]; then
-  # go/js が m.JSCall のように呼んでいるものだけを、C側の名前（JS_Call）で公開する
-  exports=$(cat go/js/js.go go/js/host.go | grep -oE '\bm\.(JS[A-Za-z0-9]+|Malloc|Free|JsMalloc)\(' |
-    sed -E 's/^m\.//; s/\($//; s/^JS/JS_/; s/^JsMalloc$/js_malloc/; s/^Malloc$/malloc/; s/^Free$/free/; s/^/-Wl,--export=/' | sort -u)
-  python3 -m ziglang cc -target wasm32-wasi -mexec-model=reactor -O2 -w -D_GNU_SOURCE \
-    -Iqjs qjs/quickjs.c qjs/libregexp.c qjs/libunicode.c qjs/dtoa.c \
-    -Wl,-z,stack-size=2097152 -Wl,--strip-all $exports -o quickjs.wasm
-  bin/wasm2go -pure -i quickjs.wasm -o go/quickjs/quickjs.go -pkg quickjs -import github.com/rin2yh/go-react-wasm2go/wasm2go-spa/go/quickjs 2> wasm2go.log || { cat wasm2go.log; exit 1; }
-fi
-pack() { # <入口> <出力>
-  npx esbuild "$1" --bundle --minify --format=iife --jsx=automatic --define:process.env.NODE_ENV='"production"' --outfile=bundle.js --log-level=warning
-  bin/qjsc -b -C -P -s -s -o "$2" bundle.js
+[ $# -ne 2 ] || { IN=$(realpath "$1"); OUT=$(realpath -m "$2"); }
+cd "$(dirname "$0")"; T=$PWD/tools
+export NODE="${NODE:-$T/node_modules/.bin/node}" PORF_SRC="${PORF_SRC:-$T/porffor}" ZIG="${ZIG:-$T/venv/bin/python -m ziglang}" OPT="${OPT:--O2}"
+wasm() { # JSを、Goにする前のwasmにする。web/main.jsx なら o/web-main.wasm
+  N=${1#"$PWD"/}; N=o/$(echo "${N%.*}" | tr / -); mkdir -p o
+  "$NODE" porffor/pack.mjs "$1" "$N"
+  porffor/c.sh "$N" "$N.wasm"
 }
-pack web/main.jsx go/cmd/web/app.qjsbc      # JSXで書いたアプリ
-pack web/go/runtime.js go/react/react.qjsbc # Goで書いたアプリが使うReact。アプリを変えても作り直さない
-cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" site/
-(cd go && GOOS=js GOARCH=wasm go build -trimpath -ldflags='-s -w' -o ../site/app.wasm ./cmd/web && GOOS=js GOARCH=wasm go build -trimpath -ldflags='-s -w' -o ../site/go-app.wasm ./cmd/goapp)
+app() { wasm "$1"; porffor/go.sh "$N.wasm" "$2" cmd/app; }
+engine() {
+  wasm web/runtime.js; rm -rf go/engine
+  bin/wasm2go -pure -i "$N.wasm" -out-dir go/engine -pkg engine -import github.com/rin2yh/go-react-wasm2go/wasm2go-spa/go/engine > "$N.log" 2>&1 || { cat "$N.log"; exit 1; }
+}
+case ${1:-} in
+"") app web/main.jsx site/app.wasm
+  cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" site/
+  cd go && GOOS=js GOARCH=wasm go build -trimpath -ldflags='-s -w' -o ../site/go-app.wasm ./cmd/goapp ;;
+engine) engine ;;
+*) app "$IN" "$OUT" ;;
+esac

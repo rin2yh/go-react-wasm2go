@@ -84,7 +84,7 @@ const pages = { todo: ["TODO", TodoPage], counter: ["カウンター", CounterPa
 export default function App() {
   const [page, setPage] = useState("todo");
   const [todos, dispatch] = useReducer(reducer, [
-    { id: 1, text: "ReactをQuickJSに載せる", done: true },
+    { id: 1, text: "ReactをCに変換する", done: true },
     { id: 2, text: "wasm2goでGoにする", done: true },
     { id: 3, text: "ここを触ってみる", done: false },
   ]);

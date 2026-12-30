@@ -1,8 +1,7 @@
-// Reactのソースとテストを、QuickJSで動くバイトコードにまとめる。
+// Reactのソースとテストを、ブラウザで動くJSにまとめる。Porfforに渡す形には、split.mjsが分ける。
 // 使い方: node conformance/pack.mjs <reactのチェックアウト> [--base] （wasm2go-spa で実行）
 //   --base  環境とharnessだけを作り直す。テストの変換は前回のものを使う
 import { build } from "esbuild";
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -15,18 +14,14 @@ const baseOnly = process.argv.includes("--base");
 if (!baseOnly) fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(path.join(dist, "tests"), { recursive: true });
 
-const compile = (name, code) => {
-  const js = path.join(dist, name + ".js"), out = path.join(dist, name + ".qjsbc"); // .jsは run.py -plain が使う
-  fs.mkdirSync(path.dirname(out), { recursive: true });
+const write = (name, code) => {
+  const js = path.join(dist, name + ".js");
+  fs.mkdirSync(path.dirname(js), { recursive: true });
   fs.writeFileSync(js, code);
-  execFileSync(path.join(here, "../bin/qjsc"), ["-b", "-C", "-P", "-n", name, "-o", out, js]);
 };
 const bundle = async (options) => (await build({ bundle: true, write: false, format: "iife", logLevel: "error", ...options })).outputFiles[0].text;
 
-// 1. Nodeの環境で動かすテストの目印
-compile("node", "globalThis.__node = true;");
-
-// 2. jestのパッケージと、テストが使うnpmパッケージ
+// 1. jestのパッケージと、テストが使うnpmパッケージ
 const vendor = ["expect", "jest-mock", "@jest/fake-timers", "jest-diff", "jest-matcher-utils", "pretty-format", "@jest/expect-utils", "prop-types",
   "create-react-class/factory", "immutable", "random-seed", "react-lifecycles-compat", "web-streams-polyfill/ponyfill/es6",
   "abortcontroller-polyfill/dist/cjs-ponyfill"];
@@ -43,7 +38,7 @@ const vendorCode = await bundle({
   } }],
 });
 
-// 3. Reactのソース。変換はReactのjest設定をそのまま使う
+// 2. Reactのソース。変換はReactのjest設定をそのまま使う
 process.chdir(react);
 const preprocessor = createRequire(path.join(react, "package.json"))("./scripts/jest/preprocessor.js");
 const wrap = (id) => {
@@ -70,11 +65,11 @@ for (const id of ["react-17/umd/react.production.min.js", "react-dom-17/umd/reac
 for (const id of sources) {
   try { base += wrap(id); } catch (e) { console.warn(`skip ${id}: ${e.message.split("\n")[0]}`); }
 }
-compile("base", base);
+write("base", base);
 
 if (baseOnly) process.exit();
 
-// 4. テスト
+// 3. テスト
 const tests = ["react-dom", "react", "react-reconciler", "scheduler", "use-sync-external-store", "use-subscription"]
   .flatMap((p) => ls("packages/" + p, isTest));
 const list = [];
@@ -82,7 +77,7 @@ for (const id of tests) {
   const src = fs.readFileSync(id, "utf8");
   const env = /@jest-environment\s+(\S+)/.exec(src.slice(0, 1000))?.[1] === "node" ? "node" : "jsdom";
   const name = id.replace(/^packages\//, "").replace("src/__tests__/", "").replace(/-test/, "").replace(/\.(js|ts|coffee)$/, "");
-  compile("tests/" + name, wrap(id) + `__runTests(${JSON.stringify(id)});`);
+  write("tests/" + name, wrap(id) + `__runTests(${JSON.stringify(id)});`);
   list.push(`${env} ${name}`);
 }
 fs.writeFileSync(path.join(dist, "tests.txt"), list.join("\n") + "\n");

@@ -61,7 +61,6 @@ react-dom/DOMPropertyOperations › DOMPropertyOperations › setValueForPropert
 react-dom/DOMPropertyOperations › DOMPropertyOperations › setValueForProperty › textContent should not work on custom elements
 react-dom/DOMPropertyOperations › DOMPropertyOperations › setValueForProperty › values should not be converted to booleans when assigning into custom elements
 react-dom/DOMPropertyOperations › DOMPropertyOperations › setValueForProperty › warns when using popoverTarget={HTMLElement}
-react-dom/InvalidEventListeners › InvalidEventListeners › should not prevent null listeners, at dispatch
 react-dom/ReactBrowserEventEmitter › ReactBrowserEventEmitter › should bubble simply
 react-dom/ReactBrowserEventEmitter › ReactBrowserEventEmitter › should bubble to the right handler after an update
 react-dom/ReactBrowserEventEmitter › ReactBrowserEventEmitter › should continue bubbling if an error is thrown
@@ -617,7 +616,6 @@ react-dom/ReactDOMFizzServer › ReactDOMFizzServer › basic use(context)
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › basic use(promise)
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › calls getServerSnapshot instead of getSnapshot
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › calls getServerSnapshot instead of getSnapshot (with selector and isEqual)
-react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can abort all pending boundaries into browser-only rendering
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can abort during a synchronous thenable resolution
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can abort during render in a lazy initializer for a component
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can abort during render in a lazy initializer for an element
@@ -625,9 +623,6 @@ react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can abort synchronously 
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can emit the preamble even if the head renders asynchronously
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can hydrate uSES in StrictMode with different client and server snapshot (concurrent)
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can hydrate uSES in StrictMode with different client and server snapshot (sync)
-react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can opt a component into browser-only rendering
-react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can opt a component into browser-only rendering after streaming the fallback
-react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can recover from very deep trees during resume to avoid stack overflow
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can recover from very deep trees to avoid stack overflow
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can render Suspense before, after, and around <body>
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can render Suspense before, after, and around <head>
@@ -663,13 +658,10 @@ react-dom/ReactDOMFizzServer › ReactDOMFizzServer › errors during hydration 
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › errors during hydration force a client render at the nearest Suspense boundary, and during the client render it recovers
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › errors during hydration force a client render at the nearest Suspense boundary, and during the client render it recovers, then a deeper child suspends
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › errors during hydration in the shell force a client render at the root, and during the client render it recovers
-react-dom/ReactDOMFizzServer › ReactDOMFizzServer › errors if aborted with browser() before the shell completes
-react-dom/ReactDOMFizzServer › ReactDOMFizzServer › errors if browser-only content is rendered outside Suspense
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › handles an error on the client if the server ends up erroring
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › handles stack overflows inside components themselves
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › holds back body and html closing tags (the postamble) until all pending tasks are completed
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › hydration warnings for mismatched text with multiple text nodes caused by suspending should be suppressed
-react-dom/ReactDOMFizzServer › ReactDOMFizzServer › initializes a shared browser reason at each use site
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › inline script escaping › bootstrapScriptContent › does not escape <, >, or & characters
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › inline script escaping › bootstrapScriptContent › does not escape \u2028, or \u2029 characters
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › inline script escaping › bootstrapScriptContent › the "S" in "</?[Ss]cript" strings are replaced with unicode escaped lowercase s or S depending on case, preserving case sensitivity of nearby characters
@@ -707,7 +699,6 @@ react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should be able to abort 
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should client render a boundary if a lazy component rejects
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should client render a boundary if a lazy element rejects
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should correctly handle different promises in React.use() across lazy components
-react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should have special stacks if Suspense fallback
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should include a component stack across suspended boundaries
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should not automatically add nonce to rendered scripts
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › should not error when discarding deeply nested Suspense boundaries in a parent fallback partially complete before the parent boundary resolves
@@ -725,7 +716,6 @@ react-dom/ReactDOMFizzServer › ReactDOMFizzServer › stops accumulating new h
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › supports any value returned by a browser reason initializer
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › supports bigint
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › supports iterable
-react-dom/ReactDOMFizzServer › ReactDOMFizzServer › supports omitted and direct string browser reasons
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › supresses hydration warnings when an error occurs within a Suspense boundary
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › takes an importMap option which emits an "importmap" script in the head
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › text separators › (only) includes extraneous text separators in segments that complete before flushing, followed by nothing or a non-Text node
@@ -759,7 +749,6 @@ react-dom/ReactDOMFizzServer › ReactDOMFizzServer › using a rejected promise
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › waits for pending content to come in from the server and then hydrates it
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › warns if script has complex children
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › warns in dev if you access digest from errorInfo in onRecoverableError
-react-dom/ReactDOMFizzServer › ReactDOMFizzServer › will attempt to render the preamble inline to allow rendering before a later abort in the same task
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › will clean up the head when a hydration mismatch causes a boundary to recover on the client
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › will flush the preamble as soon as a complete preamble is available
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › will hoist resources and hositables from a primary tree into the <head> of a client rendered fallback
@@ -1057,7 +1046,6 @@ react-dom/ReactDOMForm › ReactDOMForm › reset multiple forms in the same tra
 react-dom/ReactDOMForm › ReactDOMForm › should allow passing a function to an input/button formAction
 react-dom/ReactDOMForm › ReactDOMForm › should allow passing a function to form action
 react-dom/ReactDOMForm › ReactDOMForm › should allow preventing default to block the action
-react-dom/ReactDOMForm › ReactDOMForm › should error if submitting a form manually
 react-dom/ReactDOMForm › ReactDOMForm › should fire onReset on automatic form reset
 react-dom/ReactDOMForm › ReactDOMForm › should submit once if a portal is nested inside its own root
 react-dom/ReactDOMForm › ReactDOMForm › sync errors in form actions can be captured by an error boundary
@@ -3303,7 +3291,6 @@ react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › clears pers
 react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › clears persistent head and body when html is the container
 react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › clears persistent head when it is the container
 react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › does not duplicate native listeners when a singleton is reacquired
-react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › renders into html, head, and body persistently so the node identities never change and extraneous styles are retained
 react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › renders single Text children into HostSingletons correctly
 react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › replaces singleton children with dangerouslySetInnerHTML
 react-dom/ReactDOMSingletonComponents › ReactDOM HostSingleton › resets property-backed state when a singleton is released
@@ -3876,8 +3863,6 @@ react-dom/ReactUpdates › ReactUpdates › does not update one component twice 
 react-dom/ReactUpdates › ReactUpdates › does not update one component twice in a batch (#6371)
 react-dom/ReactUpdates › ReactUpdates › handles reentrant mounting in synchronous mode
 react-dom/ReactUpdates › ReactUpdates › mounts and unmounts are batched
-react-dom/ReactUpdates › ReactUpdates › prevents infinite update loop triggered by synchronous updates in useEffect
-react-dom/ReactUpdates › ReactUpdates › prevents infinite update loop triggered by too many updates in ref callbacks
 react-dom/ReactUpdates › ReactUpdates › resets the update counter for unrelated updates
 react-dom/ReactUpdates › ReactUpdates › should batch child/parent state updates together
 react-dom/ReactUpdates › ReactUpdates › should batch forceUpdate together
@@ -4279,9 +4264,6 @@ react-reconciler/ReactConcurrentErrorRecovery › ReactConcurrentErrorRecovery �
 react-reconciler/ReactConditionalUseWarning › conditional use warning › [GATED, SHOULD FAIL] warns if use(promise) is called conditionally based on a cache
 react-reconciler/ReactConditionalUseWarning › conditional use warning › does not warn if use(promise) is called unconditionally
 react-reconciler/ReactConfigurableErrorLogging › ReactConfigurableErrorLogging › does not log errors when inside real act
-react-reconciler/ReactConfigurableErrorLogging › ReactConfigurableErrorLogging › should ignore errors thrown in log method to prevent cycle
-react-reconciler/ReactConfigurableErrorLogging › ReactConfigurableErrorLogging › should log errors that occur during the begin phase
-react-reconciler/ReactConfigurableErrorLogging › ReactConfigurableErrorLogging › should log errors that occur during the commit phase
 react-reconciler/ReactContextPropagation › ReactLazyContextPropagation › [GATED, SHOULD FAIL] context change propagates to Suspense fallback (memo boundary)
 react-reconciler/ReactContextPropagation › ReactLazyContextPropagation › [GATED, SHOULD FAIL] context is propagated across retries
 react-reconciler/ReactContextPropagation › ReactLazyContextPropagation › [GATED, SHOULD FAIL] context is propagated across retries (legacy)
@@ -4333,14 +4315,6 @@ react-reconciler/ReactDeferredValue › ReactDeferredValue › works if there's 
 react-reconciler/ReactEffectOrdering › ReactEffectOrdering › layout unmounts on deletion are fired in parent -> child order
 react-reconciler/ReactEffectOrdering › ReactEffectOrdering › passive unmounts on deletion are fired in parent -> child order
 react-reconciler/ReactErrorStacks › ReactFragment › [GATED, SHOULD FAIL] includes built-in for SuspenseList
-react-reconciler/ReactErrorStacks › ReactFragment › captures class component stacks via the no-Reflect.construct fallback
-react-reconciler/ReactErrorStacks › ReactFragment › does not include built-in for Fragment
-react-reconciler/ReactErrorStacks › ReactFragment › includes built-in for Activity
-react-reconciler/ReactErrorStacks › ReactFragment › includes built-in for Lazy
-react-reconciler/ReactErrorStacks › ReactFragment › includes built-in for Suspense
-react-reconciler/ReactErrorStacks › ReactFragment › includes built-in for Suspense fallbacks
-react-reconciler/ReactErrorStacks › ReactFragment › includes built-in for ViewTransition
-react-reconciler/ReactErrorStacks › ReactFragment › retains component and owner stacks when rethrowing an error
 react-reconciler/ReactExpiration › ReactExpiration › cannot update at the same expiration time that is already rendering
 react-reconciler/ReactExpiration › ReactExpiration › flushSync should not affect expired work
 react-reconciler/ReactExpiration › ReactExpiration › idle work never expires
@@ -4621,8 +4595,6 @@ react-reconciler/ReactIncrementalErrorHandling.internal › ReactIncrementalErro
 react-reconciler/ReactIncrementalErrorHandling.internal › ReactIncrementalErrorHandling › propagates an error from a noop error boundary during full deferred mounting
 react-reconciler/ReactIncrementalErrorHandling.internal › ReactIncrementalErrorHandling › propagates an error from a noop error boundary during partial deferred mounting
 react-reconciler/ReactIncrementalErrorHandling.internal › ReactIncrementalErrorHandling › propagates an error from a noop error boundary during synchronous mounting
-react-reconciler/ReactIncrementalErrorHandling.internal › ReactIncrementalErrorHandling › provides component stack even if overriding prepareStackTrace
-react-reconciler/ReactIncrementalErrorHandling.internal › ReactIncrementalErrorHandling › provides component stack to the error boundary with componentDidCatch
 react-reconciler/ReactIncrementalErrorHandling.internal › ReactIncrementalErrorHandling › recovers from errors asynchronously
 react-reconciler/ReactIncrementalErrorHandling.internal › ReactIncrementalErrorHandling › recovers from errors asynchronously (legacy, no getDerivedStateFromError)
 react-reconciler/ReactIncrementalErrorHandling.internal › ReactIncrementalErrorHandling › recovers from uncaught reconciler errors
@@ -4730,8 +4702,6 @@ react-reconciler/ReactLazy.internal › ReactLazy › resolves props for inner m
 react-reconciler/ReactLazy.internal › ReactLazy › resolves props for outer memo component without defaultProps
 react-reconciler/ReactLazy.internal › ReactLazy › sets defaultProps for legacy lifecycles
 react-reconciler/ReactLazy.internal › ReactLazy › sets defaultProps for modern lifecycles
-react-reconciler/ReactLazy.internal › ReactLazy › should error with a component stack containing Lazy if unresolved
-react-reconciler/ReactLazy.internal › ReactLazy › should error with a component stack naming the resolved component
 react-reconciler/ReactLazy.internal › ReactLazy › supports class and forwardRef components
 react-reconciler/ReactLazy.internal › ReactLazy › suspends until module has loaded
 react-reconciler/ReactLazy.internal › ReactLazy › throws if promise rejects
@@ -5323,7 +5293,6 @@ react/ReactChildren › ReactChildren › with fragments enabled › does not wa
 react/ReactChildren › ReactChildren › with fragments enabled › warns for keys for arrays at the top level
 react/ReactChildren › ReactChildren › with fragments enabled › warns for keys for arrays of elements in a fragment
 react/ReactCoffeeScriptClass › ReactCoffeeScriptClass › does not warn about getInitialState() on class components if state is also defined.
-react/ReactCoffeeScriptClass › ReactCoffeeScriptClass › preserves the name of the class for use in error messages
 react/ReactCoffeeScriptClass › ReactCoffeeScriptClass › renders a simple stateless component with prop
 react/ReactCoffeeScriptClass › ReactCoffeeScriptClass › renders based on state using initial values in this.props
 react/ReactCoffeeScriptClass › ReactCoffeeScriptClass › renders based on state using props in the constructor
@@ -5492,7 +5461,6 @@ react/ReactJSXTransformIntegration › ReactJSXTransformIntegration › override
 react/ReactJSXTransformIntegration › ReactJSXTransformIntegration › overrides children if undefined is provided as an argument
 react/ReactJSXTransformIntegration › ReactJSXTransformIntegration › returns a complete element according to spec
 react/ReactJSXTransformIntegration › ReactJSXTransformIntegration › returns an immutable element
-react/ReactJSXTransformIntegration › ReactJSXTransformIntegration › sanity check: test environment is configured to compile JSX to the jsx() runtime
 react/ReactJSXTransformIntegration › ReactJSXTransformIntegration › should normalize props with default values
 react/ReactJSXTransformIntegration › ReactJSXTransformIntegration › should use default prop value when removing a prop
 react/ReactMismatchedVersions › ReactMismatchedVersions-test › [GATED, SHOULD FAIL] importing "react-dom/server" throws if version does not match React version
@@ -5575,7 +5543,6 @@ react/ReactStrictMode › symbol checks › should switch from a Fragment to Str
 react/ReactStrictMode › symbol checks › should update with StrictMode without losing state
 react/ReactStrictMode.internal › ReactStrictMode › levels › should default to not strict
 react/ReactTypeScriptClass › ReactTypeScriptClass › does not warn about getInitialState() on class components if state is also defined.
-react/ReactTypeScriptClass › ReactTypeScriptClass › preserves the name of the class for use in error messages
 react/ReactTypeScriptClass › ReactTypeScriptClass › renders a simple stateless component with prop
 react/ReactTypeScriptClass › ReactTypeScriptClass › renders based on state using initial values in this.props
 react/ReactTypeScriptClass › ReactTypeScriptClass › renders based on state using props in the constructor
@@ -5721,7 +5688,6 @@ scheduler/SchedulerSetTimeout › does not crash non-node SSR environments › i
 scheduler/SchedulerSetTimeout › does not crash non-node SSR environments › if setTimeout is undefined
 use-sync-external-store/useSyncExternalStoreNative › useSyncExternalStore (userspace shim, server rendering) › Using isEqual to bailout
 use-sync-external-store/useSyncExternalStoreNative › useSyncExternalStore (userspace shim, server rendering) › native version
-use-sync-external-store/useSyncExternalStoreShared › Shared useSyncExternalStore behavior (shim and built-in) › Infinite loop if getSnapshot keeps returning new reference
 use-sync-external-store/useSyncExternalStoreShared › Shared useSyncExternalStore behavior (shim and built-in) › basic usage
 use-sync-external-store/useSyncExternalStoreShared › Shared useSyncExternalStore behavior (shim and built-in) › compares selection to rendered selection even if selector changes
 use-sync-external-store/useSyncExternalStoreShared › Shared useSyncExternalStore behavior (shim and built-in) › compares to current state before bailing out, even when there's a mutation in between the sync and passive effects

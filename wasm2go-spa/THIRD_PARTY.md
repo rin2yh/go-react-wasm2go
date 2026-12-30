@@ -1,12 +1,14 @@
 # 含まれているほかのソフトウェア
 
-このディレクトリには、次のソフトウェアから作ったものが入っています。どれもMIT Licenseです。
+`go/engine/`は、次のソフトウェアから作った生成物です。どれもMIT Licenseです。
 
-| ファイル | もとになったもの | 著作権表示 |
-|---|---|---|
-| `go/quickjs/`（`table.go`を除く） | [QuickJS-NG](https://github.com/quickjs-ng/quickjs) 0.19.0 | [LICENSE.quickjs](LICENSE.quickjs) |
-| `go/quickjs/`（変換ツールが加えた部分） | [goccy/wasm2go](https://github.com/goccy/wasm2go) | Copyright (c) 2026 Masaaki Goshima |
-| `go/react/react.qjsbc`、`go/cmd/web/app.qjsbc` | [React](https://github.com/react/react) 19.3.1（react、react-dom、scheduler） | Copyright (c) Meta Platforms, Inc. and affiliates. |
+| もとになったもの | 著作権表示 |
+|---|---|
+| [React](https://github.com/react/react) 19.3.1（react、react-dom、scheduler） | Copyright (c) Meta Platforms, Inc. and affiliates. |
+| [Porffor](https://github.com/CanadaHonk/porffor)（JSの組み込みの機能と、メモリの管理） | Copyright (c) 2023-2025 Oliver Medhurst |
+| [goccy/wasm2go](https://github.com/goccy/wasm2go)（変換ツールが加えた部分） | Copyright (c) 2026 Masaaki Goshima |
+| [wasi-libc](https://github.com/WebAssembly/wasi-libc) | Copyright (c) wasi-libc contributors |
+| [musl](https://musl.libc.org/)（wasi-libcに含まれる） | Copyright (c) 2005-2020 Rich Felker, et al. |
 
 ## MIT License
 

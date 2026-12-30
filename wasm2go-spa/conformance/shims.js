@@ -38,7 +38,7 @@ process.removeListener = process.off;
 }
 class Bytes extends Uint8Array { toString() { return new TextDecoder().decode(this); } }
 globalThis.Buffer = { byteLength: (s) => (typeof s === "string" ? new TextEncoder().encode(s) : s).byteLength, from: (s) => new Bytes(typeof s === "string" ? new TextEncoder().encode(s) : s), concat: (l) => Buffer.from(l.map((b) => new TextDecoder().decode(b)).join("")), isBuffer: () => false };
-// QuickJSにないWeb API。UTF-8のみ。
+// Web APIの代わり。UTF-8のみ。
 globalThis.TextEncoder = class {
   encode(s = "") { const e = unescape(encodeURIComponent(String(s).toWellFormed())); const b = new Uint8Array(e.length); for (let i = 0; i < e.length; i++) b[i] = e.charCodeAt(i); return b; }
   encodeInto(s, dst) { const b = this.encode(s).subarray(0, dst.length); dst.set(b); return { read: s.length, written: b.length }; }

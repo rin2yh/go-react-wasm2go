@@ -1,3 +1,1 @@
-wasm2go-spa/go/quickjs/** linguist-generated -diff
-wasm2go-spa/go/quickjs/table.go -linguist-generated diff
-*.qjsbc binary
+wasm2go-spa/go/engine/** linguist-generated -diff

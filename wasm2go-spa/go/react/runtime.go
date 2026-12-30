@@ -1,20 +1,17 @@
 package react
 
 import (
-	_ "embed"
 	"errors"
 	"fmt"
 	"reflect"
 	"runtime"
 	"runtime/debug"
 	"sync"
-
-	"github.com/rin2yh/go-react-wasm2go/wasm2go-spa/go/js"
 )
 
-// JSの関数の番号。web/go/runtime.js と揃える。
+// JSの関数の番号。web/runtime.js と揃える。
 const (
-	fnElement = iota
+	fnReport = iota
 	fnComponent
 	fnUseState
 	fnUseReducer
@@ -34,39 +31,38 @@ const (
 	fnVersion
 )
 
-// Runtime は、1つのReactのルートとGoの間を取り持つ。
+// Link は、変換したReactとの出入り口。値の並べ方は、value.goとporffor/bridge.cjsで揃える。
+type Link interface {
+	Enter()                                  // JSを動かし始める。入れ子にできる
+	Leave()                                  // 一番外側なら、Promiseの続きを動かす
+	Send(slots, text []byte)                 // JSに値を渡す
+	Ask()                                    // Sendで渡した関数を呼ぶ
+	Received() (memory []byte, slots uint32) // JSから渡された値
+	LetGo(held uint32)                       // 持っていたJSの値を手放す
+}
+
+// Runtime は、ReactとGoの間を取り持つ。
 type Runtime struct {
-	vm    *js.VM
-	table []js.Value // web/go/runtime.js の関数
+	link  Link
 	types map[uintptr]*Object
 	fixed map[int]*Object
 
+	boxes   []boxEntry // 番号 -> JSに見せているGoの値
+	ids     map[any]uint32
+	unused  []uint32
+	writers []*writer
+
 	mu    sync.Mutex
 	posts []func()
-	dead  []js.Value
+	dead  []uint32
 	wake  chan struct{}
 }
 
-// NewRuntime は、web/go/runtime.js が使う関数を vm に用意する。
-func NewRuntime(vm *js.VM) *Runtime {
-	rt := &Runtime{vm: vm, types: map[uintptr]*Object{}, fixed: map[int]*Object{}, wake: make(chan struct{}, 1)}
-	vm.SetGlobal("__table", vm.Func(func(a []js.Value) (js.Value, bool) {
-		rt.table = vm.Items(a[0])
-		return js.Undefined, false
-	}))
-	// __go(コンポーネント, props)
-	vm.SetGlobal("__go", vm.Func(func(a []js.Value) (js.Value, bool) {
-		c, _ := vm.Unbox(a[0])
-		p, _ := vm.Unbox(a[1])
-		return rt.enter(func() any { return c.(renderer).render(p) })
-	}))
-	return rt
-}
+type boxEntry struct{ v, key any }
 
-// Bundle は、本物のReactと web/go/runtime.js のバイトコード。
-//
-//go:embed react.qjsbc
-var Bundle []byte
+func NewRuntime(link Link) *Runtime {
+	return &Runtime{link: link, types: map[uintptr]*Object{}, fixed: map[int]*Object{}, ids: map[any]uint32{}, wake: make(chan struct{}, 1)}
+}
 
 // hooksは引数にRuntimeを取らないので、いま動いているものをここに置く。
 // ブラウザのwasmは1スレッドなので、同時に動くのは1つだけ。
@@ -74,9 +70,10 @@ var cur *Runtime
 
 // Enter は、このRuntimeの中でJSを動かす。focus()がイベントを起こしたときのように、入れ子になることがある。
 func (rt *Runtime) Enter(f func()) {
-	prev := cur
+	defer func(prev *Runtime) { cur = prev }(cur)
 	cur = rt
-	defer func() { cur = prev }()
+	rt.link.Enter()
+	defer rt.link.Leave()
 	rt.release()
 	f()
 }
@@ -135,6 +132,9 @@ func (rt *Runtime) Apply() (err error) {
 	return nil
 }
 
+// Report は、エラーをページのエラーとして知らせる。Enterの中で呼ぶ。
+func (rt *Runtime) Report(err error) { rt.call(fnReport, err.Error()) }
+
 // Render は、id の要素の中に n を描画する。Enterの中で呼ぶ。
 func (rt *Runtime) Render(id string, n Node) (err error) {
 	defer func() {
@@ -142,20 +142,30 @@ func (rt *Runtime) Render(id string, n Node) (err error) {
 			err = toError(r)
 		}
 	}()
-	rt.call(fnRender, rt.vm.String(id), rt.node(n))
+	rt.call(fnRender, id, n)
 	return nil
 }
 
-// enter は、JSから呼ばれたGoの関数を実行する。panicはJSの例外にする。
-func (rt *Runtime) enter(f func() any) (ret js.Value, thrown bool) {
-	defer func() {
-		if p := recover(); p != nil {
-			ret, thrown = rt.thrown(p), true
-		}
+// Called は、JSから呼ばれたGoの関数を実行して、結果を渡す。panicはJSの例外にする。
+func (rt *Runtime) Called(id uint32) {
+	defer func(prev *Runtime) { cur = prev }(cur)
+	cur = rt
+	args := rt.received().value().([]any)
+	w := rt.writer()
+	func() {
+		defer func() {
+			if p := recover(); p != nil {
+				w.reset()
+				w.bool(true)
+				w.thrown(p)
+			}
+		}()
+		out := rt.boxes[id].v.(jsFunc)(args)
+		rt.Flush()
+		w.bool(false)
+		w.node(out)
 	}()
-	out := f()
-	rt.Flush()
-	return rt.node(out), false
+	w.send()
 }
 
 // jsError はJSで投げられた値。Goの関数を抜けてJSへ戻る。
@@ -174,13 +184,21 @@ func (e jsError) Error() string {
 }
 
 // call は、fn 番のJSの関数を呼ぶ。JSの例外はpanicになる。
-func (rt *Runtime) call(fn int, args ...js.Value) any {
-	v, thrown := rt.vm.Call(rt.table[fn], args...)
-	r := rt.take(v)
-	if thrown {
-		panic(jsError{r})
+func (rt *Runtime) call(fn int, args ...any) any {
+	w := rt.writer()
+	w.number(float64(fn))
+	w.array(len(args))
+	for _, a := range args {
+		w.arg(a)
 	}
-	return r
+	w.send()
+	rt.link.Ask()
+	r := rt.received()
+	thrown, v := r.value().(bool), r.value()
+	if thrown {
+		panic(jsError{v})
+	}
+	return v
 }
 
 // PanicError は、コンポーネントやイベントハンドラのpanic。
@@ -202,31 +220,34 @@ func toError(v any) error {
 	return errors.New(fmt.Sprint(v))
 }
 
-func (rt *Runtime) thrown(p any) js.Value {
+func (w *writer) thrown(p any) {
 	switch e := p.(type) {
 	case jsError:
-		return rt.raw(e.v)
+		w.arg(e.v)
 	case *PanicError:
-		return rt.vm.Error(e.Error(), []string{"go"}, []js.Value{rt.box(e)})
+		w.slot(tagError, 0, 0)
+		w.string(e.Error())
+		w.box(e)
+	default:
+		w.thrown(&PanicError{p, debug.Stack()})
 	}
-	return rt.thrown(&PanicError{p, debug.Stack()})
 }
 
 // Object はJSの値への参照。Goから参照されなくなると手放される。
 type Object struct {
 	rt      *Runtime
-	v       js.Value
+	v       int64 // JSの側の番号。手放したら-1
 	cleanup runtime.Cleanup
 }
 
-func (rt *Runtime) object(v js.Value) *Object {
-	o := &Object{rt: rt, v: v}
+func (rt *Runtime) object(v uint32) *Object {
+	o := &Object{rt: rt, v: int64(v)}
 	o.cleanup = runtime.AddCleanup(o, rt.unref, v)
 	return o
 }
 
 // unref は別のgoroutineから呼ばれるので、次にJSを動かすときまで溜めておく。
-func (rt *Runtime) unref(v js.Value) {
+func (rt *Runtime) unref(v uint32) {
 	rt.mu.Lock()
 	rt.dead = append(rt.dead, v)
 	rt.mu.Unlock()
@@ -238,14 +259,14 @@ func (rt *Runtime) release() {
 	rt.dead = nil
 	rt.mu.Unlock()
 	for _, v := range d {
-		rt.vm.Free(v)
+		rt.link.LetGo(v)
 	}
 }
 
 func (o *Object) free() {
 	o.cleanup.Stop()
-	o.rt.vm.Free(o.v)
-	o.v = js.Undefined
+	o.rt.link.LetGo(uint32(o.v))
+	o.v = -1
 }
 
 // Get はプロパティをたどる。途中がundefinedならnilになる。
@@ -254,20 +275,10 @@ func (o *Object) Get(path ...string) any { return get(o.rt, o, path) }
 
 // Call はメソッドを呼ぶ。
 func (o *Object) Call(name string, args ...any) any {
-	a := make([]js.Value, len(args))
-	for i, x := range args {
-		a[i] = o.rt.prop(name, x)
-	}
-	return unbox(o.rt.call(fnCall, o.rt.raw(o), o.rt.vm.String(name), o.rt.vm.Array(a)))
+	return unbox(o.rt.call(fnCall, o, name, callArgs(args)))
 }
 
-func get(rt *Runtime, o any, path []string) any {
-	p := make([]js.Value, len(path))
-	for i, k := range path {
-		p[i] = rt.vm.String(k)
-	}
-	return unbox(rt.call(fnGet, rt.raw(o), rt.vm.Array(p)))
-}
+func get(rt *Runtime, o any, path []string) any { return unbox(rt.call(fnGet, o, path)) }
 
 func unbox(v any) any {
 	if b, ok := v.(boxed); ok {
