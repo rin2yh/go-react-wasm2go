@@ -59,7 +59,7 @@ type store struct {
 
 var todosContext = react.CreateContext(store{})
 
-var filters = []struct{ key, label string }{{"all", "すべて"}, {"open", "未完了"}, {"done", "完了"}}
+var filters = []struct{ key, label string }{{"all", "All"}, {"open", "Open"}, {"done", "Done"}}
 
 func todoPage() Node {
 	s := react.UseContext(todosContext)
@@ -96,7 +96,7 @@ func todoPage() Node {
 			tag.Label(Props{"className": class},
 				tag.Input(Props{"type": "checkbox", "checked": t.Done, "onChange": func() { s.dispatch(toggle{t.ID}) }}),
 				t.Text),
-			tag.Button(Props{"type": "button", "aria-label": t.Text + "を削除", "onClick": func() { s.dispatch(remove{t.ID}) }}, "削除")))
+			tag.Button(Props{"type": "button", "aria-label": "Delete " + t.Text, "onClick": func() { s.dispatch(remove{t.ID}) }}, "Delete")))
 	}
 	left := 0
 	for _, t := range s.todos {
@@ -106,11 +106,11 @@ func todoPage() Node {
 	}
 	return tag.Section(
 		tag.Form(Props{"onSubmit": submit},
-			tag.Input(Props{"id": "todo-text", "ref": input, "aria-label": "新しいTODO", "placeholder": "やることを入力", "value": text, "onChange": func(e *react.Event) { setText.Set(e.Value()) }}),
-			tag.Button(Props{"id": "todo-add", "disabled": strings.TrimSpace(text) == ""}, "追加")),
+			tag.Input(Props{"id": "todo-text", "ref": input, "aria-label": "New TODO", "placeholder": "What needs to be done?", "value": text, "onChange": func(e *react.Event) { setText.Set(e.Value()) }}),
+			tag.Button(Props{"id": "todo-add", "disabled": strings.TrimSpace(text) == ""}, "Add")),
 		tag.Div(Props{"className": "filters"}, buttons),
 		tag.Ul(items),
-		tag.P(Props{"className": "note"}, "残り ", left, " 件"))
+		tag.P(Props{"className": "note"}, left, " left"))
 }
 
 func counterPage() Node {
@@ -144,26 +144,26 @@ func timerPage() Node {
 		}()
 		return func() { t.Stop(); close(done) }
 	}, react.Deps{on})
-	label := "再開"
+	label := "Resume"
 	if on {
-		label = "止める"
+		label = "Stop"
 	}
 	return tag.Section(Props{"className": "big"},
-		tag.Output(Props{"id": "sec"}, fmt.Sprintf("%d秒", sec)),
+		tag.Output(Props{"id": "sec"}, fmt.Sprintf("%d s", sec)),
 		tag.Div(tag.Button(Props{"type": "button", "id": "timer", "onClick": func() { setOn.Set(!on) }}, label)))
 }
 
 var pages = []struct {
 	key, label string
 	page       func() Node
-}{{"todo", "TODO", todoPage}, {"counter", "カウンター", counterPage}, {"timer", "タイマー", timerPage}}
+}{{"todo", "TODO", todoPage}, {"counter", "Counter", counterPage}, {"timer", "Timer", timerPage}}
 
 func App() Node {
 	page, setPage := react.UseState(0)
 	todos, dispatch := react.UseReducer(reducer, []Todo{
-		{1, "ReactをCに変換する", true},
-		{2, "wasm2goでGoにする", true},
-		{3, "ここを触ってみる", false},
+		{1, "Convert React to C", true},
+		{2, "Turn it into Go with wasm2go", true},
+		{3, "Try clicking here", false},
 	})
 	var nav []Node
 	for i, p := range pages {

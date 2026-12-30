@@ -24,7 +24,7 @@ func render(t *testing.T, f func() react.Node) *page.Page {
 }
 
 func TestMount(t *testing.T) {
-	t.Run("レイアウトの結果を読む", func(t *testing.T) {
+	t.Run("reads layout results", func(t *testing.T) {
 		var width any
 		render(t, func() react.Node {
 			ref := react.UseNodeRef()
@@ -36,7 +36,7 @@ func TestMount(t *testing.T) {
 		})
 		page.Want(t, width, any(123.0))
 	})
-	t.Run("描画の途中でイベントが起きる", func(t *testing.T) {
+	t.Run("an event occurs during rendering", func(t *testing.T) {
 		var log []string
 		p := render(t, func() react.Node {
 			n, set := react.UseState(0)
@@ -54,7 +54,7 @@ func TestMount(t *testing.T) {
 		page.Want(t, strings.Join(log, ","), "focus")
 		page.Want(t, p.Text("out"), "2")
 	})
-	t.Run("正しく書いた画面は、Reactの警告を出さない", func(t *testing.T) {
+	t.Run("a correct UI produces no React warnings", func(t *testing.T) {
 		console := js.Global().Get("console")
 		original := console.Get("error")
 		var warnings []string
@@ -75,22 +75,22 @@ func TestMount(t *testing.T) {
 		})
 		page.Want(t, strings.Join(warnings, "\n"), "")
 	})
-	t.Run("goroutineで動くタイマー", func(t *testing.T) {
+	t.Run("timer running in a goroutine", func(t *testing.T) {
 		p := page.Mount(t, browser.Mount, react.CreateElement(app.App, react.Props{}))
 		p.Click("nav-timer")
-		p.WaitUntil(func() bool { return p.Text("sec") != "0秒" })
+		p.WaitUntil(func() bool { return p.Text("sec") != "0 s" })
 		p.Click("timer")
 		sec := p.Text("sec")
 		time.Sleep(1100 * time.Millisecond)
 		page.Want(t, p.Text("sec"), sec)
 	})
-	t.Run("DOMの例外はErrorBoundaryに届く", func(t *testing.T) {
+	t.Run("DOM exceptions reach ErrorBoundary", func(t *testing.T) {
 		p := render(t, func() react.Node {
 			return react.ErrorBoundary(func(err error) react.Node { return react.CreateElement("p", react.Props{"id": "err"}, err.Error()) }, react.CreateElement("a b", react.Props{}))
 		})
 		page.Want(t, strings.Contains(p.Text("err"), "createElement"), true)
 	})
-	t.Run("JSの例外はpanicになる", func(t *testing.T) {
+	t.Run("JS exceptions become panics", func(t *testing.T) {
 		var got any
 		p := render(t, func() react.Node {
 			return page.Button("go", func(e *react.Event) {
@@ -104,7 +104,7 @@ func TestMount(t *testing.T) {
 			t.Fatalf("got %T %v", got, got)
 		}
 	})
-	t.Run("描画できない値はページのエラーになる", func(t *testing.T) {
+	t.Run("values that cannot be rendered become page errors", func(t *testing.T) {
 		var got string
 		f := js.FuncOf(func(_ js.Value, a []js.Value) any {
 			got = a[0].Get("error").Get("message").String()
@@ -117,6 +117,6 @@ func TestMount(t *testing.T) {
 		p := page.Mount(t, browser.Mount, "x")
 		page.Want(t, got, "")
 		browser.Mount(p.Root.Get("id").String(), struct{}{})
-		page.Want(t, got, "react: struct {} は描画できない")
+		page.Want(t, got, "react: cannot render struct {}")
 	})
 }

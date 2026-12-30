@@ -7,8 +7,8 @@ export const nocomment = {
     Program() {
       for (const comment of context.sourceCode.getAllComments()) {
         if (comment.type === "Shebang") continue;
-        if (!directive.test(comment.value)) context.report({ loc: comment.loc, message: "コメントは書かず、判断は docs/adr に残す" });
-        else if (!reason.test(comment.value)) context.report({ loc: comment.loc, message: "リンターを止める理由を、-- のあとに書く" });
+        if (!directive.test(comment.value)) context.report({ loc: comment.loc, message: "do not write comments. Record decisions in docs/adr" });
+        else if (!reason.test(comment.value)) context.report({ loc: comment.loc, message: "write the reason for disabling the linter after --" });
       }
     },
   }),

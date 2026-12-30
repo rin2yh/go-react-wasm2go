@@ -36,4 +36,4 @@ fs.copyFileSync(path.join(here, "../convert/bridge.cjs"), path.join(out, "bridge
 fs.writeFileSync(path.join(out, "last.cjs"), `__g.__start = () => __g.__runTests(__g.__tests.get(__g.__page("testName")));\n`);
 fs.writeFileSync(path.join(out, "main.mjs"), ["bridge.cjs", ...names, "last.cjs"].map((f) => `import "./${f}";`).join("\n") + "\n");
 for (const f of fs.readdirSync(out)) if (f !== "main.mjs" && f !== "bridge.cjs" && f !== "last.cjs" && !names.includes(f)) fs.rmSync(path.join(out, f));
-console.log(names.length, "ファイル");
+console.log(names.length, "files");

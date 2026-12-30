@@ -38,7 +38,7 @@ func (p *Page) ID(s string) js.Value {
 	p.t.Helper()
 	v := p.Root.Call("querySelector", "#"+s)
 	if v.IsNull() {
-		p.t.Fatalf("#%s がない: %s", s, p.Root.Get("innerHTML").String())
+		p.t.Fatalf("#%s not found: %s", s, p.Root.Get("innerHTML").String())
 	}
 	return v
 }
@@ -58,7 +58,7 @@ func (p *Page) WaitUntil(ok func() bool) {
 		}
 		time.Sleep(10 * time.Millisecond)
 	}
-	p.t.Fatalf("待っても変わらない: %s", p.Root.Get("innerHTML").String())
+	p.t.Fatalf("no change after waiting: %s", p.Root.Get("innerHTML").String())
 }
 
 func Settle() { time.Sleep(5 * time.Millisecond) }

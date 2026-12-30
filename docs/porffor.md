@@ -1,85 +1,85 @@
-# 変換の仕組み
+# How the conversion works
 
-React 19.3.1（react-domを含む）を、JSエンジンに解釈させずにGoの関数にし、ブラウザの本物のDOMにつなぐ。使う変換器はすべて既存のもの。
+React 19.3.1, including react-dom, becomes Go functions without a JS engine to interpret it, and is connected to the browser's real DOM. All the converters are existing tools.
 
     JS -> Porffor -> C -> zig cc -> wasm -> goccy/wasm2go -> Go -> (GOOS=js) wasm
 
-## ファイル
+## Files
 
-`dev/convert/`と`browser`にある。
+They are in `dev/convert/` and `browser`.
 
-- `bridge.cjs`: 変換するJSに入れる橋渡し。ブラウザのオブジェクトを`Proxy`で見せ、読み書きと呼び出しを1つの関数`host_op`に頼む。`Porffor.c`でCを直接書く。アプリとReact本体のテストで同じものを使う
-- `browser`: その相手。`host_op`を`syscall/js`で実行する。`react.go`は、Goのコンポーネントとの出入り口
-- `raw.js`: 同じ働きをJSで書いたもの。Goに変換する前のwasmを動かし、不具合がどちらにあるかを見分ける
-- `browser/weak.js`: ブラウザの値を弱く持つ表。`browser.go`と`raw.js`が使う
-- `pack.mjs`: JSXを1つのJSにまとめる。`globals.mjs`で、Porfforが自分の組み込みにつなぐ名前（`setTimeout`など）をブラウザのものに変える
-- `porf.mjs`: Porfforのコンパイラを、Node用の代替を取り込まない設定で呼ぶ
-- `c.sh`: 生成されたCを書き換えてコンパイルする（GC、`main`、メモリの上限、深すぎる再帰の検査）
-- `entry.c`: 外から何度も入るための入口と、使い終えたものの解放
-- `go.sh`: wasmをGoにして、ブラウザ用のwasmを作る
+- `bridge.cjs`: the bridge included in the JS to convert. It presents browser objects as `Proxy` objects, and sends reads, writes and calls to a single function, `host_op`. It writes C directly with `Porffor.c`. Apps and React's own tests use the same one
+- `browser`: the other side. It runs `host_op` with `syscall/js`. `react.go` is the way in and out for Go components
+- `raw.js`: the same thing written in JS. It runs the wasm before it is converted to Go, to tell which side a bug is on
+- `browser/weak.js`: a table that holds browser values weakly. Used by `browser.go` and `raw.js`
+- `pack.mjs`: bundles JSX into one JS file. With `globals.mjs`, names that Porffor would connect to its own built-ins (such as `setTimeout`) are changed to refer to the browser's
+- `porf.mjs`: calls the Porffor compiler with settings that keep its replacements for Node out
+- `c.sh`: rewrites and compiles the generated C (GC, `main`, the memory limit, the check for recursion that is too deep)
+- `entry.c`: the entry points that allow repeated calls from outside, and the release of things no longer in use
+- `go.sh`: turns the wasm into Go and builds the wasm for the browser
 
-**GCは、JSが何も動いていないときにだけ動かす。** PorfforのGCはCのスタックを見て生きている値を探すが、wasmでは途中の値が局所変数にあり、見えないため。
+**The GC runs only while no JS is running.** Porffor's GC looks for live values on the C stack, but in wasm, intermediate values are in local variables, where it cannot see them.
 
-## Goのコンポーネントとの受け渡し
+## Passing values to and from Go components
 
-`dev/convert/runtime.js`がReactの機能を番号の付いた関数として並べ、`react`がそれを呼ぶ。コンポーネントの描画では、逆にReactがGoの関数を呼ぶ。
+`dev/convert/runtime.js` lists the features of React as numbered functions, and `react` calls them. When a component renders, React calls the Go function instead.
 
-- Goが作る要素の木は、1つの並びにまとめて1回で渡す（`react/value.go`の`writer`、`bridge.cjs`の`next`）。値ごとに行き来しない
-- Goの値には番号を付け、JSには中身の見えない箱を見せる。JSのGCで箱が消えると、Goの値も手放す
-- Goが持つJSの値は、Goが手放すまで残る
-- 1つのページで、いくつ描画しても同じReactを使う
-- 等しいGoの値は同じ箱になるので、depsやmemoの比較はReactのまま動く
-- `runtime.js`のsetterは、最初の描画で1つだけ作り、以後は同じものを返す。Reactのsetterは弱参照で持つ。強く持つと「fiber → 箱 → Go → fiber」の輪になり、外したあとも残る
+- The tree of elements created in Go is packed into one sequence and passed in a single call (`writer` in `react/value.go`, `next` in `bridge.cjs`), rather than going back and forth for each value
+- Go values are numbered, and JS sees them as opaque boxes. When the JS GC removes a box, the Go value is released too
+- JS values held by Go remain until Go releases them
+- However many times you render on a page, the same React is used
+- Equal Go values get the same box, so React's own comparisons for deps and memo work unchanged
+- The setter in `runtime.js` is created once, on the first render, and the same one is returned after that. It holds React's setter through a weak reference. A strong one would form the cycle "fiber → box → Go → fiber", which remains after unmounting
 
-## ブラウザとの受け渡し
+## Passing values to and from the browser
 
-`bridge.cjs`の規則。
+The rules in `bridge.cjs`.
 
-- 関数とエラーは同じものを、そのほかのオブジェクトは写しを渡す。戻ってきたら元のオブジェクトにする。配列は写しを受け取る
-- 渡したエラーの番号は、GCのたびに忘れる
-- `put`は、`ready`を通した値だけを受け取る。`ready`を通したかを`instanceof`で調べると、原型を外に尋ねてしまうので、番号の有無で見分ける
-- 入れ物（`host_buf`）は1つだけなので、28個を超える引数は配列にして渡す。その配列の番号は、次のGCのあとに手放す
-- `dispatch`は、外から関数を呼ぶ入口。入れ物には`this`と引数が並び、結果は0番に返す
-- symbolは、ブラウザにもあるもの（`Symbol.iterator`など）だけを渡す
-- `_`で始まるプロパティはJSの中に置く。新しいグローバル変数と、ブラウザのオブジェクトを原型に持つものへの書き込みも、JSの中に置く
-- `addEventListener`の間は、付ける先の要素を覚えておく。リスナーを、付けた要素と一緒に手放せる。`addEventListener`自体は、番号が変わらないように持っておく
-- テストが`WeakMap.prototype.set`などを差し替えても、橋渡しの中の表は元のものを使う
-- Reactは、深すぎる再帰を`Maximum call stack size exceeded`の文面で見分ける
-- `js(...)`で作った関数は、`this`が付かないように1つずつ変数に置く
-- `__asUser`は、中で起きるイベントをユーザー操作と同じ扱いにし、リスナーを1つ呼ぶたびにmicrotaskを流す。`__uncaught`は、Nodeの環境のテストにだけある
+- Functions and errors are passed as the same object, and other objects as copies. When one comes back, it becomes the original object again. Arrays are received as copies
+- The numbers of errors that were passed are forgotten at every GC
+- `put` accepts only values that went through `ready`. Checking this with `instanceof` would ask the outside for the prototype, so it is decided by whether the value has a number
+- There is only one buffer (`host_buf`), so more than 28 arguments are passed as an array. The number of that array is released after the next GC
+- `dispatch` is the entry point for calling functions from outside. The buffer holds `this` and the arguments, and the result is returned in slot 0
+- Only symbols that the browser also has, such as `Symbol.iterator`, are passed
+- Properties starting with `_` stay in JS. New global variables, and writes to objects whose prototype is a browser object, also stay in JS
+- During `addEventListener`, the target element is remembered, so that a listener can be released together with its element. `addEventListener` itself is kept so that its number does not change
+- Even if a test replaces `WeakMap.prototype.set` or similar, the tables inside the bridge use the originals
+- React recognizes recursion that is too deep by the message `Maximum call stack size exceeded`
+- Functions created with `js(...)` are stored in variables one by one, so that they do not receive a `this`
+- `__asUser` treats events that occur inside it like user actions, and flushes microtasks after each listener. `__uncaught` exists only in tests for the Node environment
 
-## 使い終えたものの解放
+## Releasing things no longer in use
 
-JSのGCとブラウザのGCは、互いの中を見られない。要素に付けたリスナーがその要素を参照すると、両方にまたがる輪になり、どちらからも回収できない。
+The JS GC and the browser's GC cannot see into each other. When a listener on an element refers to that element, the cycle spans both, and neither can collect it.
 
-- ふだんは、JSから使われていない要素の番号だけを手放す。`_`で始まる情報（Reactの目印）やリスナーを持つ要素は残す
-- 番号が前回の倍に増えたら、JSから使われているものと画面にあるものを除いた残りを、参照のつながりごとブラウザに写す（`dev/convert/entry.c`、`browser/weak.js`）。ブラウザのGCが輪全体を見られるようになる
-- 画面にない要素でも、読み込み中の画像のように、ブラウザが使っている間はリスナーが動く
+- Normally, only the numbers of elements that JS no longer uses are released. Elements that have listeners or information starting with `_` (React's marks) are kept
+- When the count reaches twice the previous one, everything except what JS uses and what is on the screen is copied to the browser together with its references (`dev/convert/entry.c`, `browser/weak.js`). The browser's GC can then see the whole cycle
+- Listeners keep working on elements that are not on the screen while the browser uses them, such as images being loaded
 
-20組の入力欄と画像の出し入れを360回繰り返したとき（`dev/e2e/leak_test.go`）。漏れていると、60回ごとに要素が約1.2万個ずつ増える。
+The table shows 360 rounds of adding and removing 20 pairs of inputs and images (`dev/e2e/leak_test.go`). With a leak, about 12,000 elements would be added every 60 rounds.
 
-| | 残る要素 |
+| | Remaining elements |
 |---|---:|
-| 素のReact | 160 |
-| Porffor版 | 200〜2,500 |
+| Plain React | 160 |
+| Porffor version | 200 to 2,500 |
 
-GCが動くまでの分が残るので、数は上下する。
+The number goes up and down, because elements remain until the GC runs.
 
-- `weak.js`は、つながりのある要素を「組」にまとめる。組は、持ち主（`ownerObjects`）のどれかが生きている間は残る。組から組への参照は`edges`に並べる
-- `find`は、写しなら番号を、組なら強く持ち直すものの一覧を返す。`restore`は全部の組を持ち直し、もう消えていた組の番号を`dead`に入れる
-- `tree`は、画面にある要素なら0、画面にない木なら1以上の番号、要素でなければ-1を返す。`Node.prototype`や、ほかのサイトの`window`は、調べると例外になるので0とみなす
-- `WeakRef`の表はGoに置かない。Goは小さい値を2つずつ同じ場所に置くので、長く残る値の隣に置かれたものが道連れで残る
-- PorfforのGCは、Cのスタックにある値を参照かもしれないとみなす。古い値を見誤って全部が残ることがあったので、見ないようにした
+- `weak.js` gathers connected elements into a "group". A group stays while any of its owners (`ownerObjects`) is alive. References between groups are listed in `edges`
+- `find` returns the number for a copy, and otherwise the list of things to hold strongly again. `restore` holds all the groups again, and puts the numbers of groups that are already gone in `dead`
+- `tree` returns 0 for an element on the screen, a number of 1 or more for a tree that is not on the screen, and -1 for anything that is not an element. Inspecting `Node.prototype` or the `window` of another site throws an exception, so they count as 0
+- The table of `WeakRef`s is not kept in Go. Go places small values two at a time in the same spot, so anything next to a long-lived value would stay with it
+- Porffor's GC treats values on the C stack as possible references. Old values were sometimes mistaken for references and everything was kept, so it no longer looks there
 
-## 制約
+## Limitations
 
-- 橋渡しの一部が`new Function`を使う。`unsafe-eval`を禁じるCSPのページでは動かない
-- Porfforの`Promise.prototype.then`は、`Proxy`を渡すと黙って無視する。ブラウザの関数は`Proxy`で見せているので、`bridge.cjs`の`callable`で普通の関数に包む。getterと`Symbol.iterator`も同じ。`Promise.resolve(1).then(ブラウザの関数)`のように、変換時に`Promise`とわかる書き方では、この対策が効かない
+- Part of the bridge uses `new Function`. It does not run on pages whose CSP forbids `unsafe-eval`
+- `Promise.prototype.then` in Porffor silently ignores a `Proxy`. Browser functions are presented as `Proxy` objects, so `callable` in `bridge.cjs` wraps them in plain functions. The same applies to getters and `Symbol.iterator`. This does not help where the value is known to be a `Promise` at conversion time, as in `Promise.resolve(1).then(browserFunction)`
 
-## はまった点
+## Pitfalls
 
-- `setTimeout`などの名前はNode用の実装に差し替わる。`porf.mjs`で差し替えの表を空にして呼ぶ。テストが差し替えられるように、`globals.mjs`で必ずグローバル変数を見に行かせる
-- wasi-libcの`mmap`は`malloc`で代用されていて、2倍の場所を使う。`wasi.h`でwasmのメモリを直接増やす
-- `"resize"`という文字列があると、Nodeの端末の処理（libuv）が取り込まれる。`globals.mjs`の`clean`で書き方を変える
-- `Porffor.c`のうち、関数の定義で始まるものだけがCの先頭に置かれる
-- `-O0`ではコンパイルが100秒で終わらなかった。`-O1`は約50秒
+- Names such as `setTimeout` are replaced with implementations for Node. `porf.mjs` empties the replacement table before the call. So that tests can replace them, `globals.mjs` makes every use look at the global variable
+- `mmap` in wasi-libc is built on `malloc` and uses twice the space. `wasi.h` grows the wasm memory directly
+- The string `"resize"` pulls in Node's terminal handling (libuv). `clean` in `globals.mjs` changes how it is written
+- Within `Porffor.c`, only the parts that begin with a function definition are placed at the top of the C file
+- With `-O0`, compiling did not finish in 100 seconds. With `-O1`, it takes about 50 seconds

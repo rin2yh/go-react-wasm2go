@@ -57,7 +57,7 @@ func TestE2EStart(t *testing.T) {
 		return err
 	}, playwright.PageExpectConsoleMessageOptions{Timeout: build, Predicate: func(m playwright.ConsoleMessage) bool { return m.Type() == "error" }}))
 	if got := warned.Text(); !strings.Contains(got, "Did you mean") || !strings.Contains(got, "onclick onClick") {
-		t.Errorf("警告 = %q", got)
+		t.Errorf("warnings = %q", got)
 	}
 
 	app.write("main.go", strings.Replace(code, "UseState(0)", "UseState(zero)", 1))
@@ -69,10 +69,10 @@ func TestE2EStart(t *testing.T) {
 		app.run(tool, "build")
 	}
 	if !strings.HasPrefix(app.read("dist/app.js"), "// "+generated+"\n") || !strings.Contains(app.read("dist/index.html"), "<!-- "+generated+" -->") {
-		t.Error("生成メッセージがない")
+		t.Error("no generated-code notice")
 	}
 	if strings.Contains(app.read("dist/app.wasm"), "Did you mean") {
-		t.Error("buildに、Reactの開発版が入っている")
+		t.Error("build includes the development build of React")
 	}
 	counter(fmt.Sprintf("http://127.0.0.1:%d/", web.Must(web.Serve(http.FileServer(http.Dir(filepath.Join(dir, "dist")))))))
 }

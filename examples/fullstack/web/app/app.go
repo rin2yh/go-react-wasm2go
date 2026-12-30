@@ -48,14 +48,14 @@ func listPage() Node {
 	var status, problem Node
 	switch {
 	case loading:
-		status = "読み込んでいます"
+		status = "Loading"
 	case r.err != nil:
 		problem = alert("load-error", explain(r.err))
 	default:
-		status = fmt.Sprintf("%d件", len(items))
+		status = fmt.Sprintf("Messages: %d", len(items))
 	}
 	return tag.Section(
-		tag.Input(Props{"id": "q", "type": "search", "aria-label": "探す", "placeholder": "名前か本文で探す", "value": q, "onChange": func(e *react.Event) { setQ.Set(e.Value()) }}),
+		tag.Input(Props{"id": "q", "type": "search", "aria-label": "Search", "placeholder": "Search by name or message", "value": q, "onChange": func(e *react.Event) { setQ.Set(e.Value()) }}),
 		tag.Ul(Props{"id": "messages", "aria-busy": loading}, items),
 		tag.P(Props{"id": "status", "role": "status"}, status),
 		problem)
@@ -85,20 +85,20 @@ func writePage() Node {
 			next := sending{problems: p}
 			switch {
 			case errors.Is(err, context.DeadlineExceeded):
-				next.failure = "書き込めた可能性があります。一覧で確かめてください"
+				next.failure = "The message may have been posted. Check the list"
 			case err != nil:
 				next.failure = explain(err)
 			case p == (message.Problems{}):
-				next.sent = m.Name + "さんの伝言を書き込みました"
+				next.sent = "Posted the message from " + m.Name
 				setDraft.Set(message.Draft{Name: m.Name})
 			}
 			setSending.Set(next)
 		}()
 	}
 	return tag.Form(Props{"onSubmit": submit},
-		field("name", "名前", tag.Input, draft.Name, s.busy, s.problems.Name, func(v string) { setDraft.Update(func(d message.Draft) message.Draft { d.Name = v; return d }) }),
-		field("text", "本文", tag.Textarea, draft.Text, s.busy, s.problems.Text, func(v string) { setDraft.Update(func(d message.Draft) message.Draft { d.Text = v; return d }) }),
-		tag.Button(Props{"id": "send", "disabled": s.busy}, "書き込む"),
+		field("name", "Name", tag.Input, draft.Name, s.busy, s.problems.Name, func(v string) { setDraft.Update(func(d message.Draft) message.Draft { d.Name = v; return d }) }),
+		field("text", "Message", tag.Textarea, draft.Text, s.busy, s.problems.Text, func(v string) { setDraft.Update(func(d message.Draft) message.Draft { d.Text = v; return d }) }),
+		tag.Button(Props{"id": "send", "disabled": s.busy}, "Post"),
 		tag.P(Props{"id": "sent", "role": "status"}, s.sent),
 		alert("send-error", s.failure))
 }
@@ -110,7 +110,7 @@ func field(id, label string, control func(...Node) *react.Element, value string,
 }
 
 func explain(err error) string {
-	return "サーバーとの通信に失敗しました: " + err.Error()
+	return "Could not reach the server: " + err.Error()
 }
 
 func alert(id, text string) Node {
@@ -123,7 +123,7 @@ func alert(id, text string) Node {
 var pages = []struct {
 	id, label string
 	page      func() Node
-}{{"list", "読む", listPage}, {"write", "書く", writePage}}
+}{{"list", "Read", listPage}, {"write", "Write", writePage}}
 
 func App() Node {
 	page, setPage := react.UseState(0)

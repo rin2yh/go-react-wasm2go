@@ -10,7 +10,7 @@ import (
 
 func TestRuntime_Enter(t *testing.T) {
 	a, b := newFake(), newFake()
-	panics(t, "react: コンポーネントの外でhookが呼ばれた", func() { UseID() })
+	panics(t, "react: hook called outside a component", func() { UseID() })
 	a.rt.unref(3)
 	a.rt.unref(4)
 	a.rt.Enter(func() {
@@ -61,16 +61,16 @@ func TestRuntime_Apply(t *testing.T) {
 	boom := errors.New("boom")
 	rt.Post(func() { panic(boom) })
 	want(t, rt.Apply(), boom)
-	rt.Post(func() { panic("文字列") })
-	want(t, rt.Apply().Error(), "文字列")
+	rt.Post(func() { panic("text") })
+	want(t, rt.Apply().Error(), "text")
 }
 
 func TestRuntime_Render(t *testing.T) {
 	f := newFake()
 	want(t, f.rt.Render("root", CreateElement("p", Props{})), nil)
 	want(t, f.took(), `11 ["root" <undefined "p" {}>]`)
-	f.replies = [][]any{{true, "だめ"}}
-	want(t, f.rt.Render("root", nil).Error(), "だめ")
+	f.replies = [][]any{{true, "failed"}}
+	want(t, f.rt.Render("root", nil).Error(), "failed")
 	f.took()
 	f.rt.Report(errors.New("x"))
 	want(t, f.took(), `0 ["x"]`)
@@ -102,15 +102,15 @@ func TestRuntime_Execute(t *testing.T) {
 	want(t, strings.Contains(string(e.Stack), "TestRuntime_Execute"), true)
 	want(t, called(func([]any) any { panic(e) }), `true error("boom" box2)`)
 	want(t, called(func([]any) any { panic(jsError{f.held(8)}) }), "true held8")
-	want(t, called(func([]any) any { return []any{1, struct{}{}} })[:26], `true error(u"react: struct`)
+	want(t, called(func([]any) any { return []any{1, struct{}{}} })[:43], `true error("react: cannot render struct {}"`)
 }
 
 func Test_jsError_Error(t *testing.T) {
 	f := newFake()
-	f.replies = [][]any{{true, f.held(1)}, {false, "JSの文面"}, {false, nil}}
-	panics(t, "JSの文面", func() { f.held(0).Get("x") })
+	f.replies = [][]any{{true, f.held(1)}, {false, "JS message"}, {false, nil}}
+	panics(t, "JS message", func() { f.held(0).Get("x") })
 	want(t, f.took(), "12 [held0 [\"x\"]]\n12 [held1 [\"message\"]]")
-	want(t, jsError{boxed{"箱"}}.Error(), "箱")
+	want(t, jsError{boxed{"box"}}.Error(), "box")
 	want(t, jsError{1.5}.Error(), "1.5")
 }
 
@@ -134,7 +134,7 @@ func TestObject_Call(t *testing.T) {
 func Test_as(t *testing.T) {
 	want(t, as[int](boxed{3}), 3)
 	want(t, as[error](boxed{nil}), nil)
-	panics(t, "react: int が必要なところに string がある（hookの順番が変わった？）", func() { as[int](boxed{"a"}) })
+	panics(t, "react: want int, got string (did the order of hooks change?)", func() { as[int](boxed{"a"}) })
 }
 
 func TestRuntime_release(t *testing.T) {

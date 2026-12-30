@@ -1,5 +1,5 @@
 #!/bin/sh
-# c.sh JSのディレクトリ 出力.wasm   変わったファイルだけをコンパイルし直す。ARENA=30 なら、JSのメモリの上限が1GB（既定の27は128MB）
+# c.sh js-directory output.wasm   Recompile only the files that changed. ARENA=30 limits JS memory to 1 GB (the default, 27, is 128 MB)
 set -eu
 H=$(cd "$(dirname "$0")" && pwd); JS=$(realpath "$1"); OUT=$(realpath -m "$2"); D=${OUT%.wasm}.c.d; N=$D.new
 rm -rf "$N"; mkdir -p "$D"; OPT=${OPT:--O1}

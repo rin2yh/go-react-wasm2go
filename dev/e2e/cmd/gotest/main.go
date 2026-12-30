@@ -50,7 +50,7 @@ func main() {
 	browser := web.Must(web.Launch("--js-flags=--expose-gc"))
 	p := web.Must(browser.NewPage())
 	p.OnConsole(func(m playwright.ConsoleMessage) { fmt.Println(m.Text()) })
-	p.OnPageError(func(err error) { fmt.Println("ページのエラー:", err) })
+	p.OnPageError(func(err error) { fmt.Println("page error:", err) })
 	web.Must(p.Goto(fmt.Sprintf("http://127.0.0.1:%d/", port)))
 	code := web.Must(p.Evaluate(run, []any{argv, env})).(int)
 	web.Do(browser.Close())

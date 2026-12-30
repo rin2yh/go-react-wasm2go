@@ -22,16 +22,16 @@ import (
 )
 
 var (
-	match  = flag.String("run", "", "実行するテストファイル名の正規表現")
-	detail = flag.Bool("v", false, "失敗の内容を表示する")
-	jobs   = flag.Int("j", runtime.NumCPU(), "並列数")
-	idle   = flag.Duration("idle", 3*time.Second, "この間、何も起きなければ、待っているテストを失敗にする")
-	limit  = flag.Duration("limit", 5*time.Minute, "1つのテストの上限")
-	plain  = flag.Bool("plain", false, "変換せずに、ブラウザのJSエンジンで動かす。ブラウザとjsdomの違いを見分けるため")
-	expect = flag.String("expect", "", "一覧にあるテストが失敗したら、終了コードを1にする")
-	inGo   = flag.Bool("go", false, "Goに変換したものを動かす。付けなければ、その前のwasm")
-	write  = flag.String("write", "", "合格したテストの一覧を書き出す")
-	dump   = flag.String("json", "", "全結果をJSONで書き出す")
+	match  = flag.String("run", "", "regular expression for the names of test files to run")
+	detail = flag.Bool("v", false, "show the details of failures")
+	jobs   = flag.Int("j", runtime.NumCPU(), "number of parallel jobs")
+	idle   = flag.Duration("idle", 3*time.Second, "fail a waiting test if nothing happens for this long")
+	limit  = flag.Duration("limit", 5*time.Minute, "limit for a single test")
+	plain  = flag.Bool("plain", false, "run on the browser's JS engine without conversion, to tell differences between the browser and jsdom")
+	expect = flag.String("expect", "", "exit with 1 if a test in this list fails")
+	inGo   = flag.Bool("go", false, "run the version converted to Go instead of the wasm before it")
+	write  = flag.String("write", "", "write the list of tests that passed")
+	dump   = flag.String("json", "", "write all results as JSON")
 )
 
 //go:embed page.html
@@ -139,7 +139,7 @@ func main() {
 			}
 		}
 	}
-	fmt.Printf("\npass %d  fail %d  skip %d  (%d ファイル, %.0f秒)\n", total["pass"], total["fail"], total["skip"], len(files), time.Since(begun).Seconds())
+	fmt.Printf("\npass %d  fail %d  skip %d  (%d files, %.0f s)\n", total["pass"], total["fail"], total["skip"], len(files), time.Since(begun).Seconds())
 	if *dump != "" {
 		web.Do(os.WriteFile(*dump, web.Must(json.Marshal(out)), 0o644))
 	}
@@ -199,12 +199,12 @@ func behind(passed map[string]bool, out map[string]*file) bool {
 				}
 			}
 		}
-		lines := strings.Split(cmp.Or(why, "結果がない"), "\n")
-		fmt.Println("以前は合格:", l, "\n      "+strings.Join(lines[:min(len(lines), 12)], "\n      "))
+		lines := strings.Split(cmp.Or(why, "no result"), "\n")
+		fmt.Println("used to pass:", l, "\n      "+strings.Join(lines[:min(len(lines), 12)], "\n      "))
 		bad++
 	}
 	if bad > 0 {
-		fmt.Println(bad, "件")
+		fmt.Println(bad, "regressions")
 	}
 	return bad > 0
 }
@@ -303,7 +303,7 @@ func (f *file) attempt(browser playwright.Browser, home string, skip []string) (
 			seen = -1
 		}
 		if time.Since(begun) > *limit {
-			f.Error = "途中で止まった"
+			f.Error = "stopped halfway"
 			return running
 		}
 	}

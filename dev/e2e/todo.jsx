@@ -27,11 +27,11 @@ function TodoPage() {
   return (
     <section>
       <form onSubmit={submit}>
-        <input id="todo-text" ref={input} aria-label="新しいTODO" placeholder="やることを入力" value={text} onChange={(e) => setText(e.target.value)} />
-        <button id="todo-add" disabled={!text.trim()}>追加</button>
+        <input id="todo-text" ref={input} aria-label="New TODO" placeholder="What needs to be done?" value={text} onChange={(e) => setText(e.target.value)} />
+        <button id="todo-add" disabled={!text.trim()}>Add</button>
       </form>
       <div className="filters">
-        {[["all", "すべて"], ["open", "未完了"], ["done", "完了"]].map(([k, l]) => (
+        {[["all", "All"], ["open", "Open"], ["done", "Done"]].map(([k, l]) => (
           <button key={k} type="button" id={`filter-${k}`} aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}</button>
         ))}
       </div>
@@ -42,11 +42,11 @@ function TodoPage() {
               <input type="checkbox" checked={t.done} onChange={() => dispatch({ type: "toggle", id: t.id })} />
               {t.text}
             </label>
-            <button type="button" aria-label={`${t.text}を削除`} onClick={() => dispatch({ type: "remove", id: t.id })}>削除</button>
+            <button type="button" aria-label={`Delete ${t.text}`} onClick={() => dispatch({ type: "remove", id: t.id })}>Delete</button>
           </li>
         ))}
       </ul>
-      <p className="note">残り {todos.filter((t) => !t.done).length} 件</p>
+      <p className="note">{todos.filter((t) => !t.done).length} left</p>
     </section>
   );
 }
@@ -74,20 +74,20 @@ function TimerPage() {
   }, [on]);
   return (
     <section className="big">
-      <output id="sec">{sec}秒</output>
-      <div><button type="button" id="timer" onClick={() => setOn(!on)}>{on ? "止める" : "再開"}</button></div>
+      <output id="sec">{sec} s</output>
+      <div><button type="button" id="timer" onClick={() => setOn(!on)}>{on ? "Stop" : "Resume"}</button></div>
     </section>
   );
 }
 
-const pages = { todo: ["TODO", TodoPage], counter: ["カウンター", CounterPage], timer: ["タイマー", TimerPage] };
+const pages = { todo: ["TODO", TodoPage], counter: ["Counter", CounterPage], timer: ["Timer", TimerPage] };
 
 function App() {
   const [page, setPage] = useState("todo");
   const [todos, dispatch] = useReducer(reducer, [
-    { id: 1, text: "ReactをCに変換する", done: true },
-    { id: 2, text: "wasm2goでGoにする", done: true },
-    { id: 3, text: "ここを触ってみる", done: false },
+    { id: 1, text: "Convert React to C", done: true },
+    { id: 2, text: "Turn it into Go with wasm2go", done: true },
+    { id: 3, text: "Try clicking here", done: false },
   ]);
   const Page = pages[page][1];
   return (

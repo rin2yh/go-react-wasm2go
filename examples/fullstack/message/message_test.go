@@ -18,10 +18,10 @@ func TestDraft_Validate(t *testing.T) {
 		draft Draft
 		want  Problems
 	}{
-		{name: "上限ちょうど", draft: Draft{Name: strings.Repeat("あ", 20), Text: strings.Repeat("い", 200)}},
-		{name: "前後の空白は数えない", draft: Draft{Name: " " + strings.Repeat("あ", 20) + " ", Text: "x"}},
-		{name: "空白だけ", draft: Draft{Name: " ", Text: "\n"}, want: Problems{Name: "名前を入力してください", Text: "本文を入力してください"}},
-		{name: "長すぎる", draft: Draft{Name: strings.Repeat("あ", 21), Text: strings.Repeat("い", 201)}, want: Problems{Name: "名前は20文字までです（いま21文字）", Text: "本文は200文字までです（いま201文字）"}},
+		{name: "exactly at the limit", draft: Draft{Name: strings.Repeat("あ", 20), Text: strings.Repeat("い", 200)}},
+		{name: "surrounding spaces are not counted", draft: Draft{Name: " " + strings.Repeat("あ", 20) + " ", Text: "x"}},
+		{name: "only spaces", draft: Draft{Name: " ", Text: "\n"}, want: Problems{Name: "Name is required", Text: "Message is required"}},
+		{name: "too long", draft: Draft{Name: strings.Repeat("あ", 21), Text: strings.Repeat("い", 201)}, want: Problems{Name: "Name can have up to 20 characters (now 21)", Text: "Message can have up to 200 characters (now 201)"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

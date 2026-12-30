@@ -1,6 +1,6 @@
 # go-react-wasm2go
 
-ブラウザの画面を、Goだけで書くためのライブラリです。Goの関数がコンポーネントになり、`UseState`などのhooksと画面の更新は、Goに自動変換した本物のReact 19が受け持ちます。
+A library for writing browser UIs entirely in Go. Go functions become components, while hooks such as `UseState` and screen updates are handled by the real React 19, converted automatically to Go.
 
 ```go
 package main
@@ -19,103 +19,103 @@ func Counter() react.Node {
 func main() { browser.Render("root", react.CreateElement(Counter, react.Props{})) }
 ```
 
-<img src="docs/todo.png" alt="Goで書いたTODOアプリ" width="450">
+<img src="docs/todo.png" alt="A TODO app written in Go" width="450">
 
-研究用です。APIは予告なく変わります。React、Metaとは関係のない個人のプロジェクトです。
+This is a research project. The API may change without notice. It is a personal project, not affiliated with React or Meta.
 
-## 試す
+## Try it
 
-要るのはGo 1.27だけです。
+All you need is Go 1.27.
 
-1. プロジェクトを作ります
+1. Create a project
 
    ```bash
    mkdir hello && cd hello && go mod init hello
    ```
 
-2. 上のコードを`main.go`に保存し、ライブラリを加えます
+2. Save the code above as `main.go` and add the library
 
    ```bash
    go get github.com/rin2yh/go-react-wasm2go@latest
    ```
 
-3. 動かして、<http://localhost:8080> を開きます。初回のビルドは1〜2分かかります
+3. Run it and open <http://localhost:8080>. The first build takes one to two minutes
 
    ```bash
    go run github.com/rin2yh/go-react-wasm2go/cmd/goreact dev
    ```
 
-コードを直してページを読み直すと、ビルドし直します。`onclick`のような属性名の間違いは、Reactがブラウザのコンソールで知らせます。画像やCSSは`public/`に置きます。
+When you change the code and reload the page, it is rebuilt. React reports mistakes in prop names, such as `onclick`, in the browser console. Put images and CSS in `public/`.
 
-配るファイルを`dist/`に作るには:
+To create the files to deploy in `dist/`:
 
 ```bash
 go run github.com/rin2yh/go-react-wasm2go/cmd/goreact build
 ```
 
-書き方の例は、[`react`](react/example_test.go)と[TODOアプリ](examples/todo)にあります。TODOアプリは、次のコマンドで動かせます。
+For examples, see [`react`](react/example_test.go) and the [TODO app](examples/todo). Run the TODO app with:
 
 ```bash
 go run github.com/rin2yh/go-react-wasm2go/cmd/goreact dev github.com/rin2yh/go-react-wasm2go/examples/todo
 ```
 
-エディタが`browser`を見つけられないときは、環境変数を`GOOS=js GOARCH=wasm`にします。
+If your editor cannot find `browser`, set the environment variables `GOOS=js GOARCH=wasm`.
 
-## サーバーもGoで書く
+## Write the server in Go too
 
-[伝言板の例](examples/fullstack)は、`net/http`のAPIと画面を1つにしたアプリです。このリポジトリの中で次のコマンドを実行すると、画面のビルドからサーバーの起動まで進みます。
+The [message board example](examples/fullstack) combines a `net/http` API and a UI in one app. Run this command inside this repository to build the UI and start the server.
 
 ```bash
 go run ./examples/fullstack
 ```
 
-自分のアプリも、同じ分け方で作れます。
+You can structure your own app the same way.
 
-| 場所 | 役割 |
+| Path | Role |
 |---|---|
-| [`message/`](examples/fullstack/message/message.go) | サーバーと画面が一緒に使う、型と入力チェック |
-| [`api/`](examples/fullstack/api/api.go) | `net/http`のAPI |
-| [`web/`](examples/fullstack/web) | 画面。`web/main.go`が入口で、通信は[`web/app/client.go`](examples/fullstack/web/app/client.go) |
-| [`main.go`](examples/fullstack/main.go) | `goreact build`で画面を作り、APIと一緒に配るサーバー |
+| [`message/`](examples/fullstack/message/message.go) | Types and validation shared by the server and the UI |
+| [`api/`](examples/fullstack/api/api.go) | The `net/http` API |
+| [`web/`](examples/fullstack/web) | The UI. `web/main.go` is the entry point, and [`web/app/client.go`](examples/fullstack/web/app/client.go) talks to the server |
+| [`main.go`](examples/fullstack/main.go) | A server that builds the UI with `goreact build` and serves it along with the API |
 
-1. この4つを自分のプロジェクトに写し、importのパスと、`main.go`の`web`のパスを自分のモジュールに合わせます
-2. 型と入力チェックを`message/`に書き、`api/`と`web/app/`の両方から呼びます
-3. 読み込みは`UseEffect`の中のgoroutineで行い、結果を`Setter`で渡します。後始末で`context`を取り消すと、入力が変わったときや画面から外れたときに通信が止まります。書き込みは最後まで送ります（[理由](docs/adr/20261230162614-fullstack.md)）
-4. `go run .`で動かします。画面のコードを直したら、起動し直します
+1. Copy these four into your project, and change the import paths and the path to `web` in `main.go` to match your module
+2. Write types and validation in `message/`, and call them from both `api/` and `web/app/`
+3. Load data in a goroutine inside `UseEffect`, and pass the result to a `Setter`. Cancel the `context` in the cleanup function, so that the request stops when the input changes or the component leaves the screen. Let writes run to completion ([why](docs/adr/20261230162614-fullstack.md))
+4. Run it with `go run .`. Restart it after changing the UI code
 
-配るときは、画面を先に作っておくと、動かす環境にGoが要りません。
+For deployment, build the UI in advance so that the target machine does not need Go.
 
 ```bash
 go run github.com/rin2yh/go-react-wasm2go/cmd/goreact build -o dist ./web
 go build -o server . && ./server -dist dist
 ```
 
-`net/http`を画面で使うと、ブラウザに送るwasmがgzipで約2.1MB増えます。圧縮は、手前に置くサーバーやCDNで行います。
+Using `net/http` in the UI adds about 2.1 MB (gzipped) to the wasm sent to the browser. Do the compression in a server or CDN placed in front.
 
-## できること、まだできないこと
+## What works and what does not yet
 
-| できること | まだできないこと |
+| Works | Not yet |
 |---|---|
-| state、reducer、effect、memo、ref、context、`UseID` | ポータル、Suspense、`use`、transition、`useSyncExternalStore`（[#9](https://github.com/rin2yh/go-react-wasm2go/issues/9)） |
-| イベント、制御された入力、エラーの受け止め | サーバーでの描画とhydration（[#6](https://github.com/rin2yh/go-react-wasm2go/issues/6)） |
-| goroutineからの更新 | JSで書かれたReactの部品をGoから使うこと |
+| state, reducer, effect, memo, ref, context, `UseID` | Portals, Suspense, `use`, transitions, `useSyncExternalStore` ([#9](https://github.com/rin2yh/go-react-wasm2go/issues/9)) |
+| Events, controlled inputs, error boundaries | Server rendering and hydration ([#6](https://github.com/rin2yh/go-react-wasm2go/issues/6)) |
+| Updates from goroutines | Using React components written in JS from Go |
 
-使う前に知っておいてほしいこと:
+Things to know before using it:
 
-- **大きさ**: ブラウザに送るwasmは、gzipで約6.6MB
-- **速さ**: 素のReactより遅く、1000行の一覧を作るのに約0.6秒かかります。画面に見える分だけを描画すると、どの操作も50ms以内です（[計測](docs/performance.md)）
-- **確かめたブラウザ**: Chromiumだけです（[#10](https://github.com/rin2yh/go-react-wasm2go/issues/10)）
-- **CSP**: `unsafe-eval`を禁じるページでは動きません
+- **Size**: the wasm sent to the browser is about 6.6 MB gzipped
+- **Speed**: slower than plain React. Creating a list of 1,000 rows takes about 0.6 seconds. If you render only the visible part, every operation finishes within 50 ms ([measurements](docs/performance.md))
+- **Tested browsers**: Chromium only ([#10](https://github.com/rin2yh/go-react-wasm2go/issues/10))
+- **CSP**: it does not run on pages that forbid `unsafe-eval`
 
-## ドキュメント
+## Documentation
 
-- [`tag`](docs/api.md#tag): `tag.Div(...)`のように、HTMLの要素を短く書く関数
-- [APIの約束](docs/api.md): 名前だけでは分からない、使うときの決まり
-- [このリポジトリを変更する](docs/development.md): 変換、テスト、ディレクトリの説明
-- [変換の仕組み](docs/porffor.md)、[判断の記録](docs/adr/README.md)
-- [性能](docs/performance.md)、[互換性](docs/conformance.md)
-- [QuickJS版の記録](docs/quickjs/README.md): 以前の、JSエンジンをGoにする方式
+- [`tag`](docs/api.md#tag): functions for writing HTML elements briefly, such as `tag.Div(...)`
+- [API rules](docs/api.md): rules that the names alone do not tell you
+- [Changing this repository](docs/development.md): conversion, tests and directories
+- [How the conversion works](docs/porffor.md), [decision records](docs/adr/README.md)
+- [Performance](docs/performance.md), [compatibility](docs/conformance.md)
+- [Records of the QuickJS version](docs/quickjs/README.md): the earlier approach, which converted a JS engine to Go
 
-## ライセンス
+## License
 
-[MIT License](LICENSE)。ReactやPorfforから作ったファイルが含まれます（[THIRD_PARTY.md](THIRD_PARTY.md)）。
+[MIT License](LICENSE). This repository includes files generated from React, Porffor and other software ([THIRD_PARTY.md](THIRD_PARTY.md)).

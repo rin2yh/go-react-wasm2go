@@ -1,7 +1,7 @@
 version: "2"
 linters:
   default: none
-  # 選んだ理由は docs/adr/20261230144602-go-rinlint.md
+  # For the reasons, see docs/adr/20261230144602-go-rinlint.md
   enable:
     - funcname
     - mimicmock
@@ -16,7 +16,7 @@ linters:
       funcname:
         type: module
         settings:
-          # go-rinlintの一覧にない動詞。JSのリンターも使う（dev/lint.sh）。useはReactのhooks
+          # Verbs missing from go-rinlint's list. The JS linter uses them too (dev/lint.sh). "use" is for React hooks
           verbs: [attempt, box, click, compile, copy, define, dispatch, do, enter, extract, focus, free, give, invoke, let, mount, operate, overlay, patch, pin, place, prevent, put, render, replace, reset, restore, unpin, unref, unzip, use, visit, want]
       mimicmock:
         type: module
@@ -33,7 +33,7 @@ linters:
       testpair:
         type: module
   exclusions:
-    # JSから変換したReact（生成物）
+    # React converted from JS (generated)
     paths:
       - ^internal/engine/
       - ^internal/enginedev/

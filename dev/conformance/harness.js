@@ -139,7 +139,7 @@
     toMatchInlineSnapshot: (v, a, b) => snapshot(show(v), b ?? a),
     toThrowErrorMatchingInlineSnapshot(f, want) {
       let e = f;
-      if (typeof f === "function") { try { f(); return { pass: false, message: () => "例外が投げられなかった" }; } catch (x) { e = x; } }
+      if (typeof f === "function") { try { f(); return { pass: false, message: () => "no exception was thrown" }; } catch (x) { e = x; } }
       return snapshot(e.message, want);
     },
   });
@@ -178,12 +178,12 @@
 
   let uncaught = [], stall = null;
   const call = (f) => new Promise((ok, ng) => {
-    stall = () => ng(new Error("終わらない: 待っているPromiseを解決する仕事が残っていない"));
+    stall = () => ng(new Error("stuck: no work is left that could resolve the awaited Promise"));
     const done = (e) => (e ? ng(e) : ok());
     done.fail = ng;
     if (f.length > 0) f(done); else Promise.resolve(f()).then(() => ok(), ng);
   });
-  const text = (e) => { try { return `${e?.name ?? ""}: ${e?.message ?? e}\n${e?.stack ?? ""}`.slice(0, 3000); } catch { return "不明な例外"; } };
+  const text = (e) => { try { return `${e?.name ?? ""}: ${e?.message ?? e}\n${e?.stack ?? ""}`.slice(0, 3000); } catch { return "unknown exception"; } };
   let errorListeners = 0;
   if (globalThis.window) {
     const main = window, { addEventListener: add, removeEventListener: remove } = window;
@@ -206,7 +206,7 @@
     for (let d = t.parent; d; d = d.parent) chain.unshift(d);
     const off = t.mode === "skip" || chain.some((d) => d.mode === "skip") || (focused && t.mode !== "only" && !chain.some((d) => d.mode === "only"));
     if (off) return send("result", { id, status: "skip" });
-    if (__page("skipTests")?.includes(id)) return send("result", { id, status: "fail", error: "時間切れ" });
+    if (__page("skipTests")?.includes(id)) return send("result", { id, status: "fail", error: "timed out" });
     send("start", { id });
     let error;
     const attempt = async (f) => { try { await call(f); } catch (e) { error ??= { e }; } };

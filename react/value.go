@@ -179,7 +179,7 @@ func (w *writer) writeArg(v any) {
 		w.writeBox(v.v)
 	case *Object:
 		if v.v < 0 {
-			panic("react: イベントはハンドラの中でだけ使える")
+			panic("react: an event is valid only inside its handler")
 		}
 		w.writeSlot(tagHeld, 0, float64(v.v))
 	case *NodeRef:
@@ -196,7 +196,7 @@ func (w *writer) writeArg(v any) {
 	case callArgs:
 		w.writeArray(len(v))
 		for _, x := range v {
-			w.writeProp("引数", x)
+			w.writeProp("argument", x)
 		}
 	default:
 		w.writeNode(v)
@@ -242,7 +242,7 @@ func (w *writer) writeNode(v any) {
 		w.writeBox(v.v)
 	default:
 		if !w.writeBasic(v) {
-			panic(fmt.Sprintf("react: %T は描画できない", v))
+			panic(fmt.Sprintf("react: cannot render %T", v))
 		}
 	}
 }
@@ -290,7 +290,7 @@ func (w *writer) writeProp(name string, v any) {
 		w.writeNode(v)
 	default:
 		if !w.writeBasic(v) {
-			panic(fmt.Sprintf("react: %s に %T は渡せない", name, v))
+			panic(fmt.Sprintf("react: cannot pass %[2]T to %[1]s", name, v))
 		}
 	}
 }

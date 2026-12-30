@@ -5,7 +5,7 @@ import path from "node:path";
 
 const react = path.resolve(process.argv[2] ?? "");
 const here = import.meta.dirname, dist = path.join(here, "dist");
-if (!fs.existsSync(path.join(react, "scripts/jest/preprocessor.js"))) throw new Error("使い方: node dev/conformance/pack.mjs Reactのチェックアウト [--base]   --baseは、環境とharnessだけを作り直す");
+if (!fs.existsSync(path.join(react, "scripts/jest/preprocessor.js"))) throw new Error("Usage: node dev/conformance/pack.mjs react-checkout [--base]   --base rebuilds only the environment and the harness");
 Object.assign(process.env, { NODE_ENV: "production", RELEASE_CHANNEL: "stable" });
 const baseOnly = process.argv.includes("--base");
 if (!baseOnly) fs.rmSync(dist, { recursive: true, force: true });
@@ -74,4 +74,4 @@ for (const id of tests) {
   list.push(`${env} ${name}`);
 }
 fs.writeFileSync(path.join(dist, "tests.txt"), list.join("\n") + "\n");
-console.log(`モジュール ${sources.length} 件、テストファイル ${list.length} 件`);
+console.log(`${sources.length} modules, ${list.length} test files`);

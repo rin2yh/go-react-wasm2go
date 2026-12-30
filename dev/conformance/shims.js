@@ -80,7 +80,7 @@ globalThis.__shims = (() => {
   };
   const missing = (name) => new Proxy(function () {}, {
     get: (_, k) => k === "__esModule" || typeof k === "symbol" ? undefined : k === "prototype" ? {} : missing(`${name}.${String(k)}`),
-    apply() { throw new Error(`${name} は使えない`); }, construct() { throw new Error(`${name} は使えない`); },
+    apply() { throw new Error(`${name} is not available`); }, construct() { throw new Error(`${name} is not available`); },
   });
   const exists = (p) => __modules.has(p.replace(/^\/react\//, ""));
   class EventEmitter {

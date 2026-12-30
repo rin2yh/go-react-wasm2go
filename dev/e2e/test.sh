@@ -1,5 +1,5 @@
 #!/bin/sh
-# 同じアプリを素のReactとGo版で操作して比べ、使い終えたものが残らないことも確かめる。先に dev/convert/setup.sh を済ませ、Chromiumを入れておく（docs/development.md）
+# Operate the same app on plain React and the Go version and compare them, and check that nothing is left behind after use. Run dev/convert/setup.sh and install Chromium first (docs/development.md)
 set -eu
 cd "$(dirname "$0")/.."; D=e2e/dist
 node e2e/build.mjs

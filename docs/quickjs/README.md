@@ -1,9 +1,9 @@
-# QuickJS版の記録
+# Records of the QuickJS version
 
-2026-12-30まで、JSエンジン（QuickJS-NG）をGoに変換し、その上でReactをJSのまま動かしていた。Reactそのものを変換する形に置き換えたので（[ADR: Porffor](../adr/20261230104405-porffor.md)）、コードは消し、記録だけを残す。
+Until 2026-12-30, a JS engine (QuickJS-NG) was converted to Go, and React ran on it as JS. This was replaced by converting React itself ([ADR: Porffor](../adr/20261230104405-porffor.md)), so the code was removed and only the records remain.
 
-- [性能](performance.md): 計測と、速くしていった経過
-- [互換性](conformance.md): React本体のテストの結果と、通らないものの理由
-- 設計の判断: [ADR](../adr/README.md)のうち、2026-12-30に「Porffor」へ切り替える前のもの
+- [Performance](performance.md): measurements, and how it was made faster
+- [Compatibility](conformance.md): results of React's own tests, and why some of them fail
+- Design decisions: the [ADRs](../adr/README.md) before the switch to "Porffor" on 2026-12-30
 
-コードは、消す直前のコミット[bcce76e](https://github.com/rin2yh/go-react-wasm2go/tree/bcce76ecf8910015f65cd0751b920be67c02e53d/wasm2go-spa)にある。記録の中のコマンドとファイル名は、このときのもの。
+The code is in the last commit before the removal, [bcce76e](https://github.com/rin2yh/go-react-wasm2go/tree/bcce76ecf8910015f65cd0751b920be67c02e53d/wasm2go-spa). Commands and file names in the records are from that time.

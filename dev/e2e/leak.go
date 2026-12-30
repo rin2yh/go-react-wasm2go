@@ -45,5 +45,5 @@ func number(v any) float64 {
 	case float64:
 		return v
 	}
-	panic(fmt.Sprintf("数ではない: %v", v))
+	panic(fmt.Sprintf("not a number: %v", v))
 }

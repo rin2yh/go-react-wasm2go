@@ -20,7 +20,7 @@ var (
 )
 
 const run = `async ([steps, n]) => {
-  // scrollイベントからDOM反映まで。scroll は3行分、jump は画面の外まで動かす
+  // From the scroll event to the DOM update. scroll moves by 3 rows, and jump moves off the screen
   const SCROLL = { scroll: 60, jump: 10000 };
   const scroll = (y) => new Promise((done, fail) => {
     const view = document.getElementById("view");
@@ -28,7 +28,7 @@ const run = `async ([steps, n]) => {
     document.addEventListener("scroll", () => { t = performance.now(); }, { capture: true, once: true });
     const seen = new MutationObserver(() => { const d = performance.now() - t; seen.disconnect(); clearTimeout(timer); done(d); });
     seen.observe(view, { childList: true, subtree: true });
-    const timer = setTimeout(() => fail(new Error("スクロールがDOMに反映されない")), 5000);
+    const timer = setTimeout(() => fail(new Error("scrolling did not update the DOM")), 5000);
     view.scrollTop += y;
   });
   const click = async (id) => {

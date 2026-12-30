@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  # actions.lockがワークフローと合い、固定したコミットが公開元のものと一致することを確かめる
+  # Check that actions.lock matches the workflows and that the pinned commits match those of the publishers
   verify:
     runs-on: ubuntu-slim
     timeout-minutes: 5

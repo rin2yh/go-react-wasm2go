@@ -1,5 +1,5 @@
 #!/bin/sh
-# dev/bench/build.sh [reactのチェックアウト]   ベンチマークのページを作る。渡すと、React本体のscripts/benchも入れる
+# dev/bench/build.sh [React checkout]   Build the benchmark pages. With a checkout, include React's own scripts/bench too
 set -eu
 [ $# -eq 0 ] || set -- "$(realpath "$1")"
 cd "$(dirname "$0")/.."; D=bench/dist

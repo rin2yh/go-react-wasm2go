@@ -1,87 +1,87 @@
-# 互換性
+# Compatibility
 
-> QuickJS版の記録。コードと動かし方は[README](README.md)にある。
+> A record of the QuickJS version. See the [README](README.md) for the code and how to run it.
 
-React v19.3.1のテストを、Go化したQuickJSと、Chromiumの本物のDOMの上で動かした結果（2026-12-29）。**5747件が通る。**
+Results of running the tests of React v19.3.1 with QuickJS converted to Go, on the real DOM of Chromium (2026-12-29). **5747 tests pass.**
 
-基準は、同じテストを同じChromiumのJSエンジン（V8）で動かした、素のReactの結果（[ADR: Chromiumの基準](../adr/20261229190054-chromium-baseline.md)）。
+The baseline is plain React running the same tests on the JS engine (V8) of the same Chromium ([ADR: Chromium baseline](../adr/20261229190054-chromium-baseline.md)).
 
-| パッケージ | 素のReactで通る | そのうちGo版でも通る | Nodeの環境のテストで通る |
+| Package | Pass with plain React | Of those, also pass with the Go version | Pass in tests for the Node environment |
 |---|---:|---:|---:|
 | react-dom | 4080 | 4079 | 89 |
 | react | 346 | 340 | 38 |
 | react-reconciler | 547 | 546 | 569 |
 | scheduler | 26 | 26 | 37 |
 | use-sync-external-store | 18 | 18 | 3 |
-| 合計 | 5017 | 5009 | 736 |
+| Total | 5017 | 5009 | 736 |
 
-ほかに、素のReactでは通らずGo版だけで通るものが2件ある。
+Two more tests fail with plain React and pass only with the Go version.
 
-Nodeの環境のテスト（55ファイル）はDOMを使わないので、素のReactとChromiumで比べる対象から外した。以前通っていたものは、すべて通っている。
+Tests for the Node environment (55 files) do not use the DOM, so they are left out of the comparison with plain React in Chromium. All the tests that used to pass still pass.
 
-## 差の8件
+## The 8 differences
 
-7件は、JSエンジン自身が出すエラーの文面の違い。例外の種類と起きる場所は同じで、許容する。
+Seven are differences in the wording of errors raised by the JS engine itself. The kind of exception and where it occurs are the same, so they are accepted.
 
-| 起きたこと | V8 | QuickJS |
+| What happened | V8 | QuickJS |
 |---|---|---|
-| undefinedのプロパティを読んだ（4件） | `Cannot read properties of undefined (reading 'x')` | `cannot read property 'x' of undefined` |
-| 関数でないものを呼んだ（3件） | `… is not a function` | `not a function` |
+| Read a property of undefined (4 tests) | `Cannot read properties of undefined (reading 'x')` | `cannot read property 'x' of undefined` |
+| Called something that is not a function (3 tests) | `… is not a function` | `not a function` |
 
-残りの1件は`ReactDOMFloat`の`should preload only once even if you discover a stylesheet, script, or moduleScript late`。`await 0`を2回待つ間に、流し込まれた`<script>`のPromiseが進むことを前提にしている。Go版ではmicrotaskの列がQuickJSとブラウザに分かれているので、まだ進んでいない（[ADR: jsdomとiframe](../adr/20261230075402-jsdom-iframe.md)）。
+The remaining one is `should preload only once even if you discover a stylesheet, script, or moduleScript late` in `ReactDOMFloat`. It assumes that a Promise in a `<script>` fed into the page advances while waiting for `await 0` twice. In the Go version, the microtask queue is split between QuickJS and the browser, so it has not advanced yet ([ADR: jsdom and iframes](../adr/20261230075402-jsdom-iframe.md)).
 
-## jsdomを使うテスト
+## Tests that use jsdom
 
-サーバーからのストリーミング描画とハイドレーションなど、テストの中で`new JSDOM(...)`を呼ぶ13ファイル。`document`を作るたびに本物の`<iframe>`を使う（[ADR: jsdomとiframe](../adr/20261230075402-jsdom-iframe.md)）。Nodeとjsdomで通る501件のうち、493件が通る。
+These are 13 files that call `new JSDOM(...)` inside the tests, such as those for streaming rendering from the server and hydration. A real `<iframe>` is used each time a `document` is created ([ADR: jsdom and iframes](../adr/20261230075402-jsdom-iframe.md)). Of the 501 tests that pass with Node and jsdom, 493 pass.
 
-通らない8件のうち1件は上に書いたもの。残りの7件は、素のReactでもChromiumでは通らない。
+Of the 8 that fail, one is described above. The other 7 also fail with plain React in Chromium.
 
-| 理由 | 件数 |
+| Reason | Tests |
 |---|---:|
-| 中断したときのエラーの文面が、NodeとChromiumで違う | 3 |
-| `view-transition-name`を、jsdomは知らないがChromiumは`style`に残す | 3 |
-| `display: none !important`の`!important`が、jsdomでは表示されない | 1 |
+| The wording of the error on abort differs between Node and Chromium | 3 |
+| jsdom does not know `view-transition-name`, while Chromium keeps it in `style` | 3 |
+| jsdom does not show the `!important` of `display: none !important` | 1 |
 
-## 素のReactでも通らないもの
+## Tests that also fail with plain React
 
-- **jsdomに合わせた期待値**: `display: none !important`の`!important`がない、URLが`http://localhost/`であることを前提にする、など
+- **Expected values written for jsdom**: for example, they assume that `display: none !important` has no `!important`, or that the URL is `http://localhost/`
 
-自作のDOMで通っていて、本物のDOMで通らなくなったものは39件ある。すべて素のReactでも通らない。逆に、新しく通るようになったものは45件ある。
+39 tests passed with our own DOM and fail with the real DOM. All of them also fail with plain React. In the other direction, 45 tests newly pass.
 
-## テストの環境
+## Test environment
 
-- `expect`、モック、偽タイマーはjestのパッケージをそのまま使う。変換もReactのjest設定を使う
-- ユーザー操作を模す`simulateEventDispatch`は、jsdomの内部に依存するため、リスナーを1つ呼ぶたびにmicrotaskを流す形に差し替えている
-- 外部のサイトと、テストが作った`document`のCSSや画像は、jsdomと同じく読み込まない
-- 設定は本番ビルド相当（`NODE_ENV=production`、stableチャンネル）
+- `expect`, mocks and fake timers come from the jest packages unchanged. The transforms also use React's jest settings
+- `simulateEventDispatch`, which imitates user actions, depends on the internals of jsdom, so it is replaced with one that flushes microtasks after each listener
+- External sites, and the CSS and images of a `document` created by a test, are not loaded, as in jsdom
+- The settings match a production build (`NODE_ENV=production`, stable channel)
 
-## アプリでの確認
+## Checking with apps
 
-同じアプリを素のReactとGo版で動かし、Chromiumで同じ操作をして、結果が一致することを確かめる。
+The same app runs on plain React and on the Go version. The same operations are performed in Chromium, and the results must match.
 
     node e2e/build.mjs && python3 e2e/test.py
 
-| シナリオ | 内容 |
+| Scenario | What it covers |
 |---|---|
-| portal | `document.body`へのポータル、中のクリックの伝わり方 |
-| title | コンポーネントの中の`<title>` |
-| events | マウス、pointer、touch、wheel、scroll、キー、フォーカス、クリップボード、ドラッグ、アニメーション、読み込み |
-| form | 制御された入力、チェックボックス、ラジオ、セレクト、送信ボタンごとの`FormData` |
-| list | 並べ替え、削除、SVG、`ref`からのフォーカス、`window`のリスナー |
-| layout | `getBoundingClientRect`、`offsetWidth`、`scrollHeight`、`getComputedStyle`などの値 |
-| todo | JSXで書いたTODOアプリと、Goで書いた同じアプリの比較 |
+| portal | A portal to `document.body`, and how clicks inside it propagate |
+| title | `<title>` inside a component |
+| events | Mouse, pointer, touch, wheel, scroll, keys, focus, clipboard, drag, animation, loading |
+| form | Controlled inputs, checkboxes, radios, selects, and `FormData` for each submit button |
+| list | Reordering, removal, SVG, focus through `ref`, listeners on `window` |
+| layout | Values such as `getBoundingClientRect`, `offsetWidth`, `scrollHeight` and `getComputedStyle` |
+| todo | The TODO app written in JSX compared with the same app written in Go |
 
-確かめていないもの: 日本語入力の変換中の動き、動画や音声の再生状態、Chromium以外のブラウザ。
+Not checked: behavior during Japanese IME composition, the playback state of video and audio, and browsers other than Chromium.
 
-## 動かし方
+## How to run
 
-Reactのチェックアウトに、jestやBabelなどの依存が`yarn.lock`の版で入っている必要がある（通常は`yarn install`）。
+The React checkout needs dependencies such as jest and Babel installed at the versions in `yarn.lock` (normally with `yarn install`).
 
     git clone --depth 1 --branch v19.3.1 https://github.com/react/react ../../react
-    node conformance/pack.mjs ../../react                    # 変換。--base を付けると土台だけ作り直す
-    python3 conformance/run.py                               # 全件。2コアで約10分
-    python3 conformance/run.py -v -run ReactDOMInput         # 絞り込んで、失敗の内容も表示
-    python3 conformance/run.py -plain                        # 素のReact。約1分
+    node conformance/pack.mjs ../../react                    # Convert. With --base, rebuild only the base
+    python3 conformance/run.py                               # All tests. About 10 minutes on 2 cores
+    python3 conformance/run.py -v -run ReactDOMInput         # Filter, and show the details of failures
+    python3 conformance/run.py -plain                        # Plain React. About 1 minute
     python3 conformance/run.py -expect conformance/passing.txt
 
-最後のコマンドは、以前通っていたテストが失敗すると終了コードが1になる。通る数が増えたら`-write conformance/passing.txt`で一覧を更新する。
+With the last command, the exit code is 1 if a test that used to pass fails. When more tests pass, update the list with `-write conformance/passing.txt`.
