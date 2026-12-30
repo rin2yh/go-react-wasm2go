@@ -12,8 +12,8 @@ import (
 	"time"
 
 	"github.com/rin2yh/go-react-wasm2go/browser"
+	"github.com/rin2yh/go-react-wasm2go/examples/todo/app"
 	"github.com/rin2yh/go-react-wasm2go/internal/page"
-	"github.com/rin2yh/go-react-wasm2go/internal/todo"
 	"github.com/rin2yh/go-react-wasm2go/react"
 )
 
@@ -22,7 +22,7 @@ func TestHandles(t *testing.T) {
 	if testing.Short() {
 		t.Skip("15秒ほどかかる")
 	}
-	p := page.Mount(t, react.C0(todo.App))
+	p := page.Mount(t, react.C0(app.App))
 	cycle := func() (boxes, nodes int) {
 		for range 10 {
 			for range 30 {
@@ -82,7 +82,7 @@ func TestNestedEvent(t *testing.T) {
 
 // goroutineで動くタイマー。
 func TestGoroutine(t *testing.T) {
-	p := page.Mount(t, react.C0(todo.App))
+	p := page.Mount(t, react.C0(app.App))
 	p.Click("nav-timer")
 	p.Until(func() bool { return p.Text("sec") != "0秒" })
 	p.Click("timer") // 止める
@@ -122,7 +122,7 @@ func gc() {
 // 手放す前に増える数は、前に残った数で変わるので、減ることだけを見る。漏れはTestHandlesで調べる。
 func churn(t *testing.T, rounds int) {
 	t.Helper()
-	p := page.Mount(t, react.C0(todo.App))
+	p := page.Mount(t, react.C0(app.App))
 	last := 0
 	for range 100 {
 		for range 5 {

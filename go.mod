@@ -4,7 +4,7 @@ go 1.27
 
 // 道具と、変換の途中のファイル
 ignore (
-	./node_modules
-	./o
-	./tools
+	./dev/node_modules
+	./dev/convert/o
+	./dev/convert/tools
 )
