@@ -16,7 +16,7 @@ static inline void tzset(void) {}
 #define EHOSTDOWN 1003
 #define ENODATA 1004
 // 深すぎる再帰の検査（entry.c）。JSから作られた関数の初めに、patch.goが入れる。
-// 配列を置いて、wasmのメモリ上のスタックをnバイトは使わせる。小さな関数はスタックをほとんど使わず、深さを数えられない。
+// 配列を置いて、wasmのメモリ上のスタックをSTACK_FRAMEバイトは使わせる。entry.cのSTACK_MAXをこれで割ったものが、再帰できる段数の上限になる。小さな関数はスタックをほとんど使わず、深さを数えられない。
 // スタックの初めのSTACK_FREEは、定数と比べるだけで通す。ふだんの呼び出しは、ほぼここに収まる
 #include <stdint.h>
 extern char __stack_high; // スタックの初め。リンカーが決める
@@ -24,5 +24,6 @@ extern uintptr_t host_stack_base;
 void host_stack_check(uintptr_t at);
 #define STACK_FREE (512u << 10)
 #define STACK_STEP (128u << 10)
-#define HOST_CALL(n) char host_call[n]; \
+#define STACK_FRAME 2048
+#define HOST_CALL char host_call[STACK_FRAME]; \
   if (__builtin_expect((uintptr_t)host_call < (uintptr_t)&__stack_high - STACK_FREE, 0) && host_stack_base - (uintptr_t)host_call > STACK_STEP) host_stack_check((uintptr_t)host_call);

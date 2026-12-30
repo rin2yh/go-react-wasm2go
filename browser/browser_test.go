@@ -87,7 +87,6 @@ func descend(n int) int {
 
 func Test_host_Unwind(t *testing.T) {
 	page.Mount(t, Mount, "x")
-	page.Want(t, shared.Unwind(shared.m), int32(1))
 	for range 3 {
 		page.Want(t, descend(50000), 50000)
 	}

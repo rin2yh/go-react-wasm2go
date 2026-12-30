@@ -9,29 +9,21 @@ PORF_CC jsval p_builtins___Porffor_promise_runJobs(void);
 //  1. STACK_MAXより深ければ、V8と同じくRangeErrorにする。Reactのサーバー側の描画は、これを捕まえて、浅い所からやり直す
 //  2. そうでなければ、ブラウザのスタックを巻き戻す（host_unwind）。Goにすると、Cの関数1つがGoの関数1つになり、
 //     数千段でブラウザ自身のスタックがあふれる。Goはそれを受け止められず、プログラムごと止まる
-// Goにする前のwasmは、巻き戻せない（host_unwindが0を返す）。上限をSTACK_FIXEDに下げて、あふれる前に投げる
-uintptr_t host_stack_base = 0; // 最後に巻き戻してから、いちばん浅かった所
+// Goにする前のwasmは、巻き戻せない（host_unwindが0を返す）。guest_initで確かめて、上限をSTACK_FIXEDに下げ、あふれる前に投げる
+uintptr_t host_stack_base = 0; // 最後に調べた所
 static uintptr_t host_stack_limit, host_stack_end; // 本来の上限と、いまの上限
-static int host_stack_fixed;
 #define STACK_MAX (16u << 20) // 全体は32MB（c.shのstack-size）
 #define STACK_SPARE (8u << 20)
-#ifndef STACK_FIXED
 #define STACK_FIXED (4u << 20)
-#endif
 extern int host_unwind(void) __attribute__((import_module("host"), import_name("unwind")));
 void host_stack_check(uintptr_t at) {
-  if (at > host_stack_base) { // 浅い所に戻った
-    host_stack_base = at;
+  const int shallower = at > host_stack_base;
+  host_stack_base = at;
+  if (shallower) {
     if (at >= host_stack_limit) host_stack_end = host_stack_limit;
     return;
   }
-  host_stack_base = at;
-  if (at >= host_stack_end) {
-    if (host_stack_fixed || host_unwind()) return;
-    host_stack_fixed = 1;
-    host_stack_end = host_stack_limit += STACK_MAX - STACK_FIXED;
-    if (at >= host_stack_end) return;
-  }
+  if (at >= host_stack_end) { host_unwind(); return; }
   // 投げたあとは、受け止める側（catch）が後始末を終えられるように、上限より浅い所に戻るまで、余裕を貸す。
   // 上限のすぐ下で受け止めると、後始末の途中でまた深すぎることになり、Reactが状態を戻し切れない
   host_stack_end = host_stack_limit - STACK_SPARE;
@@ -225,7 +217,7 @@ __attribute__((export_name("drop"))) void guest_drop(u32 function, u32 n) {
   host_guest[n] = 0; host_owner[n] = -1; host_free[host_frees++] = n;
 }
 
-__attribute__((export_name("init"))) void guest_init(void) { host_stack_end = host_stack_limit = (uintptr_t)__builtin_frame_address(0) - STACK_MAX; host_depth = 1; porf_guest_main(0, 0); p_builtins___Porffor_promise_runJobs(); host_depth = 0; }
+__attribute__((export_name("init"))) void guest_init(void) { host_stack_end = host_stack_limit = (uintptr_t)__builtin_frame_address(0) - (host_unwind() ? STACK_MAX : STACK_FIXED); host_depth = 1; porf_guest_main(0, 0); p_builtins___Porffor_promise_runJobs(); host_depth = 0; }
 static void dispatch(u32 id, u32 n) {
   jsbits a[2] = { porf_pack(porf_box_num((i32)id)), porf_pack(porf_box_num(n)) };
   host_depth++;

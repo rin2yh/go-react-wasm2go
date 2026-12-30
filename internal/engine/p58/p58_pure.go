@@ -22,21 +22,6 @@ func Fn18(m *base.Module) {
 	for {
 	}
 }
-func Fn19(m *base.Module, l0 int32, l1 int32, l2 int32) {
-	a := m.M
-	if l1 == 0 {
-		goto a
-	}
-	if l2 != 0 {
-		*(*int32)(unsafe.Add(a, uint32(l0)+4)) = l1
-		*(*int32)(unsafe.Add(a, uint32(l0))) = l2
-		return
-	}
-a:
-	base.Wasm_trap_unreachable()
-	for {
-	}
-}
 func Fn906(m *base.Module, l0 int32, l1 int32) int32 {
 	f := m.M
 	var b, a, e, d, c int32
@@ -1759,7 +1744,7 @@ func Fn1682(m *base.Module, l0 int32) int32 {
 	a := m.M
 	var c, b int32
 	_ = c
-	c = 33776160
+	c = 33776156
 	b = *(*int32)(unsafe.Add(a, _consts[19]))
 	*(*int32)(unsafe.Add(a, uint32(l0)+52)) = b
 	if b == 0 {
@@ -8029,7 +8014,7 @@ func Fn2488(m *base.Module, l0 int32) int32 {
 	if b != 0 {
 		d = b
 	} else {
-		c = 33776168
+		c = 33776164
 		*(*int32)(unsafe.Add(a, _consts[45])) = c
 		d = c
 	}
@@ -8072,7 +8057,7 @@ c:
 		h = f
 		goto d
 	}
-	g = 33776168
+	g = 33776164
 	*(*int32)(unsafe.Add(b, _consts[45])) = g
 	h = g
 d:
@@ -8437,6 +8422,31 @@ func Fn2602(m *base.Module, l0 int64) {
 	for {
 	}
 }
+func Fn2610(m *base.Module, l0 int32, l1 int32) int32 {
+	a := m.M
+	var g, d, e, b, h, i, j, c, k, f int32
+	_ = g
+	g = 0
+	d = 6
+	e = int32(*(*uint16)(unsafe.Add(a, _consts[36])))
+	b = *(*int32)(unsafe.Add(a, _consts[37]))
+	h = *(*int32)(unsafe.Add(a, _consts[38]))
+	if uint32(h) <= uint32(b) {
+		j = Fn2534(m, e, d)
+		a = m.M
+		c = j
+	} else {
+		*(*int32)(unsafe.Add(a, _consts[37])) = b + e
+		i = *(*int32)(unsafe.Add(a, _consts[30]))
+		*(*uint8)(unsafe.Add(a, uint32(i+int32(uint32(b)>>4)))) = uint8(d)
+		c = b
+	}
+	k = *(*int32)(unsafe.Add(a, _consts[12]))
+	f = c + k
+	*(*int32)(unsafe.Add(a, uint32(f)+4)) = l1
+	*(*int32)(unsafe.Add(a, uint32(f))) = l0
+	return c
+}
 func Fn2615(m *base.Module, l0 int32, l1 int32) {
 	a := m.M
 	var c, b, d, e, f int32
@@ -8771,23 +8781,6 @@ func Fn2685(m *base.Module, l0 int32, l1 int64, l2 int64, l3 int64, l4 int64) {
 	a = d - c
 	m.G0 = a
 	Fn2686(m, a, l1, l2, l3, l4^int64(-9223372036854775807-1))
-	b = m.M
-	e = *(*int64)(unsafe.Add(b, uint32(a)+8))
-	f = *(*int64)(unsafe.Add(b, uint32(a)))
-	*(*int64)(unsafe.Add(b, uint32(l0))) = f
-	*(*int64)(unsafe.Add(b, uint32(l0)+8)) = e
-	m.G0 = a + c
-	return
-}
-func Fn2687(m *base.Module, l0 int32, l1 int64, l2 int64, l3 int64, l4 int64) {
-	b := m.M
-	var d, c, a int32
-	var e, f int64
-	d = m.G0
-	c = 16
-	a = d - c
-	m.G0 = a
-	Fn2686(m, a, l1, l2, l3, l4)
 	b = m.M
 	e = *(*int64)(unsafe.Add(b, uint32(a)+8))
 	f = *(*int64)(unsafe.Add(b, uint32(a)))

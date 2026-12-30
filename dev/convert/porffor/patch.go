@@ -25,7 +25,7 @@ var rules = []struct{ files, old, new string }{
 
 var compiled = regexp.MustCompile(`(?m)^PORF_CC \w+ p_\w+\([^\n]*\) \{$`)
 
-const check = "\n  HOST_CALL(2048)"
+const check = "\n  HOST_CALL"
 
 func patch(args []string) error {
 	fresh, old, home := args[0], args[1], os.Getenv("H")
@@ -54,56 +54,56 @@ func patch(args []string) error {
 }
 
 func addChecks(dir string) error {
-	paths, err := filepath.Glob(filepath.Join(dir, "*.c"))
-	if err != nil {
-		return err
-	}
-	found := false
-	for _, p := range paths {
-		data, err := os.ReadFile(p)
-		if err != nil {
-			return err
+	found, err := rewrite(dir, "*.c", func(data []byte) []byte {
+		if !compiled.Match(data) {
+			return nil
 		}
-		out := compiled.ReplaceAllFunc(data, func(head []byte) []byte {
+		return compiled.ReplaceAllFunc(data, func(head []byte) []byte {
 			if bytes.Contains(head, []byte(" p_builtins_")) {
 				return head
 			}
-			found = true
-			return append(head[:len(head):len(head)], check...)
+			return []byte(string(head) + check)
 		})
-		if err := os.WriteFile(p, out, 0o644); err != nil {
-			return err
-		}
-	}
-	if !found {
+	})
+	if err == nil && !found {
 		return fmt.Errorf("%s に、JSから作られた関数がありません", dir)
 	}
-	return nil
+	return err
 }
 
 func replace(dir, files, old, new string) error {
+	found, err := rewrite(dir, files, func(data []byte) []byte {
+		if !bytes.Contains(data, []byte(old)) {
+			return nil
+		}
+		return bytes.ReplaceAll(data, []byte(old), []byte(new))
+	})
+	if err == nil && !found {
+		return fmt.Errorf("%s に、書き換えるところがありません: %s", files, old)
+	}
+	return err
+}
+
+func rewrite(dir, files string, edit func([]byte) []byte) (found bool, err error) {
 	paths, err := filepath.Glob(filepath.Join(dir, files))
 	if err != nil {
-		return err
+		return false, err
 	}
-	found := false
 	for _, p := range paths {
 		data, err := os.ReadFile(p)
 		if err != nil {
-			return err
+			return false, err
 		}
-		if !bytes.Contains(data, []byte(old)) {
+		out := edit(data)
+		if out == nil || bytes.Equal(out, data) {
 			continue
 		}
 		found = true
-		if err := os.WriteFile(p, bytes.ReplaceAll(data, []byte(old), []byte(new)), 0o644); err != nil {
-			return err
+		if err := os.WriteFile(p, out, 0o644); err != nil {
+			return false, err
 		}
 	}
-	if !found {
-		return fmt.Errorf("%s に、書き換えるところがありません: %s", files, old)
-	}
-	return nil
+	return found, nil
 }
 
 func appendEntry(dir, entry string) error {

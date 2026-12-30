@@ -46,7 +46,7 @@ func Fn929(*base.Module, int32, int32) int32
 func Fn930(*base.Module, int32)
 //go:linkname Fn932 github.com/rin2yh/go-react-wasm2go/internal/engine/p56.Fn932
 func Fn932(*base.Module, int32, int32) int32
-//go:linkname Fn935 github.com/rin2yh/go-react-wasm2go/internal/engine/p55.Fn935
+//go:linkname Fn935 github.com/rin2yh/go-react-wasm2go/internal/engine/p56.Fn935
 func Fn935(*base.Module, int32)
 //go:linkname Fn948 github.com/rin2yh/go-react-wasm2go/internal/engine/p56.Fn948
 func Fn948(*base.Module, int32, int32)

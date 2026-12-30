@@ -19341,7 +19341,7 @@ N:
 	u = g << 1
 	goto O
 Q:
-	ag = 33776092
+	ag = 33776088
 	Fn996(m, ag, b)
 	a = m.M
 	bN = *(*int32)(unsafe.Add(a, _consts[108]))
@@ -19646,7 +19646,7 @@ S:
 	}
 	goto g
 as:
-	aV = 33776092
+	aV = 33776088
 	Fn996(m, aV, b)
 	a = m.M
 	cv = *(*int32)(unsafe.Add(a, _consts[108]))

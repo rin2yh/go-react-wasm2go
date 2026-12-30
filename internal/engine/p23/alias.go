@@ -4,7 +4,7 @@ import (
 	base "github.com/rin2yh/go-react-wasm2go/internal/engine/base"
 	_ "unsafe"
 )
-//go:linkname Fn55 github.com/rin2yh/go-react-wasm2go/internal/engine/p56.Fn55
+//go:linkname Fn55 github.com/rin2yh/go-react-wasm2go/internal/engine/p55.Fn55
 func Fn55(*base.Module, int32, int32)
 //go:linkname Fn57 github.com/rin2yh/go-react-wasm2go/internal/engine/p54.Fn57
 func Fn57(*base.Module, int32, int32, int32, int32)
@@ -54,7 +54,7 @@ func Fn816(*base.Module, int32, int32)
 func Fn843(*base.Module, int32, int32, int32, int32, int32)
 //go:linkname Fn846 github.com/rin2yh/go-react-wasm2go/internal/engine/p50.Fn846
 func Fn846(*base.Module, int32, int32, int32)
-//go:linkname Fn935 github.com/rin2yh/go-react-wasm2go/internal/engine/p55.Fn935
+//go:linkname Fn935 github.com/rin2yh/go-react-wasm2go/internal/engine/p56.Fn935
 func Fn935(*base.Module, int32)
 //go:linkname Fn1015 github.com/rin2yh/go-react-wasm2go/internal/engine/p48.Fn1015
 func Fn1015(*base.Module, int32, int32, int32, int32, int32)

@@ -17974,7 +17974,7 @@ bE:
 	if dI != 0 {
 		goto bG
 	}
-	ah = 33776196
+	ah = 33776192
 bH:
 	aD = *(*int32)(unsafe.Add(a, uint32(ah)))
 	if bF != 0 {
@@ -18688,7 +18688,7 @@ cG:
 		dL = dJ
 		goto cI
 	}
-	dK = 33776168
+	dK = 33776164
 	*(*int32)(unsafe.Add(a, _consts[65])) = dK
 	dL = dK
 cI:
