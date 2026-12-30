@@ -23,7 +23,7 @@ func Root() (string, error) {
 			return dir, nil
 		}
 		if dir == filepath.Dir(dir) {
-			return "", fmt.Errorf("%s はgo-react-wasm2goのリポジトリの中ではありません", start)
+			return "", fmt.Errorf("%s is not inside the go-react-wasm2go repository", start)
 		}
 	}
 }
@@ -53,7 +53,7 @@ func Serve(h http.Handler) (int, error) {
 func Launch(args ...string) (playwright.Browser, error) {
 	pw, err := playwright.Run()
 	if err != nil {
-		return nil, fmt.Errorf("%w\ngo -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium を先に実行してください", err)
+		return nil, fmt.Errorf("%w\nrun this first: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium", err)
 	}
 	o := playwright.BrowserTypeLaunchOptions{Args: args}
 	if path := os.Getenv("CHROMIUM"); path != "" {

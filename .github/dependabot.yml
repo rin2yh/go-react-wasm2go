@@ -1,4 +1,4 @@
-# 新しい版は、公開から7日たってから提案する
+# Propose new versions 7 days after their release
 version: 2
 updates:
   - package-ecosystem: npm

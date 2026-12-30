@@ -34,15 +34,15 @@ func (d Draft) Trim() Draft {
 
 func (d Draft) Validate() Problems {
 	d = d.Trim()
-	return Problems{Name: validate("名前", d.Name, maxName), Text: validate("本文", d.Text, maxText)}
+	return Problems{Name: validate("Name", d.Name, maxName), Text: validate("Message", d.Text, maxText)}
 }
 
 func validate(label, s string, limit int) string {
 	switch n := utf8.RuneCountInString(s); {
 	case n == 0:
-		return label + "を入力してください"
+		return label + " is required"
 	case n > limit:
-		return fmt.Sprintf("%sは%d文字までです（いま%d文字）", label, limit, n)
+		return fmt.Sprintf("%s can have up to %d characters (now %d)", label, limit, n)
 	}
 	return ""
 }

@@ -28,7 +28,7 @@ func CreateElement[E string | ~func() Node | ~func(T) Node, T any](typ E, props 
 	}
 	if tag, ok := any(typ).(string); ok {
 		if !plain {
-			panic(fmt.Sprintf("react: %s のpropsに %T は渡せない。Propsを使う", tag, props))
+			panic(fmt.Sprintf("react: cannot pass %[2]T as the props of %[1]s. Use Props", tag, props))
 		}
 		return &Element{key: attrs["key"], fixed: len(children) > 1, write: func(w *writer) {
 			w.writeString(tag)
@@ -36,7 +36,7 @@ func CreateElement[E string | ~func() Node | ~func(T) Node, T any](typ E, props 
 		}}
 	}
 	if len(children) > 0 {
-		panic("react: コンポーネントにchildrenは渡せない。propsのフィールドで渡す")
+		panic("react: cannot pass children to a component. Pass them in a field of its props")
 	}
 	if f, ok := convert[func(T) Node](typ); ok {
 		return use(f, component[T]{f}, props).Key(attrs["key"])
@@ -45,7 +45,7 @@ func CreateElement[E string | ~func() Node | ~func(T) Node, T any](typ E, props 
 		plain = plain && k == "key"
 	}
 	if !plain {
-		panic("react: propsを取らないコンポーネントに、key以外は渡せない")
+		panic("react: a component without props accepts only key")
 	}
 	f, _ := convert[func() Node](typ)
 	return use(f, component0{f}, nil).Key(attrs["key"])

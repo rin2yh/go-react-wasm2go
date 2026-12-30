@@ -1,4 +1,4 @@
-package react_test //nolint:testpair // react_test.goはブラウザ用のビルドに限るので、pkg.go.devに例が出るように分ける
+package react_test //nolint:testpair // react_test.go is limited to builds for the browser, so this is separate to show the examples on pkg.go.dev
 
 import (
 	"fmt"
@@ -10,7 +10,7 @@ import (
 func ExampleCreateElement() {
 	type props struct{ Name string }
 	greeting := func(p props) react.Node {
-		return react.CreateElement("p", react.Props{}, "こんにちは、", p.Name, "さん")
+		return react.CreateElement("p", react.Props{}, "Hello, ", p.Name)
 	}
 	_ = react.CreateElement(greeting, props{Name: "Gopher"})
 }
@@ -26,7 +26,7 @@ func ExampleUseState() {
 func ExampleEvent_Value() {
 	form := func() react.Node {
 		name, setName := react.UseState("")
-		return react.CreateElement("label", react.Props{}, "名前",
+		return react.CreateElement("label", react.Props{}, "Name",
 			react.CreateElement("input", react.Props{
 				"value":    name,
 				"onChange": func(e *react.Event) { setName.Set(e.Value()) },
@@ -69,8 +69,8 @@ func ExampleElement_Key() {
 }
 
 func ExampleErrorBoundary() {
-	broken := func() react.Node { panic("壊れた") }
+	broken := func() react.Node { panic("broken") }
 	_ = react.ErrorBoundary(func(err error) react.Node {
-		return react.CreateElement("p", react.Props{}, fmt.Sprint("表示できません: ", err))
+		return react.CreateElement("p", react.Props{}, fmt.Sprint("Cannot display: ", err))
 	}, react.CreateElement(broken, react.Props{}))
 }

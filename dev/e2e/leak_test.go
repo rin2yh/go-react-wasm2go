@@ -28,9 +28,9 @@ func leak(t *testing.T, name string) {
 	cdp := web.Must(p.Context().NewCDPSession(p))
 	for range 6 {
 		nodes, listeners := toggle(p, cdp)
-		t.Logf("要素 %v、リスナー %v", nodes, listeners)
+		t.Logf("elements %v, listeners %v", nodes, listeners)
 		if nodes >= 6000 || listeners >= 8000 {
-			t.Error("使い終えたものが残っている")
+			t.Error("things no longer in use remain")
 		}
 	}
 	web.Must(p.Evaluate(`() => { document.querySelector('label a').click(); document.getElementById('kept').dispatchEvent(new Event('check', { bubbles: true })); }`))

@@ -18,7 +18,7 @@ const stateful = ([state, set], make) => {
 
 const roots = {};
 globalThis.__element = (type, props, key, fixed) => (fixed ? jsxs : jsx)(type, props, key);
-/* oxlint-disable rinlint/nocomment -- react/runtime.goのfn…と揃える番号 */
+/* oxlint-disable rinlint/nocomment -- numbers to keep in sync with fn… in react/runtime.go */
 globalThis.__table = [
   /*  0 report          */ (message) => { reportError(new Error(message)); },
   /*  1 component       */ (name, memo, render) => {

@@ -39,11 +39,11 @@ func churn(t *testing.T, rounds int) {
 		}
 		last = n
 	}
-	t.Fatal("使い終えた要素を手放さない")
+	t.Fatal("unused elements are not released")
 }
 
 func Test_host_sweep(t *testing.T) {
-	t.Run("外した画面は戻せば動く", func(t *testing.T) {
+	t.Run("a removed UI works again when put back", func(t *testing.T) {
 		const s = "aあ"
 		counter := func() react.Node {
 			n, set := react.UseState(0)
@@ -75,9 +75,9 @@ func Test_host_sweep(t *testing.T) {
 		}
 		page.Want(t, kept[0].Text("out"), s+"4")
 	})
-	t.Run("増え続けない", func(t *testing.T) {
+	t.Run("does not keep growing", func(t *testing.T) {
 		if testing.Short() {
-			t.Skip("15秒ほどかかる")
+			t.Skip("takes about 15 seconds")
 		}
 		p := page.Mount(t, Mount, react.CreateElement(app.App, react.Props{}))
 		cycle := func() (boxes, nodes int) {
@@ -95,9 +95,9 @@ func Test_host_sweep(t *testing.T) {
 		}
 		for range 3 {
 			b, n := cycle()
-			t.Logf("JSに見せているGoの値 %d、JSが使っている要素 %d", b, n)
+			t.Logf("Go values shown to JS: %d, elements used by JS: %d", b, n)
 			if b > 8000 || n > 3000 {
-				t.Error("増え続けている")
+				t.Error("keeps growing")
 			}
 		}
 	})

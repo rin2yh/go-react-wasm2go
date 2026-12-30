@@ -39,7 +39,7 @@ func Test_host_read(t *testing.T) {
 }
 
 func Test_host_write(t *testing.T) {
-	t.Run("読み直すと元の値になる", func(t *testing.T) {
+	t.Run("reading back gives the original value", func(t *testing.T) {
 		page.Mount(t, Mount, "x")
 		want := func(got any, v js.Value) {
 			t.Helper()
@@ -58,7 +58,7 @@ func Test_host_write(t *testing.T) {
 			}
 		}
 	})
-	t.Run("種類", func(t *testing.T) {
+	t.Run("kinds", func(t *testing.T) {
 		page.Mount(t, Mount, "x")
 		g := js.Global()
 		page.Want(t, tagOf(g.Get("Array").New()), tagArray)
@@ -106,9 +106,9 @@ func Test_host_do(t *testing.T) {
 	page.Want(t, d.Call("getTime").Int(), 5)
 	page.Want(t, shared.do(opInstance, []any{d, date}).Bool(), true)
 	page.Want(t, shared.do(opInstance, []any{o, date}).Bool(), false)
-	for name, class := range map[string]string{"TypeError": "TypeError", "独自": "Error", "JSON": "Error"} {
-		e := shared.do(opError, []any{name, "文面", "場所"})
+	for name, class := range map[string]string{"TypeError": "TypeError", "Custom": "Error", "JSON": "Error"} {
+		e := shared.do(opError, []any{name, "message", "stack"})
 		page.Want(t, e.InstanceOf(js.Global().Get(class)), true)
-		page.Want(t, e.Get("name").String()+e.Get("message").String()+e.Get("stack").String(), name+"文面場所")
+		page.Want(t, e.Get("name").String()+e.Get("message").String()+e.Get("stack").String(), name+"messagestack")
 	}
 }

@@ -41,7 +41,7 @@ func (s *store) load(w http.ResponseWriter, r *http.Request) {
 func (s *store) save(w http.ResponseWriter, r *http.Request) {
 	var d message.Draft
 	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBody)).Decode(&d); err != nil {
-		http.Error(w, "JSONを読めません", http.StatusBadRequest)
+		http.Error(w, "invalid JSON", http.StatusBadRequest)
 		return
 	}
 	if p := d.Validate(); p != (message.Problems{}) {

@@ -21,14 +21,14 @@ func TestE2ECompare(t *testing.T) {
 				var errs []string
 				got[i], errs = operate(browser, fmt.Sprintf("http://127.0.0.1:%d/e2e/dist/%s.html", port, file), ready, s)
 				for _, e := range errs {
-					t.Errorf("%s のエラー: %.300s", file, e)
+					t.Errorf("error in %s: %.300s", file, e)
 				}
 			}
 			a, b := got[0], got[1]
 			if len(a) == 0 {
-				t.Error("比べる値がない")
+				t.Error("no values to compare")
 			}
-			t.Logf("%d項目", len(a))
+			t.Logf("%d values", len(a))
 			for i := range max(len(a), len(b)) {
 				x, y := at(a, i), at(b, i)
 				if !reflect.DeepEqual(x, y) {
@@ -49,7 +49,7 @@ func at(l []any, i int) any {
 	if i < len(l) {
 		return l[i]
 	}
-	return "なし"
+	return "none"
 }
 
 func failOnPanic(t *testing.T) {

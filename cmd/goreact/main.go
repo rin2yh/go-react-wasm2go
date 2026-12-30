@@ -37,7 +37,7 @@ func main() {
 	}
 	command, ok := map[string]func(*flag.FlagSet) func(string) error{"dev": dev, "build": build, "fmt": formatAll}[name]
 	if !ok {
-		log.Fatal("使い方:\n  goreact dev [-addr localhost:8080] [パッケージ]\n  goreact build [-o dist] [パッケージ]\n  goreact fmt [ファイルかディレクトリ]")
+		log.Fatal("Usage:\n  goreact dev [-addr localhost:8080] [package]\n  goreact build [-o dist] [package]\n  goreact fmt [file or directory]")
 	}
 	flags := flag.NewFlagSet(name, flag.ExitOnError)
 	run := command(flags)
@@ -52,7 +52,7 @@ func main() {
 }
 
 func dev(flags *flag.FlagSet) func(string) error {
-	addr := flags.String("addr", "localhost:8080", "待ち受けるアドレス")
+	addr := flags.String("addr", "localhost:8080", "address to listen on")
 	return func(pkg string) error {
 		public, js, err := prepare(pkg)
 		if err != nil {
@@ -60,7 +60,7 @@ func dev(flags *flag.FlagSet) func(string) error {
 		}
 		var mu sync.Mutex
 		files := http.FileServer(http.Dir(public))
-		log.Printf("http://%s を開いてください", *addr)
+		log.Printf("Open http://%s", *addr)
 		return http.ListenAndServe(*addr, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Cache-Control", "no-store")
 			switch r.URL.Path {
@@ -97,7 +97,7 @@ func dev(flags *flag.FlagSet) func(string) error {
 }
 
 func build(flags *flag.FlagSet) func(string) error {
-	out := flags.String("o", "dist", "ファイルを作るディレクトリ")
+	out := flags.String("o", "dist", "output directory")
 	return func(pkg string) error {
 		public, js, err := prepare(pkg)
 		if err != nil {
@@ -126,7 +126,7 @@ func prepare(pkg string) (public string, js []byte, err error) {
 	}
 	name, dir, _ := strings.Cut(info, " ")
 	if name != "main" {
-		return "", nil, fmt.Errorf("%s は package main ではありません（package %s）", pkg, name)
+		return "", nil, fmt.Errorf("%s is not package main (package %s)", pkg, name)
 	}
 	root, err := output("go", "env", "GOROOT")
 	if err != nil {

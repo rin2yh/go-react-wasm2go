@@ -1,14 +1,14 @@
-# React本体のテストは、止まったことを確かめてから打ち切る
+# Stop a React test only after confirming that it is stuck
 
-2026-12-30 / 採用。[jsdomとiframe](20261230075402-jsdom-iframe.md)のテストを動かす側（`dev/e2e/cmd/conformance`）の判断
+2026-12-30 / Accepted. Decisions about the side that runs the tests of [jsdom and iframes](20261230075402-jsdom-iframe.md) (`dev/e2e/cmd/conformance`)
 
-## 背景
+## Background
 
-起きない出来事を待ち続けるテストがある。1件ごとの上限（5分）まで待つと、全体が終わらない。一方で、変換したReactは遅く、時間だけで決めると、動いているテストを失敗にしてしまう。
+Some tests keep waiting for something that never happens. Waiting until the limit for each test (5 minutes) means the whole run never finishes. On the other hand, the converted React is slow, and deciding by time alone would fail tests that are still running.
 
-## 判断
+## Decision
 
-- 変換したJSが最後に動いた時刻をページに記録する。その時刻が変わらず、ページから10回を超えて返事があり、`-idle`（3秒）が過ぎたときに、止まったとみなす。返事が1回だけなら、長い処理の後始末に時間がかかっただけのことがある
-- 上限を超えたテストは失敗にし、それを飛ばして、同じファイルの残りをやり直す
-- テストがタイマーを差し替えても、Goのランタイムには本物のタイマーを使わせる
-- 外部のサイトと、テストが作った`document`のCSSや画像の要求には、返事をしない。失敗にすると`error`イベントが起きる
+- The page records when the converted JS last ran. A test is considered stuck when that time has not changed, the page has responded more than 10 times, and `-idle` (3 seconds) has passed. A single response may only mean that cleaning up after a long task took time
+- A test that exceeds the limit fails. It is skipped, and the rest of the same file runs again
+- Even if a test replaces the timers, the Go runtime uses the real ones
+- Requests to external sites, and for the CSS and images of a `document` created by a test, get no response. Failing them would raise an `error` event

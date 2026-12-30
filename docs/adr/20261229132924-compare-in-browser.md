@@ -1,23 +1,23 @@
-# 本物のブラウザで、素のReactと結果を比べる
+# Compare results with plain React in a real browser
 
-2026-12-29 / 採用
+2026-12-29 / Accepted
 
-## 背景
+## Background
 
-Reactのテスト（[React本体のテスト](20261229125647-react-tests.md)）は自作DOMの中で完結する。通過率は97.9%だったが、ブラウザで試すと次の問題があった。
+React's tests ([React's own tests](20261229125647-react-tests.md)) run entirely inside our own DOM. 97.9% passed, but trying it in a browser showed the following problems.
 
-- `document.body`へのポータルと、コンポーネントの中の`<title>`でクラッシュした
-- 転送していたイベントは8種類だけで、マウスの移動やスクロールなどが届かなかった
+- Portals to `document.body` and `<title>` inside a component crashed
+- Only 8 kinds of events were forwarded, so mouse moves, scrolling and others never arrived
 
-どちらも、Goから本物のDOMへ反映する部分の問題で、Reactのテストでは見つけられない。
+Both were in the part where Go updates the real DOM, which React's tests cannot reach.
 
-## 判断
+## Decision
 
-同じアプリを素のReactとGo版で動かし、Chromiumで同じ操作をして、結果を比べる（`e2e/`）。期待値は手で書かず、素のReactの結果を正とする。
+Run the same app on plain React and on the Go version, perform the same operations in Chromium, and compare the results (`e2e/`). Expected values are not written by hand. The result of plain React is taken as correct.
 
-Reactのテスト、このテスト、クリーンビルドを、プルリクエストごとにCIで動かす。
+CI runs React's tests, this test and a clean build for every pull request.
 
-## 結果
+## Results
 
-- DOMの反映とイベントの転送を変えたとき、Reactとの差がすぐわかる
-- マウスの移動のように頻度の高いイベントも転送する。1回あたり約2msかかる（`e2e/App.jsx`、ヘッドレスChromium）
+- When DOM updates or event forwarding change, differences from React show up immediately
+- Frequent events such as mouse moves are forwarded too. Each takes about 2 ms (`e2e/App.jsx`, headless Chromium)
