@@ -1,5 +1,3 @@
-// Package react は、本物のReactの上で動くコンポーネントをGoで書くためのもの。
-// 描画、hooks、差分の計算はすべてReactが行い、Goの関数はReactから呼ばれる。
 package react
 
 import (
@@ -10,22 +8,17 @@ import (
 	"unsafe"
 )
 
-// Node は描画できる値。nil、文字列、数、*Element、それらのスライス。
 type Node = any
 
-// P はHTML要素のprops。名前はReactと同じ（className, onClick, ...）。
 type P map[string]any
 
-// Element はReactの要素。
 type Element struct {
-	write func(w *writer) // 型とpropsを、この順に書く
+	write func(w *writer)
 	key   any
 }
 
-// Key は、リストの中で要素を見分けるためのkeyを付ける。
 func (e *Element) Key(k any) *Element { e.key = k; return e }
 
-// H はHTML要素を作る。
 func H(tag string, props P, children ...Node) *Element {
 	return &Element{key: props["key"], write: func(w *writer) {
 		w.writeString(tag)
@@ -33,7 +26,6 @@ func H(tag string, props P, children ...Node) *Element {
 	}}
 }
 
-// Fragment は、余分な要素を挟まずに子を並べる。
 func Fragment(children ...Node) *Element {
 	return &Element{write: func(w *writer) {
 		w.writeArg(w.rt.static(fnFragment))
@@ -41,7 +33,6 @@ func Fragment(children ...Node) *Element {
 	}}
 }
 
-// ErrorBoundary は、中で起きたpanicや例外を受け止めて fallback を描画する。
 func ErrorBoundary(fallback func(error) Node, children ...Node) *Element {
 	return &Element{write: func(w *writer) {
 		w.writeArg(w.rt.static(fnErrorBoundary))
@@ -71,10 +62,8 @@ func (c component0) ident() any {
 	return funcID{reflect.TypeFor[component0](), closure(reflect.ValueOf(c.f))}
 }
 
-// C は、Goの関数をコンポーネントとする要素を作る。Reactは関数ごとに別のコンポーネントとして扱う。
 func C[T any](f func(T) Node, props T) *Element { return use(f, component[T]{f}, props) }
 
-// C0 は、propsを取らないコンポーネントの要素を作る。
 func C0(f func() Node) *Element { return use(f, component0{f}, nil) }
 
 func use(f any, c renderer, props any) *Element {
@@ -88,9 +77,8 @@ func use(f any, c renderer, props any) *Element {
 	}}
 }
 
-var memos sync.Map // Memoが返した関数の番地 → 元の関数
+var memos sync.Map
 
-// Memo は、propsが等しければ再描画しないコンポーネントを返す。パッケージの変数に入れて使う。
 func Memo[T any](f func(T) Node) func(T) Node {
 	m := func(p T) Node { return f(p) }
 	memos.Store(closure(reflect.ValueOf(m)), f)
@@ -115,17 +103,13 @@ func (rt *Runtime) component(f any) *Object {
 	return t
 }
 
-// Deps は、前回と比べる値。nilなら毎回実行し、空なら最初だけ実行する。
 type Deps []any
 
-// Setter はstateを変える。どのgoroutineから使ってもよい。
-// 中の関数は描画のたびに変わらないので、memo化したコンポーネントにそのまま渡せる。
 type Setter[T any] struct {
 	Set    func(T)
-	Update func(func(T) T) // 最新の値から次の値を作る
+	Update func(func(T) T)
 }
 
-// invoke は、次の区切りでJSのsetterを呼ぶ。
 func (rt *Runtime) invoke(set *Object, x any) {
 	rt.Post(func() { rt.call(fnInvoke, set, x) })
 }
@@ -144,7 +128,6 @@ func UseState[T any](init T) (T, Setter[T]) {
 	return as[T](r[0]), as[Setter[T]](r[1])
 }
 
-// UseReducer が返すdispatchは、描画のたびに変わらない。どのgoroutineから呼んでもよい。
 func UseReducer[S, A any](reducer func(S, A) S, init S) (S, func(A)) {
 	rt := current()
 	r := rt.call(fnUseReducer, box{init}, jsFunc(func(a []any) any {
@@ -159,7 +142,6 @@ func UseMemo[T any](f func() T, deps Deps) T {
 	return as[T](rt.call(fnUseMemo, jsFunc(func([]any) any { return box{f()} }), deps))
 }
 
-// UseCallback は、depsが変わるまで同じ関数を返す。
 func UseCallback[F any](f F, deps Deps) F { return UseMemo(func() F { return f }, deps) }
 
 func scheduleEffect(fn int, f func() func(), deps Deps) {
@@ -172,14 +154,12 @@ func scheduleEffect(fn int, f func() func(), deps Deps) {
 	}), deps)
 }
 
-// UseEffect は、画面に反映されたあとに f を実行する。fが返す関数は後始末で、なければnil。
 func UseEffect(f func() func(), deps Deps) { scheduleEffect(fnUseEffect, f, deps) }
 
 func UseLayoutEffect(f func() func(), deps Deps) { scheduleEffect(fnUseLayoutEffect, f, deps) }
 
 func UseID() string { return current().call(fnUseID).(string) }
 
-// Ref は、変えても再描画されない値。
 type Ref[T any] struct{ Current T }
 
 func UseRef[T any](init T) *Ref[T] { return useRef(func() *Ref[T] { return &Ref[T]{init} }) }
@@ -189,12 +169,10 @@ func useRef[T any](make func() *T) *T {
 	return as[*T](rt.call(fnUseRef, jsFunc(func([]any) any { return box{make()} })))
 }
 
-// NodeRef はDOMノードへの参照。propsの "ref" に渡す。
 type NodeRef struct{ _ byte }
 
 func UseNodeRef() *NodeRef { return useRef(func() *NodeRef { return &NodeRef{} }) }
 
-// Node は、画面にある間だけDOMノードを返す。なければnil。
 func (r *NodeRef) Node() *Object {
 	o, _ := property(current(), boxed{r}, []string{"current"}).(*Object)
 	return o
@@ -206,10 +184,8 @@ func (r *NodeRef) Focus() {
 	}
 }
 
-// Context は、途中のコンポーネントを通さずに値を渡す。
 type Context[T any] struct{ def T }
 
-// CreateContext はパッケージの変数に入れて使う。
 func CreateContext[T any](def T) *Context[T] { return &Context[T]{def} }
 
 func (c *Context[T]) object(rt *Runtime) *Object {
@@ -237,20 +213,15 @@ func UseContext[T any](c *Context[T]) T {
 	return as[T](rt.call(fnUseContext, c.object(rt)))
 }
 
-// Version は、動いているReactの版。
 func Version() string { return current().call(fnVersion).(string) }
 
-// Event はReactのイベント。ハンドラの中でだけ使える。
 type Event struct{ *Object }
 
 func (e *Event) PreventDefault()  { e.Call("preventDefault") }
 func (e *Event) StopPropagation() { e.Call("stopPropagation") }
 
-// Value は入力欄の値。
 func (e *Event) Value() string { s, _ := e.Get("target", "value").(string); return s }
 
-// Checked はチェックボックスの状態。
 func (e *Event) Checked() bool { b, _ := e.Get("target", "checked").(bool); return b }
 
-// Key は押されたキー。
 func (e *Event) Key() string { s, _ := e.Get("key").(string); return s }

@@ -34,7 +34,7 @@ func TestWrite(t *testing.T) {
 		{2.5, "2.5"},
 		{undefined, "undefined"},
 		{[]Node{"a", 1, nil}, `["a" 1 null]`},
-		{[]string{"a", "あ", "bcd", "い"}, `["a" u"あ" "bcd" u"い"]`}, // UTF-16は偶数の番地に置く
+		{[]string{"a", "あ", "bcd", "い"}, `["a" u"あ" "bcd" u"い"]`},
 		{[2]int{1, 2}, "[1 2]"},
 		{(*Element)(nil), "null"},
 		{H("p", nil), `<undefined "p" {}>`},
@@ -89,7 +89,6 @@ func TestRead(t *testing.T) {
 	f.receive("い")
 	want(t, f.rt.received().value(), any("い"))
 
-	// JSのLatin-1の文字列は、1文字が1バイト
 	for s, v := range map[string]string{"a\xe9b\xff": "aébÿ", "\x80": "\u0080", "\xe9\xe8": "éè", "a\x7f": "a\x7f"} {
 		f.receive(s[:0])
 		f.memory = append(f.memory, s...)
@@ -98,7 +97,6 @@ func TestRead(t *testing.T) {
 	}
 }
 
-// 送っている途中で別のものを並べても混ざらず、使い終えたものは使い回す。
 func TestWriterReuse(t *testing.T) {
 	f := newFake()
 	a := f.rt.writer()
@@ -126,13 +124,13 @@ func TestBoxes(t *testing.T) {
 	want(t, box("b"), "box1")
 	want(t, box("a"), "box0")
 	want(t, fn(), "fn2")
-	want(t, fn(), "fn3") // 関数は毎回別のもの
+	want(t, fn(), "fn3")
 	want(t, f.rt.Boxes(), 4)
 	f.rt.Forget(0)
 	f.rt.Forget(2)
 	want(t, f.rt.Boxes(), 2)
-	want(t, f.rt.boxes[0].v, nil) // GoのGCが回収できる
-	want(t, box("c"), "box2")     // 空いた番号を使う
+	want(t, f.rt.boxes[0].v, nil)
+	want(t, box("c"), "box2")
 	want(t, box("a"), "box0")
 	want(t, box("a"), "box0")
 	want(t, box("d"), "box4")
@@ -154,7 +152,7 @@ func TestProps(t *testing.T) {
 	want(t, call(1, e), nil)
 	want(t, len(got), 2)
 	want(t, got[0]+got[1], "click入力")
-	want(t, f.took(), "12 [held9 [\"target\" \"value\"]]\nletgo 9") // ハンドラが終われば手放す
+	want(t, f.took(), "12 [held9 [\"target\" \"value\"]]\nletgo 9")
 	panics(t, "イベントはハンドラの中でだけ使える", func() { e.Get("type") })
 }
 
@@ -170,7 +168,6 @@ type (
 	comp   struct{ f func() Node }
 )
 
-// Reactが前の値と比べるときに、等しいとみなすもの。
 func TestIdent(t *testing.T) {
 	s, m, p := []int{1, 2, 3}, map[string]int{}, &flat{}
 	f := func() {}
@@ -209,7 +206,7 @@ func TestIdent(t *testing.T) {
 		{p, &flat{}, false},
 		{f, f, true},
 		{one, one, true},
-		{one, capture(1), false}, // 捕まえた変数が違う
+		{one, capture(1), false},
 		{flat{1, 2}, flat{1, 2}, true},
 		{flat{1, 2}, flat{1, 3}, false},
 		{flat{1, 2}, flat{3, 2}, false},

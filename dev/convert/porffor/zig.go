@@ -17,7 +17,6 @@ import (
 
 const zigVersion = "0.17.1"
 
-// fetchZig は、PyPIにある公式の配布物から、この環境のものを取り出す。中身はziglang.orgのものと同じで、Pythonは使わない。
 func fetchZig(args []string) error {
 	platform := map[string]string{
 		"linux/amd64":   "manylinux_2_12_x86_64",
@@ -70,7 +69,6 @@ func download(url string) ([]byte, error) {
 	return io.ReadAll(res.Body)
 }
 
-// unzip は、ziglang/ の下をdirに取り出す。
 func unzip(data []byte, dir string) error {
 	r, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
 	if err != nil {

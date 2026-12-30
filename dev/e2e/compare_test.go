@@ -1,4 +1,3 @@
-// Package e2e は、変換したReactで動くアプリを、Chromiumで操作して確かめる。先に dev/e2e/test.sh で、動かすページを作る。
 package e2e
 
 import (
@@ -16,11 +15,8 @@ import (
 	"github.com/rin2yh/go-react-wasm2go/dev/e2e/web"
 )
 
-// 1つのシナリオは、画面を操作しながら、比べる値をoutに渡す。
 type scenario func(p playwright.Page, out func(...any))
 
-// TestCompare は、同じアプリを素のReactと変換したもので操作し、結果が一致することを確かめる。
-// rawは、Goに変換する前のwasm。todoは、JSXで書いたアプリとGoで書いたアプリを比べる。
 func TestCompare(t *testing.T) {
 	defer failOnPanic(t)
 	port := web.Must(web.Serve(http.FileServer(http.Dir(web.Must(web.Dev())))))
@@ -93,7 +89,6 @@ func operate(browser playwright.Browser, url, ready string, s scenario) (got []a
 	return got, nil
 }
 
-// eval は、引数のないJSの式か関数の値を返す。
 func eval(p playwright.Page, js string) any { return web.Must(p.Evaluate(js)) }
 
 func click(p playwright.Page, selectors ...string) {
@@ -124,7 +119,7 @@ func portal(p playwright.Page, out func(...any)) {
 	out(html(p, "#modal"))
 	out(eval(p, "document.getElementById('modal').parentNode.nodeName"))
 	click(p, "#modal p")
-	out(text(p, "#bubbled")) // ポータルの中のクリックは、Reactの親へ伝わる
+	out(text(p, "#bubbled"))
 	click(p, "#close")
 	out(web.Must(p.Locator("#modal").Count()), text(p, "#bubbled"))
 }

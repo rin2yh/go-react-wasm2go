@@ -18,5 +18,10 @@
 | [0012](0012-goccy-wasm2go.md) | 変換にgoccy/wasm2goを使う |
 | [0013](0013-jsdom-iframe.md) | テストのjsdomを、本物のiframeで置き換える |
 | [0014](0014-porffor.md) | QuickJSをやめ、PorfforでReactそのものをGoにする |
+| [0015](0015-go-rinlint.md) | Goのコードにコメントを書かず、go-rinlintで調べる |
+| [0016](0016-go-js-values.md) | GoとJSの値を、16バイトの並びで受け渡す |
+| [0017](0017-gc.md) | 使い終えたものを、GoのGCも動かして手放す |
+| [0018](0018-patch-c.md) | Porfforが作ったCを、コンパイルの前に書き換える |
+| [0019](0019-conformance-runner.md) | React本体のテストは、止まったことを確かめてから打ち切る |
 
 ファイルの場所は、判断した時点のもの。Goのモジュールは、2026-12-30に`wasm2go-spa/go`からリポジトリの一番上に移した。

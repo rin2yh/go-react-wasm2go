@@ -25,7 +25,6 @@ type rowProps struct {
 
 var row = react.Memo(func(p rowProps) react.Node { return line(p, P{}) })
 
-// line は1行を作る。li は、liに付けるほかのprops。
 func line(p rowProps, li P) react.Node {
 	li["className"] = ""
 	if p.on {
@@ -42,7 +41,6 @@ func items() []item {
 	return r
 }
 
-// bump は、10行に1行のラベルを変える。
 func bump(rows []item) []item {
 	next := append([]item(nil), rows...)
 	for i := 0; i < len(next); i += 10 {

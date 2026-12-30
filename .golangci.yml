@@ -1,12 +1,11 @@
 version: "2"
 linters:
   default: none
-  # go-rinlintのうち、次の3つは、このリポジトリの書き方と合わないので使わない
-  #   nocomment: 説明をコードのコメントに書いている
-  #   onetest、testpair: 関数ごとではなく、画面での動きごとにテストを書いている
+  # 選んだ理由は docs/adr/0015-go-rinlint.md
   enable:
     - funcname
     - mimicmock
+    - nocomment
     - onelinetestdata
     - structsize
     - tabletest
@@ -18,6 +17,8 @@ linters:
           # go-rinlintの一覧にない動詞。useはReactのhooks
           verbs: [box, click, compile, copy, do, enter, extract, focus, free, invoke, let, mount, overlay, patch, prevent, put, render, replace, reset, restore, unref, unzip, use, visit, want]
       mimicmock:
+        type: module
+      nocomment:
         type: module
       onelinetestdata:
         type: module

@@ -22,7 +22,7 @@ func TestEnter(t *testing.T) {
 	want(t, cur, nil)
 	want(t, a.took(), "leave")
 	a.rt.Enter(func() {})
-	want(t, a.took(), "enter\nleave") // 手放すのは1回だけ
+	want(t, a.took(), "enter\nleave")
 }
 
 func woken(rt *Runtime) bool {
@@ -43,7 +43,7 @@ func TestPost(t *testing.T) {
 	want(t, log, "")
 	rt.Flush()
 	want(t, log, "abc")
-	want(t, woken(rt), false) // もう知らせなくてよい
+	want(t, woken(rt), false)
 	rt.Flush()
 	want(t, log, "abc")
 	rt.Post(func() {})
@@ -95,15 +95,13 @@ func TestExecute(t *testing.T) {
 	want(t, flushed, true)
 	want(t, cur, nil)
 
-	// panicは、JSの例外にする
 	boom := errors.New("boom")
 	want(t, called(func([]any) any { panic(boom) }), `true error("boom" box2)`)
 	e := f.rt.boxes[2].v.(*PanicError)
 	want(t, errors.Is(e, boom), true)
 	want(t, strings.Contains(string(e.Stack), "TestExecute"), true)
 	want(t, called(func([]any) any { panic(e) }), `true error("boom" box2)`)
-	want(t, called(func([]any) any { panic(jsError{f.held(8)}) }), "true held8") // JSの例外は、元の値のまま
-	// 結果を並べている途中のpanicでも、途中の分は残らない
+	want(t, called(func([]any) any { panic(jsError{f.held(8)}) }), "true held8")
 	want(t, called(func([]any) any { return []any{1, struct{}{}} })[:26], `true error(u"react: struct`)
 }
 
@@ -133,7 +131,6 @@ func TestAs(t *testing.T) {
 	panics(t, "react: int が必要なところに string がある（hookの順番が変わった？）", func() { as[int](boxed{"a"}) })
 }
 
-// Goから参照されなくなったJSの値は、次にJSを動かすときに手放す。
 func TestObjectGC(t *testing.T) {
 	f := newFake()
 	f.rt.object(5)
@@ -151,7 +148,7 @@ func TestObjectGC(t *testing.T) {
 	want(t, f.took(), "letgo 5")
 	runtime.KeepAlive(freed)
 	freed = nil
-	for range 3 { // freeで手放した6は、もう一度手放さない
+	for range 3 {
 		runtime.GC()
 		time.Sleep(time.Millisecond)
 	}
@@ -169,14 +166,13 @@ func TestElements(t *testing.T) {
 	want(t, write(Fragment("a", "b")), `<undefined held1 {"children":["a" "b"]}>`)
 	want(t, f.took(), "15 []")
 	want(t, write(Fragment()), `<undefined held1 {}>`)
-	want(t, f.took(), "") // 1つを使い回す
+	want(t, f.took(), "")
 
 	f.replies = [][]any{{false, f.held(2)}}
 	want(t, write(ErrorBoundary(func(err error) Node { return err.Error() }, "a")), `<undefined held2 {"fallback":fn0 "children":"a"}>`)
 	want(t, f.took(), "16 []")
 	want(t, f.rt.boxes[0].v.(jsFunc)([]any{boxed{errors.New("e")}}), any("e"))
 
-	// 関数ごとに1つのコンポーネントを作る
 	f.replies = [][]any{{false, f.held(3)}, {false, f.held(4)}}
 	want(t, write(C(row, 7)), `<undefined held3 {"f":box2 "p":box3}>`)
 	want(t, f.took(), `1 ["row" false fn1]`)
@@ -188,7 +184,7 @@ func TestElements(t *testing.T) {
 	want(t, f.took(), `1 ["row" true fn4]`)
 	want(t, write(C(memo, 7)), `<undefined held4 {"f":box5 "p":box3}>`)
 	f.replies = [][]any{{false, f.held(6)}}
-	want(t, write(C(Memo(func(int) Node { return nil }), 7))[:16], "<undefined held6") // Memoごとに別のもの
+	want(t, write(C(Memo(func(int) Node { return nil }), 7))[:16], "<undefined held6")
 	f.took()
 
 	f.replies = [][]any{{false, f.held(5)}}

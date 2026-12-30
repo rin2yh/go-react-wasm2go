@@ -1,9 +1,3 @@
-// bench は、素のReactとGo版を、ヘッドレスChromiumで比べる。
-//
-//	dev/bin/bench [名前...]
-//
-// クリック（scrollとjumpはscrollイベント）からDOM反映までの中央値（ミリ秒）。レイアウトと描画は含まない。
-// 名前に -go を付けると、Goで書いたもの。windowは見える分だけを描画する。
 package main
 
 import (

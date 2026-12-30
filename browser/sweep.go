@@ -9,7 +9,8 @@ import (
 	sys "syscall/js"
 )
 
-// list は、entry.cのhost_listが渡したi番目の番号の並び。
+const treeDead = ^uint32(2)
+
 func (h *host) list(i int) []byte {
 	at := func(i int) uint32 { return uint32(math.Float64frombits(binary.LittleEndian.Uint64(h.slot(i)[8:]))) }
 	return h.m.Memory[at(i*2):][:at(i*2+1)*4]
@@ -21,7 +22,6 @@ func visit(b []byte, f func(i, n int)) {
 	}
 }
 
-// forget は、番号の値を強く持つのをやめる。
 func (h *host) forget(i int) {
 	delete(h.ids, refOf(h.values[i]))
 	h.values[i] = sys.Undefined()
@@ -35,7 +35,6 @@ func (h *host) release(i int) {
 	}
 }
 
-// restore は、弱く持っていたものを強く持ち直す。
 func (h *host) restore(group sys.Value) {
 	ids, objects := group.Get("ids"), group.Get("objects")
 	h.weakly = group.Get("left").Int()
@@ -45,7 +44,6 @@ func (h *host) restore(group sys.Value) {
 	}
 }
 
-// sweep は、使い終えたものを手放す。何を手放すかは、dev/convert/entry.cが決める。
 func (h *host) sweep(op int32) {
 	if op == opFree {
 		h.release(int(math.Float64frombits(binary.LittleEndian.Uint64(h.slot(0)[8:]))))
@@ -70,7 +68,7 @@ func (h *host) sweep(op int32) {
 		for i := range dead.Length() {
 			n := dead.Index(i).Int()
 			h.free = append(h.free, n)
-			binary.LittleEndian.PutUint32(a[n*4:], ^uint32(2)) // -3
+			binary.LittleEndian.PutUint32(a[n*4:], treeDead)
 		}
 		visit(a, func(i, n int) {
 			switch {
@@ -96,6 +94,6 @@ func (h *host) sweep(op int32) {
 	}
 	if h.forgot > 500+len(h.ids)/2 {
 		h.forgot = 0
-		go runtime.GC() // ブラウザの値は、GoのGCが動いて初めて手放される
+		go runtime.GC()
 	}
 }

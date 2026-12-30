@@ -11,7 +11,6 @@ import (
 	"unsafe"
 )
 
-// JSとの間で受け渡す値の種類。1つが16バイト（種類、長さ、値）で、配列などは中身があとに続く。dev/convert/bridge.cjs と揃える。
 const (
 	tagUndefined = 0
 	tagNull      = 1
@@ -20,18 +19,16 @@ const (
 	tagLatin1    = 4
 	tagUTF16     = 5
 	tagArray     = 12
-	tagObject    = 13 // 名前と値の組
-	tagElement   = 14 // key、型、props
-	tagHeld      = 15 // Goが持っているJSの値
-	tagBox       = 16 // Goの値
-	tagFunc      = 17 // Goの関数
-	tagError     = 18 // 文面、Goの値
+	tagObject    = 13
+	tagElement   = 14
+	tagHeld      = 15
+	tagBox       = 16
+	tagFunc      = 17
+	tagError     = 18
 )
 
-// boxed は、JSから戻ってきたGoの値。
 type boxed struct{ v any }
 
-// reader は、JSから渡された値を前から読む。
 type reader struct {
 	rt     *Runtime
 	memory []byte
@@ -84,13 +81,11 @@ func (r *reader) value() any {
 	return nil
 }
 
-// writer は、JSに渡す値を並べる。木をまとめて1回で渡すので、JSとの行き来が少なくて済む。
 type writer struct {
 	rt          *Runtime
 	slots, text []byte
 }
 
-// writer は、使い終えたものを使い回す。値を並べている途中で、別のJSの関数を呼ぶことがある。
 func (rt *Runtime) writer() *writer {
 	if n := len(rt.writers); n > 0 {
 		w := rt.writers[n-1]
@@ -144,13 +139,10 @@ func (w *writer) writeString(s string) {
 	w.text = append(w.text, s...)
 }
 
-// writeBox は、Goの値を中身の見えない箱として渡す。等しい値は同じ箱になる。
 func (w *writer) writeBox(v any) { w.show(tagBox, v, ident(v)) }
 
-// writeFunc は、Goの関数をJSの関数として渡す。
 func (w *writer) writeFunc(f jsFunc) { w.show(tagFunc, f, nil) }
 
-// show は、値に番号を付けて渡す。JSから消えると、Forgetで手放す。
 func (w *writer) show(tag uint32, v, key any) {
 	rt := w.rt
 	id, ok := uint32(0), false
@@ -171,7 +163,6 @@ func (w *writer) show(tag uint32, v, key any) {
 	w.writeSlot(tag, 0, float64(id))
 }
 
-// Forget は、JSから消えた箱や関数のGoの値を手放す。
 func (rt *Runtime) Forget(id uint32) {
 	if k := rt.boxes[id].key; k != nil {
 		delete(rt.ids, k)
@@ -180,10 +171,8 @@ func (rt *Runtime) Forget(id uint32) {
 	rt.unused = append(rt.unused, id)
 }
 
-// Boxes は、JSに見せているGoの値の数。
 func (rt *Runtime) Boxes() int { return len(rt.boxes) - len(rt.unused) }
 
-// writeArg は、JSの関数の引数を渡す。JSから受け取った値は、そのまま返す。
 func (w *writer) writeArg(v any) {
 	switch v := v.(type) {
 	case boxed:
@@ -214,7 +203,6 @@ func (w *writer) writeArg(v any) {
 	}
 }
 
-// writeNode は、描画できる値を渡す。
 func (w *writer) writeNode(v any) {
 	switch v := v.(type) {
 	case nil:
@@ -255,7 +243,6 @@ func (w *writer) writeNode(v any) {
 	}
 }
 
-// writeBasic は、名前付きの型も含めて、数、文字列、スライスを渡す。
 func (w *writer) writeBasic(v any) bool {
 	r := reflect.ValueOf(v)
 	switch r.Kind() {
@@ -280,7 +267,6 @@ func (w *writer) writeBasic(v any) bool {
 	return true
 }
 
-// writeProp は、HTML要素のpropの値を渡す。
 func (w *writer) writeProp(name string, v any) {
 	switch v := v.(type) {
 	case func():
@@ -305,7 +291,6 @@ func (w *writer) writeProp(name string, v any) {
 	}
 }
 
-// writeProps は、キーの順に渡す。mapの順番は毎回変わるため。childrenがあれば最後に足す。
 func (w *writer) writeProps(p P, c []Node) {
 	keys := make([]string, 0, len(p))
 	for k := range p {
@@ -342,7 +327,7 @@ var undefined undef
 type (
 	jsFunc   func(args []any) any
 	box      struct{ v any }
-	callArgs []any // メソッドの引数
+	callArgs []any
 	funcID   struct {
 		t reflect.Type
 		p unsafe.Pointer
@@ -357,9 +342,6 @@ type (
 	empty struct{ t reflect.Type }
 )
 
-// ident は、JSの Object.is にあたる比較をGoの == で行うための値を返す。
-// 数や文字列は中身で、ポインタ、スライス、map、関数は指している先で比べる。
-// 構造体はフィールドごとに比べるので、JSのオブジェクトと違い、作り直しても中身が同じなら等しい。
 func ident(v any) any {
 	switch v := v.(type) {
 	case nil:
@@ -376,7 +358,7 @@ func identOf(r reflect.Value) any {
 	t := r.Type()
 	switch r.Kind() {
 	case reflect.Float32, reflect.Float64:
-		if f := r.Float(); f != f { // NaNは自分自身と等しくない
+		if f := r.Float(); f != f {
 			return empty{t}
 		}
 	case reflect.Func:
@@ -418,7 +400,7 @@ func identOf(r reflect.Value) any {
 			} else {
 				f = r.Index(i)
 			}
-			if !f.CanInterface() { // 非公開フィールド
+			if !f.CanInterface() {
 				f = reflect.NewAt(f.Type(), f.Addr().UnsafePointer()).Elem()
 			}
 			k = pair{k, identOf(f)}
@@ -430,7 +412,7 @@ func identOf(r reflect.Value) any {
 
 func hasInterface(t reflect.Type) bool {
 	switch t.Kind() {
-	case reflect.Interface, reflect.Float32, reflect.Float64: // floatは、NaNかもしれない
+	case reflect.Interface, reflect.Float32, reflect.Float64:
 		return true
 	case reflect.Array:
 		return hasInterface(t.Elem())
@@ -444,7 +426,6 @@ func hasInterface(t reflect.Type) bool {
 	return false
 }
 
-// closure は、関数の値が指すクロージャの番地。Value.Pointerはコードの番地なので、捕まえた変数の違いが分からない。
 func closure(r reflect.Value) unsafe.Pointer {
 	v := r.Interface()
 	return (*[2]unsafe.Pointer)(unsafe.Pointer(&v))[1]

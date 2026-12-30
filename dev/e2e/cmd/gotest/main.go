@@ -1,7 +1,3 @@
-// gotest は、GOOS=js のGoのテストを、Chromiumの中で動かす。go test の -exec に渡す。
-//
-//	go -C dev/e2e build -o ../bin/ ./cmd/...
-//	GOOS=js GOARCH=wasm go test -exec "$PWD/bin/gotest" ./react ./browser
 package main
 
 import (
@@ -31,7 +27,7 @@ func main() {
 			argv = append(argv, a)
 		}
 	}
-	env := map[string]any{} // gomuは、どのコードを変えるかを環境変数で伝える
+	env := map[string]any{}
 	for _, e := range os.Environ() {
 		if k, v, _ := strings.Cut(e, "="); strings.HasPrefix(k, "GOMU_") {
 			env[k] = v
@@ -51,7 +47,7 @@ func main() {
 			w.Write([]byte(page))
 		}
 	})))
-	browser := web.Must(web.Launch("--js-flags=--expose-gc")) // 漏れのテストがGCを呼ぶ
+	browser := web.Must(web.Launch("--js-flags=--expose-gc"))
 	p := web.Must(browser.NewPage())
 	p.OnConsole(func(m playwright.ConsoleMessage) { fmt.Println(m.Text()) })
 	p.OnPageError(func(err error) { fmt.Println("ページのエラー:", err) })

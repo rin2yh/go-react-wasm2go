@@ -17,7 +17,6 @@ import (
 	"github.com/rin2yh/go-react-wasm2go/react"
 )
 
-// 外したコンポーネントの分は、JS、ブラウザ、GoのGCで消える。
 func TestHandles(t *testing.T) {
 	if testing.Short() {
 		t.Skip("15秒ほどかかる")
@@ -30,13 +29,12 @@ func TestHandles(t *testing.T) {
 				p.ID("nav-todo").Call("click")
 			}
 			page.Settle()
-			for range 3 { // Go、ブラウザの順に回収され、回収の知らせはあとの仕事として届く
+			for range 3 {
 				gc()
 			}
 		}
 		return browser.Handles()
 	}
-	// GCの間隔で上下するので、漏れたときの増え方（1回で箱は約1.1万）よりずっと小さいことを見る
 	for range 3 {
 		b, n := cycle()
 		t.Logf("JSに見せているGoの値 %d、JSが使っている要素 %d", b, n)
@@ -46,7 +44,6 @@ func TestHandles(t *testing.T) {
 	}
 }
 
-// レイアウトの結果を読める。
 func TestLayout(t *testing.T) {
 	var width any
 	page.Render(t, func() react.Node {
@@ -60,7 +57,6 @@ func TestLayout(t *testing.T) {
 	page.Want(t, width, any(123.0))
 }
 
-// focus()のように、描画の途中で本物のイベントが同期的に起きても動く。
 func TestNestedEvent(t *testing.T) {
 	var log []string
 	p := page.Render(t, func() react.Node {
@@ -80,18 +76,16 @@ func TestNestedEvent(t *testing.T) {
 	page.Want(t, p.Text("out"), "2")
 }
 
-// goroutineで動くタイマー。
 func TestGoroutine(t *testing.T) {
 	p := page.Mount(t, react.C0(app.App))
 	p.Click("nav-timer")
 	p.WaitUntil(func() bool { return p.Text("sec") != "0秒" })
-	p.Click("timer") // 止める
+	p.Click("timer")
 	sec := p.Text("sec")
 	time.Sleep(1100 * time.Millisecond)
 	page.Want(t, p.Text("sec"), sec)
 }
 
-// ブラウザの値は、変換したReactとの間を、変わらずに行き来する。
 func TestEcho(t *testing.T) {
 	page.Mount(t, "x")
 	want := func(got any, v js.Value) {
@@ -105,7 +99,7 @@ func TestEcho(t *testing.T) {
 	}
 	doc := js.Global().Get("document")
 	el, list, f := doc.Call("createElement", "i"), js.Global().Get("Array").New(1, 2), doc.Get("createElement")
-	for range 2 { // 2回目は、番号がもうある
+	for range 2 {
 		for _, v := range []js.Value{el, list, f, js.Global()} {
 			want(browser.Echo(v), v)
 		}
@@ -118,8 +112,6 @@ func gc() {
 	time.Sleep(20 * time.Millisecond)
 }
 
-// churn は、変換したReactのGCがrounds回動くまで、画面の切り替えを繰り返す。
-// 手放す前に増える数は、前に残った数で変わるので、減ることだけを見る。漏れはTestHandlesで調べる。
 func churn(t *testing.T, rounds int) {
 	t.Helper()
 	p := page.Mount(t, react.C0(app.App))
@@ -141,7 +133,6 @@ func churn(t *testing.T, rounds int) {
 	t.Fatal("使い終えた要素を手放さない")
 }
 
-// 文書から外して持っている画面は、ほかの画面のGCをまたいでも、戻せばそのまま動く。
 func TestDetached(t *testing.T) {
 	const s = "aあ"
 	counter := func() react.Node {
@@ -158,7 +149,7 @@ func TestDetached(t *testing.T) {
 	}
 	churn(t, 2)
 	page.Want(t, browser.Weakly() > 0, true)
-	kept[0].Click("inc") // 外したままでも動く
+	kept[0].Click("inc")
 	page.Want(t, kept[0].Text("out"), s+"2")
 	churn(t, 2)
 	for i, p := range kept {
@@ -175,7 +166,6 @@ func TestDetached(t *testing.T) {
 	page.Want(t, kept[0].Text("out"), s+"4")
 }
 
-// ブラウザの例外は、GoのErrorBoundaryに届く。
 func TestDOMError(t *testing.T) {
 	p := page.Render(t, func() react.Node {
 		return react.ErrorBoundary(func(err error) react.Node { return react.H("p", react.P{"id": "err"}, err.Error()) }, react.H("a b", nil))
@@ -183,7 +173,6 @@ func TestDOMError(t *testing.T) {
 	page.Want(t, strings.Contains(p.Text("err"), "createElement"), true)
 }
 
-// Reactに渡せなかったエラーは、ページのエラーになる。
 func TestReport(t *testing.T) {
 	page.Mount(t, "x")
 	var got string
@@ -222,7 +211,6 @@ func TestDo(t *testing.T) {
 	}
 }
 
-// Reactの文字列は、Latin-1かUTF-16で届く。
 func TestRead(t *testing.T) {
 	page.Mount(t, "x")
 	page.Want(t, browser.Read(browser.TagLatin1, 4, "a\xe9b\xff"), any("aébÿ"))
@@ -240,6 +228,6 @@ func TestTag(t *testing.T) {
 	page.Want(t, browser.Tag(g.Get("Object").New()), browser.TagObject)
 	f := browser.Guest(-1)
 	page.Want(t, browser.Tag(f), browser.TagGuest)
-	page.Want(t, browser.Guest(-1).Equal(f), true) // 同じ関数には同じものを返す
+	page.Want(t, browser.Guest(-1).Equal(f), true)
 	page.Want(t, browser.Echo(f).(js.Value).Equal(f), true)
 }

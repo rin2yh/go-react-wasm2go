@@ -39,7 +39,7 @@ func TestStateBailout(t *testing.T) {
 	p.Click("other")
 	page.Want(t, renders, 2)
 	page.Want(t, p.Text("out"), "y1")
-	p.Click("twice") // まとめて1回だけ描画する
+	p.Click("twice")
 	page.Want(t, renders, 3)
 	page.Want(t, p.Text("out"), "y!!1")
 }
@@ -61,7 +61,7 @@ func TestMemo(t *testing.T) {
 		sum := react.UseMemo(func() int { return n * 10 }, react.Deps{n / 2})
 		return react.H("div", nil, react.H("output", react.P{"id": "out"}, sum), react.C(row, rowProps{user{Name: "x"}, click}), page.Button("inc", func() { set.Set(n + 1) }))
 	})
-	p.Click("inc") // 0 -> 1: n/2は変わらない
+	p.Click("inc")
 	page.Want(t, rowRenders, 1)
 	page.Want(t, p.Text("out"), "0")
 	p.Click("row")
@@ -112,7 +112,7 @@ func TestErrorBoundary(t *testing.T) {
 	p.Click("break")
 	page.Want(t, p.Text("err"), "boom")
 	page.Want(t, errors.Is(got, errBoom), true)
-	p.Click("inc") // 外側は動き続ける
+	p.Click("inc")
 	page.Want(t, p.Text("n"), "1")
 }
 
@@ -133,7 +133,6 @@ type dispatchProps struct {
 var dispatchRenders int
 var dispatchRow = react.Memo(func(p dispatchProps) react.Node { dispatchRenders++; return nil })
 
-// setterとdispatchは描画のたびに変わらない。
 func TestStableSetters(t *testing.T) {
 	dispatchRenders = 0
 	p := page.Render(t, func() react.Node {
@@ -147,7 +146,6 @@ func TestStableSetters(t *testing.T) {
 	page.Want(t, dispatchRenders, 1)
 }
 
-// 1つのstateを、たくさんのgoroutineから変えられる。
 func TestSetFromGoroutines(t *testing.T) {
 	var set react.Setter[int]
 	p := page.Render(t, func() react.Node {
@@ -164,7 +162,6 @@ func TestSetFromGoroutines(t *testing.T) {
 	page.Want(t, p.Text("out"), "100")
 }
 
-// 文字列は、描画、属性、イベントのどこでも、そのまま行き来する。
 func TestText(t *testing.T) {
 	const s = "aあ😀é"
 	var got string
@@ -190,7 +187,7 @@ func TestEvent(t *testing.T) {
 	p.Click("check")
 	p.Click("stop")
 	ev := js.Global().Get("KeyboardEvent").New("keydown", map[string]any{"key": "Enter", "bubbles": true, "cancelable": true})
-	page.Want(t, p.ID("key").Call("dispatchEvent", ev).Bool(), false) // preventDefaultが効いている
+	page.Want(t, p.ID("key").Call("dispatchEvent", ev).Bool(), false)
 	page.Want(t, strings.Join(log, ","), "外,true,中,Enter")
 }
 
@@ -237,7 +234,6 @@ func TestNodeRef(t *testing.T) {
 	page.Want(t, gone, true)
 }
 
-// keyが同じ要素は、並べ替えても同じDOMのまま動く。
 func TestKey(t *testing.T) {
 	p := page.Render(t, func() react.Node {
 		keys, set := react.UseState([]string{"a", "b"})
@@ -264,7 +260,6 @@ func TestIDAndVersion(t *testing.T) {
 	page.Want(t, strings.HasPrefix(version, "19."), true)
 }
 
-// JSの例外は、Goのpanicとして受け取れる。
 func TestJSError(t *testing.T) {
 	var got any
 	p := page.Render(t, func() react.Node {

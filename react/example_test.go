@@ -7,7 +7,6 @@ import (
 	"github.com/rin2yh/go-react-wasm2go/react"
 )
 
-// コンポーネントは、propsを受け取り、描画するものを返す関数。
 func ExampleC() {
 	type props struct{ Name string }
 	greeting := func(p props) react.Node {
@@ -16,7 +15,6 @@ func ExampleC() {
 	_ = react.C(greeting, props{Name: "Gopher"})
 }
 
-// Setで変えると、新しい値で描画し直す。
 func ExampleUseState() {
 	counter := func() react.Node {
 		n, setN := react.UseState(0)
@@ -25,7 +23,6 @@ func ExampleUseState() {
 	_ = react.C0(counter)
 }
 
-// 入力欄の値は、イベントから受け取る。
 func ExampleEvent_Value() {
 	form := func() react.Node {
 		name, setName := react.UseState("")
@@ -38,7 +35,6 @@ func ExampleEvent_Value() {
 	_ = react.C0(form)
 }
 
-// 関数を返すと、画面から外れるときに呼ばれる。空のDepsは、最初だけ実行する。
 func ExampleUseEffect() {
 	clock := func() react.Node {
 		now, setNow := react.UseState(time.Now())
@@ -61,7 +57,6 @@ func ExampleUseEffect() {
 	_ = react.C0(clock)
 }
 
-// 一覧の要素には、見分けるためのKeyを付ける。
 func ExampleElement_Key() {
 	list := func(names []string) react.Node {
 		items := make([]react.Node, len(names))
@@ -73,7 +68,6 @@ func ExampleElement_Key() {
 	_ = react.C(list, []string{"a", "b"})
 }
 
-// panicは、いちばん近いErrorBoundaryで受け止める。
 func ExampleErrorBoundary() {
 	broken := func() react.Node { panic("壊れた") }
 	_ = react.ErrorBoundary(func(err error) react.Node {
