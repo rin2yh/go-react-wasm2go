@@ -32,6 +32,10 @@ linters:
         type: module
       testpair:
         type: module
+  exclusions:
+    # JSから変換したReact（生成物）
+    paths:
+      - ^internal/engine/
 issues:
   max-issues-per-linter: 0
   max-same-issues: 0

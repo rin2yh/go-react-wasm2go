@@ -10,6 +10,6 @@ status=0
 (cd e2e && "$lint" run ./...) || status=1
 cd ..
 "$lint" run ./cmd/goreact ./dev/convert/porffor || status=1
-# ブラウザで動くもの。生成物のinternal/engineは調べない
+# ブラウザで動くもの
 GOOS=js GOARCH=wasm "$lint" run ./react ./browser ./internal/page ./examples/... ./dev/... || status=1
 exit $status
