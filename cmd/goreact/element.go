@@ -142,14 +142,21 @@ func checkInput(tag string, p props) (found []inputMistake) {
 	if p.open || tag != "input" && tag != "textarea" && tag != "select" {
 		return nil
 	}
-	has := func(names ...string) bool {
+	has := func(name string) bool {
+		kv, ok := p.values[name].(*ast.KeyValueExpr)
+		if !ok {
+			return false
+		}
+		id, ok := kv.Value.(*ast.Ident)
+		return !ok || id.Name != "nil"
+	}
+	handled := func(names ...string) bool {
 		return slices.ContainsFunc(names, func(name string) bool {
-			kv, ok := p.values[name].(*ast.KeyValueExpr)
-			if !ok {
+			if !has(name) {
 				return false
 			}
-			id, ok := kv.Value.(*ast.Ident)
-			return !ok || id.Name != "nil"
+			id, ok := p.values[name].(*ast.KeyValueExpr).Value.(*ast.Ident)
+			return !ok || id.Name != "false"
 		})
 	}
 	unknown := false
@@ -157,10 +164,10 @@ func checkInput(tag string, p props) (found []inputMistake) {
 		kind := readString(kv.Value)
 		unknown = kind == "" || slices.Contains(readRules().Readonly, kind)
 	}
-	if has("value") && !unknown && !has("onChange", "onInput", "readOnly", "disabled") {
+	if has("value") && !unknown && !handled("onChange", "onInput", "readOnly", "disabled") {
 		found = append(found, inputMistake{"value", "value without onChange makes <" + tag + "> read-only. Add onChange or use defaultValue"})
 	}
-	if has("checked") && !has("onChange", "readOnly", "disabled") {
+	if has("checked") && !handled("onChange", "readOnly", "disabled") {
 		found = append(found, inputMistake{"checked", "checked without onChange makes <" + tag + "> read-only. Add onChange or use defaultChecked"})
 	}
 	if has("value") && has("defaultValue") {

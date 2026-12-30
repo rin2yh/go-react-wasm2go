@@ -1,6 +1,8 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"slices"
 	"testing"
 )
@@ -32,5 +34,38 @@ func Test_checkSource(t *testing.T) {
 		{"variable with the same name", plain + `func f(react T) { react.CreateElement("a", Props{"class": "a"}) }`, nil},
 	} {
 		t.Run(c.name, func(t *testing.T) { wantFound(t, c.src, c.want...) })
+	}
+}
+
+func Test_checkPackages(t *testing.T) {
+	root, err := filepath.Abs("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(t.TempDir())
+	for name, text := range map[string]string{
+		"go.mod":    "module a\ngo 1.27\nrequire github.com/rin2yh/go-react-wasm2go v0.0.0\nreplace github.com/rin2yh/go-react-wasm2go => " + root,
+		"a/main.go": "package main\n" + plain + `var x = react.CreateElement("a", react.Props{"class": "a"})` + "\nfunc main() {}",
+		"b/main.go": "package main\n" + plain + `var x = react.CreateElement("b", react.Props{"class": "a"})` + "\nfunc main() {}",
+	} {
+		if err := os.MkdirAll(filepath.Dir(name), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(name, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	const a, b = "a/main.go:3:46: invalid prop class on <a>. Did you mean className?", "b/main.go:3:46: invalid prop class on <b>. Did you mean className?"
+	for _, c := range []struct{ pkgs, want []string }{
+		{[]string{"./a"}, []string{a}},
+		{[]string{"./a", "./b"}, []string{a, b}},
+		{[]string{"./..."}, []string{a, b}},
+		{[]string{"b/main.go"}, []string{b}},
+	} {
+		got, err := checkPackages(c.pkgs...)
+		slices.Sort(got)
+		if err != nil || !slices.Equal(got, c.want) {
+			t.Errorf("%q\ngot  %q, %v\nwant %q", c.pkgs, got, err, c.want)
+		}
 	}
 }

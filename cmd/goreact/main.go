@@ -37,7 +37,7 @@ func main() {
 	}
 	command, ok := map[string]func(*flag.FlagSet) func(string) error{"dev": dev, "build": build, "vet": vet}[name]
 	if !ok {
-		log.Fatal("Usage:\n  goreact dev [-addr localhost:8080] [package]\n  goreact build [-o dist] [package]\n  goreact vet [package]")
+		log.Fatal("Usage:\n  goreact dev [-addr localhost:8080] [package]\n  goreact build [-o dist] [package]\n  goreact vet [package...]")
 	}
 	flags := flag.NewFlagSet(name, flag.ExitOnError)
 	run := command(flags)
@@ -77,7 +77,7 @@ func dev(flags *flag.FlagSet) func(string) error {
 				if err == nil {
 					err = compile(pkg, out, "goreact_dev")
 				}
-				if found, err := checkPackage(pkg); err == nil && len(found) > 0 {
+				if found, err := checkPackages(pkg); err == nil && len(found) > 0 {
 					log.Print(strings.Join(found, "\n"))
 				}
 				if err != nil {

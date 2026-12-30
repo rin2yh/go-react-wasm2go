@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"fmt"
 	"go/ast"
 	"go/token"
@@ -13,18 +14,23 @@ import (
 var hookName = regexp.MustCompile(`^[uU]se[A-Z]`)
 
 func isHook(fun ast.Expr, name string) bool {
-	if id, ok := fun.(*ast.Ident); ok && name == "" {
-		name = id.Name
+	switch f := fun.(type) {
+	case *ast.IndexExpr:
+		return isHook(f.X, name)
+	case *ast.IndexListExpr:
+		return isHook(f.X, name)
+	case *ast.Ident:
+		name = cmp.Or(name, f.Name)
 	}
 	return hookName.MatchString(name)
 }
 
-func checkHook(call *ast.CallExpr, stack []ast.Node) []mistake {
+func checkHook(call *ast.CallExpr, stack []ast.Node, react string) []mistake {
 	name := types.ExprString(call.Fun)
 	report := func(format string) []mistake { return []mistake{{call.Pos(), fmt.Sprintf(format, name)}} }
 	var child ast.Node = call
 	loop, branch := false, false
-	for _, n := range slices.Backward(stack) {
+	for i, n := range slices.Backward(stack) {
 		switch n := n.(type) {
 		case *ast.ForStmt:
 			loop = loop || child != n.Init
@@ -37,7 +43,7 @@ func checkHook(call *ast.CallExpr, stack []ast.Node) []mistake {
 		case *ast.BinaryExpr:
 			branch = branch || (n.Op == token.LAND || n.Op == token.LOR) && child == n.Y
 		case *ast.FuncLit:
-			if !isRendering(n.Type) {
+			if !isComponent(n, stack[:i], react) {
 				return report("%s is called inside a callback. Call Hooks at the top level of a component or a Hook")
 			}
 			return checkOrder(report, loop, branch || hasReturn(n.Body, call))
@@ -66,9 +72,68 @@ func isRendering(f *ast.FuncType) bool {
 	if f.Results == nil || len(f.Results.List) != 1 {
 		return false
 	}
-	name := types.ExprString(f.Results.List[0].Type)
-	name = name[strings.LastIndexAny(name, ".*")+1:]
-	return name == "Node" || name == "Element"
+	want, result := "Node", f.Results.List[0].Type
+	if p, ok := result.(*ast.StarExpr); ok {
+		want, result = "Element", p.X
+	}
+	switch t := result.(type) {
+	case *ast.Ident:
+		return t.Name == want
+	case *ast.SelectorExpr:
+		return t.Sel.Name == want
+	}
+	return false
+}
+
+func isComponent(f *ast.FuncLit, stack []ast.Node, react string) bool {
+	if hookName.MatchString(findVariable(f, stack)) {
+		return true
+	}
+	if !isRendering(f.Type) {
+		return false
+	}
+	if len(stack) > 0 {
+		if call, ok := stack[len(stack)-1].(*ast.CallExpr); ok && call.Args[0] == f && slices.Contains([]string{"Memo", "CreateElement"}, findName(call.Fun, react)) {
+			return true
+		}
+	}
+	for i, n := range slices.Backward(stack) {
+		switch n := n.(type) {
+		case *ast.FuncLit:
+			if isComponent(n, stack[:i], react) {
+				return false
+			}
+		case *ast.FuncDecl:
+			return !isRendering(n.Type) && !hookName.MatchString(n.Name.Name)
+		}
+	}
+	return true
+}
+
+func findVariable(value ast.Expr, stack []ast.Node) string {
+	if len(stack) == 0 {
+		return ""
+	}
+	names, values := readAssignment(stack[len(stack)-1])
+	if i := slices.Index(values, value); i >= 0 && i < len(names) {
+		if id, ok := names[i].(*ast.Ident); ok {
+			return id.Name
+		}
+	}
+	return ""
+}
+
+func readAssignment(n any) (names, values []ast.Expr) {
+	switch n := n.(type) {
+	case *ast.AssignStmt:
+		return n.Lhs, n.Rhs
+	case *ast.ValueSpec:
+		for _, id := range n.Names {
+			names = append(names, id)
+		}
+		return names, n.Values
+	}
+	return nil, nil
 }
 
 func hasReturn(body *ast.BlockStmt, before ast.Node) (found bool) {
@@ -95,12 +160,12 @@ func checkDeps(call *ast.CallExpr, name string, stack []ast.Node, react string) 
 	}
 	var known []string
 	for _, e := range deps.Elts {
-		for _, u := range collectUses(e) {
+		for _, u := range collectUses(e, react) {
 			known = append(known, u.path)
 		}
 	}
 	owner := findOwner(stack)
-	for _, u := range collectUses(f.Body) {
+	for _, u := range collectUses(f.Body, react) {
 		at := u.root.Obj.Pos()
 		if owner == nil || at < owner.Pos() || at > owner.End() || at >= f.Pos() && at < f.End() || isStable(u.root, react) {
 			continue
@@ -134,7 +199,7 @@ type usage struct {
 	called bool
 }
 
-func collectUses(root ast.Node) (uses []usage) {
+func collectUses(root ast.Node, react string) (uses []usage) {
 	add := func(e ast.Expr, called bool) bool {
 		path := ""
 		for {
@@ -163,10 +228,9 @@ func collectUses(root ast.Node) (uses []usage) {
 				return false
 			}
 		case *ast.CompositeLit:
-			_, isMap := n.Type.(*ast.MapType)
 			for _, e := range n.Elts {
 				if kv, ok := e.(*ast.KeyValueExpr); ok {
-					if _, field := kv.Key.(*ast.Ident); !field || isMap {
+					if _, field := kv.Key.(*ast.Ident); !field || isMap(n.Type, react) {
 						ast.Inspect(kv.Key, visit)
 					}
 					e = kv.Value
@@ -185,16 +249,34 @@ func collectUses(root ast.Node) (uses []usage) {
 	return uses
 }
 
+func isMap(t ast.Expr, react string) bool {
+	for range 10 {
+		if _, ok := t.(*ast.MapType); ok || findName(t, react) == "Props" {
+			return true
+		}
+		id, ok := t.(*ast.Ident)
+		if !ok || id.Obj == nil {
+			return false
+		}
+		spec, ok := id.Obj.Decl.(*ast.TypeSpec)
+		if !ok {
+			return false
+		}
+		t = spec.Type
+	}
+	return false
+}
+
 func isStable(id *ast.Ident, react string) bool {
-	assign, ok := id.Obj.Decl.(*ast.AssignStmt)
-	if !ok || len(assign.Rhs) != 1 {
+	names, values := readAssignment(id.Obj.Decl)
+	if len(values) != 1 {
 		return false
 	}
-	call, ok := assign.Rhs[0].(*ast.CallExpr)
+	call, ok := values[0].(*ast.CallExpr)
 	if !ok {
 		return false
 	}
-	at := slices.IndexFunc(assign.Lhs, func(e ast.Expr) bool {
+	at := slices.IndexFunc(names, func(e ast.Expr) bool {
 		l, ok := e.(*ast.Ident)
 		return ok && l.Obj == id.Obj
 	})

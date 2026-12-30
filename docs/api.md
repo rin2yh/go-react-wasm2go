@@ -37,7 +37,7 @@ When values are compared with the previous ones, numbers and strings are compare
 
     goreact dev [-addr localhost:8080] [package]
     goreact build [-o dist] [package]
-    goreact vet [package]
+    goreact vet [package...]
 
 - `dev` builds every time the page is reloaded. If the build fails, the page shows the error
 - `vet` checks how Hooks are called, missing `Deps`, and mistakes in the props and nesting written in `CreateElement`, and fails if it finds any. `dev` prints the same results in the terminal on every build

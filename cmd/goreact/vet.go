@@ -22,9 +22,13 @@ type mistake struct {
 	text string
 }
 
-func vet(*flag.FlagSet) func(string) error {
+func vet(flags *flag.FlagSet) func(string) error {
 	return func(pkg string) error {
-		found, err := checkPackage(pkg)
+		pkgs := []string{pkg}
+		if flags.NArg() > 1 {
+			pkgs = flags.Args()
+		}
+		found, err := checkPackages(pkgs...)
 		if err == nil && len(found) > 0 {
 			err = errors.New(strings.Join(found, "\n"))
 		}
@@ -32,8 +36,8 @@ func vet(*flag.FlagSet) func(string) error {
 	}
 }
 
-func checkPackage(pkg string) (found []string, err error) {
-	files, err := output("go", "list", "-deps", "-f", `{{with .Module}}{{if .Main}}{{range $.GoFiles}}{{$.Dir}}/{{.}}{{"\n"}}{{end}}{{end}}{{end}}`, pkg)
+func checkPackages(pkgs ...string) (found []string, err error) {
+	files, err := output("go", append([]string{"list", "-deps", "-f", `{{if not .Standard}}{{if or (not .Module) .Module.Main}}{{range .GoFiles}}{{$.Dir}}/{{.}}{{"\n"}}{{end}}{{end}}{{end}}`}, pkgs...)...)
 	if err != nil {
 		return nil, err
 	}
@@ -87,7 +91,7 @@ func checkSource(file string, src []byte) (found []string, err error) {
 			mistakes = append(mistakes, checkElement(call, react)...)
 		}
 		if isHook(call.Fun, name) {
-			mistakes = append(mistakes, checkHook(call, stack)...)
+			mistakes = append(mistakes, checkHook(call, stack, react)...)
 			mistakes = append(mistakes, checkDeps(call, name, stack, react)...)
 		}
 		return true
