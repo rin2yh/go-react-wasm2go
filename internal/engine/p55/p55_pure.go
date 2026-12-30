@@ -6811,7 +6811,7 @@ g:
 b:
 	return
 h:
-	aH = 16998820
+	aH = 16998868
 	U = *(*int32)(unsafe.Add(a, _consts[48]))
 	t = *(*int32)(unsafe.Add(a, _consts[49]))
 	aI = *(*int32)(unsafe.Add(a, _consts[50]))
@@ -6831,7 +6831,7 @@ h:
 i:
 	*(*int32)(unsafe.Add(a, _consts[49])) = u + 1
 	*(*int32)(unsafe.Add(a, uint32(X+u<<2))) = l0
-	aK = 16998820
+	aK = 16998868
 	aL = *(*int32)(unsafe.Add(a, _consts[42]))
 	Y = *(*int32)(unsafe.Add(a, _consts[48]))
 	v = *(*int32)(unsafe.Add(a, _consts[49]))
@@ -17636,7 +17636,7 @@ func Fn2450(m *base.Module) {
 	if r != 0 {
 		goto g
 	}
-	T = 17001040
+	T = 17001088
 h:
 	*(*int32)(unsafe.Add(a, _consts[112])) = T
 	m.G0 = d + 16
@@ -19425,7 +19425,7 @@ e:
 	b = l2 & -64
 	l = l2
 f:
-	x = *(*int64)(unsafe.Add(a, uint32(u<<3+16985264+int32(uint32(b)>>3))))
+	x = *(*int64)(unsafe.Add(a, uint32(u<<3+16985312+int32(uint32(b)>>3))))
 	n = int32(uint32(g+b) >> 1)
 	y = *(*int64)(unsafe.Add(a, uint32(v+n&2147483392+n&224)))
 	r = x & (int64(-1) << (uint(base.I64_extend_i32_u(l)) % 64)) & (y ^ q)
@@ -22837,7 +22837,7 @@ func Fn2658(m *base.Module, l0 int64, l1 int64, l2 int64, l3 int64) int32 {
 	p := m.M
 	var d, e, f, g, h, i, j, a, k int32
 	var b, l, c, n, o int64
-	d = 16998400
+	d = 16998448
 	b = l1 & 9223372036854775807
 	l = 9223090561878065152
 	if b == l {
@@ -22867,13 +22867,13 @@ func Fn2658(m *base.Module, l0 int64, l1 int64, l2 int64, l3 int64) int32 {
 					}
 					if h == 0 {
 						if l0^l2|(l1^l3) == 0 {
-							j = 16998408
+							j = 16998456
 						} else {
-							j = 16998424
+							j = 16998472
 						}
 						a = j
 					} else {
-						a = 16998416
+						a = 16998464
 					}
 				} else {
 					if l1 == l3 {
@@ -22883,17 +22883,17 @@ func Fn2658(m *base.Module, l0 int64, l1 int64, l2 int64, l3 int64) int32 {
 					}
 					if g == 0 {
 						if l0^l2|(l1^l3) == 0 {
-							i = 16998408
+							i = 16998456
 						} else {
-							i = 16998424
+							i = 16998472
 						}
 						a = i
 					} else {
-						a = 16998416
+						a = 16998464
 					}
 				}
 			} else {
-				a = 16998408
+				a = 16998456
 			}
 		}
 	}
@@ -22909,7 +22909,7 @@ func Fn2659(m *base.Module, l0 int64, l1 int64, l2 int64, l3 int64) int32 {
 	p := m.M
 	var d, e, f, g, h, i, j, a, k int32
 	var b, l, c, n, o int64
-	d = 16998400
+	d = 16998448
 	b = l1 & 9223372036854775807
 	l = 9223090561878065152
 	if b == l {
@@ -22939,13 +22939,13 @@ func Fn2659(m *base.Module, l0 int64, l1 int64, l2 int64, l3 int64) int32 {
 					}
 					if h == 0 {
 						if l0^l2|(l1^l3) == 0 {
-							j = 16998408
+							j = 16998456
 						} else {
-							j = 16998424
+							j = 16998472
 						}
 						a = j
 					} else {
-						a = 16998416
+						a = 16998464
 					}
 				} else {
 					if l1 == l3 {
@@ -22955,17 +22955,17 @@ func Fn2659(m *base.Module, l0 int64, l1 int64, l2 int64, l3 int64) int32 {
 					}
 					if g == 0 {
 						if l0^l2|(l1^l3) == 0 {
-							i = 16998408
+							i = 16998456
 						} else {
-							i = 16998424
+							i = 16998472
 						}
 						a = i
 					} else {
-						a = 16998416
+						a = 16998464
 					}
 				}
 			} else {
-				a = 16998408
+				a = 16998456
 			}
 		}
 	}

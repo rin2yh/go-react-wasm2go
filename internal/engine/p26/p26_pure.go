@@ -15830,7 +15830,7 @@ func Fn2449(m *base.Module) {
 	if e != 0 {
 		goto d
 	}
-	g = 17001040
+	g = 17001088
 e:
 	*(*int32)(unsafe.Add(a, _consts[116])) = g
 	m.G0 = b + 16

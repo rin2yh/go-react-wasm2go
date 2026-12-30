@@ -8944,7 +8944,7 @@ bh:
 L:
 	ml = 0
 	br = *(*int32)(unsafe.Add(a, _consts[23]))
-	base.MemoryCopy(m, b+224, int32(17068976), int32(512))
+	base.MemoryCopy(m, b+224, int32(17069024), int32(512))
 	if uint32(a2) < 2 {
 		a7 = ml
 		goto M
@@ -12231,7 +12231,7 @@ eL:
 	*(*int32)(unsafe.Add(a, uint32(cn+base.I32_wrap_i64(int64(1)<<(uint(base.I64_extend_i32_u(lc)&65535)%64))+-4))) = r4
 	*(*int32)(unsafe.Add(a, uint32(ld)+uint32(_consts[29]))) = cn
 eN:
-	base.MemoryCopy(m, int32(17068976), b+224, int32(512))
+	base.MemoryCopy(m, int32(17069024), b+224, int32(512))
 	*(*int32)(unsafe.Add(a, _consts[52])) = 1
 	goto am
 eO:

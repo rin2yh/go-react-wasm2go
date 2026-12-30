@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "jsPlugins": ["./oxlint/plugin.mjs"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    // 動いている間に中身が変わるものを、先に写しておくために使う
+    "unicorn/no-useless-spread": "off",
+    // bridge.cjsは、Porffor.c`…`でCを書く
+    "no-unused-expressions": ["error", { "allowTaggedTemplates": true }],
+    "rinlint/funcname": "error",
+    "rinlint/nocomment": "error"
+  },
+  "overrides": [
+    {
+      // 変数への代入を、Porffor.cのCで行う
+      "files": ["**/convert/bridge.cjs"],
+      "rules": { "no-unassigned-vars": "off" }
+    },
+    {
+      // ファイル全体が、browser.goに渡す1つの式
+      "files": ["**/browser/weak.js"],
+      "rules": { "no-unused-expressions": "off" }
+    }
+  ]
+}

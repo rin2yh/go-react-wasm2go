@@ -1,5 +1,3 @@
-// React本体の scripts/bench のベンチマークを動かすための土台。
-// もとのコードは ReactDOM.render を使うので、createRoot と flushSync につなぐ。
 import * as React from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";

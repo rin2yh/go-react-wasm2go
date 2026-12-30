@@ -9901,7 +9901,7 @@ func Fn1027(m *base.Module, l0 int32, l1 int32) {
 	if l1 != 0 {
 		goto j
 	}
-	h = 17000032
+	h = 17000080
 c:
 	v = *(*int64)(unsafe.Add(a, uint32(h)+8))
 	bb = *(*float64)(unsafe.Add(a, uint32(h)))
@@ -9993,16 +9993,16 @@ g:
 j:
 	switch l1 + -1 {
 	case 0:
-		h = 17000048
+		h = 17000096
 		goto c
 	case 1:
 		goto v
 	default:
 	}
-	h = 17000080
+	h = 17000128
 	goto c
 v:
-	h = 17000064
+	h = 17000112
 	goto c
 a:
 	ba = 0
@@ -10129,7 +10129,7 @@ y:
 	}
 	*(*int64)(unsafe.Add(a, _consts[81])) = 195
 	*(*float64)(unsafe.Add(a, _consts[82])) = y
-	u = 17000916
+	u = 17000964
 d:
 	*(*int32)(unsafe.Add(a, uint32(u))) = i
 	goto a
@@ -10436,17 +10436,17 @@ G:
 	}
 	*(*int64)(unsafe.Add(a, _consts[91])) = 195
 	*(*float64)(unsafe.Add(a, _consts[92])) = y
-	u = 17000928
+	u = 17000976
 	goto d
 aq:
 	*(*int64)(unsafe.Add(a, _consts[93])) = 195
 	*(*float64)(unsafe.Add(a, _consts[94])) = y
-	u = 17000924
+	u = 17000972
 	goto d
 ap:
 	*(*int64)(unsafe.Add(a, _consts[95])) = 195
 	*(*float64)(unsafe.Add(a, _consts[96])) = y
-	u = 17000920
+	u = 17000968
 	goto d
 }
 func Fn1062(m *base.Module, l0 int32, l1 int32) {

@@ -17975,7 +17975,7 @@ func Fn2510(m *base.Module, l0 int32) int32 {
 		goto k
 	}
 	bt = bs - H + 1
-	I = H<<3 + 17001408
+	I = H<<3 + 17001456
 	aD = 0 - H<<6
 T:
 	as = *(*int64)(unsafe.Add(a, uint32(I)))
@@ -18007,7 +18007,7 @@ V:
 X:
 	bZ = bY + -1
 	*(*uint8)(unsafe.Add(a, uint32(k)+uint32(_consts[117]))) = uint8(bZ)
-	en = *(*int32)(unsafe.Add(a, uint32(k<<5+17066992+bZ&255<<2)))
+	en = *(*int32)(unsafe.Add(a, uint32(k<<5+17067040+bZ&255<<2)))
 	aO = 0
 Y:
 	r = en + aO
@@ -18059,7 +18059,7 @@ W:
 		goto m
 	}
 	b7 = b6 - Q + 1
-	R = Q<<3 + 17001408
+	R = Q<<3 + 17001456
 	aP = 0 - Q<<6
 ab:
 	at = *(*int64)(unsafe.Add(a, uint32(R)))
@@ -18244,7 +18244,7 @@ h:
 		goto n
 	}
 	cF = cE - ab + 1
-	ac = ab<<3 + 17001408
+	ac = ab<<3 + 17001456
 	a0 = 0 - ab<<6
 aR:
 	aB = *(*int64)(unsafe.Add(a, uint32(ac)))
@@ -18288,7 +18288,7 @@ aP:
 		goto o
 	}
 	dd = dc - aj + 1
-	ak = aj<<3 + 17001408
+	ak = aj<<3 + 17001456
 	bb = 0 - aj<<6
 aV:
 	aC = *(*int64)(unsafe.Add(a, uint32(ak)))

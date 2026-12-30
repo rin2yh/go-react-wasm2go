@@ -13484,7 +13484,7 @@ bL:
 	if i == 2 {
 		goto bY
 	}
-	eg = 17000080
+	eg = 17000128
 bZ:
 	gh = base.B2i32(i == 1)
 	if i == 1 {
@@ -13495,14 +13495,14 @@ b1:
 	if i != 0 {
 		goto b2
 	}
-	ei = 17000032
+	ei = 17000080
 b3:
 	gX = *(*float64)(unsafe.Add(a, uint32(ei)))
 	ej = base.I32_trunc_sat_f64_u(gX)
 	if i == 2 {
 		goto b4
 	}
-	ek = 17000928
+	ek = 17000976
 b5:
 	if i == 1 {
 		goto b6
@@ -13512,7 +13512,7 @@ b7:
 	if i != 0 {
 		goto b8
 	}
-	em = 17000916
+	em = 17000964
 b9:
 	en = *(*int32)(unsafe.Add(a, uint32(em)))
 	eo = en + -1
@@ -13583,10 +13583,10 @@ e:
 	C = U
 	goto x
 bY:
-	eg = 17000064
+	eg = 17000112
 	goto bZ
 b0:
-	eh = 17000048
+	eh = 17000096
 	goto b1
 b2:
 	ei = eh
@@ -13602,10 +13602,10 @@ ca:
 	es = gl
 	goto cg
 b4:
-	ek = 17000924
+	ek = 17000972
 	goto b5
 b6:
-	el = 17000920
+	el = 17000968
 	goto b7
 b8:
 	em = el
