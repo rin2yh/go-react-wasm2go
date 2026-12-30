@@ -11,6 +11,8 @@ type (
 	name  string
 	flag  bool
 	count int8
+	page  func() Node
+	view  func(int) Node
 )
 
 func row(n int) Node { return n }
@@ -44,6 +46,7 @@ func Test_writer_writeNode(t *testing.T) {
 			{CreateElement("p", Props{}), `<undefined "p" {}>`},
 			{CreateElement("p", Props{}).Key("k"), `<"k" "p" {}>`},
 			{CreateElement("p", Props{"key": 3, "id": "x", "a": nil}), `<3 "p" {"a":null "id":"x"}>`},
+			{CreateElement("p", map[string]any{"key": "k", "id": "x"}), `<"k" "p" {"id":"x"}>`},
 			{CreateElement("p", Props{}, "x"), `<undefined "p" {"children":"x"}>`},
 			{CreateElement("p", Props{"id": "i"}, "x", 1), `<undefined "p" {"id":"i" "children":["x" 1]}>`},
 			{CreateElement("p", Props{"style": Props{"color": "red"}, "n": count(1)}), `<undefined "p" {"n":1 "style":{"color":"red"}}>`},
@@ -94,6 +97,14 @@ func Test_writer_writeNode(t *testing.T) {
 		plain := func() Node { return "x" }
 		want(t, write(CreateElement(plain, Props{}))[:16], "<undefined held7")
 		want(t, write(CreateElement(plain, Props{"key": "k"}))[:10], `<"k" held7`)
+		want(t, write(CreateElement(plain, map[string]any{"key": "k"}))[:10], `<"k" held7`)
+		want(t, write(CreateElement(page(plain), Props{}))[:16], "<undefined held7")
+
+		f.replies = [][]any{{false, f.held(8)}}
+		want(t, write(CreateElement(func(p Props) Node { return nil }, Props{"key": "k"}))[:10], `<"k" held8`)
+
+		f.replies = nil
+		want(t, write(CreateElement(view(row), 7)), write(CreateElement(row, 7)))
 	})
 }
 

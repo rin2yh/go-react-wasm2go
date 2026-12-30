@@ -20,8 +20,11 @@ type Element struct {
 
 func (e *Element) Key(k any) *Element { e.key = k; return e }
 
-func CreateElement[E string | func() Node | func(T) Node, T any](typ E, props T, children ...Node) *Element {
+func CreateElement[E string | ~func() Node | ~func(T) Node, T any](typ E, props T, children ...Node) *Element {
 	attrs, plain := any(props).(Props)
+	if m, ok := any(props).(map[string]any); ok {
+		attrs, plain = m, true
+	}
 	if tag, ok := any(typ).(string); ok {
 		if !plain {
 			panic(fmt.Sprintf("react: %s のpropsに %T は渡せない。Propsを使う", tag, props))
@@ -34,8 +37,8 @@ func CreateElement[E string | func() Node | func(T) Node, T any](typ E, props T,
 	if len(children) > 0 {
 		panic("react: コンポーネントにchildrenは渡せない。propsのフィールドで渡す")
 	}
-	if f, ok := any(typ).(func(T) Node); ok {
-		return use(f, component[T]{f}, props)
+	if f, ok := convert[func(T) Node](typ); ok {
+		return use(f, component[T]{f}, props).Key(attrs["key"])
 	}
 	for k := range attrs {
 		plain = plain && k == "key"
@@ -43,8 +46,20 @@ func CreateElement[E string | func() Node | func(T) Node, T any](typ E, props T,
 	if !plain {
 		panic("react: propsを取らないコンポーネントに、key以外は渡せない")
 	}
-	f := any(typ).(func() Node)
+	f, _ := convert[func() Node](typ)
 	return use(f, component0{f}, nil).Key(attrs["key"])
+}
+
+func convert[F any](f any) (F, bool) {
+	if f, ok := f.(F); ok {
+		return f, true
+	}
+	r, t := reflect.ValueOf(f), reflect.TypeFor[F]()
+	if !r.CanConvert(t) {
+		var zero F
+		return zero, false
+	}
+	return r.Convert(t).Interface().(F), true
 }
 
 func Fragment(children ...Node) *Element {
