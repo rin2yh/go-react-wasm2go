@@ -38,26 +38,26 @@ func checkHook(call *ast.CallExpr, stack []ast.Node) []mistake {
 			branch = branch || (n.Op == token.LAND || n.Op == token.LOR) && child == n.Y
 		case *ast.FuncLit:
 			if !isRendering(n.Type) {
-				return report("%s を、コールバックの中で呼んでいます。コンポーネントかHookの直下で呼びます")
+				return report("%s is called inside a callback. Call Hooks at the top level of a component or a Hook")
 			}
 			return checkOrder(report, loop, branch || hasReturn(n.Body, call))
 		case *ast.FuncDecl:
 			if !isRendering(n.Type) && !hookName.MatchString(n.Name.Name) {
-				return report("%s を、" + n.Name.Name + " の中で呼んでいます。Nodeを返すコンポーネントか、use で始まるHookの中で呼びます")
+				return report("%s is called in " + n.Name.Name + ", which is neither a component returning Node nor a Hook named use...")
 			}
 			return checkOrder(report, loop, branch || hasReturn(n.Body, call))
 		}
 		child = n
 	}
-	return report("%s を、関数の外で呼んでいます。コンポーネントかHookの中で呼びます")
+	return report("%s is called outside a function. Call Hooks in a component or a Hook")
 }
 
 func checkOrder(report func(string) []mistake, loop, branch bool) []mistake {
 	if loop {
-		return report("%s を、ループの中で呼んでいます。描画のたびに同じ順番で呼びます")
+		return report("%s is called in a loop. Hooks must be called in the same order on every render")
 	}
 	if branch {
-		return report("%s を、呼ばないときがあります。if や return より前で呼びます")
+		return report("%s is called conditionally. Call Hooks before any if or return")
 	}
 	return nil
 }
@@ -113,7 +113,7 @@ func checkDeps(call *ast.CallExpr, name string, stack []ast.Node, react string) 
 			path = path[:i]
 		}
 		known = append(known, path)
-		found = append(found, mistake{deps.Pos(), fmt.Sprintf("%s の Deps に %s がありません。変わっても、前の値のまま動きます", name, path)})
+		found = append(found, mistake{deps.Pos(), fmt.Sprintf("%s has a missing dependency: %s", name, path)})
 	}
 	return found
 }

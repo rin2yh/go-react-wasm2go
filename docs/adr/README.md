@@ -30,6 +30,6 @@
 | 2026-12-30 | [深い再帰の途中で、ブラウザのスタックを巻き戻す](20261230174104-deep-recursion.md) |
 | 2026-12-30 | [要素を作る関数を、Reactと同じCreateElementひとつにする](20261230184548-create-element.md) |
 | 2026-12-30 | [goreact devで、Reactの開発版を使う](20261230214612-react-development.md) |
-| 2026-12-30 | [書き間違いを、goreact vetで調べる](20261230231932-goreact-vet.md) |
+| 2026-12-30 | [Find mistakes with goreact vet](20261230231932-goreact-vet.md) |
 
 ファイルの場所は、判断した時点のもの。Goのモジュールは、2026-12-30に`wasm2go-spa/go`からリポジトリの一番上に移した。

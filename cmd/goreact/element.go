@@ -52,7 +52,7 @@ func checkElement(call *ast.CallExpr, react string) (found []mistake) {
 		for name, v := range p.values {
 			key := v.(*ast.KeyValueExpr)
 			if want := r.Names[strings.ToLower(name)]; want != "" && want != name {
-				report(key, "%s の %s は %s の間違いです", tag, name, want)
+				report(key, "invalid prop %s on <%s>. Did you mean %s?", name, tag, want)
 			}
 			lit, ok := key.Value.(*ast.BasicLit)
 			value := readString(key.Value)
@@ -61,9 +61,9 @@ func checkElement(call *ast.CallExpr, react string) (found []mistake) {
 				found = append(found, checkStyle(key.Value)...)
 			case !ok || lit.Kind != token.STRING:
 			case slices.Contains(r.Booleans, name) && (value == "true" || value == "false"):
-				report(key, "%s の %s には、文字列の %q でなく、真偽値の %s を渡します", tag, name, value, value)
+				report(key, "received the string %q for the boolean prop %s on <%s>. Did you mean %s?", value, name, tag, value)
 			case value == "" && (name == "src" || name == "href" && tag != "a"):
-				report(key, "%s の %s が空です。値がないときは nil を渡します", tag, name)
+				report(key, "empty string passed to %s on <%s>. Pass nil instead", name, tag)
 			}
 		}
 	}
@@ -72,7 +72,7 @@ func checkElement(call *ast.CallExpr, react string) (found []mistake) {
 	}
 	for _, child := range call.Args[2:] {
 		if slices.Contains(r.Empty, tag) {
-			report(child, "%s には子を置けません", tag)
+			report(child, "<%s> cannot have children", tag)
 			continue
 		}
 		name := ""
@@ -86,9 +86,11 @@ func checkElement(call *ast.CallExpr, react string) (found []mistake) {
 			continue
 		}
 		if name == "#text" {
-			name = "文字"
+			name = "text"
+		} else {
+			name = "<" + name + ">"
 		}
-		report(child, "%s は %s のすぐ下に置けません", name, tag)
+		report(child, "%s cannot be a child of <%s>", name, tag)
 	}
 	return found
 }
@@ -116,7 +118,7 @@ func readProps(e ast.Expr) props {
 
 func checkStyle(value ast.Expr) (found []mistake) {
 	if readString(value) != "" {
-		return []mistake{{value.Pos(), "style には、文字列でなく Props を渡します"}}
+		return []mistake{{value.Pos(), "style must be Props, not a string"}}
 	}
 	for name, v := range readProps(value).values {
 		kv := v.(*ast.KeyValueExpr)
@@ -125,10 +127,10 @@ func checkStyle(value ast.Expr) (found []mistake) {
 		}
 		if strings.Contains(name, "-") {
 			want := hyphen.ReplaceAllStringFunc(strings.Replace(name, "-ms-", "ms-", 1), func(s string) string { return strings.ToUpper(s[1:]) })
-			found = append(found, mistake{kv.Pos(), fmt.Sprintf("style の %s は %s の間違いです", name, want)})
+			found = append(found, mistake{kv.Pos(), fmt.Sprintf("unsupported style property %s. Did you mean %s?", name, want)})
 		}
 		if s := readString(kv.Value); strings.HasSuffix(strings.TrimSpace(s), ";") {
-			found = append(found, mistake{kv.Pos(), fmt.Sprintf("style の %s の値に、セミコロンは要りません", name)})
+			found = append(found, mistake{kv.Pos(), fmt.Sprintf("value of style property %s must not end with a semicolon", name)})
 		}
 	}
 	return found
@@ -156,16 +158,16 @@ func checkInput(tag string, p props) (found []inputMistake) {
 		unknown = kind == "" || slices.Contains(readRules().Readonly, kind)
 	}
 	if has("value") && !unknown && !has("onChange", "onInput", "readOnly", "disabled") {
-		found = append(found, inputMistake{"value", tag + " に value だけを渡すと、入力できなくなります。onChange を加えるか、defaultValue を使います"})
+		found = append(found, inputMistake{"value", "value without onChange makes <" + tag + "> read-only. Add onChange or use defaultValue"})
 	}
 	if has("checked") && !has("onChange", "readOnly", "disabled") {
-		found = append(found, inputMistake{"checked", tag + " に checked だけを渡すと、切り替えられなくなります。onChange を加えるか、defaultChecked を使います"})
+		found = append(found, inputMistake{"checked", "checked without onChange makes <" + tag + "> read-only. Add onChange or use defaultChecked"})
 	}
 	if has("value") && has("defaultValue") {
-		found = append(found, inputMistake{"defaultValue", tag + " の value と defaultValue は、どちらか1つにします"})
+		found = append(found, inputMistake{"defaultValue", "<" + tag + "> has both value and defaultValue. Use only one"})
 	}
 	if has("checked") && has("defaultChecked") {
-		found = append(found, inputMistake{"defaultChecked", tag + " の checked と defaultChecked は、どちらか1つにします"})
+		found = append(found, inputMistake{"defaultChecked", "<" + tag + "> has both checked and defaultChecked. Use only one"})
 	}
 	return found
 }

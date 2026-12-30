@@ -63,7 +63,7 @@ func TestE2EStart(t *testing.T) {
 
 	vet := exec.Command(tool, "vet")
 	vet.Dir = dir
-	if out, err := vet.CombinedOutput(); err == nil || !strings.Contains(string(out), "button の onclick は onClick の間違いです") {
+	if out, err := vet.CombinedOutput(); err == nil || !strings.Contains(string(out), "invalid prop onclick on <button>. Did you mean onClick?") {
 		t.Errorf("vet = %v\n%s", err, out)
 	}
 
