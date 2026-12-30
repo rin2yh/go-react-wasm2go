@@ -13,7 +13,7 @@ permissions:
   contents: read
 jobs:
   # Whether the pull request changes anything that React's own tests depend on. They also run when this job fails
-  changes:
+  detect-changes:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -28,7 +28,7 @@ jobs:
             echo conformance=false >> "$GITHUB_OUTPUT"
           fi
   # Rebuild the converted React from scratch. The other jobs use the committed code
-  generate:
+  check-engine:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -43,7 +43,7 @@ jobs:
       - name: Committed generated code matches the source
         run: git add -N internal/engine internal/enginedev && git diff --exit-code --stat -- internal/engine internal/enginedev
   # The files in cache-dependency-path make the key of the Go build cache. Keep the lists different, or the jobs share one cache and only the first to finish saves what it compiled
-  test:
+  test-go:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -62,7 +62,7 @@ jobs:
       - name: Go tests pass with the development build of React
         run: GOOS=js GOARCH=wasm go test -count=1 -short -tags goreact_dev -exec "$PWD/dev/bin/gotest" ./react ./browser
   # Build apps as a user does, and operate them in the browser
-  apps:
+  e2e-apps:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -79,7 +79,7 @@ jobs:
       - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium
       - run: go -C dev/e2e test -count=1 -v -run 'Start|Fullstack' .
   # Compare with plain React
-  compare:
+  e2e-compare:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -102,7 +102,7 @@ jobs:
   # The required check. It must fail, not be skipped, when a job above does not succeed
   build:
     if: always()
-    needs: [generate, test, apps, compare]
+    needs: [check-engine, test-go, e2e-apps, e2e-compare]
     runs-on: ubuntu-slim
     timeout-minutes: 5
     steps:
@@ -152,8 +152,8 @@ jobs:
           { echo '```'; cat gomu.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
   # React's own tests. Fail if a test that used to pass fails. Skipped only when the pull request cannot affect them
   conformance:
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.conformance != 'false' }}
+    needs: detect-changes
+    if: ${{ !cancelled() && needs.detect-changes.outputs.conformance != 'false' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
