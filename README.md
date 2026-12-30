@@ -1,14 +1,6 @@
 # go-react-wasm2go
 
-React 19.3.1（`react-dom/client`）をGoのコードに自動変換し、画面をGoで書けるようにする実験です。JSエンジンは使わず、Reactの処理そのものがGoの関数になります。
-
-研究用です。APIは予告なく変わります。React、Metaとは関係のない個人のプロジェクトです。
-
-    React（JS）→ Porffor → C → zig cc → wasm → goccy/wasm2go → Go → ブラウザ用のwasm
-
-変換器はすべて既存のものです。仕組みは[docs/porffor.md](docs/porffor.md)、ここまでの判断は[ADR](docs/adr/README.md)にあります。
-
-## Goで書く
+ブラウザの画面を、Goだけで書くためのライブラリです。Goの関数がコンポーネントになり、`UseState`などのhooksと画面の更新は、Goに自動変換した本物のReact 19が受け持ちます。
 
 ```go
 package main
@@ -26,43 +18,62 @@ func Counter() react.Node {
 func main() { browser.Render("root", react.C0(Counter)) }
 ```
 
-`UseState`などは、描画の途中で本物のReactのhookを呼びます（[ADR 0008](docs/adr/0008-go-components.md)）。変換済みのReactが`internal/engine`に入っているので、要るのはGo 1.27だけです。
+<img src="docs/todo.png" alt="Goで書いたTODOアプリ" width="450">
 
-TODOアプリの例（`internal/todo`）を動かすには:
+研究用です。APIは予告なく変わります。React、Metaとは関係のない個人のプロジェクトです。
 
-    cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" site/
-    GOOS=js GOARCH=wasm go build -trimpath -ldflags='-s -w' -o site/go-app.wasm ./internal/cmd/goapp
-    python3 -m http.server -d site     # index.html#go を開く
+## 試す
 
-## JSXで書く
+要るのはGo 1.27だけです。
 
-アプリもReactと一緒にGoへ変換します。Node.jsとPython 3も要ります。
+1. プロジェクトを作ります
 
-    ./setup.sh                          # 変換の道具をそろえる（初回のみ）
-    ./build.sh                          # site/ の2つのアプリを作る。約2分
-    ./build.sh 入力.jsx 出力.wasm        # 自分のアプリを作る。約1分
-    ./build.sh engine                   # internal/engine を作り直す。porffor/ や web/runtime.js を変えたとき
+   ```bash
+   mkdir hello && cd hello && go mod init hello
+   ```
 
-## テスト
+2. 上のコードを`main.go`に保存し、ライブラリを加えます
 
-本物のブラウザ（Chromium）の中で動かします。
+   ```bash
+   go get github.com/rin2yh/go-react-wasm2go@latest
+   ```
 
-    pip install playwright && playwright install chromium
-    GOOS=js GOARCH=wasm go test -exec "$PWD/e2e/gotest.py" ./browser   # Goのコンポーネント
-    e2e/test.sh                                                        # 素のReactと同じ操作をして比べ、メモリの漏れも調べる
+3. 動かして、<http://localhost:8080> を開きます。初回のビルドは1〜2分かかります
 
-## 中身
+   ```bash
+   go run github.com/rin2yh/go-react-wasm2go/cmd/goreact dev
+   ```
 
-- `react`: コンポーネントをGoで書くためのパッケージ
-- `browser`: 変換したReactを、ブラウザのDOMにつなぐ
-- `internal/engine`: 変換したReact（生成物）
-- `porffor/`: 変換のスクリプトと、JSの側の橋渡し
-- `web/`, `internal/todo`: 同じTODOアプリを、JSXとGoで書いたもの
-- `conformance/`: React本体のテスト。`e2e/`: 画面のテスト。`bench/`, `internal/rows`: ベンチマーク
+コードを直してページを読み直すと、ビルドし直します。画像やCSSは`public/`に置きます。
+
+配るファイルを`dist/`に作るには:
+
+```bash
+go run github.com/rin2yh/go-react-wasm2go/cmd/goreact build
+```
+
+書き方の例は、[`react`](react/example_test.go)と[TODOアプリ](internal/todo/app.go)にあります。エディタが`browser`を見つけられないときは、環境変数を`GOOS=js GOARCH=wasm`にします。
+
+## できること、まだできないこと
+
+| できること | まだできないこと |
+|---|---|
+| state、reducer、effect、memo、ref、context、`UseID` | ポータル、Suspense、`use`、transition、`useSyncExternalStore`（[#9](https://github.com/rin2yh/go-react-wasm2go/issues/9)） |
+| イベント、制御された入力、エラーの受け止め | サーバーでの描画とhydration（[#6](https://github.com/rin2yh/go-react-wasm2go/issues/6)） |
+| goroutineからの更新 | JSで書かれたReactの部品をGoから使うこと |
+
+使う前に知っておいてほしいこと:
+
+- **大きさ**: ブラウザに送るwasmは、gzipで約6.6MB
+- **速さ**: 素のReactより遅く、1000行の一覧を作るのに約0.6秒かかります。画面に見える分だけを描画すると、どの操作も50ms以内です（[計測](docs/performance.md)）
+- **確かめたブラウザ**: Chromiumだけです（[#10](https://github.com/rin2yh/go-react-wasm2go/issues/10)）
+- **CSP**: `unsafe-eval`を禁じるページでは動きません
 
 ## ドキュメント
 
-- [性能](docs/performance.md)と[互換性](docs/conformance.md)
+- [このリポジトリを変更する](docs/development.md): 変換、テスト、ディレクトリの説明
+- [変換の仕組み](docs/porffor.md)、[判断の記録](docs/adr/README.md)
+- [性能](docs/performance.md)、[互換性](docs/conformance.md)
 - [QuickJS版の記録](docs/quickjs/README.md): 以前の、JSエンジンをGoにする方式
 
 ## ライセンス
