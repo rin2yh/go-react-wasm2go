@@ -1,5 +1,5 @@
 
-// ここから下はgoreactが足したもの。アプリのwasmを読み込んで動かす
+// Load and run app.wasm.
 (async () => {
   const res = await fetch("app.wasm");
   if (!res.ok) throw new Error(await res.text());
