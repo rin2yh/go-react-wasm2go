@@ -18,6 +18,6 @@ wasm2goに`-unsafe`を付ける。生成コードは`unsafe.Pointer`で読み書
 
 ## 結果
 
-- Goネイティブでもブラウザでも約2倍速くなった（[性能](../performance.md)）
+- Goネイティブでもブラウザでも約2倍速くなった（[性能](../quickjs/performance.md)）
 - Reactのテストの結果は変わらなかった
 - `unsafe`を禁止する環境では使えない。その場合は`build.sh`から`-unsafe`を外して作り直す

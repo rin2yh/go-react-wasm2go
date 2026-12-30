@@ -1,6 +1,6 @@
 # 0001 JSエンジンごとGoに変換する
 
-2026-12-29 / 採用。変換ツールは[0012](0012-goccy-wasm2go.md)で変えた
+2026-12-29 / 採用。変換ツールは[0012](0012-goccy-wasm2go.md)で変えた。[0014](0014-porffor.md)で置き換えた
 
 ## 背景
 
@@ -22,4 +22,4 @@ ncruces/wasm2goを選んだのは、出力が標準ライブラリだけに依�
 
 - GoになったのはQuickJSで、Reactのロジックはバイトコードのまま残る
 - cgoもNodeも要らず、`go test`だけでSPAを操作できる
-- 実行時間の大半はQuickJSのインタプリタになる（[性能](../performance.md)）
+- 実行時間の大半はQuickJSのインタプリタになる（[性能](../quickjs/performance.md)）

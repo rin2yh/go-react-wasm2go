@@ -1,11 +1,9 @@
 """同じアプリを素のReactとGo版で操作し、結果が一致することをChromiumで確かめる。
 todo は、JSXで書いたアプリとGoで書いたアプリを比べる。
 
-    node e2e/build.mjs && python3 e2e/test.py [ページ]
+    python3 e2e/test.py [go か raw か todo]...
 
-ページ（porffor か porffor-raw）を渡すと、Go版の代わりにそれを素のReactと比べる。
-
-wasm2go-spa で、build.sh のあとに実行する。"""
+rawは、Goに変換する前のwasm。先に e2e/test.sh で作っておく。"""
 import functools, http.server, json, pathlib, sys, threading
 from playwright.sync_api import sync_playwright
 
@@ -64,6 +62,20 @@ def list_(p):
     p.evaluate("document.activeElement.blur()"); p.keyboard.press("Escape")
     yield p.inner_text("#key")
 
+def bridge(p):
+    p.evaluate("""() => {
+      const node = document.createElement("link"), frame = document.body.appendChild(document.createElement("iframe"));
+      node._p = 1; frame.contentWindow.__x = 3;
+      document.__reactViewTransition = {};
+      window.page = { node, win: frame.contentWindow, running: document.__reactViewTransition, document, text: "日本語😀é" };
+      document.dispatchEvent(new Event("bridge"));
+    }""")
+    yield p.evaluate("""async () => {
+      const { page } = window, c = page.cyclic;
+      return [page.kept, page.fromScript, page.marked, page.frame, page.f === page.f2, page.f(), page.node._reactRetry(), document.__reactViewTransition,
+        page.error instanceof RangeError, page.error.message, c.self === c, c.list[0] === c, c.a, c.text, c.none, c.yes, c.half, await page.thenable];
+    }""")
+
 def layout(p):
     for k, v in json.loads(p.inner_text("#layout")).items(): yield k, v
 
@@ -94,7 +106,9 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 failed = 0
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
-    for scenario, a, b, ready in [(s, "plain", (sys.argv[1:] or ["go"])[0], "#list") for s in (portal, title, events, form, list_, layout)] + [(todo, "todo-jsx", "todo-go", "#todo-text")] * (not sys.argv[1:]):
+    scenarios = [(f, "app-plain", f"app-{k}", "#list") for k in ("raw", "go") if k in (sys.argv[1:] or ["go"]) for f in (portal, title, events, form, list_, layout, bridge)]
+    if not sys.argv[1:] or "todo" in sys.argv: scenarios.append((todo, "todo-jsx", "todo-go", "#todo-text"))
+    for scenario, a, b, ready in scenarios:
         got = {}
         for kind, file in ("plain", a), ("go", b):
             page = browser.new_context(has_touch=True, viewport={"width": 900, "height": 900}).new_page()

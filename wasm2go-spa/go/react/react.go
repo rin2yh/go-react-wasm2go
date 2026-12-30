@@ -8,8 +8,6 @@ import (
 	"strings"
 	"sync"
 	"unsafe"
-
-	"github.com/rin2yh/go-react-wasm2go/wasm2go-spa/go/js"
 )
 
 // Node は描画できる値。nil、文字列、数、*Element、それらのスライス。
@@ -20,52 +18,37 @@ type P map[string]any
 
 // Element はReactの要素。
 type Element struct {
-	parts func(rt *Runtime) (typ, props js.Value)
+	write func(w *writer) // 型とpropsを、この順に書く
 	key   any
-}
-
-func (e *Element) build(rt *Runtime) js.Value {
-	typ, props := e.parts(rt)
-	key := js.Undefined
-	if e.key != nil {
-		key = rt.node(e.key)
-	}
-	v, thrown := rt.vm.Call(rt.table[fnElement], typ, props, key)
-	if thrown {
-		panic(jsError{rt.take(v)})
-	}
-	return v
 }
 
 // Key は、リストの中で要素を見分けるためのkeyを付ける。
 func (e *Element) Key(k any) *Element { e.key = k; return e }
 
-func (rt *Runtime) children(c []Node) js.Value {
-	if len(c) == 1 {
-		return rt.node(c[0])
-	}
-	return rt.node(c)
-}
-
 // H はHTML要素を作る。
 func H(tag string, props P, children ...Node) *Element {
-	return &Element{key: props["key"], parts: func(rt *Runtime) (js.Value, js.Value) {
-		return rt.vm.String(tag), rt.props(props, children)
+	return &Element{key: props["key"], write: func(w *writer) {
+		w.string(tag)
+		w.props(props, children)
 	}}
 }
 
 // Fragment は、余分な要素を挟まずに子を並べる。
 func Fragment(children ...Node) *Element {
-	return &Element{parts: func(rt *Runtime) (js.Value, js.Value) {
-		return rt.raw(rt.static(fnFragment)), rt.props(nil, children)
+	return &Element{write: func(w *writer) {
+		w.arg(w.rt.static(fnFragment))
+		w.props(nil, children)
 	}}
 }
 
 // ErrorBoundary は、中で起きたpanicや例外を受け止めて fallback を描画する。
 func ErrorBoundary(fallback func(error) Node, children ...Node) *Element {
-	return &Element{parts: func(rt *Runtime) (js.Value, js.Value) {
-		f := rt.fn(func(a []any) any { return fallback(toError(unbox(a[0]))) })
-		return rt.raw(rt.static(fnErrorBoundary)), rt.vm.Object([]string{"fallback", "children"}, []js.Value{f, rt.children(children)})
+	return &Element{write: func(w *writer) {
+		w.arg(w.rt.static(fnErrorBoundary))
+		w.object(2)
+		w.string("fallback")
+		w.fn(func(a []any) any { return fallback(toError(unbox(a[0]))) })
+		w.children(children)
 	}}
 }
 
@@ -95,8 +78,13 @@ func C[T any](f func(T) Node, props T) *Element { return use(f, component[T]{f},
 func C0(f func() Node) *Element { return use(f, component0{f}, nil) }
 
 func use(f any, c renderer, props any) *Element {
-	return &Element{parts: func(rt *Runtime) (js.Value, js.Value) {
-		return rt.raw(rt.component(f)), rt.vm.Object([]string{"f", "p"}, []js.Value{rt.box(c), rt.box(props)})
+	return &Element{write: func(w *writer) {
+		w.arg(w.rt.component(f))
+		w.object(2)
+		w.string("f")
+		w.box(c)
+		w.string("p")
+		w.box(props)
 	}}
 }
 
@@ -121,7 +109,7 @@ func (rt *Runtime) component(f any) *Object {
 	if t == nil {
 		name := runtime.FuncForPC(r.Pointer()).Name()
 		name = name[strings.LastIndexByte(name, '.')+1:]
-		t = rt.call(fnComponent, rt.vm.String(name), js.Bool(memo)).(*Object)
+		t = rt.call(fnComponent, name, memo, jsFunc(func(a []any) any { return unbox(a[0]).(renderer).render(unbox(a[1])) })).(*Object)
 		rt.types[k] = t
 	}
 	return t
@@ -129,17 +117,6 @@ func (rt *Runtime) component(f any) *Object {
 
 // Deps は、前回と比べる値。nilなら毎回実行し、空なら最初だけ実行する。
 type Deps []any
-
-func (rt *Runtime) deps(d Deps) js.Value {
-	if d == nil {
-		return js.Undefined
-	}
-	a := make([]js.Value, len(d))
-	for i, v := range d {
-		a[i] = rt.box(v)
-	}
-	return rt.vm.Array(a)
-}
 
 // Setter はstateを変える。どのgoroutineから使ってもよい。
 // 中の関数は描画のたびに変わらないので、memo化したコンポーネントにそのまま渡せる。
@@ -149,18 +126,18 @@ type Setter[T any] struct {
 }
 
 // invoke は、次の区切りでJSのsetterを呼ぶ。
-func (rt *Runtime) invoke(set *Object, x func() js.Value) {
-	rt.Post(func() { rt.call(fnInvoke, rt.raw(set), x()) })
+func (rt *Runtime) invoke(set *Object, x any) {
+	rt.Post(func() { rt.call(fnInvoke, set, x) })
 }
 
 func UseState[T any](init T) (T, Setter[T]) {
 	rt := current()
-	r := rt.call(fnUseState, rt.box(init), rt.fn(func(a []any) any {
+	r := rt.call(fnUseState, box{init}, jsFunc(func(a []any) any {
 		set := a[0].(*Object)
 		return box{Setter[T]{
-			Set: func(v T) { rt.invoke(set, func() js.Value { return rt.box(v) }) },
+			Set: func(v T) { rt.invoke(set, box{v}) },
 			Update: func(f func(T) T) {
-				rt.invoke(set, func() js.Value { return rt.fn(func(a []any) any { return box{f(as[T](a[0]))} }) })
+				rt.invoke(set, jsFunc(func(a []any) any { return box{f(as[T](a[0]))} }))
 			},
 		}}
 	})).([]any)
@@ -170,16 +147,16 @@ func UseState[T any](init T) (T, Setter[T]) {
 // UseReducer が返すdispatchは、描画のたびに変わらない。どのgoroutineから呼んでもよい。
 func UseReducer[S, A any](reducer func(S, A) S, init S) (S, func(A)) {
 	rt := current()
-	r := rt.call(fnUseReducer, rt.box(init), rt.fn(func(a []any) any {
+	r := rt.call(fnUseReducer, box{init}, jsFunc(func(a []any) any {
 		set := a[0].(*Object)
-		return box{func(v A) { rt.invoke(set, func() js.Value { return rt.box(v) }) }}
-	}), rt.fn(func(a []any) any { return box{reducer(as[S](a[0]), as[A](a[1]))} })).([]any)
+		return box{func(v A) { rt.invoke(set, box{v}) }}
+	}), jsFunc(func(a []any) any { return box{reducer(as[S](a[0]), as[A](a[1]))} })).([]any)
 	return as[S](r[0]), as[func(A)](r[1])
 }
 
 func UseMemo[T any](f func() T, deps Deps) T {
 	rt := current()
-	return as[T](rt.call(fnUseMemo, rt.fn(func([]any) any { return box{f()} }), rt.deps(deps)))
+	return as[T](rt.call(fnUseMemo, jsFunc(func([]any) any { return box{f()} }), deps))
 }
 
 // UseCallback は、depsが変わるまで同じ関数を返す。
@@ -187,12 +164,12 @@ func UseCallback[F any](f F, deps Deps) F { return UseMemo(func() F { return f }
 
 func effect(fn int, f func() func(), deps Deps) {
 	rt := current()
-	rt.call(fn, rt.fn(func([]any) any {
+	rt.call(fn, jsFunc(func([]any) any {
 		if c := f(); c != nil {
 			return jsFunc(func([]any) any { c(); return nil })
 		}
 		return undefined
-	}), rt.deps(deps))
+	}), deps)
 }
 
 // UseEffect は、画面に反映されたあとに f を実行する。fが返す関数は後始末で、なければnil。
@@ -209,7 +186,7 @@ func UseRef[T any](init T) *Ref[T] { return useRef(func() *Ref[T] { return &Ref[
 
 func useRef[T any](make func() *T) *T {
 	rt := current()
-	return as[*T](rt.call(fnUseRef, rt.fn(func([]any) any { return box{make()} })))
+	return as[*T](rt.call(fnUseRef, jsFunc(func([]any) any { return box{make()} })))
 }
 
 // NodeRef はDOMノードへの参照。propsの "ref" に渡す。
@@ -239,21 +216,25 @@ func (c *Context[T]) object(rt *Runtime) *Object {
 	k := uintptr(unsafe.Pointer(c))
 	o := rt.types[k]
 	if o == nil {
-		o = rt.call(fnCreateContext, rt.box(c.def)).(*Object)
+		o = rt.call(fnCreateContext, box{c.def}).(*Object)
 		rt.types[k] = o
 	}
 	return o
 }
 
 func (c *Context[T]) Provider(v T, children ...Node) *Element {
-	return &Element{parts: func(rt *Runtime) (js.Value, js.Value) {
-		return rt.raw(c.object(rt)), rt.vm.Object([]string{"value", "children"}, []js.Value{rt.box(v), rt.children(children)})
+	return &Element{write: func(w *writer) {
+		w.arg(c.object(w.rt))
+		w.object(2)
+		w.string("value")
+		w.box(v)
+		w.children(children)
 	}}
 }
 
 func UseContext[T any](c *Context[T]) T {
 	rt := current()
-	return as[T](rt.call(fnUseContext, rt.raw(c.object(rt))))
+	return as[T](rt.call(fnUseContext, c.object(rt)))
 }
 
 // Version は、動いているReactの版。

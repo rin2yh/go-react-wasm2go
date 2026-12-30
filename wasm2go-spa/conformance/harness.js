@@ -83,7 +83,7 @@
   const replace = { "packages/internal-test-utils/simulateBrowserEventDispatch.js": () => ({ __esModule: true, default: null }) };
   const patch = {
     "packages/internal-test-utils/ReactInternalTestUtils.js": (e) => { e.simulateEventDispatch = userEvent; },
-    // 流し込んだ<script>のmicrotaskはブラウザ側にあり、QuickJSのmicrotaskとは別に流れる。先に進む前に流し切る。
+    // 流し込んだ<script>のmicrotaskはブラウザ側にあり、変換したJSのmicrotaskとは別に流れる。先に進む前に流し切る。
     "packages/react-dom/src/test-utils/FizzTestUtils.js": (e) => {
       const insert = e.insertNodesAndExecuteScripts;
       e.insertNodesAndExecuteScripts = async (...a) => { await insert(...a); await new Promise((ok) => real.setImmediate(ok)); };

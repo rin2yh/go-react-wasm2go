@@ -12,7 +12,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rin2yh/go-react-wasm2go/wasm2go-spa/go/js"
 	"github.com/rin2yh/go-react-wasm2go/wasm2go-spa/go/react"
 	"github.com/rin2yh/go-react-wasm2go/wasm2go-spa/go/todo"
 )
@@ -27,11 +26,13 @@ var h = react.H
 // page は、本物のDOMに描画したアプリ。
 type page struct {
 	t    *testing.T
-	app  *App
 	root sys.Value
 }
 
-var pages int
+var (
+	window = sys.Global()
+	pages  int
+)
 
 func mount(t *testing.T, n N) *page {
 	t.Helper()
@@ -41,7 +42,8 @@ func mount(t *testing.T, n N) *page {
 	root := doc.Call("createElement", "div")
 	root.Set("id", id)
 	doc.Get("body").Call("append", root)
-	p := &page{t: t, app: Mount(id, n), root: root}
+	p := &page{t: t, root: root}
+	Mount(id, n)
 	for range 1000 { // 最初の描画は、Reactがあとの仕事として予約する
 		if !root.Get("firstChild").IsNull() {
 			break
@@ -214,12 +216,10 @@ func TestStableSetters(t *testing.T) {
 	want(t, dispatchRenders, 1)
 }
 
-// 外したコンポーネントの分は、QuickJSとブラウザの両側のGCで消える。
+// 外したコンポーネントの分は、JS、ブラウザ、GoのGCで消える。
 func TestHandles(t *testing.T) {
-	defer func(n int) { minSweep = n }(minSweep)
-	minSweep = 64
 	p := mount(t, react.C0(todo.App))
-	cycle := func() (boxes, sent int) {
+	cycle := func() (boxes, nodes int) {
 		for range 10 {
 			for range 30 {
 				p.id("nav-counter").Call("click")
@@ -232,13 +232,15 @@ func TestHandles(t *testing.T) {
 				time.Sleep(20 * time.Millisecond)
 			}
 		}
-		return p.app.r.vm.Boxes(), len(p.app.r.sent)
+		return shared.react.Boxes(), len(shared.ids)
 	}
-	b1, s1 := cycle()
-	b2, s2 := cycle()
-	t.Logf("QuickJSにある値 %d -> %d、ブラウザに渡した関数など %d -> %d", b1, b2, s1, s2)
-	if b2 > b1+100 || s2 > s1+100 {
-		t.Fatal("増え続けている")
+	// GCの間隔で上下するので、漏れたときの増え方（1回で箱は約1.1万）よりずっと小さいことを見る
+	for range 3 {
+		b, n := cycle()
+		t.Logf("JSに見せているGoの値 %d、JSが使っている要素 %d", b, n)
+		if b > 8000 || n > 3000 {
+			t.Error("増え続けている")
+		}
 	}
 }
 
@@ -254,37 +256,6 @@ func TestLayout(t *testing.T) {
 		return h("div", P{"ref": ref, "style": P{"width": 123}}, "x")
 	})
 	want(t, width, any(123.0))
-}
-
-// 画面に出していない木でも、どこか1つを使っていれば、その親に付けたリスナーは動き続ける。
-func TestDetachedTree(t *testing.T) {
-	r := open()
-	doc, clicks := window.Get("document"), 0
-	fn := r.vm.Func(func([]js.Value) (js.Value, bool) { clicks++; return js.Undefined, false })
-	parent := r.in(doc.Call("createElement", "div"))
-	child := r.in(doc.Call("createElement", "p"))
-	call := func(o js.Value, name string, args ...js.Value) {
-		f := r.vm.Get(o, name)
-		if v, thrown := r.vm.CallThis(f, o, args...); thrown {
-			t.Fatal(r.vm.Text(v))
-		}
-		r.vm.Free(f)
-	}
-	call(parent, "append", r.vm.Dup(child))
-	call(parent, "addEventListener", r.vm.String("click"), fn)
-	r.vm.Free(parent)
-	for range 3 {
-		r.nextSweep = 0
-		r.sweep()
-	}
-	r.outObject(child).Call("click")
-	want(t, clicks, 1)
-	r.vm.Free(child)
-	for range 3 {
-		r.nextSweep = 0
-		r.sweep()
-	}
-	want(t, len(r.targets), 0)
 }
 
 // focus()のように、描画の途中で本物のイベントが同期的に起きても動く。

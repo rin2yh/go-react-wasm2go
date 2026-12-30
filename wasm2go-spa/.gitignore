@@ -1,9 +1,8 @@
 node_modules/
 bin/
-qjs/
-quickjs.wasm
-wasm2go.log
-bundle.js
+tools/
+o/
+__pycache__/
 site/*.wasm
 site/wasm_exec.js
 bench/dist/

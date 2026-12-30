@@ -1,7 +1,7 @@
-"""React本体のテストを、Go化したQuickJSと本物のDOM（Chromium）の上で動かす。wasm2go-spa で実行する。
+"""React本体のテストを、変換したReactと本物のDOM（Chromium）の上で動かす。wasm2go-spa で実行する。
 
-    node conformance/pack.mjs <reactのチェックアウト>
-    python3 conformance/run.py [-run 正規表現] [-v] [-expect ファイル | -write ファイル]"""
+    node conformance/pack.mjs <reactのチェックアウト> && conformance/build.sh
+    python3 conformance/run.py [-go | -plain] [-run 正規表現] [-v] [-expect ファイル | -write ファイル]"""
 import argparse, functools, http.server, json, os, pathlib, re, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from playwright.sync_api import sync_playwright
@@ -12,36 +12,29 @@ p.add_argument("-v", action="store_true", help="失敗の内容を表示する")
 p.add_argument("-j", type=int, default=os.cpu_count(), help="並列数")
 p.add_argument("-idle", type=float, default=3, help="この秒数、何も起きなければ、待っているテストを失敗にする")
 p.add_argument("-limit", type=float, default=300, help="1つのテストの上限（秒）")
-p.add_argument("-plain", action="store_true", help="QuickJSを使わず、ブラウザのJSエンジンで動かす。ブラウザとjsdomの違いを見分けるため")
+p.add_argument("-plain", action="store_true", help="変換せずに、ブラウザのJSエンジンで動かす。ブラウザとjsdomの違いを見分けるため")
 p.add_argument("-expect", help="一覧にあるテストが失敗したら、終了コードを1にする")
-p.add_argument("-porffor", choices=["raw", "go"], help="PorfforでCにしたものを動かす（../porffor/conformance）。rawは、Goに変換する前のwasm")
+p.add_argument("-go", action="store_true", help="Goに変換したものを動かす。付けなければ、その前のwasm")
 p.add_argument("-write", help="Passしたテストの一覧を書き出す")
 p.add_argument("-json", help="全結果をJSONで書き出す")
 args = p.parse_args()
+form = "go" if args.go else "raw"
 
 root = pathlib.Path(__file__).resolve().parent.parent
-subprocess.run(["go", "build", "-ldflags=-s -w", "-o", str(root / "conformance/dist/run.wasm"), "./cmd/conformance"], cwd=root / "go", check=True, env={**os.environ, "GOOS": "js", "GOARCH": "wasm"})
 goroot = subprocess.check_output(["go", "env", "GOROOT"], text=True).strip()
 # テストがタイマーを差し替えても、Goのランタイムは本物を使う
 (root / "conformance/dist/wasm_exec.js").write_text("{ const setTimeout = window.setTimeout.bind(window), clearTimeout = window.clearTimeout.bind(window);\n" + pathlib.Path(goroot, "lib/wasm/wasm_exec.js").read_text() + "}")
 PAGE = """<!DOCTYPE html><meta charset="utf-8"><script src="/conformance/dist/wasm_exec.js"></script><script>
 events = []; last = performance.now();
 send = (kind, data) => { last = performance.now(); events.push([kind, JSON.parse(data)]); };
-start = async (names) => {
-  scripts = await Promise.all(names.map(async (n) => new Uint8Array(await (await fetch("/conformance/dist/" + n + ".qjsbc")).arrayBuffer())));
-  const go = new Go();
-  const { instance } = await WebAssembly.instantiateStreaming(fetch("/conformance/dist/run.wasm"), go.importObject);
-  document.querySelectorAll("script").forEach((s) => s.remove());
-  go.run(instance);
-};
-porffor = async (names, wasm) => { // 複数のテストが1つのwasmに入っていて、名前で選ぶ
-  nodeEnv = names[0] === "node"; testName = names.at(-1).slice("tests/".length);
+start = async (env, name, wasm) => { // 複数のテストが1つのwasmに入っていて、名前で選ぶ
+  nodeEnv = env === "node"; testName = name;
   if (wasm.endsWith(".raw.wasm")) return startRaw(wasm);
   const go = new Go(), { instance } = await WebAssembly.instantiateStreaming(fetch(wasm), go.importObject);
   document.querySelectorAll("script").forEach((s) => s.remove());
   go.run(instance);
 };
-plain = async (names) => {
+plain = async (name) => {
   document.querySelectorAll("script").forEach((s) => s.remove());
   __send = (kind, data) => send(kind, data); __asUser = (f) => f(); __page = (k, v) => (v === undefined ? window[k] : void (window[k] = v));
   // テストは global.document などを差し替えるが、本物のwindowでは変えられない。withで、コードから見えるものだけを差し替える。
@@ -52,7 +45,7 @@ plain = async (names) => {
     deleteProperty: (_, k) => delete window[k], defineProperty: (_, k, d) => Reflect.defineProperty(at(k), k, d),
   });
   __scope = own;
-  for (const n of names) {
+  for (const n of ["base", "tests/" + name]) {
     const s = document.createElement("script"); s.textContent = "with (__scope) {" + (await (await fetch("/conformance/dist/" + n + ".js")).text()) + "\\n}//# sourceURL=" + n;
     document.head.append(s); s.remove();
   }
@@ -73,7 +66,7 @@ local = threading.local()
 
 def attempt(name, env, skip):
     """結果、ファイル全体の失敗、時間切れになったテストを返す。"""
-    if not hasattr(local, "browser"): local.browser = sync_playwright().start().chromium.launch(args=["--js-flags=--stack-size=7000"] if args.porffor == "raw" else [])
+    if not hasattr(local, "browser"): local.browser = sync_playwright().start().chromium.launch(args=["--js-flags=--stack-size=7000"] if form == "raw" and not args.plain else [])
     results, running, begun, seen, since, polls = [], None, time.time(), None, 0, 0
     ctx, held, home = local.browser.new_context(), [], f"http://localhost:{server.server_port}/"
     try:
@@ -84,8 +77,10 @@ def attempt(name, env, skip):
         ctx.route(lambda url: "/conformance/dist/" not in url, lambda r: held.append(r) if r.request.frame.parent_frame or not r.request.url.startswith(home) else r.continue_())
         page.goto(home)
         if skip: page.evaluate("(s) => { skipTests = s; }", skip)
-        if args.porffor: page.add_script_tag(url="/conformance/dist/porffor/host.js")
-        page.evaluate("(n) => plain(n)" if args.plain else f"(n) => void porffor(n, '/conformance/dist/porffor/{group[name]}.{args.porffor}.wasm')" if args.porffor else "(n) => start(n)", (["node"] if env == "node" else []) + ["base", "tests/" + name])
+        if args.plain: page.evaluate("(n) => plain(n)", name)
+        else:
+            page.add_script_tag(url="/conformance/dist/porffor/host.js")
+            page.evaluate("(a) => void start(...a)", [env, name, f"/conformance/dist/porffor/{group[name]}.{form}.wasm"])
         while True:
             page.wait_for_timeout(50)
             if crash: return results, crash[0], running
@@ -95,7 +90,7 @@ def attempt(name, env, skip):
                 if kind == "start": running = d["id"]
                 elif kind == "result": results.append(d); running = None
                 elif kind == "done": return results, d.get("error"), None
-            # QuickJSが動いた時刻が変わらないまま、手すきのページから何度も返事があったときだけ、止まったとみなす。
+            # 変換したJSが動いた時刻が変わらないまま、手すきのページから何度も返事があったときだけ、止まったとみなす。
             # 1回の返事では、長い処理の後始末に時間がかかっただけのことがある。
             if last != seen: seen, since, polls = last, time.time(), 0
             polls += 1
@@ -122,9 +117,9 @@ def run(item):
 
 files = [l.split(" ", 1) for l in (root / "conformance/dist/tests.txt").read_text().splitlines()]
 files = [f for f in files if re.search(args.run, f[1]) and not (args.plain and f[0] == "node")] # Nodeの環境のテストにDOMは関係ない
-group = {} # Porfforでは、テストがどのwasmに入っているか。まだ作っていない組のテストは動かさない
-if args.porffor:
-    for g in sorted((root / "conformance/dist/porffor").glob(f"*.{args.porffor}.wasm")):
+group = {} # テストがどのwasmに入っているか。まだ作っていない組のテストは動かさない
+if not args.plain:
+    for g in sorted((root / "conformance/dist/porffor").glob(f"*.{form}.wasm")):
         name = g.name.split(".")[0]
         group |= dict.fromkeys(g.with_name(name + ".txt").read_text().split(), name)
     files = [f for f in files if f[1] in group]

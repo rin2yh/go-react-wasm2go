@@ -29,7 +29,7 @@ Reactは`<input>`などに直接リスナーを付け、そのリスナーが要
 ## 結果
 
 - `web/dom/`、操作の列、`go/spa`がなくなった
-- 速さは全項目で同じか、速くなった（[性能](../performance.md)）
+- 速さは全項目で同じか、速くなった（[性能](../quickjs/performance.md)）
 - React本体のテストは、本物のDOMの上で動かす（[0011](0011-chromium-baseline.md)）
 - `getBoundingClientRect`などが使える（`e2e/test.py`の`layout`、[#3](https://github.com/rin2yh/go-react-wasm2go/issues/3)）
 - ブラウザの外では画面を動かせない。Goのテストも`GOOS=js`でビルドし、Chromiumの中で動かす（`e2e/gotest.py`）

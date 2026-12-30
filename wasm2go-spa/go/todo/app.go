@@ -163,7 +163,7 @@ var pages = []struct {
 func App() Node {
 	page, setPage := react.UseState(0)
 	todos, dispatch := react.UseReducer(reducer, []Todo{
-		{1, "ReactをQuickJSに載せる", true},
+		{1, "ReactをCに変換する", true},
 		{2, "wasm2goでGoにする", true},
 		{3, "ここを触ってみる", false},
 	})

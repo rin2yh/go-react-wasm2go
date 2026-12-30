@@ -35,7 +35,7 @@ Reactは`Object.is`で値を比べ、再描画、`deps`、`memo`を判断する�
 ## 結果
 
 - `go/todo`は`web/App.jsx`をGoで書き直したもの。同じ操作のあとの画面が、属性まで一致する（`TestSame`、`e2e/test.py`の`todo`）
-- 速さは、JSXで書いたものとほぼ同じ（[性能](../performance.md)）
+- 速さは、JSXで書いたものとほぼ同じ（[性能](../quickjs/performance.md)）
 - hooksは引数に文脈を取らないので、動いているルートをパッケージの変数に置いている。ブラウザのwasmは1スレッドなので問題ない。サーバーで動かすときは見直しが要る（[#6](https://github.com/rin2yh/go-react-wasm2go/issues/6)）
 - JSのGCからは、箱の中のGoの値の大きさが見えない。JSの側で循環しているものは、JSのGCが動くまで残る
 
