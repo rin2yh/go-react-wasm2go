@@ -28,7 +28,7 @@ jobs:
             echo conformance=false >> "$GITHUB_OUTPUT"
           fi
   # Rebuild the converted React from scratch. The other jobs use the committed code
-  check-engine:
+  build:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -99,16 +99,6 @@ jobs:
       - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium
       - run: dev/convert/setup.sh
       - run: dev/e2e/test.sh
-  # The required check. It must fail, not be skipped, when a job above does not succeed
-  build:
-    if: always()
-    needs: [check-engine, test-go, e2e-apps, e2e-compare]
-    runs-on: ubuntu-slim
-    timeout-minutes: 5
-    steps:
-      - env:
-          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}
-        run: test "$FAILED" = false
   # Keep the style consistent with go-rinlint and oxlint
   lint:
     runs-on: ubuntu-24.04
@@ -169,3 +159,13 @@ jobs:
       - run: node dev/conformance/pack.mjs "$RUNNER_TEMP/react"
       - run: dev/conformance/build.sh
       - run: dev/bin/conformance -expect dev/conformance/passing.txt
+  # The only check that the rules for main need to require. It must fail, not be skipped, when a job does not succeed. Only conformance may be skipped
+  ci-ok:
+    if: always()
+    needs: [build, test-go, e2e-apps, e2e-compare, lint, conformance]
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      - env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: test "$FAILED" = false
