@@ -18,7 +18,7 @@ import (
 func formatAll(*flag.FlagSet) func([]string) error {
 	return func(roots []string) error {
 		for _, root := range roots {
-			if err := formatFiles(root); err != nil {
+			if err := writeFormatted(root); err != nil {
 				return err
 			}
 		}
@@ -26,7 +26,7 @@ func formatAll(*flag.FlagSet) func([]string) error {
 	}
 }
 
-func formatFiles(root string) error {
+func writeFormatted(root string) error {
 	return filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
