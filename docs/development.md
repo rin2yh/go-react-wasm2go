@@ -38,7 +38,7 @@ Go 1.27とNode.jsが要る。アプリをJSXで書き、Reactと一緒にGoへ�
 
     dev/lint.sh
 
-使うリンターは`dev/.custom-gcl.yml`と`.golangci.yml`の両方に書く。関数名の先頭に使える動詞は、`.golangci.yml`の`verbs`に足す。Goのコードにコメントは書かず、判断は[ADR](adr/README.md)に、使い方は[APIの約束](api.md)に書く（[0015](adr/0015-go-rinlint.md)）。
+使うリンターは`dev/.custom-gcl.yml`と`.golangci.yml`の両方に書く。関数名の先頭に使える動詞は、`.golangci.yml`の`verbs`に足す。Goのコードにコメントは書かず、判断は[ADR](adr/README.md)に、使い方は[APIの約束](api.md)に書く（[go-rinlint](adr/20261230144602-go-rinlint.md)）。
 
 ## ほかのテスト
 

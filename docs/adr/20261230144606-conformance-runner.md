@@ -1,6 +1,6 @@
-# 0019 React本体のテストは、止まったことを確かめてから打ち切る
+# React本体のテストは、止まったことを確かめてから打ち切る
 
-2026-12-30 / 採用。[0013](0013-jsdom-iframe.md)のテストを動かす側（`dev/e2e/cmd/conformance`）の判断
+2026-12-30 / 採用。[jsdomとiframe](20261230075402-jsdom-iframe.md)のテストを動かす側（`dev/e2e/cmd/conformance`）の判断
 
 ## 背景
 

@@ -4,7 +4,7 @@
 
 React v19.3.1のテストを、Go化したQuickJSと、Chromiumの本物のDOMの上で動かした結果（2026-12-29）。**5747件が通る。**
 
-基準は、同じテストを同じChromiumのJSエンジン（V8）で動かした、素のReactの結果（[ADR 0011](../adr/0011-chromium-baseline.md)）。
+基準は、同じテストを同じChromiumのJSエンジン（V8）で動かした、素のReactの結果（[ADR: Chromiumの基準](../adr/20261229190054-chromium-baseline.md)）。
 
 | パッケージ | 素のReactで通る | そのうちGo版でも通る | Nodeの環境のテストで通る |
 |---|---:|---:|---:|
@@ -28,11 +28,11 @@ Nodeの環境のテスト（55ファイル）はDOMを使わないので、素�
 | undefinedのプロパティを読んだ（4件） | `Cannot read properties of undefined (reading 'x')` | `cannot read property 'x' of undefined` |
 | 関数でないものを呼んだ（3件） | `… is not a function` | `not a function` |
 
-残りの1件は`ReactDOMFloat`の`should preload only once even if you discover a stylesheet, script, or moduleScript late`。`await 0`を2回待つ間に、流し込まれた`<script>`のPromiseが進むことを前提にしている。Go版ではmicrotaskの列がQuickJSとブラウザに分かれているので、まだ進んでいない（[ADR 0013](../adr/0013-jsdom-iframe.md)）。
+残りの1件は`ReactDOMFloat`の`should preload only once even if you discover a stylesheet, script, or moduleScript late`。`await 0`を2回待つ間に、流し込まれた`<script>`のPromiseが進むことを前提にしている。Go版ではmicrotaskの列がQuickJSとブラウザに分かれているので、まだ進んでいない（[ADR: jsdomとiframe](../adr/20261230075402-jsdom-iframe.md)）。
 
 ## jsdomを使うテスト
 
-サーバーからのストリーミング描画とハイドレーションなど、テストの中で`new JSDOM(...)`を呼ぶ13ファイル。`document`を作るたびに本物の`<iframe>`を使う（[ADR 0013](../adr/0013-jsdom-iframe.md)）。Nodeとjsdomで通る501件のうち、493件が通る。
+サーバーからのストリーミング描画とハイドレーションなど、テストの中で`new JSDOM(...)`を呼ぶ13ファイル。`document`を作るたびに本物の`<iframe>`を使う（[ADR: jsdomとiframe](../adr/20261230075402-jsdom-iframe.md)）。Nodeとjsdomで通る501件のうち、493件が通る。
 
 通らない8件のうち1件は上に書いたもの。残りの7件は、素のReactでもChromiumでは通らない。
 
