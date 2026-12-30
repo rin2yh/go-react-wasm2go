@@ -223,3 +223,25 @@ func TestDo(t *testing.T) {
 		page.Want(t, e.Get("name").String()+e.Get("message").String()+e.Get("stack").String(), name+"文面場所")
 	}
 }
+
+// Reactの文字列は、Latin-1かUTF-16で届く。
+func TestRead(t *testing.T) {
+	page.Mount(t, "x")
+	page.Want(t, browser.Read(browser.TagLatin1, 4, "a\xe9b\xff"), any("aébÿ"))
+	page.Want(t, browser.Read(browser.TagLatin1, 1, "\x80"), any("\u0080"))
+	page.Want(t, browser.Read(browser.TagLatin1, 2, "abc"), any("ab"))
+	page.Want(t, browser.Read(browser.TagUTF16, 2, "B0a\x00"), any("あa"))
+	const big = "12345678901234567890"
+	page.Want(t, js.Global().Call("String", browser.Read(browser.TagBigInt, uint32(len(big)), big)).String(), big)
+}
+
+func TestTag(t *testing.T) {
+	page.Mount(t, "x")
+	g := js.Global()
+	page.Want(t, browser.Tag(g.Get("Array").New()), browser.TagArray)
+	page.Want(t, browser.Tag(g.Get("Object").New()), browser.TagObject)
+	f := browser.Guest(-1)
+	page.Want(t, browser.Tag(f), browser.TagGuest)
+	page.Want(t, browser.Guest(-1).Equal(f), true) // 同じ関数には同じものを返す
+	page.Want(t, browser.Echo(f).(js.Value).Equal(f), true)
+}
