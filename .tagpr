@@ -1,0 +1,5 @@
+# 版はGitのタグだけで決める。Goのモジュールなので、版を書いたファイルはない
+[tagpr]
+	releaseBranch = main
+	versionFile = -
+	vPrefix = true
