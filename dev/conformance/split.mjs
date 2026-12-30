@@ -1,5 +1,3 @@
-// pack.mjs が作ったJSを、Porfforが1つずつCにできるファイルに分ける。
-// 使い方: node split.mjs 出力先 [テスト名の正規表現]   （GROUP=1/4 なら、テストを大きさがそろうように4つに分けた1つ目）
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -9,7 +7,6 @@ const { transform } = createRequire(path.join(here, "../package.json"))("esbuild
 const out = path.resolve(process.argv[2]), pick = new RegExp(process.argv[3] ?? "");
 fs.mkdirSync(out, { recursive: true });
 const names = [], write = [];
-// esbuildは、外側と同じ名前の関数やクラスを Foo2 のように変える。テストは名前を調べるので、元の名前を付け直させる
 const add = (name, code, keepNames = false) => {
   const file = name.replace(/[^\w.-]+/g, "_") + ".cjs";
   names.push(file);
@@ -21,7 +18,7 @@ const add = (name, code, keepNames = false) => {
 };
 const base = fs.readFileSync(path.join(dist, "base.js"), "utf8").split(/^(?=__define\("(?:packages|scripts)\/)/m);
 add("0harness", base[0]);
-const only = new RegExp(process.env.MODULES ?? ""); // 一部のモジュールだけで試すとき
+const only = new RegExp(process.env.MODULES ?? "");
 for (const m of base.slice(1)) { const id = /"(.*?)"/.exec(m)[1]; if (only.test(id)) add(id, m); }
 const size = (name) => fs.statSync(path.join(dist, "tests", name + ".js")).size;
 let tests = fs.readFileSync(path.join(dist, "tests.txt"), "utf8").trim().split("\n").map((l) => l.split(" ")[1]).filter((n) => pick.test(n));

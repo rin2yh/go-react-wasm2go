@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "jsPlugins": ["./oxlint/plugin.mjs"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    // 動いている間に中身が変わるものを、先に写しておくために使う
+    "unicorn/no-useless-spread": "off",
+    "rinlint/funcname": "error",
+    "rinlint/nocomment": "error"
+  },
+  "overrides": [
+    {
+      // Porffor.cに書いたCと、1つの式だけのファイル（weak.js）は、使われていないように見える
+      "files": ["**/convert/bridge.cjs", "**/browser/weak.js"],
+      "rules": { "no-unassigned-vars": "off", "no-unused-expressions": "off" }
+    }
+  ]
+}

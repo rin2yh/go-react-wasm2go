@@ -8342,7 +8342,7 @@ F:
 	goto r
 	goto r
 }
-func Fn923(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32) {
+func Fn923(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32) {
 	a := m.M
 	var aK, aL, b, D, E, F, w, p, aM, aN, aO, aP, g, aQ, q, G int32
 	var H, aR, I, aS, J, K, aT, r, o, aU, L, aV, N, O, aW, aX int32
@@ -16894,7 +16894,7 @@ bE:
 	if dI != 0 {
 		goto bG
 	}
-	ah = 16998924
+	ah = 16998972
 bH:
 	aD = *(*int32)(unsafe.Add(a, uint32(ah)))
 	if bF != 0 {
@@ -17608,7 +17608,7 @@ cG:
 		dL = dJ
 		goto cI
 	}
-	dK = 16998896
+	dK = 16998944
 	*(*int32)(unsafe.Add(a, _consts[70])) = dK
 	dL = dK
 cI:

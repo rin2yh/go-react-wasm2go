@@ -1,4 +1,3 @@
-// アプリのJSXを、c.sh に渡せる形にする。使い方: node pack.mjs 入力.jsx 出力先
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -10,5 +9,5 @@ const { outputFiles: [{ text }] } = await build({ entryPoints: [input], bundle: 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 fs.copyFileSync(path.join(here, "bridge.cjs"), path.join(out, "bridge.cjs"));
-fs.writeFileSync(path.join(out, "app.cjs"), `__g.__start = () => {\n${clean(text)}};\n`); // 準備が済んでから、browser.goが呼ぶ
+fs.writeFileSync(path.join(out, "app.cjs"), `__g.__start = () => {\n${clean(text)}};\n`);
 fs.writeFileSync(path.join(out, "main.mjs"), `import "./bridge.cjs";\nimport "./app.cjs";\n`);
