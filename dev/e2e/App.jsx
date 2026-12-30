@@ -1,4 +1,3 @@
-// ブラウザのテストで使うアプリ。同じものを素のReactとGo版の両方で動かし、結果を比べる。
 import { useContext, createContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -75,7 +74,6 @@ function List() {
   );
 }
 
-// レイアウトの結果を、描画の直後に読む
 function Layout() {
   const box = useRef(null);
   const [got, setGot] = useState(null);

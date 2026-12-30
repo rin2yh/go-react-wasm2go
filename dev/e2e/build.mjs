@@ -1,4 +1,3 @@
-// e2eのページと、素のReact用のJSを作る。Go版のwasmは、test.sh が作る。
 import { build } from "esbuild";
 import fs from "node:fs";
 import path from "node:path";
@@ -11,13 +10,11 @@ const go = (name, wasm) => write(name, `<script src="wasm_exec.js"></script><scr
 const go = new Go();
 WebAssembly.instantiateStreaming(fetch("${wasm}"), go.importObject).then((r) => go.run(r.instance));
 </script>`);
-// app は操作のテスト（compare_test.go）、leak は使い終えたものが残らないことのテスト（leak_test.go）
 for (const [name, entry] of [["app", "main.jsx"], ["leak", "leak.jsx"]]) {
   await build({ entryPoints: [path.join(here, entry)], outfile: path.join(dist, name + ".js"), bundle: true, minify: true, format: "iife", jsx: "automatic", define: { "process.env.NODE_ENV": '"production"' }, logLevel: "error" });
   write(name + "-plain", `<script src="${name}.js"></script>`);
   go(name + "-go", name + ".wasm");
-  write(name + "-raw", `<script src="raw.js"></script><script>startRaw("${name}-raw.wasm");</script>`); // Goに変換する前のwasmを、直接動かす
+  write(name + "-raw", `<script src="raw.js"></script><script>startRaw("${name}-raw.wasm");</script>`);
 }
-// 同じTODOアプリの、JSXで書いたものとGoで書いたもの
 go("todo-jsx", "todo-jsx.wasm");
 go("todo-go", "todo-go.wasm");

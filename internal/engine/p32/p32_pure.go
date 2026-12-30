@@ -15794,7 +15794,7 @@ s:
 	bo = 2
 	K = b + 80
 	aj = 0
-	L = B<<(uint(bo)%32) - l3<<(uint(bo)%32) + 16991472
+	L = B<<(uint(bo)%32) - l3<<(uint(bo)%32) + 16991520
 u:
 	dr = float64(0)
 	bp = ai + aj
@@ -16451,7 +16451,7 @@ aZ:
 a0:
 	cv = aB + l3
 	U = aB + 1
-	eG = *(*int32)(unsafe.Add(a, uint32(B<<(uint(bC)%32)+16991464+U<<2)))
+	eG = *(*int32)(unsafe.Add(a, uint32(B<<(uint(bC)%32)+16991512+U<<2)))
 	*(*float64)(unsafe.Add(a, uint32(b+80+cv<<3))) = base.F64_convert_i32_s(eG)
 	if C != 0 {
 		goto a1

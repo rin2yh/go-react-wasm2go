@@ -18008,7 +18008,7 @@ func Fn2509(m *base.Module, l0 int32) int32 {
 		goto b
 	}
 	E = D - g + 1
-	h = g<<3 + 17001408
+	h = g<<3 + 17001456
 	q = 0 - g<<6
 k:
 	p = *(*int64)(unsafe.Add(a, uint32(h)))
@@ -18305,7 +18305,7 @@ h:
 	if z != l0 {
 		goto j
 	}
-	E = x + 17068208
+	E = x + 17068256
 k:
 	Z = *(*int32)(unsafe.Add(a, uint32(b)+8))
 	*(*int32)(unsafe.Add(a, uint32(E))) = Z
@@ -20157,13 +20157,13 @@ func Fn2647(m *base.Module, l0 int32, l1 int64, l2 int64, l3 int64, l4 int64) {
 	as = base.B2i32(uint64(N) < uint64(s))
 j:
 	if as != 0 {
-		j = 16998400
+		j = 16998448
 		goto d
 	}
 	if base.B2i32(e|l3|(0|s) == 0) == 0 {
 		goto k
 	}
-	j = 16998408
+	j = 16998456
 d:
 	O = *(*int64)(unsafe.Add(a, uint32(j)))
 	if O&4294967296 == 0 {
@@ -20217,7 +20217,7 @@ r:
 	t = 9223372036854775807
 	c = l2 & t
 	d = l4 & t
-	aC = 16998400
+	aC = 16998448
 	u = c & t
 	V = 9223090561878065152
 	if u == V {
@@ -20243,7 +20243,7 @@ v:
 	if base.B2i32(l3|l1|(v|u) == 0) == 0 {
 		goto w
 	}
-	h = 16998408
+	h = 16998456
 b:
 	X = *(*int64)(unsafe.Add(a, uint32(h)))
 	if X&4294967296 == 0 {
@@ -20254,7 +20254,7 @@ y:
 	if 0 < aJ {
 		goto z
 	}
-	aK = 16998400
+	aK = 16998448
 	w = c & 9223372036854775807
 	Y = 9223090561878065152
 	if w == Y {
@@ -20280,7 +20280,7 @@ D:
 	if base.B2i32(l3|l1|(x|w) == 0) == 0 {
 		goto E
 	}
-	i = 16998408
+	i = 16998456
 c:
 	aa = *(*int64)(unsafe.Add(a, uint32(i)))
 	if aa&4294967296 == 0 {
@@ -20309,13 +20309,13 @@ K:
 	if at == 0 {
 		goto L
 	}
-	j = 16998416
+	j = 16998464
 	goto d
 M:
 	if l3^e|(l4^e) == 0 {
 		goto N
 	}
-	aw = 16998424
+	aw = 16998472
 O:
 	j = aw
 	goto d
@@ -20323,7 +20323,7 @@ L:
 	if l3^e|(l4^e) == 0 {
 		goto P
 	}
-	av = 16998424
+	av = 16998472
 Q:
 	j = av
 	goto d
@@ -20336,7 +20336,7 @@ S:
 	if au == 0 {
 		goto M
 	}
-	j = 16998416
+	j = 16998464
 	goto d
 J:
 	at = base.B2i32(uint64(l3) < uint64(e))
@@ -20345,10 +20345,10 @@ R:
 	au = base.B2i32(uint64(e) < uint64(l3))
 	goto S
 P:
-	av = 16998408
+	av = 16998456
 	goto Q
 N:
-	aw = 16998408
+	aw = 16998456
 	goto O
 l:
 	ax = 1
@@ -20449,13 +20449,13 @@ aa:
 	if aF == 0 {
 		goto ab
 	}
-	h = 16998416
+	h = 16998464
 	goto b
 ac:
 	if l1^l3|(c^d) == 0 {
 		goto ad
 	}
-	aI = 16998424
+	aI = 16998472
 ae:
 	h = aI
 	goto b
@@ -20463,7 +20463,7 @@ ab:
 	if l1^l3|(c^d) == 0 {
 		goto af
 	}
-	aH = 16998424
+	aH = 16998472
 ag:
 	h = aH
 	goto b
@@ -20476,7 +20476,7 @@ ai:
 	if aG == 0 {
 		goto ac
 	}
-	h = 16998416
+	h = 16998464
 	goto b
 Z:
 	aF = base.B2i32(uint64(l1) < uint64(l3))
@@ -20485,10 +20485,10 @@ ah:
 	aG = base.B2i32(uint64(l3) < uint64(l1))
 	goto ai
 af:
-	aH = 16998408
+	aH = 16998456
 	goto ag
 ad:
-	aI = 16998408
+	aI = 16998456
 	goto ae
 x:
 	aJ = 1
@@ -20511,13 +20511,13 @@ al:
 	if aN == 0 {
 		goto am
 	}
-	i = 16998416
+	i = 16998464
 	goto c
 an:
 	if l1^l3|(c^d) == 0 {
 		goto ao
 	}
-	aQ = 16998424
+	aQ = 16998472
 ap:
 	i = aQ
 	goto c
@@ -20525,7 +20525,7 @@ am:
 	if l1^l3|(c^d) == 0 {
 		goto aq
 	}
-	aP = 16998424
+	aP = 16998472
 ar:
 	i = aP
 	goto c
@@ -20538,7 +20538,7 @@ at:
 	if aO == 0 {
 		goto an
 	}
-	i = 16998416
+	i = 16998464
 	goto c
 ak:
 	aN = base.B2i32(uint64(l1) < uint64(l3))
@@ -20547,10 +20547,10 @@ as:
 	aO = base.B2i32(uint64(l3) < uint64(l1))
 	goto at
 aq:
-	aP = 16998408
+	aP = 16998456
 	goto ar
 ao:
-	aQ = 16998408
+	aQ = 16998456
 	goto ap
 F:
 	aR = 1

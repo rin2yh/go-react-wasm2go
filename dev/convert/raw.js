@@ -1,4 +1,3 @@
-// Goに変換する前のwasmを、ブラウザで直接動かす。不具合がwasm2goの前か後かを切り分けるために使う。browser/browser.goと同じ働きをする。
 startRaw = async (url) => {
   let x;
   const values = [window], ids = new Map([[window, 0]]), free = [];
@@ -30,7 +29,7 @@ startRaw = async (url) => {
     else if (y === "boolean") put(i, 2, 0, +v);
     else if (y === "number") put(i, 3, 0, v);
     else if (y === "string") { const p = x.alloc(v.length * 2 || 1) >>> 0, u = new Uint16Array(v.length); for (let j = 0; j < u.length; j++) u[j] = v.charCodeAt(j); new Uint8Array(x.memory.buffer).set(new Uint8Array(u.buffer), p); put(i, 5, v.length, p); }
-    else if (y === "function") { const g = ids.has(v) ? undefined : table.functionOf(v); g === undefined ? put(i, 7, 0, id(v)) : put(i, 8, 0, g); }
+    else if (y === "function") { const g = ids.has(v) ? undefined : table.functionOf(v); if (g === undefined) put(i, 7, 0, id(v)); else put(i, 8, 0, g); }
     else if (y === "object") put(i, v instanceof Array ? 10 : 6, 0, id(v));
     else put(i, 0, 0, 0);
   };
@@ -38,7 +37,7 @@ startRaw = async (url) => {
     return table.shown(g) ?? table.show(function (...a) { const t = table.find(table.shown(g)); if (t) restore(t); return enter(g, this, a); }, g);
   };
   const enter = (g, self, a) => { last = now(); write(0, self); a.forEach((v, i) => write(i + 1, v)); x.call(g, a.length + 1); last = now(); return read(0); };
-  const now = performance.now.bind(performance), decode = new TextDecoder(), { get, set, has, deleteProperty, apply, construct } = Reflect;
+  const now = performance.now.bind(performance), decode = new TextDecoder(), { has, deleteProperty, apply, construct } = Reflect;
   const run = (c, a) => {
     switch (c) {
       case 16: { const n = view().getFloat64(at(0) + 8, true); release(n); return; }
@@ -55,7 +54,6 @@ startRaw = async (url) => {
       case 11: { const e = new (typeof window[a[0]] === "function" ? window[a[0]] : Error)(a[1]); e.stack = a[2]; if (e.name !== a[0]) e.name = a[0]; return e; }
     }
   };
-  // 使い終えたものの解放（entry.c）
   const list = (i) => { const d = view(), o = at(i * 2); return new Int32Array(x.memory.buffer, d.getFloat64(o + 8, true), d.getFloat64(o + 24, true)); };
   const sweep = (c) => {
     const a = list(0);

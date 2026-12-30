@@ -11710,7 +11710,7 @@ func Fn1178(m *base.Module, l0 int32, l1 int32, l2 int32) int32 {
 	if l2 != 0 {
 		goto H
 	}
-	bH = 17000032
+	bH = 17000080
 I:
 	fY = *(*float64)(unsafe.Add(a, uint32(bH)))
 	bI = base.I32_trunc_sat_f64_u(fY)
@@ -11726,7 +11726,7 @@ K:
 	if l2 != 0 {
 		goto L
 	}
-	bK = 17000916
+	bK = 17000964
 M:
 	O = *(*int32)(unsafe.Add(a, uint32(bK)))
 	if O < 1 {
@@ -12424,13 +12424,13 @@ bl:
 	m.G0 = c + 16
 	return bo - l0
 H:
-	bH = 17000048
+	bH = 17000096
 	goto I
 J:
 	az = bI
 	goto K
 L:
-	bK = 17000920
+	bK = 17000968
 	goto M
 R:
 	aD = aC

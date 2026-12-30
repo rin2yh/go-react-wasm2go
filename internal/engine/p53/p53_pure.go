@@ -7352,7 +7352,7 @@ func Fn973(m *base.Module, l0 int32, l1 int32) {
 	*(*int32)(unsafe.Add(a, _consts[83])) = l1
 	*(*int32)(unsafe.Add(a, _consts[81])) = e
 	f = b + 48
-	g = 17068976
+	g = 17069024
 	h = 512
 	base.MemoryCopy(m, f, g, h)
 	Fn2511(m, e)
@@ -9335,13 +9335,13 @@ func Fn1030(m *base.Module, l0 int32) int32 {
 	if l0 != 0 {
 		goto d
 	}
-	w = 17000392
+	w = 17000440
 e:
 	k = *(*int64)(unsafe.Add(a, uint32(w)))
 	if l0 != 0 {
 		goto f
 	}
-	x = 17000384
+	x = 17000432
 g:
 	f = *(*float64)(unsafe.Add(a, uint32(x)))
 	*(*float64)(unsafe.Add(a, uint32(c)+32)) = f
@@ -9425,10 +9425,10 @@ u:
 	h = h + 2
 	goto o
 d:
-	w = 17000376
+	w = 17000424
 	goto e
 f:
-	x = 17000368
+	x = 17000416
 	goto g
 a:
 	m.G0 = c + 64
@@ -9451,7 +9451,7 @@ p:
 	if d == 2 {
 		goto v
 	}
-	F = 17000080
+	F = 17000128
 w:
 	al = base.B2i32(d == 1)
 	if d == 1 {
@@ -9462,14 +9462,14 @@ y:
 	if d != 0 {
 		goto z
 	}
-	H = 17000032
+	H = 17000080
 A:
 	au = *(*float64)(unsafe.Add(a, uint32(H)))
 	I = base.I32_trunc_sat_f64_u(au)
 	if d == 2 {
 		goto B
 	}
-	J = 17000928
+	J = 17000976
 C:
 	if d == 1 {
 		goto D
@@ -9479,7 +9479,7 @@ E:
 	if d != 0 {
 		goto F
 	}
-	L = 17000916
+	L = 17000964
 G:
 	N = *(*int32)(unsafe.Add(a, uint32(L)))
 	O = N + -1
@@ -9577,10 +9577,10 @@ S:
 	E = b + -32
 	goto T
 v:
-	F = 17000064
+	F = 17000112
 	goto w
 x:
-	G = 17000048
+	G = 17000096
 	goto y
 z:
 	H = G
@@ -9596,10 +9596,10 @@ H:
 	S = ap
 	goto N
 B:
-	J = 17000924
+	J = 17000972
 	goto C
 D:
-	K = 17000920
+	K = 17000968
 	goto E
 F:
 	L = K
@@ -18481,7 +18481,7 @@ func Fn2448(m *base.Module) {
 	m.G0 = b
 	g = *(*int32)(unsafe.Add(a, _consts[0]))
 	base.MemoryCopy(m, g+16, int32(16826384), int32(16368))
-	base.MemoryCopy(m, g+147456, int32(16973824), int32(7656))
+	base.MemoryCopy(m, g+147456, int32(16973824), int32(7696))
 	p = int32(*(*int16)(unsafe.Add(a, _consts[155])))
 	if p != 0 {
 		goto l
@@ -18905,7 +18905,7 @@ ab:
 	Z = bb - 16
 	m.G0 = Z
 	bc = *(*int32)(unsafe.Add(a, _consts[159]))
-	aF = Fn1634(m, b+32, Z+12, 16998880, bc)
+	aF = Fn1634(m, b+32, Z+12, 16998928, bc)
 	a = m.M
 	aG = -1
 	if aF != aG {
@@ -19565,7 +19565,7 @@ C:
 	as = m.G0
 	f = as - 16
 	m.G0 = f
-	at = Fn1055(m, 16981484, f)
+	at = Fn1055(m, 16981524, f)
 	a = m.M
 	*(*int32)(unsafe.Add(a, _consts[171])) = 1
 	aO = *(*int64)(unsafe.Add(a, _consts[172]))

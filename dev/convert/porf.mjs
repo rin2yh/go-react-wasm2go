@@ -1,5 +1,3 @@
-// Porfforのコンパイラを、Nodeの代替（console、process、setTimeoutなど）を取り込まない設定で呼ぶ。足りないものはブラウザのものを使う。
-// 使い方: node porf.mjs 入力.mjs 出力ディレクトリ/   （PORF_SRC はPorfforのソース。Node.js 26以上）
 import fs from "node:fs";
 import path from "node:path";
 const src = path.resolve(process.env.PORF_SRC, "src/compiler");

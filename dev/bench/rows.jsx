@@ -1,5 +1,3 @@
-// 1000行のリスト。行はmemo化してある。
-// create は既存のulへの追加、mount はulごとの作り直し。
 import { memo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { bump, make } from "./items.js";

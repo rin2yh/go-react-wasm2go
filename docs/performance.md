@@ -35,6 +35,10 @@ QuickJS版の値は[記録](quickjs/performance.md)にある。
 
 ## 測り方
 
+- 「追加」は既存の`ul`に行を足し、「作り直して表示」は`ul`ごと作り直す。行は`memo`にしてある（`dev/bench/rows.jsx`）
+- 見える分だけのものは、高さ600pxの枠に20pxの行を並べる（`dev/bench/window.jsx`）
+- React本体の`scripts/bench`は`ReactDOM.render`を使うので、`createRoot`と`flushSync`につなぐ（`dev/bench/official.js`）
+
     git clone --depth 1 --branch v19.3.1 https://github.com/react/react ../react
     dev/bench/build.sh ../react
     dev/bin/bench                   # 準備は development.md の「テスト」

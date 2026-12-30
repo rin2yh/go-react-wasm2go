@@ -1,6 +1,3 @@
-// Reactのソースとテストを、ブラウザで動くJSにまとめる。Porfforに渡す形には、split.mjsが分ける。
-// 使い方: node dev/conformance/pack.mjs <reactのチェックアウト> [--base] 
-//   --base  環境とharnessだけを作り直す。テストの変換は前回のものを使う
 import { build } from "esbuild";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -8,7 +5,7 @@ import path from "node:path";
 
 const react = path.resolve(process.argv[2] ?? "");
 const here = import.meta.dirname, dist = path.join(here, "dist");
-if (!fs.existsSync(path.join(react, "scripts/jest/preprocessor.js"))) throw new Error("Reactのチェックアウトを指定してください");
+if (!fs.existsSync(path.join(react, "scripts/jest/preprocessor.js"))) throw new Error("使い方: node dev/conformance/pack.mjs Reactのチェックアウト [--base]   --baseは、環境とharnessだけを作り直す");
 Object.assign(process.env, { NODE_ENV: "production", RELEASE_CHANNEL: "stable" });
 const baseOnly = process.argv.includes("--base");
 if (!baseOnly) fs.rmSync(dist, { recursive: true, force: true });
@@ -21,7 +18,6 @@ const write = (name, code) => {
 };
 const bundle = async (options) => (await build({ bundle: true, write: false, format: "iife", logLevel: "error", ...options })).outputFiles[0].text;
 
-// 1. jestのパッケージと、テストが使うnpmパッケージ
 const vendor = ["expect", "jest-mock", "@jest/fake-timers", "jest-diff", "jest-matcher-utils", "pretty-format", "@jest/expect-utils", "prop-types",
   "create-react-class/factory", "immutable", "random-seed", "react-lifecycles-compat", "web-streams-polyfill/ponyfill/es6",
   "abortcontroller-polyfill/dist/cjs-ponyfill"];
@@ -38,7 +34,6 @@ const vendorCode = await bundle({
   } }],
 });
 
-// 2. Reactのソース。変換はReactのjest設定をそのまま使う
 process.chdir(react);
 const preprocessor = createRequire(path.join(react, "package.json"))("./scripts/jest/preprocessor.js");
 const wrap = (id) => {
@@ -53,11 +48,10 @@ const isTest = (x) => /\/__tests__\/[^/]*(\.js|\.coffee|[^d]\.ts)$/.test(x);
 const sources = [
   ...packages.flatMap((p) => ls("packages/" + p, (x) => /\.(js|json)$/.test(x) && !isTest(x) && !/\/(npm|node_modules|__mocks__)\//.test(x))),
   ...["setupEnvironment", "setupHostConfigs", "setupTests", "TestFlags", "patchMessageChannel", "patchSetImmediate"].map((x) => `scripts/jest/${x}.js`),
-  ...ls("scripts/jest/matchers", (x) => /\.js$/.test(x) && !/__tests__/.test(x)),
+  ...ls("scripts/jest/matchers", (x) => x.endsWith(".js") && !/__tests__/.test(x)),
   "scripts/shared/inlinedHostConfigs.js", "scripts/error-codes/codes.json",
 ];
 let base = fs.readFileSync(shims, "utf8") + vendorCode + fs.readFileSync(path.join(here, "harness.js"), "utf8");
-// 古いReactは、resetModulesのたびに作り直せるようにモジュールとして登録する
 for (const id of ["react-17/umd/react.production.min.js", "react-dom-17/umd/react-dom.production.min.js"]) {
   const code = fs.readFileSync(createRequire(path.join(react, "package.json")).resolve(id), "utf8");
   base += `__define(${JSON.stringify("packages/" + id)}, function (module, exports, require) {${code}\n});\n`;
@@ -69,7 +63,6 @@ write("base", base);
 
 if (baseOnly) process.exit();
 
-// 3. テスト
 const tests = ["react-dom", "react", "react-reconciler", "scheduler", "use-sync-external-store", "use-subscription"]
   .flatMap((p) => ls("packages/" + p, isTest));
 const list = [];

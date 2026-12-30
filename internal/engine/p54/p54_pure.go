@@ -16202,7 +16202,7 @@ func Fn1589(m *base.Module, l0 int32, l1 int32) int32 {
 	if l0 == 2 {
 		goto i
 	}
-	K = 17000080
+	K = 17000128
 j:
 	aF = base.B2i32(l0 == 1)
 	if l0 == 1 {
@@ -16213,14 +16213,14 @@ l:
 	if l0 != 0 {
 		goto m
 	}
-	N = 17000032
+	N = 17000080
 n:
 	aN = *(*float64)(unsafe.Add(a, uint32(N)))
 	O = base.I32_trunc_sat_f64_u(aN)
 	if l0 == 2 {
 		goto o
 	}
-	P = 17000928
+	P = 17000976
 p:
 	if l0 == 1 {
 		goto q
@@ -16230,7 +16230,7 @@ r:
 	if l0 != 0 {
 		goto s
 	}
-	R = 17000916
+	R = 17000964
 t:
 	S = *(*int32)(unsafe.Add(a, uint32(R)))
 	T = S + -1
@@ -16298,10 +16298,10 @@ a:
 	m.G0 = q + 16
 	return d
 i:
-	K = 17000064
+	K = 17000112
 	goto j
 k:
-	L = 17000048
+	L = 17000096
 	goto l
 m:
 	N = L
@@ -16317,10 +16317,10 @@ u:
 	X = aJ
 	goto A
 o:
-	P = 17000924
+	P = 17000972
 	goto p
 q:
-	Q = 17000920
+	Q = 17000968
 	goto r
 s:
 	R = Q
@@ -17317,7 +17317,7 @@ func Fn1664(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32) int32 {
 	if l3 != 0 {
 		goto d
 	}
-	b = 16998924
+	b = 16998972
 e:
 	e = *(*int32)(unsafe.Add(a, uint32(b)))
 	if l1 != 0 {
@@ -17393,7 +17393,7 @@ l:
 		o = l
 		goto n
 	}
-	n = 16998896
+	n = 16998944
 	*(*int32)(unsafe.Add(a, _consts[109])) = n
 	o = n
 n:
@@ -18207,7 +18207,7 @@ b:
 		g = e
 		goto c
 	}
-	f = 16998896
+	f = 16998944
 	*(*int32)(unsafe.Add(b, _consts[109])) = f
 	g = f
 c:
@@ -18835,7 +18835,7 @@ func Fn2512(m *base.Module, l0 int32) {
 					} else {
 						A = o
 					}
-					P = *(*int64)(unsafe.Add(a, uint32(I<<3+16985264+int32(uint32(f-s<<9&268434944)>>3)&536870904)))
+					P = *(*int64)(unsafe.Add(a, uint32(I<<3+16985312+int32(uint32(f-s<<9&268434944)>>3)&536870904)))
 					B = A & (int64(-1) << (uint(base.I64_extend_i32_u(f)) % 64)) & P
 					*(*int64)(unsafe.Add(a, uint32(l))) = O | B
 					Q = *(*int64)(unsafe.Add(a, uint32(l)+16))
@@ -19209,7 +19209,7 @@ e:
 	f = c & -64
 	E = c
 n:
-	au = *(*int64)(unsafe.Add(a, uint32(ah<<3+16985264+int32(uint32(f)>>3))))
+	au = *(*int64)(unsafe.Add(a, uint32(ah<<3+16985312+int32(uint32(f)>>3))))
 	F = int32(uint32(A+f) >> 1)
 	av = *(*int64)(unsafe.Add(a, uint32(ai+F&2147483392+F&224)))
 	ab = au & (int64(-1) << (uint(base.I64_extend_i32_u(E)) % 64)) & (av ^ -1)
@@ -19246,7 +19246,7 @@ g:
 	h = d & -64
 	Q = d
 r:
-	ax = *(*int64)(unsafe.Add(a, uint32(am<<3+16985264+int32(uint32(h)>>3))))
+	ax = *(*int64)(unsafe.Add(a, uint32(am<<3+16985312+int32(uint32(h)>>3))))
 	R = int32(uint32(K+h) >> 1)
 	ay = *(*int64)(unsafe.Add(a, uint32(an+R&2147483392+R&224)))
 	ac = ax & (int64(-1) << (uint(base.I64_extend_i32_u(Q)) % 64)) & (ay ^ 0)

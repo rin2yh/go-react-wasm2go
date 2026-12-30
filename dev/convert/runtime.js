@@ -1,5 +1,3 @@
-// Goで書いたコンポーネントを、本物のReactに載せるための窓口。番号は react/runtime.go と揃える。ここの関数は、porffor/bridge.cjs が呼ぶ。
-// Goの値はJSからは中身の見えない箱で、等しい値は同じ箱になる。そのためdepsやmemoの比較はReactのまま動く。
 import * as R from "react";
 import { jsx } from "react/jsx-runtime";
 import { createRoot } from "react-dom/client";
@@ -13,8 +11,6 @@ class ErrorBoundary extends R.Component {
   }
 }
 
-// Go側のsetterは最初の描画で1つだけ作り、以後は同じものを返す。
-// setterからfiberへは弱参照にする。強く持つと fiber → 箱 → Go → fiber と輪になり、外したあとも残る。
 const stateful = ([state, set], make) => {
   const r = R.useRef(null);
   return [state, (r.current ??= make(new WeakRef(set)))];
@@ -22,6 +18,7 @@ const stateful = ([state, set], make) => {
 
 const roots = {};
 globalThis.__element = jsx;
+/* oxlint-disable rinlint/nocomment -- react/runtime.goのfn…と揃える番号 */
 globalThis.__table = [
   /*  0 report          */ (message) => { reportError(new Error(message)); },
   /*  1 component       */ (name, memo, render) => {
@@ -46,3 +43,4 @@ globalThis.__table = [
   /* 16 errorBoundary   */ () => ErrorBoundary,
   /* 17 version         */ () => R.version,
 ];
+/* oxlint-enable rinlint/nocomment */
