@@ -16,6 +16,11 @@ Go 1.27とNode.jsが要る。アプリをJSXで書き、Reactと一緒にGoへ�
 
 公開から7日たった版だけを使う。npm、Goのモジュール、GitHub Actionsは、Dependabotが7日待ってから提案する。`setup.sh`と`gomu.sh`、`dev/convert/porffor/zig.go`に版を書いた道具は、手で更新するときに公開日を確かめる。
 
+GitHub Actionsは、`.github/workflows/actions.lock`でコミットに固定している。`uses:`にはタグを書き、足したり変えたりしたら、[gh actions-lock](https://github.com/github/gh-actions-lock)でロックも更新する。Dependabotの提案では、ロックも一緒に更新される。ずれていれば、CIの`verify-lockfile`が失敗する。
+
+    gh extension install github/gh-actions-lock    # 初回のみ
+    gh actions-lock
+
 ## リリースする
 
 [tagpr](https://github.com/Songmu/tagpr)が、`main`への変更をまとめたリリース用のプルリクエストを作り、`main`が進むたびに更新する。マージすると、タグ（`v0.1.0`など）とGitHubのリリースができ、`go get`の`@latest`がその版になる。
