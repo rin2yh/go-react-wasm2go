@@ -36,19 +36,19 @@ func (p project) run(name string, args ...string) {
 	}
 }
 
-func (p project) serve(tool string) (addr string, stop func()) {
+func (p project) serve(limit time.Duration, tool string, args ...string) (addr string, stop func()) {
 	l := web.Must(net.Listen("tcp", "127.0.0.1:0"))
 	addr = l.Addr().String()
 	l.Close()
-	dev := exec.Command(tool, "dev", "-addr", addr)
-	dev.Dir = p.dir
-	web.Do(dev.Start())
-	for range 100 {
+	server := exec.Command(tool, append(args, "-addr", addr)...)
+	server.Dir = p.dir
+	web.Do(server.Start())
+	for start := time.Now(); time.Since(start) < limit; {
 		if c, err := net.Dial("tcp", addr); err == nil {
 			c.Close()
 			break
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
-	return addr, func() { dev.Process.Kill(); dev.Wait() }
+	return addr, func() { server.Process.Signal(os.Interrupt); server.Wait() }
 }

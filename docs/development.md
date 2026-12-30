@@ -24,6 +24,8 @@ Go 1.27とNode.jsが要る。アプリをJSXで書き、Reactと一緒にGoへ�
     go -C dev/e2e build -o ../bin/ ./cmd/...
     GOOS=js GOARCH=wasm go test -exec "$PWD/dev/bin/gotest" ./react ./browser   # Goのコンポーネント
     go -C dev/e2e test -v -run Start .                                 # READMEの手順を、外のプロジェクトとして試す
+    go test ./examples/fullstack/...                                   # サーバーとつなぐ例の、APIと入力チェック
+    go -C dev/e2e test -v -run Fullstack .                             # サーバーとつなぐ例を、ブラウザで操作する
     dev/e2e/test.sh                                                    # 素のReactと同じ操作をして比べ、メモリの漏れも調べる
 
 環境変数`CHROMIUM`に実行ファイルを指定すると、手元のChromiumを使う。
@@ -56,6 +58,7 @@ React本体のテストは[互換性](conformance.md)、ベンチマークは[�
 - `browser`: ブラウザに表示する
 - `cmd/goreact`: アプリをビルドし、確認用のサーバーを動かす
 - `examples/todo`: Goで書いたTODOアプリ
+- `examples/fullstack`: サーバーと画面をGoで書いた伝言板
 
 内部のGoのコード（`internal/`）:
 

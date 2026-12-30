@@ -13,7 +13,7 @@
 | `Memo`、`CreateContext` | 返す値を、パッケージの変数に入れて使う |
 | `ErrorBoundary` | 中で起きたpanicとJSの例外を受け止める。元の`error`は`errors.Is`で調べられる |
 | `Deps` | 前回と比べる値。nilなら毎回、空なら最初だけ実行する |
-| `UseState`の`Setter`、`UseReducer`のdispatch | どのgoroutineから呼んでもよい。描画のたびに変わらないので、`Memo`したコンポーネントにそのまま渡せる |
+| `UseState`の`Setter`、`UseReducer`のdispatch | どのgoroutineから呼んでもよい。描画のたびに変わらないので、`Memo`したコンポーネントにそのまま渡せる。画面から外れたあとに呼ぶと、無視される |
 | `Setter.Update` | 最新の値から次の値を作る |
 | `UseEffect` | 画面に反映されたあとに実行する。返した関数は後始末になる。なければnilを返す |
 | `UseCallback` | `Deps`が変わるまで同じ関数を返す |

@@ -1,0 +1,132 @@
+package app
+
+import (
+	"context"
+	"errors"
+	"fmt"
+
+	"github.com/rin2yh/go-react-wasm2go/examples/fullstack/message"
+	"github.com/rin2yh/go-react-wasm2go/react"
+)
+
+type (
+	Node = react.Node
+	P    = react.P
+)
+
+var H = react.H
+
+type result struct {
+	done     bool
+	q        string
+	messages []message.Message
+	err      error
+}
+
+func useMessages(q string) (r result, loading bool) {
+	r, setResult := react.UseState(result{})
+	react.UseEffect(func() func() {
+		ctx, cancel := context.WithTimeout(context.Background(), timeout)
+		go func() {
+			messages, err := list(ctx, q)
+			if errors.Is(ctx.Err(), context.Canceled) {
+				return
+			}
+			setResult.Set(result{done: true, q: q, messages: messages, err: err})
+		}()
+		return cancel
+	}, react.Deps{q})
+	return r, !r.done || r.q != q
+}
+
+func listPage() Node {
+	q, setQ := react.UseState("")
+	r, loading := useMessages(q)
+	items := make([]Node, len(r.messages))
+	for i, m := range r.messages {
+		items[i] = H("li", nil, H("b", nil, m.Name), " ", m.Text).Key(m.ID)
+	}
+	var status Node
+	switch {
+	case loading:
+		status = "読み込んでいます"
+	case r.err == nil:
+		status = fmt.Sprintf("%d件", len(items))
+	}
+	return H("section", nil,
+		H("input", P{"id": "q", "type": "search", "aria-label": "探す", "placeholder": "名前か本文で探す", "value": q, "onChange": func(e *react.Event) { setQ.Set(e.Value()) }}),
+		H("ul", P{"id": "messages", "aria-busy": loading}, items),
+		H("p", P{"id": "status", "role": "status"}, status),
+		alert("load-error", r.err))
+}
+
+type sending struct {
+	busy     bool
+	sent     string
+	problems message.Problems
+	err      error
+}
+
+func writePage() Node {
+	draft, setDraft := react.UseState(message.Draft{})
+	s, setSending := react.UseState(sending{})
+	submit := func(e *react.Event) {
+		e.PreventDefault()
+		if s.busy {
+			return
+		}
+		if p := draft.Validate(); p != (message.Problems{}) {
+			setSending.Set(sending{problems: p})
+			return
+		}
+		setSending.Set(sending{busy: true})
+		go func() {
+			ctx, cancel := context.WithTimeout(context.Background(), timeout)
+			defer cancel()
+			m, p, err := create(ctx, draft)
+			next := sending{problems: p, err: err}
+			if err == nil && p == (message.Problems{}) {
+				next.sent = m.Name + "さんの伝言を書き込みました"
+				setDraft.Set(message.Draft{Name: m.Name})
+			}
+			setSending.Set(next)
+		}()
+	}
+	return H("form", P{"onSubmit": submit},
+		field("name", "名前", "input", draft.Name, s.busy, s.problems.Name, func(v string) { setDraft.Update(func(d message.Draft) message.Draft { d.Name = v; return d }) }),
+		field("text", "本文", "textarea", draft.Text, s.busy, s.problems.Text, func(v string) { setDraft.Update(func(d message.Draft) message.Draft { d.Text = v; return d }) }),
+		H("button", P{"id": "send", "disabled": s.busy}, "書き込む"),
+		H("p", P{"id": "sent", "role": "status"}, s.sent),
+		alert("send-error", s.err))
+}
+
+func field(id, label, tag, value string, busy bool, problem string, set func(string)) Node {
+	return H("label", nil, label,
+		H(tag, P{"id": id, "value": value, "readOnly": busy, "aria-invalid": problem != "", "aria-describedby": id + "-problem", "onChange": func(e *react.Event) { set(e.Value()) }}),
+		H("span", P{"id": id + "-problem", "className": "problem"}, problem))
+}
+
+func alert(id string, err error) Node {
+	if err == nil {
+		return nil
+	}
+	return H("p", P{"id": id, "role": "alert", "className": "problem"}, "サーバーとの通信に失敗しました: ", err.Error())
+}
+
+var pages = []struct {
+	id, label string
+	page      func() Node
+}{{"list", "読む", listPage}, {"write", "書く", writePage}}
+
+func App() Node {
+	page, setPage := react.UseState(0)
+	nav := make([]Node, len(pages))
+	for i, p := range pages {
+		var current any
+		if i == page {
+			current = "page"
+		}
+		nav[i] = H("button", P{"key": p.id, "type": "button", "id": "nav-" + p.id, "aria-current": current, "onClick": func() { setPage.Set(i) }}, p.label)
+	}
+	return react.Fragment(H("nav", nil, nav), react.C0(pages[page].page))
+}

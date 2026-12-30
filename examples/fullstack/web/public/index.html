@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>Goだけで書いた伝言板</title>
+<meta name="viewport" content="width=device-width">
+<style>
+:root{color-scheme:light dark;--line:light-dark(#b9c4ee,#36406b);--blue:#1240e0;--problem:light-dark(#b3261e,#ffb4ab)}
+*{box-sizing:border-box}
+body{max-width:640px;margin:auto;padding:16px;font:16px/1.6 "Hiragino Sans","Noto Sans JP",sans-serif}
+h1{font-size:28px}
+button,input,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:4px;background:none}
+button{min-height:44px;padding:0 16px;cursor:pointer}button:disabled{opacity:.45}
+button[aria-current],#send{background:var(--blue);border-color:var(--blue);color:#fff}
+nav{display:flex;gap:8px;margin-bottom:16px}
+input,textarea{display:block;width:100%;padding:8px 12px}
+label{display:block;margin-bottom:8px}
+ul{list-style:none;padding:0}ul[aria-busy=true]{opacity:.5}
+li{border-top:1px solid var(--line);padding:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.problem{color:var(--problem);min-height:1.6em;display:block}
+</style></head><body>
+<h1>Goだけで書いた伝言板</h1>
+<div id="root">読み込んでいます</div>
+<script src="app.js"></script>
+</body></html>

@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/mxschmitt/playwright-go"
 
@@ -46,7 +47,7 @@ func TestE2EStart(t *testing.T) {
 		}
 	}
 
-	addr, stop := app.serve(tool)
+	addr, stop := app.serve(10*time.Second, tool, "dev")
 	defer stop()
 	counter("http://" + addr + "/")
 
