@@ -54,6 +54,27 @@ func TestMount(t *testing.T) {
 		page.Want(t, strings.Join(log, ","), "focus")
 		page.Want(t, p.Text("out"), "2")
 	})
+	t.Run("正しく書いた画面は、Reactの警告を出さない", func(t *testing.T) {
+		console := js.Global().Get("console")
+		original := console.Get("error")
+		var warnings []string
+		record := js.FuncOf(func(_ js.Value, a []js.Value) any {
+			for _, v := range a {
+				warnings = append(warnings, v.String())
+			}
+			return nil
+		})
+		console.Set("error", record)
+		defer func() { console.Set("error", original); record.Release() }()
+		render(t, func() react.Node {
+			items := []react.Node{react.CreateElement("li", react.Props{}, "1").Key(1), react.CreateElement("li", react.Props{}, "2").Key(2)}
+			return react.Fragment(
+				react.CreateElement("input", react.Props{"ref": react.UseNodeRef()}),
+				react.CreateElement("ul", react.Props{}, items),
+				react.ErrorBoundary(func(error) react.Node { return nil }, "a", react.CreateElement("b", react.Props{}, "b", 1)))
+		})
+		page.Want(t, strings.Join(warnings, "\n"), "")
+	})
 	t.Run("goroutineで動くタイマー", func(t *testing.T) {
 		p := page.Mount(t, browser.Mount, react.CreateElement(app.App, react.Props{}))
 		p.Click("nav-timer")

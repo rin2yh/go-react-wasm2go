@@ -29,6 +29,8 @@ jobs:
       - name: コミット済みの生成コードが、ソースから作ったものと一致する
         run: git add -N internal/engine && git diff --exit-code --stat -- internal/engine
       - run: go vet ./cmd/goreact ./dev/convert/porffor ./examples/fullstack/... && go test ./examples/fullstack/... && go -C dev/e2e vet ./... && GOOS=js GOARCH=wasm go vet ./react ./browser ./examples/... ./dev/... && GOOS=js GOARCH=wasm go test -exec "$PWD/dev/bin/gotest" ./react ./browser
+      - name: Reactの開発版でも、Goのテストが通る
+        run: dev/convert/build.sh engine-dev && GOOS=js GOARCH=wasm go test -short -vet=off -overlay "$PWD/dev/convert/o/engine-dev.json" -exec "$PWD/dev/bin/gotest" ./react ./browser
       - run: go -C dev/e2e test -v -run 'Start|Fullstack' .
       - run: dev/e2e/test.sh
   # go-rinlintとoxlintで、書き方をそろえる

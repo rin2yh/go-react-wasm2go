@@ -10,7 +10,12 @@ Go 1.27とNode.jsが要る。アプリをJSXで書き、Reactと一緒にGoへ�
 
     dev/convert/setup.sh                      # 変換の道具をそろえる（初回のみ）
     dev/convert/build.sh engine               # internal/engine を作り直す。dev/convert/ を変えたとき。約1分
+    dev/convert/build.sh engine-dev           # Reactの開発版を dev/convert/o/engine-dev に作る。約1分半
     dev/convert/build.sh 入力.jsx 出力.wasm    # JSXで書いたアプリを作る。約1分
+
+開発版は、属性名の間違いや`key`の付け忘れをコンソールで知らせる。作ったあと、次のように使う。
+
+    GOFLAGS=-overlay=$PWD/dev/convert/o/engine-dev.json go run ./cmd/goreact dev ./examples/todo
 
 ## 依存を更新する
 
