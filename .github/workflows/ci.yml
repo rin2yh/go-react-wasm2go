@@ -1,0 +1,54 @@
+name: ci
+on:
+  push:
+    branches: [main]
+    paths: ["**", "!**/*.md"]
+  pull_request:
+    paths: ["**", "!**/*.md"]
+  workflow_dispatch:
+# 同じブランチに続けてpushしたら、古いほうは止める
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  # 何もない環境で全部作り直し、Goのテストとブラウザのテストを通す
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: { go-version: "1.27", cache: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.13" }
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: ./setup.sh
+      - run: rm -r internal/engine && ./build.sh engine
+      - name: コミット済みの生成コードが、ソースから作ったものと一致する
+        run: git add -N internal/engine && git diff --exit-code --stat -- internal/engine
+      - run: GOOS=js GOARCH=wasm go vet ./react ./browser ./internal/rows ./internal/todo ./internal/cmd/... && GOOS=js GOARCH=wasm go test -exec "$PWD/e2e/gotest.py" ./browser
+      - run: ./build.sh && e2e/test.sh
+  # React本体のテスト。以前通っていたものが落ちたら失敗にする
+  conformance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: { go-version: "1.27", cache: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.13" }
+      - run: pip install playwright && playwright install --with-deps chromium
+      - run: ./setup.sh
+      - run: git clone --depth 1 --branch v19.3.1 https://github.com/react/react "$RUNNER_TEMP/react" && cd "$RUNNER_TEMP/react" && yarn install --frozen-lockfile --ignore-scripts
+      - run: node conformance/pack.mjs "$RUNNER_TEMP/react"
+      - run: conformance/build.sh
+      - run: python3 conformance/run.py -expect conformance/passing.txt
