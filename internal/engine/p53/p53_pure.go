@@ -19372,7 +19372,7 @@ func Fn2541(m *base.Module, l0 int32) int32 {
 		goto k
 	}
 	bt = bs - H + 1
-	I = H<<3 + 33778640
+	I = H<<3 + 33778688
 	aD = 0 - H<<6
 T:
 	as = *(*int64)(unsafe.Add(a, uint32(I)))
@@ -19404,7 +19404,7 @@ V:
 X:
 	bZ = bY + -1
 	*(*uint8)(unsafe.Add(a, uint32(k)+uint32(_consts[146]))) = uint8(bZ)
-	en = *(*int32)(unsafe.Add(a, uint32(k<<5+33844224+bZ&255<<2)))
+	en = *(*int32)(unsafe.Add(a, uint32(k<<5+33844272+bZ&255<<2)))
 	aO = 0
 Y:
 	r = en + aO
@@ -19456,7 +19456,7 @@ W:
 		goto m
 	}
 	b7 = b6 - Q + 1
-	R = Q<<3 + 33778640
+	R = Q<<3 + 33778688
 	aP = 0 - Q<<6
 ab:
 	at = *(*int64)(unsafe.Add(a, uint32(R)))
@@ -19641,7 +19641,7 @@ h:
 		goto n
 	}
 	cF = cE - ab + 1
-	ac = ab<<3 + 33778640
+	ac = ab<<3 + 33778688
 	a0 = 0 - ab<<6
 aR:
 	aB = *(*int64)(unsafe.Add(a, uint32(ac)))
@@ -19685,7 +19685,7 @@ aP:
 		goto o
 	}
 	dd = dc - aj + 1
-	ak = aj<<3 + 33778640
+	ak = aj<<3 + 33778688
 	bb = 0 - aj<<6
 aV:
 	aC = *(*int64)(unsafe.Add(a, uint32(ak)))

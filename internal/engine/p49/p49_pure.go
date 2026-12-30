@@ -19341,7 +19341,7 @@ N:
 	u = g << 1
 	goto O
 Q:
-	ag = 33776044
+	ag = 33776092
 	Fn996(m, ag, b)
 	a = m.M
 	bN = *(*int32)(unsafe.Add(a, _consts[108]))
@@ -19646,7 +19646,7 @@ S:
 	}
 	goto g
 as:
-	aV = 33776044
+	aV = 33776092
 	Fn996(m, aV, b)
 	a = m.M
 	cv = *(*int32)(unsafe.Add(a, _consts[108]))
@@ -20048,7 +20048,7 @@ s:
 	}
 	bj = ak
 u:
-	cm = *(*int64)(unsafe.Add(a, uint32(bw<<3+33762480+int32(uint32(i-ar<<9&268434944)>>3)&536870904)))
+	cm = *(*int64)(unsafe.Add(a, uint32(bw<<3+33762528+int32(uint32(i-ar<<9&268434944)>>3)&536870904)))
 	bk = bj & (int64(-1) << (uint(base.I64_extend_i32_u(i)) % 64)) & cm
 	*(*int64)(unsafe.Add(a, uint32(C))) = cl | bk
 	cn = *(*int64)(unsafe.Add(a, uint32(C)+16))

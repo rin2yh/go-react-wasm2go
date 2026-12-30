@@ -12661,7 +12661,7 @@ func Fn1209(m *base.Module, l0 int32, l1 int32, l2 int32) int32 {
 	if l2 != 0 {
 		goto H
 	}
-	bH = 33777256
+	bH = 33777304
 I:
 	fY = *(*float64)(unsafe.Add(a, uint32(bH)))
 	bI = base.I32_trunc_sat_f64_u(fY)
@@ -12677,7 +12677,7 @@ K:
 	if l2 != 0 {
 		goto L
 	}
-	bK = 33778140
+	bK = 33778188
 M:
 	O = *(*int32)(unsafe.Add(a, uint32(bK)))
 	if O < 1 {
@@ -13375,13 +13375,13 @@ bl:
 	m.G0 = c + 16
 	return bo - l0
 H:
-	bH = 33777272
+	bH = 33777320
 	goto I
 J:
 	az = bI
 	goto K
 L:
-	bK = 33778144
+	bK = 33778192
 	goto M
 R:
 	aD = aC

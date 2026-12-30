@@ -1759,7 +1759,7 @@ func Fn1682(m *base.Module, l0 int32) int32 {
 	a := m.M
 	var c, b int32
 	_ = c
-	c = 33776112
+	c = 33776160
 	b = *(*int32)(unsafe.Add(a, _consts[19]))
 	*(*int32)(unsafe.Add(a, uint32(l0)+52)) = b
 	if b == 0 {
@@ -4286,12 +4286,12 @@ func Fn1869(m *base.Module, l0 int32, l1 int64, l2 int32, l3 int32, l4 int32, l5
 		b = f
 		goto b
 	}
-	h = Fn1333(m, 33778248, 8)
+	h = Fn1333(m, 33778296, 8)
 	a = m.M
 	if h != 0 {
 		goto a
 	}
-	i = Fn1333(m, 33778256, 8)
+	i = Fn1333(m, 33778304, 8)
 	a = m.M
 	if i != 0 {
 		goto a
@@ -7837,6 +7837,24 @@ func Fn2465(m *base.Module, l0 int32, l1 int64, l2 int32, l3 int32, l4 int32, l5
 	}
 	return
 }
+func Fn2472(m *base.Module, l0 int32, l1 int32) {
+	a := m.M
+	var c, b, d, e int32
+	_ = e
+	c = m.G0
+	b = c - 16
+	m.G0 = b
+	*(*int32)(unsafe.Add(a, uint32(b)+4)) = 33561638
+	*(*int32)(unsafe.Add(a, uint32(b))) = 33561786
+	d = *(*int32)(unsafe.Add(a, _consts[34]))
+	e = Fn2506(m, d, 33561804, b)
+	a = m.M
+	Fn1334(m)
+	a = m.M
+	base.Wasm_trap_unreachable()
+	for {
+	}
+}
 func Fn2474(m *base.Module, l0 int32, l1 int32) {
 	a := m.M
 	var e, f, g, b, h, c, d int32
@@ -7934,7 +7952,7 @@ func Fn2480(m *base.Module) {
 	if e != 0 {
 		goto d
 	}
-	g = 33778264
+	g = 33778312
 e:
 	*(*int32)(unsafe.Add(a, _consts[44])) = g
 	m.G0 = b + 16
@@ -8011,7 +8029,7 @@ func Fn2488(m *base.Module, l0 int32) int32 {
 	if b != 0 {
 		d = b
 	} else {
-		c = 33776120
+		c = 33776168
 		*(*int32)(unsafe.Add(a, _consts[45])) = c
 		d = c
 	}
@@ -8022,7 +8040,7 @@ func Fn2488(m *base.Module, l0 int32) int32 {
 	}
 	f = int32(*(*uint16)(unsafe.Add(a, uint32(e<<1)+uint32(_consts[46]))))
 	g = *(*int32)(unsafe.Add(a, uint32(d)+20))
-	h = Fn2486(m, f+33758704, g)
+	h = Fn2486(m, f+33758744, g)
 	a = m.M
 	return h
 }
@@ -8054,7 +8072,7 @@ c:
 		h = f
 		goto d
 	}
-	g = 33776120
+	g = 33776168
 	*(*int32)(unsafe.Add(b, _consts[45])) = g
 	h = g
 d:
@@ -8165,7 +8183,7 @@ func Fn2499(m *base.Module, l0 int64, l1 int32, l2 int32, l3 int32, l4 int32, l5
 	}
 	if l5 == 0 {
 	} else {
-		*(*int32)(unsafe.Add(a, uint32(l5))) = 33760896
+		*(*int32)(unsafe.Add(a, uint32(l5))) = 33760944
 	}
 	return
 }
@@ -8418,31 +8436,6 @@ func Fn2602(m *base.Module, l0 int64) {
 	base.Wasm_trap_unreachable()
 	for {
 	}
-}
-func Fn2610(m *base.Module, l0 int32, l1 int32) int32 {
-	a := m.M
-	var g, d, e, b, h, i, j, c, k, f int32
-	_ = g
-	g = 0
-	d = 6
-	e = int32(*(*uint16)(unsafe.Add(a, _consts[36])))
-	b = *(*int32)(unsafe.Add(a, _consts[37]))
-	h = *(*int32)(unsafe.Add(a, _consts[38]))
-	if uint32(h) <= uint32(b) {
-		j = Fn2534(m, e, d)
-		a = m.M
-		c = j
-	} else {
-		*(*int32)(unsafe.Add(a, _consts[37])) = b + e
-		i = *(*int32)(unsafe.Add(a, _consts[30]))
-		*(*uint8)(unsafe.Add(a, uint32(i+int32(uint32(b)>>4)))) = uint8(d)
-		c = b
-	}
-	k = *(*int32)(unsafe.Add(a, _consts[12]))
-	f = c + k
-	*(*int32)(unsafe.Add(a, uint32(f)+4)) = l1
-	*(*int32)(unsafe.Add(a, uint32(f))) = l0
-	return c
 }
 func Fn2615(m *base.Module, l0 int32, l1 int32) {
 	a := m.M

@@ -1,4 +1,3 @@
-// jestの代わり。モジュールの管理と、describe / it の実行を受け持つ。
 (() => {
   const { expect } = __vendor.expect();
   const { ModuleMocker } = __vendor["jest-mock"]();
@@ -7,27 +6,23 @@
   const real = __real;
   const send = (kind, data) => globalThis.__send(kind, JSON.stringify(data));
 
-  // ---- モジュール ----
   let registry = new Map(), mocked = new Map();
-  const factories = new Map(), plain = new Map();
+  const factories = new Map();
   const vendorCache = new Map();
   const chalk = new Proxy(function (...a) { return a.join(" "); }, { get: (t, k) => (k === "supportsColor" || typeof k === "symbol" ? false : chalk) });
-  // jsdomの代わり。documentを1つ作るたびに、本物のiframeを1つ使う。流し込まれた<script>はブラウザが実行する。
-  const page = __page("document"), Parser = __page("DOMParser"); // Nodeの環境のテストからも使えるように、外側から取る
-  let frames = []; // 動いているテストが作ったもの。終わったら外す
+  const page = __page("document"), Parser = __page("DOMParser");
+  let frames = [];
   class JSDOM {
     constructor(html = "", { runScripts } = {}) {
-      const frame = page.createElement("iframe"), inert = runScripts !== "dangerously"; // 中の<script>は動かさない
+      const frame = page.createElement("iframe"), inert = runScripts !== "dangerously";
       if (inert) frame.setAttribute("sandbox", "allow-same-origin");
       page.documentElement.appendChild(frame);
       frames.push(frame);
       this.window = frame.contentWindow;
       const { document: doc, reportError } = this.window;
-      // jestの中のjsdomは、documentのタイマーもjestの偽タイマーで動かす
       for (const k of ["setTimeout", "setInterval"]) this.window[k] = (f, ms, ...a) => globalThis[k](() => { try { f(...a); } catch (e) { reportError(e); } }, ms);
       for (const k of ["clearTimeout", "clearInterval"]) this.window[k] = (id) => globalThis[k](id);
-      doc.startViewTransition = undefined; // jsdomにはない
-      // 解析を先に済ませてから移し、<script>を順に入れ直して動かす。documentに直接書くと、CSSの読み込みを待って解析が止まる。
+      doc.startViewTransition = undefined;
       const parsed = new Parser().parseFromString(html, "text/html");
       doc.open(); if (parsed.doctype) doc.write("<!DOCTYPE html>"); doc.close();
       doc.replaceChildren();
@@ -50,7 +45,7 @@
     return "missing:" + spec;
   }
   function loadNpm(name) {
-    if (name === "jsdom") return { JSDOM }; // ReactJSDOM.jsが書き換えるので、毎回新しいものを渡す
+    if (name === "jsdom") return { JSDOM };
     if (!vendorCache.has(name)) vendorCache.set(name, node[name] ?? (__vendor[name] ? __vendor[name]() : __shims(name)));
     return vendorCache.get(name);
   }
@@ -74,16 +69,13 @@
     if (!mocked.has(id)) mocked.set(id, factories.get(id)());
     return mocked.get(id);
   }
-  // jsdomの内部に依存する部品を、ユーザー操作と同じ経路で送るものに差し替える。
-  // isTrustedなイベントでは、リスナーを1つ呼ぶたびにmicrotaskが流れる。
-  const userEvent = async (node, type) => {
+  const dispatchAsUser = async (node, type) => {
     if (!node.isConnected) return;
     __asUser(() => node.dispatchEvent(new Event(type, { bubbles: true })));
   };
   const replace = { "packages/internal-test-utils/simulateBrowserEventDispatch.js": () => ({ __esModule: true, default: null }) };
   const patch = {
-    "packages/internal-test-utils/ReactInternalTestUtils.js": (e) => { e.simulateEventDispatch = userEvent; },
-    // 流し込んだ<script>のmicrotaskはブラウザ側にあり、変換したJSのmicrotaskとは別に流れる。先に進む前に流し切る。
+    "packages/internal-test-utils/ReactInternalTestUtils.js": (e) => { e.simulateEventDispatch = dispatchAsUser; },
     "packages/react-dom/src/test-utils/FizzTestUtils.js": (e) => {
       const insert = e.insertNodesAndExecuteScripts;
       e.insertNodesAndExecuteScripts = async (...a) => { await insert(...a); await new Promise((ok) => real.setImmediate(ok)); };
@@ -96,8 +88,6 @@
   globalThis.AbortController ??= AbortController;
   globalThis.AbortSignal ??= AbortSignal;
 
-  // ---- jest オブジェクト ----
-  // jest-mockは、名前のあるモックを new Function で作る。文字列をコードとして動かせないときは、同じ働きの関数を返す
   const NamedFunction = function (arg, body) {
     try { return new Function(arg, body); } catch {}
     const [, name, bound] = /^return function (\S+)\(\) \{.*\}(\.bind\(null\))?$/.exec(body);
@@ -133,7 +123,6 @@
   jestBase.dontMock = function (...a) { return this.unmock(...a); };
   globalThis.jest = jestFor("packages/x");
 
-  // ---- expect ----
   const strip = (s) => {
     const lines = s.split("\n");
     if (lines.length < 2 || lines[0].trim() || lines.at(-1).trim()) return s;
@@ -156,7 +145,6 @@
   });
   globalThis.expect = expect;
 
-  // ---- describe / it ----
   const top = { name: "", kids: [], before: [], after: [], beforeAll: [], afterAll: [], mode: "" };
   let cur = top, focused = false;
   const each = (f) => (rows, ...tpl) => (name, fn) => {
@@ -196,8 +184,7 @@
     if (f.length > 0) f(done); else Promise.resolve(f()).then(() => ok(), ng);
   });
   const text = (e) => { try { return `${e?.name ?? ""}: ${e?.message ?? e}\n${e?.stack ?? ""}`.slice(0, 3000); } catch { return "不明な例外"; } };
-  // 誰も捕まえなかった例外は、jestと同じくテストの失敗にする。
-  let errorListeners = 0; // テスト側がwindowのerrorを監視している間は、失敗にしない
+  let errorListeners = 0;
   if (globalThis.window) {
     const main = window, { addEventListener: add, removeEventListener: remove } = window;
     window.addEventListener = (type, ...a) => { if (type === "error") errorListeners++; add(type, ...a); };
@@ -206,8 +193,8 @@
       const ev = new ErrorEvent("error", { error: e, message: String(e?.message ?? e), cancelable: true });
       window.dispatchEvent(ev);
       if (ev.defaultPrevented) return;
-      console.error(e); // jsdomと同じ
-      if (window === main && !errorListeners) uncaught.push(e); // テストが作ったwindowのエラーは、jestも失敗にしない
+      console.error(e);
+      if (window === main && !errorListeners) uncaught.push(e);
     };
   } else {
     globalThis.__uncaught = (e) => { if (!process.emit("uncaughtException", e)) uncaught.push(e); };
@@ -236,7 +223,6 @@
     for (const k of d.kids) if (k.test) await runTest(k, path); else await runAll(k, [...path, k.name]);
     for (const f of d.afterAll) await call(f);
   }
-  // 何も起きなくなったら、外から呼ばれる
   __page("stall", () => { const f = stall; stall = null; f?.(); });
 
   globalThis.__runTests = async (id) => {

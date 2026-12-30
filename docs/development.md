@@ -42,7 +42,11 @@ Go 1.27とNode.jsが要る。アプリをJSXで書き、Reactと一緒にGoへ�
 
     dev/lint.sh
 
-使うリンターは`dev/.custom-gcl.yml`と`.golangci.yml`の両方に書く。関数名の先頭に使える動詞は、`.golangci.yml`の`verbs`に足す。Goのコードにコメントは書かず、判断は[ADR](adr/README.md)に、使い方は[APIの約束](api.md)に書く（[go-rinlint](adr/20261230144602-go-rinlint.md)）。
+JSは、[oxlint](https://oxc.rs)と`dev/oxlint/`のルールで調べる。同じ`dev/lint.sh`から動く（[ADR](adr/20261230162041-oxlint.md)）。
+
+使うリンターは`dev/.custom-gcl.yml`と`.golangci.yml`の両方に書く。関数名の先頭に使える動詞は、`.golangci.yml`の`verbs`に足す。JSでも同じ一覧を使う。GoとJSのコードにコメントは書かず、判断は[ADR](adr/README.md)に、使い方は[APIの約束](api.md)に書く（[go-rinlint](adr/20261230144602-go-rinlint.md)）。JSのルールを止めるときは、理由を添える。
+
+    // oxlint-disable-next-line ルール名 -- 理由
 
 ## ほかのテスト
 
@@ -66,5 +70,10 @@ React本体のテストは[互換性](conformance.md)、ベンチマークは[�
 
 - `dev/convert`: 変換に使うものすべて。道具をそろえる`setup.sh`、変換する`build.sh`、JSの側の橋渡しなど
 - `dev/e2e`: ブラウザを動かすテストと道具。Playwrightを使うので、ライブラリの依存を増やさないように、別のGoモジュールにしている
+  - `build.mjs`: ページと、素のReact用のJSを作る。Go版のwasmは`test.sh`が作る。`-raw`の付くページは、Goに変換する前のwasmを直接動かす
+  - `App.jsx`: 操作のテスト（`compare_test.go`）で、素のReactとGo版の両方で動かすアプリ。`bridge.jsx`は、ブラウザとの値の受け渡しを確かめる（`compare.go`の`operateBridge`）
+  - `leak.jsx`: 使い終えたものが残らないことのテスト（`leak_test.go`）。リスナーをわざと外さずに要素を消す。画面にある要素の情報が残ることと、画面に出していない画像のリスナーが動くことも確かめる
+  - `todo.jsx`: `examples/todo`と同じアプリを、JSXで書いたもの
 - `dev/conformance`: React本体のテスト
 - `dev/bench`: ベンチマーク
+- `dev/oxlint`: JSのリンターのルール

@@ -17357,7 +17357,7 @@ q:
 	if v == 2 {
 		goto gM
 	}
-	k5 = 33777304
+	k5 = 33777352
 gN:
 	qL = base.B2i32(v == 1)
 	if v == 1 {
@@ -17368,14 +17368,14 @@ gP:
 	if v != 0 {
 		goto gQ
 	}
-	k7 = 33777256
+	k7 = 33777304
 gR:
 	se = *(*float64)(unsafe.Add(a, uint32(k7)))
 	k8 = base.I32_trunc_sat_f64_u(se)
 	if v == 2 {
 		goto gS
 	}
-	k9 = 33778152
+	k9 = 33778200
 gT:
 	if v == 1 {
 		goto gU
@@ -17385,7 +17385,7 @@ gV:
 	if v != 0 {
 		goto gW
 	}
-	lb = 33778140
+	lb = 33778188
 gX:
 	lc = *(*int32)(unsafe.Add(a, uint32(lb)))
 	ld = lc + -1
@@ -17460,7 +17460,7 @@ r:
 	if v == 2 {
 		goto g6
 	}
-	lj = 33777304
+	lj = 33777352
 g7:
 	qV = base.B2i32(v == 1)
 	if v == 1 {
@@ -17471,14 +17471,14 @@ g9:
 	if v != 0 {
 		goto ha
 	}
-	ll = 33777256
+	ll = 33777304
 hb:
 	sg = *(*float64)(unsafe.Add(a, uint32(ll)))
 	lm = base.I32_trunc_sat_f64_u(sg)
 	if v == 2 {
 		goto hc
 	}
-	ln = 33778152
+	ln = 33778200
 hd:
 	if v == 1 {
 		goto he
@@ -17488,7 +17488,7 @@ hf:
 	if v != 0 {
 		goto hg
 	}
-	lp = 33778140
+	lp = 33778188
 hh:
 	lq = *(*int32)(unsafe.Add(a, uint32(lp)))
 	lr = lq + -1
@@ -18470,10 +18470,10 @@ gK:
 	bX = 2
 	goto p
 gM:
-	k5 = 33777288
+	k5 = 33777336
 	goto gN
 gO:
-	k6 = 33777272
+	k6 = 33777320
 	goto gP
 gQ:
 	k7 = k6
@@ -18489,10 +18489,10 @@ gY:
 	lh = qP
 	goto g4
 gS:
-	k9 = 33778148
+	k9 = 33778196
 	goto gT
 gU:
-	la = 33778144
+	la = 33778192
 	goto gV
 gW:
 	lb = la
@@ -18509,10 +18509,10 @@ aE:
 	nh = sf
 	goto g5
 g6:
-	lj = 33777288
+	lj = 33777336
 	goto g7
 g8:
-	lk = 33777272
+	lk = 33777320
 	goto g9
 ha:
 	ll = lk
@@ -18528,10 +18528,10 @@ hi:
 	lv = qZ
 	goto ho
 hc:
-	ln = 33778148
+	ln = 33778196
 	goto hd
 he:
-	lo = 33778144
+	lo = 33778192
 	goto hf
 hg:
 	lp = lo

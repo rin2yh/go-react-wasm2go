@@ -46,8 +46,14 @@ Goにすると、Cの関数1つがGoの関数1つになる。`GOOS=js`のGoは�
 - `expect`、モック、偽タイマーはjestのパッケージをそのまま使う。変換もReactのjest設定を使う
 - jest-mockは、名前のあるモックを`new Function`で作る。変換したものでは動かせないので、同じ働きの関数を返す（`dev/conformance/harness.js`）
 - esbuildは、外側と同じ名前の関数やクラスを`Foo2`のように変える。テストのファイルでは、元の名前を付け直させる（`keepNames`）
-- ユーザー操作を模す`simulateEventDispatch`は、jsdomの内部に依存するため、リスナーを1つ呼ぶたびにmicrotaskを流す形に差し替えている
+- ユーザー操作を模す`simulateEventDispatch`は、jsdomの内部に依存するため、`bridge.cjs`の`__asUser`（[変換の仕組み](porffor.md#ブラウザとの受け渡し)）を使う形に差し替えている
 - `new JSDOM(...)`を呼ぶテストは、本物の`<iframe>`を使う（[ADR: jsdomとiframe](adr/20261230075402-jsdom-iframe.md)）
+- `harness.js`がjestの代わりに、モジュールの管理と`describe` / `it`の実行を受け持つ。`shims.js`は、Node.jsの標準モジュールのうち、テストに要る分だけの代わり。ストリームは流量を制御しない
+- サーバーの描画を流し込む`insertNodesAndExecuteScripts`は、ブラウザ側のmicrotaskを流し切ってから先に進む形に差し替えている
+- `ReactJSDOM.js`が書き換えるので、`jsdom`は読み込むたびに新しいものを渡す
+- 誰も捕まえなかった例外は、jestと同じくテストの失敗にする。テストが`window`の`error`を監視している間と、テストが作った`window`のエラーは除く
+- テストが差し替えたタイマーは、流し込まれた`<script>`も使う
+- 古いReact（17）は、`resetModules`のたびに作り直せるように、モジュールとして登録する
 - 外部のサイトと、テストが作った`document`のCSSや画像は、jsdomと同じく読み込まない
 
 ## 動かし方
@@ -55,7 +61,7 @@ Goにすると、Cの関数1つがGoの関数1つになる。`GOOS=js`のGoは�
 Reactのチェックアウトに、jestやBabelなどの依存が`yarn.lock`の版で入っている必要がある（通常は`yarn install`）。メモリは約12GB要る。
 
     git clone --depth 1 --branch v19.3.1 https://github.com/react/react ../react
-    node dev/conformance/pack.mjs ../react
+    node dev/conformance/pack.mjs ../react                       # --base を付けると、環境とharnessだけを作り直す
     dev/conformance/build.sh                                     # 1つのwasmにする。4コアで約3分
     dev/bin/conformance                                          # 全件。4コアで約3分
     dev/bin/conformance -v -run ReactDOMInput                    # 絞り込んで、失敗の内容も表示
@@ -66,7 +72,7 @@ Reactのチェックアウトに、jestやBabelなどの依存が`yarn.lock`の�
 
 `-expect`は、以前通っていたテストが失敗すると終了コードが1になる。通る数が増えたら`-write dev/conformance/passing.txt`で一覧を更新する。
 
-1つにまとめたGoのwasmは大きくなりすぎるので、4組に分ける。
+1つにまとめたGoのwasmは大きくなりすぎるので、4組に分ける。`split.mjs`が、大きさのそろう組に分ける（`GROUP=1/4`）。`TESTS`と`MODULES`に正規表現を渡すと、一部のテストやモジュールだけで試せる。
 
 ## アプリでの確認
 

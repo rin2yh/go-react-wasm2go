@@ -16,8 +16,8 @@ linters:
       funcname:
         type: module
         settings:
-          # go-rinlintの一覧にない動詞。useはReactのhooks
-          verbs: [box, click, compile, copy, do, enter, extract, focus, free, invoke, let, mount, operate, overlay, patch, prevent, put, render, replace, reset, restore, unref, unzip, use, visit, want]
+          # go-rinlintの一覧にない動詞。JSのリンターも使う（dev/lint.sh）。useはReactのhooks
+          verbs: [attempt, box, click, compile, copy, define, dispatch, do, enter, extract, focus, free, give, invoke, let, mount, operate, overlay, patch, pin, place, prevent, put, render, replace, reset, restore, unpin, unref, unzip, use, visit, want]
       mimicmock:
         type: module
       nocomment:

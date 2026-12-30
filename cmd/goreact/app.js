@@ -1,5 +1,4 @@
 
-// Load and run app.wasm.
 (async () => {
   const res = await fetch("app.wasm");
   if (!res.ok) throw new Error(await res.text());

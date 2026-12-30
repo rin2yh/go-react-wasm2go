@@ -14030,13 +14030,13 @@ U:
 	if l2 != 0 {
 		goto W
 	}
-	cH = 33777616
+	cH = 33777664
 X:
 	aM = *(*int64)(unsafe.Add(a, uint32(cH)))
 	if l2 != 0 {
 		goto Y
 	}
-	cI = 33777608
+	cI = 33777656
 Z:
 	ad = *(*float64)(unsafe.Add(a, uint32(cI)))
 	*(*float64)(unsafe.Add(a, uint32(f)+32)) = ad
@@ -14514,10 +14514,10 @@ bk:
 	dr = base.I32_trunc_sat_f64_u(ae)
 	goto w
 W:
-	cH = 33777600
+	cH = 33777648
 	goto X
 Y:
-	cI = 33777592
+	cI = 33777640
 	goto Z
 c:
 	m.G0 = f + 64
@@ -14584,13 +14584,13 @@ br:
 	if l2 != 0 {
 		goto bs
 	}
-	c9 = 33777616
+	c9 = 33777664
 bt:
 	aN = *(*int64)(unsafe.Add(a, uint32(c9)))
 	if l2 != 0 {
 		goto bu
 	}
-	da = 33777608
+	da = 33777656
 bv:
 	af = *(*float64)(unsafe.Add(a, uint32(da)))
 	*(*float64)(unsafe.Add(a, uint32(g)+32)) = af
@@ -14734,10 +14734,10 @@ bO:
 	dr = base.I32_trunc_sat_f64_u(ag)
 	goto w
 bs:
-	c9 = 33777600
+	c9 = 33777648
 	goto bt
 bu:
-	da = 33777592
+	da = 33777640
 	goto bv
 d:
 	m.G0 = g + 64
@@ -15375,7 +15375,7 @@ cw:
 	if n == 2 {
 		goto cJ
 	}
-	eW = 33777304
+	eW = 33777352
 cK:
 	hc = base.B2i32(n == 1)
 	if n == 1 {
@@ -15386,14 +15386,14 @@ cM:
 	if n != 0 {
 		goto cN
 	}
-	eY = 33777256
+	eY = 33777304
 cO:
 	hR = *(*float64)(unsafe.Add(a, uint32(eY)))
 	eZ = base.I32_trunc_sat_f64_u(hR)
 	if n == 2 {
 		goto cP
 	}
-	e0 = 33778152
+	e0 = 33778200
 cQ:
 	if n == 1 {
 		goto cR
@@ -15403,7 +15403,7 @@ cS:
 	if n != 0 {
 		goto cT
 	}
-	e2 = 33778140
+	e2 = 33778188
 cU:
 	e3 = *(*int32)(unsafe.Add(a, uint32(e2)))
 	e4 = e3 + -1
@@ -15474,10 +15474,10 @@ g:
 	G = Y
 	goto A
 cJ:
-	eW = 33777288
+	eW = 33777336
 	goto cK
 cL:
-	eX = 33777272
+	eX = 33777320
 	goto cM
 cN:
 	eY = eX
@@ -15493,10 +15493,10 @@ cV:
 	e8 = hg
 	goto c1
 cP:
-	e0 = 33778148
+	e0 = 33778196
 	goto cQ
 cR:
-	e1 = 33778144
+	e1 = 33778192
 	goto cS
 cT:
 	e2 = e1

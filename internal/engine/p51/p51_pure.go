@@ -11061,7 +11061,7 @@ func Fn1058(m *base.Module, l0 int32, l1 int32) {
 	if l1 != 0 {
 		goto j
 	}
-	h = 33777256
+	h = 33777304
 c:
 	v = *(*int64)(unsafe.Add(a, uint32(h)+8))
 	bb = *(*float64)(unsafe.Add(a, uint32(h)))
@@ -11153,16 +11153,16 @@ g:
 j:
 	switch l1 + -1 {
 	case 0:
-		h = 33777272
+		h = 33777320
 		goto c
 	case 1:
 		goto v
 	default:
 	}
-	h = 33777304
+	h = 33777352
 	goto c
 v:
-	h = 33777288
+	h = 33777336
 	goto c
 a:
 	ba = 0
@@ -11289,7 +11289,7 @@ y:
 	}
 	*(*int64)(unsafe.Add(a, _consts[60])) = 195
 	*(*float64)(unsafe.Add(a, _consts[61])) = y
-	u = 33778140
+	u = 33778188
 d:
 	*(*int32)(unsafe.Add(a, uint32(u))) = i
 	goto a
@@ -11596,17 +11596,17 @@ G:
 	}
 	*(*int64)(unsafe.Add(a, _consts[71])) = 195
 	*(*float64)(unsafe.Add(a, _consts[72])) = y
-	u = 33778152
+	u = 33778200
 	goto d
 aq:
 	*(*int64)(unsafe.Add(a, _consts[73])) = 195
 	*(*float64)(unsafe.Add(a, _consts[74])) = y
-	u = 33778148
+	u = 33778196
 	goto d
 ap:
 	*(*int64)(unsafe.Add(a, _consts[75])) = 195
 	*(*float64)(unsafe.Add(a, _consts[76])) = y
-	u = 33778144
+	u = 33778192
 	goto d
 }
 func Fn1088(m *base.Module, l0 int32, l1 int32) {
@@ -19904,7 +19904,7 @@ h:
 	if z != l0 {
 		goto j
 	}
-	E = x + 33845440
+	E = x + 33845488
 k:
 	Z = *(*int32)(unsafe.Add(a, uint32(b)+8))
 	*(*int32)(unsafe.Add(a, uint32(E))) = Z

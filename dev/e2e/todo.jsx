@@ -1,4 +1,3 @@
-// examples/todo と同じアプリを、JSXで書いたもの。
 import { createContext, useContext, useEffect, useMemo, useReducer, useRef, useState, version } from "react";
 import { createRoot } from "react-dom/client";
 

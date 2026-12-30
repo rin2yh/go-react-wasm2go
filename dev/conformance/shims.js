@@ -1,15 +1,12 @@
-// Nodeの標準モジュールとprocessの、テストに必要な分だけの代替。
 globalThis.global = globalThis;
-globalThis.__page = globalThis.__page ?? ((w) => (k, v) => (v === undefined ? w[k] : void Reflect.set(w, k, v)))(Object.getPrototypeOf(globalThis)); // 外側のページとのやり取り
+globalThis.__page = globalThis.__page ?? ((w) => (k, v) => (v === undefined ? w[k] : void Reflect.set(w, k, v)))(Object.getPrototypeOf(globalThis));
 {
-  // setImmediateはブラウザにない。タイマーより先に動くものをMessageChannelで作る。
   const { port1, port2 } = new MessageChannel(), queue = [];
   port1.onmessage = () => { const t = queue.shift(); if (t && !t.off) t.f(...t.a); };
   globalThis.setImmediate = (f, ...a) => { const t = { f, a }; queue.push(t); port2.postMessage(0); return t; };
   globalThis.clearImmediate = (t) => { if (t) t.off = true; };
 }
 if (globalThis.__node) {
-  // Nodeの環境。ブラウザのものは見えないようにし、タイマーとconsoleだけを残す。
   const w = window, keep = {}, perf = w.performance, log = w.console;
   for (const k of ["setTimeout", "clearTimeout", "setInterval", "clearInterval"]) { const f = w[k]; keep[k] = (...a) => f(...a); }
   keep.console = Object.fromEntries(["log", "info", "debug", "warn", "error"].map((k) => [k, (...a) => log[k](...a.map(String))]));
@@ -18,9 +15,8 @@ if (globalThis.__node) {
   delete globalThis.window; delete globalThis.self;
   Object.assign(globalThis, keep);
 } else if (!globalThis.__scope) {
-  // テストが差し替えたタイマーを、流し込まれた<script>も使う。-plainではwindowが同じなので要らない
   for (const k of ["setTimeout", "clearTimeout"]) { globalThis[k] = window[k]; __page(k, (...a) => globalThis[k](...a)); }
-  Object.defineProperty(globalThis, "requestAnimationFrame", { configurable: true, get: () => __page("requestAnimationFrame"), set: (f) => __page("requestAnimationFrame", f) });
+  Object.defineProperty(globalThis, "requestAnimationFrame", { configurable: true, get: () => __page("requestAnimationFrame"), set(f) { __page("requestAnimationFrame", f); } });
 }
 globalThis.__vendor = {};
 globalThis.process = {
@@ -38,7 +34,6 @@ process.removeListener = process.off;
 }
 class Bytes extends Uint8Array { toString() { return new TextDecoder().decode(this); } }
 globalThis.Buffer = { byteLength: (s) => (typeof s === "string" ? new TextEncoder().encode(s) : s).byteLength, from: (s) => new Bytes(typeof s === "string" ? new TextEncoder().encode(s) : s), concat: (l) => Buffer.from(l.map((b) => new TextDecoder().decode(b)).join("")), isBuffer: () => false };
-// Web APIの代わり。UTF-8のみ。
 globalThis.TextEncoder = class {
   encode(s = "") { const e = unescape(encodeURIComponent(String(s).toWellFormed())); const b = new Uint8Array(e.length); for (let i = 0; i < e.length; i++) b[i] = e.charCodeAt(i); return b; }
   encodeInto(s, dst) { const b = this.encode(s).subarray(0, dst.length); dst.set(b); return { read: s.length, written: b.length }; }
@@ -90,13 +85,12 @@ globalThis.__shims = (() => {
   const exists = (p) => __modules.has(p.replace(/^\/react\//, ""));
   class EventEmitter {
     on(t, f) { ((this.on_ ??= {})[t] ??= []).push(f); return this; }
-    once(t, f) { const g = (...a) => { this.off(t, g); f.apply(this, a); }; return this.on(t, g); }
+    once(t, f) { const runOnce = (...a) => { this.off(t, runOnce); f.apply(this, a); }; return this.on(t, runOnce); }
     off(t, f) { const l = this.on_?.[t]; if (l) this.on_[t] = l.filter((x) => x !== f); return this; }
     emit(t, ...a) { const l = this.on_?.[t] ?? []; l.forEach((f) => f.apply(this, a)); return l.length > 0; }
   }
   Object.assign(EventEmitter.prototype, { addListener: EventEmitter.prototype.on, removeListener: EventEmitter.prototype.off });
   const later = (f) => __real.setImmediate(f);
-  // 書き込みを1つずつ _write に渡すだけのストリーム。流量制御はしない。
   class Writable extends EventEmitter {
     constructor(options) { super(); this.options = options; this.destroyed = this.writableEnded = false; if (options?.write) this._write = options.write; }
     write(chunk, enc) { if (this.destroyed) return false; this._write(typeof chunk === "string" ? chunk : toText(chunk), enc ?? "utf8", (e) => { if (e) this.destroy(e); }); return true; }
@@ -113,7 +107,6 @@ globalThis.__shims = (() => {
     pipe(d) { this.on("data", (c) => d.write(c)); this.on("end", () => d.end()); return d; }
     async *[Symbol.asyncIterator]() { const q = []; let wake, end = false; this.on("data", (c) => { q.push(c); wake?.(); }); this.on("end", () => { end = true; wake?.(); }); for (;;) { while (q.length) yield q.shift(); if (end) return; await new Promise((r) => { wake = r; }); } }
   }
-  // read() は、読み手が付いてから1回だけ呼ぶ。流量制御はしない。
   class Readable extends PassThrough {
     on(t, f) { super.on(t, f); if (t === "data" && !this.reading) { this.reading = true; later(() => this.options?.read?.call(this)); } return this; }
     push(c) { if (c === null) this.end(); else this.write(c); return true; }

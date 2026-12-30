@@ -1,4 +1,3 @@
-// ベンチマークを1つのJSにまとめる。どれを動かすかは、URLの # のあとで選ぶ。build.shから呼ぶ。
 import { build } from "esbuild";
 import fs from "node:fs";
 import path from "node:path";

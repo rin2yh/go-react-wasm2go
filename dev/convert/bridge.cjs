@@ -1,4 +1,3 @@
-// Porfforで変換するJSと、外のブラウザやGoとの橋渡し。
 Porffor.c`
 static u32 host_top(void) { return 0; } // 関数の定義で始まるものだけが、Cの先頭に置かれる
 #define HOST_MAX 32
@@ -69,11 +68,10 @@ static void host_use(u32 g) { if (host_owner[g] != host_this && host_owner[g] > 
 `;
 const G = [globalThis][0]; globalThis.__g = G;
 const GET = 1, SET = 2, HAS = 3, DELETE = 4, CALL = 5, NEW = 6, OBJECT = 8, ARRAY = 9, INSTANCE = 10, ERROR = 11, FREE = 16, GO = 18;
-// テストがWeakMap.prototype.setを差し替えても、橋渡しの中の表には影響させない
 const mapSet = WeakMap.prototype.set, mapGet = WeakMap.prototype.get, mapHas = WeakMap.prototype.has;
 const table = () => { const m = new WeakMap(); m.set = mapSet; m.get = mapGet; m.has = mapHas; return m; };
 const ids = table(), guestIds = table(), wrapped = table();
-let errors = table(); // ブラウザに渡したエラー -> 番号。GCのたびに忘れる
+let errors = table();
 Porffor.c`host_own[0] = (u32)porf_jv_val(${ids}); host_own[1] = (u32)porf_jv_val(${wrapped});`;
 const made = (id) => { let v; Porffor.c`{ const u32 i = (u32)porf_jv_val(${id}); if (i < host_ids && host_made[i]) ${v} = porf_unpack(host_made[i]); }`; return v; };
 const keep = (id, v, flag) => { Porffor.c`host_put((u32)porf_jv_val(${id}), ${v}, (u8)porf_jv_val(${flag}));`; };
@@ -85,10 +83,9 @@ const putString = (i, v) => { Porffor.c`{
   host_buf[(u32)porf_jv_val(${i})] = (host_slot){ porf_jv_type(${v}) == 195 ? H_LATIN1 : H_UTF16, *(u32*)(MEM + p), (f64)(uintptr_t)(MEM + p + 4) };
 }`; };
 const putNumber = (i, tag, v) => { Porffor.c`host_buf[(u32)porf_jv_val(${i})] = (host_slot){ (u32)porf_jv_val(${tag}), 0, porf_jv_val(${v}) };`; };
-const op = (code, n) => { Porffor.c`host_op((u32)porf_jv_val(${code}), (u32)porf_jv_val(${n}));`; };
+const callHost = (code, n) => { Porffor.c`host_op((u32)porf_jv_val(${code}), (u32)porf_jv_val(${n}));`; };
 const number = () => { let n = 0; Porffor.c`${n} = host_buf[0].v;`; return n; };
 
-// putは、readyを通した値だけを受け取る。
 const put = (i, v) => {
   const t = typeof v;
   if (t === "string") putString(i, v);
@@ -109,7 +106,6 @@ const put = (i, v) => {
   }
 };
 const guest = (g) => { let v; Porffor.c`{ const u32 i = (u32)porf_jv_val(${g}); if (i < host_guests && host_guest[i]) ${v} = porf_unpack(host_guest[i]); }`; return v; };
-// 関数とエラーは同じものを、そのほかのオブジェクトは写しを渡す。戻ってきたら元のオブジェクトにする。
 class Copy { constructor(id) { this.id = id; } }
 let copying = null;
 const copy = (v) => {
@@ -117,7 +113,7 @@ const copy = (v) => {
     const sent = errors.get(v);
     if (sent !== undefined) return sent;
     const name = String(v.name), message = String(v.message), stack = String(v.stack);
-    putString(0, name); putString(1, message); putString(2, stack); op(ERROR, 3);
+    putString(0, name); putString(1, message); putString(2, stack); callHost(ERROR, 3);
     const id = number(); keep(id, v, COPY); errors.set(v, id);
     return id;
   }
@@ -125,7 +121,7 @@ const copy = (v) => {
   try {
     const seen = copying.get(v);
     if (seen !== undefined) return seen;
-    op(Array.isArray(v) ? ARRAY : OBJECT, 0);
+    callHost(Array.isArray(v) ? ARRAY : OBJECT, 0);
     const id = number(); keep(id, v, COPY); copying.set(v, id);
     if (Array.isArray(v)) for (let i = 0; i < v.length; i++) set(id, String(i), v[i]);
     else {
@@ -137,9 +133,9 @@ const copy = (v) => {
   } finally { copying = outer; }
 };
 const ready = (v) => (v !== null && typeof v === "object" && v !== G && !ids.has(v) ? new Copy(copy(v)) : v);
-const place = (i, v) => { if (v !== null && typeof v === "object" && v !== G && !ids.has(v)) putNumber(i, 6, v.id); else put(i, v); }; // instanceofは原型を外に尋ねるので使わない
-const set = (id, k, v) => { v = ready(v); putNumber(0, 6, id); putString(1, k); place(2, v); op(SET, 3); take(0); };
-const get = (id, k) => { putNumber(0, 6, id); putString(1, k); op(GET, 2); return take(0); };
+const place = (i, v) => { if (v !== null && typeof v === "object" && v !== G && !ids.has(v)) putNumber(i, 6, v.id); else put(i, v); };
+const set = (id, k, v) => { v = ready(v); putNumber(0, 6, id); putString(1, k); place(2, v); callHost(SET, 3); take(0); };
+const propertyOf = (id, k) => { putNumber(0, 6, id); putString(1, k); callHost(GET, 2); return take(0); };
 
 const take = (i) => {
   let tag = 0, n = 0, s;
@@ -160,18 +156,18 @@ const take = (i) => {
   if (tag === 2) return n !== 0;
   if (tag === 8) return guest(n);
   if (tag === 9) throw value(n, false);
-  if (tag === 10) { // 配列は写しを受け取る
+  if (tag === 10) {
     const mine = made(n);
     if (mine !== undefined) return mine;
-    const a = [], l = get(n, "length");
-    for (let j = 0; j < l; j++) a.push(get(n, String(j)));
+    const a = [], l = propertyOf(n, "length");
+    for (let j = 0; j < l; j++) a.push(propertyOf(n, String(j)));
     release(n);
     return a;
   }
   return value(n, tag === 7);
 };
 const value = (id, isFunction) => (id === 0 ? G : made(id) ?? wrap(id, isFunction));
-const release = (id) => { putNumber(0, 6, id); op(FREE, 1); }; // JSの中に残さない番号
+const release = (id) => { putNumber(0, 6, id); callHost(FREE, 1); };
 
 const shared = { _p: true, _reactRetry: true, __reactViewTransition: true };
 const W = Symbol("window");
@@ -184,15 +180,13 @@ const pin = (t) => { const id = t[H]; Porffor.c`host_flag[(u32)porf_jv_val(${id}
 const unpin = (t) => { const id = t[H]; if (!Object.keys(t).some((k) => k[0] === "_")) { Porffor.c`host_flag[(u32)porf_jv_val(${id})] &= ~HOST_PIN;`; } };
 const local = (t, k) => typeof k === "string" && k[0] === "_" && shared[k] !== true && (typeof t === "function" || !isWindow(t));
 const own = (t, k) => Object.prototype.hasOwnProperty.call(t, k);
-const named = (k) => (typeof k === "symbol" ? wellKnown.get(k) : k); // ブラウザに通じるsymbolだけを渡す
 const settable = { location: true, name: true, status: true, opener: true };
-const plainTarget = (k) => k === H || k === "prototype" || k === "length" || k === "name";
 
 const handler = {
-  get(t, k, r) {
+  get(t, k) {
     if (k === H) return t[H];
     if (typeof k === "symbol") {
-      if (k === Symbol.hasInstance) return (v) => { const id = v === G ? 0 : ids.get(v); if (id === undefined) return false; putNumber(0, 6, id); putNumber(1, 6, t[H]); op(INSTANCE, 2); return take(0); };
+      if (k === Symbol.hasInstance) return (v) => { const id = v === G ? 0 : ids.get(v); if (id === undefined) return false; putNumber(0, 6, id); putNumber(1, 6, t[H]); callHost(INSTANCE, 2); return take(0); };
       const n = wellKnown.get(k);
       if (n === undefined) return t[k];
       const f = hostSymbol(wrap(t[H], typeof t === "function"), n);
@@ -203,22 +197,22 @@ const handler = {
       if (k === "call" || k === "apply") return Function.prototype[k];
       if (k === "bind") return function (self, ...a) { const f = this; return (...b) => Reflect.apply(f, self, [...a, ...b]); };
     }
-    const v = get(t[H], k);
-    return k === "toString" || k === "valueOf" || k === "then" ? callable(v) : v; // 言語の仕組みが直接呼ぶもの
+    const v = propertyOf(t[H], k);
+    return k === "toString" || k === "valueOf" || k === "then" ? callable(v) : v;
   },
   set(t, k, v, r) {
     if (typeof k === "symbol" || local(t, k)) { if (r === G) define(G, k, v); else { t[k] = v; if (typeof k === "string") pin(t); } return true; }
     const id = r === G ? 0 : ids.get(r);
-    if (id === undefined || (r === G && !settable[k] && !k.startsWith("on"))) { define(r, k, v); return true; } // 新しいグローバル変数や、ブラウザのオブジェクトを原型に持つもの
+    if (id === undefined || (r === G && !settable[k] && !k.startsWith("on"))) { define(r, k, v); return true; }
     set(id, k, v);
     return true;
   },
   has(t, k) {
     if (typeof k === "symbol") return k in t;
     if (local(t, k)) return own(t, k);
-    putNumber(0, 6, t[H]); putString(1, k); op(HAS, 2); return take(0);
+    putNumber(0, 6, t[H]); putString(1, k); callHost(HAS, 2); return take(0);
   },
-  deleteProperty(t, k) { if (typeof k === "symbol") delete t[k]; else if (local(t, k)) { delete t[k]; unpin(t); } else { putNumber(0, 6, t[H]); putString(1, k); op(DELETE, 2); take(0); } return true; },
+  deleteProperty(t, k) { if (typeof k === "symbol") delete t[k]; else if (local(t, k)) { delete t[k]; unpin(t); } else { putNumber(0, 6, t[H]); putString(1, k); callHost(DELETE, 2); take(0); } return true; },
   apply(t, self, args) { return call(CALL, t[H], self, args); },
   construct(t, args) { return call(NEW, t[H], undefined, args); },
   getPrototypeOf(t) { return hostProto(wrap(t[H], typeof t === "function")); },
@@ -239,14 +233,12 @@ const handler = {
     return true;
   },
 };
-// Porfforは、getterやSymbol.iteratorにProxyを受け付けない。普通の関数で包む
 const callable = (f) => {
   if (typeof f !== "function" || !ids.has(f)) return f;
   let w = wrapped.get(f);
   if (w === undefined) { w = function (...a) { return Reflect.apply(f, this, a); }; wrapped.set(f, w); ids.set(w, ids.get(f)); }
   return w;
 };
-// Promiseのthenも、Proxyを渡すと黙って無視する
 for (const k of ["then", "catch", "finally"]) {
   const real = Promise.prototype[k];
   Object.defineProperty(Promise.prototype, k, { value: function (...a) { return Reflect.apply(real, this, a.map(callable)); }, writable: true, enumerable: false, configurable: true });
@@ -257,20 +249,20 @@ const call = (code, f, self, args) => {
   const a = [];
   for (let i = 0; i < args.length; i++) a.push(ready(args[i]));
   self = ready(self);
-  if (a.length > 28) { // 入れ物は1つだけなので、長い引数は配列にして渡す
-    op(ARRAY, 0);
+  if (a.length > 28) {
+    callHost(ARRAY, 0);
     const list = number();
-    keep(list, a, COPY); // 番号は、次のGCのあとに手放す
-    for (let i = 0; i < a.length; i++) { putNumber(0, 6, list); putString(1, String(i)); place(2, a[i]); op(SET, 3); take(0); }
-    putNumber(0, 6, ids.get(hostSpread)); put(1, undefined); putNumber(2, 6, f); place(3, self); putNumber(4, 6, list); put(5, code === NEW); op(CALL, 6);
+    keep(list, a, COPY);
+    for (let i = 0; i < a.length; i++) { putNumber(0, 6, list); putString(1, String(i)); place(2, a[i]); callHost(SET, 3); take(0); }
+    putNumber(0, 6, ids.get(hostSpread)); put(1, undefined); putNumber(2, 6, f); place(3, self); putNumber(4, 6, list); put(5, code === NEW); callHost(CALL, 6);
     return take(0);
   }
   putNumber(0, 6, f); place(1, self);
-  const listening = f === listen || f === unlisten; // リスナーは、付けた要素と一緒に手放せる
+  const listening = f === listen || f === unlisten;
   if (listening) { Porffor.c`host_this = host_buf[1].tag == H_OBJ && host_buf[1].v ? (i32)host_buf[1].v : -1;`; }
   for (let i = 0; i < a.length; i++) place(i + 2, a[i]);
   if (listening) { Porffor.c`host_this = -1;`; }
-  op(code, a.length + 2);
+  callHost(code, a.length + 2);
   return take(0);
 };
 const wrap = (id, isFunction) => {
@@ -283,8 +275,7 @@ const wrap = (id, isFunction) => {
   return p;
 };
 
-// --- Goのコンポーネントとの受け渡し ---
-class Box { constructor(n) { this.n = n; } } // Goの値。JSからは中身が見えない
+class Box { constructor(n) { this.n = n; } }
 const give = (v) => {
   const t = typeof v;
   if (t === "string") { Porffor.c`{ const u32 p = porf_jv_ptr(${v}); go_push(porf_jv_type(${v}) == 195 ? H_LATIN1 : H_UTF16, *(u32*)(MEM + p), (f64)(uintptr_t)(MEM + p + 4)); }`; return; }
@@ -328,14 +319,13 @@ const bind = (n) => (...a) => goCall(n, a);
 const goCall = (n, a) => {
   Porffor.c`go_len = 0;`;
   give(a);
-  putNumber(0, 3, n); op(GO, 1);
+  putNumber(0, 3, n); callHost(GO, 1);
   Porffor.c`go_at = 0;`;
   const thrown = next(), r = next();
   if (thrown) throw r;
   return r;
 };
-// Goが、runtime.jsの関数を呼ぶ。並びは、関数の番号、引数の配列
-const called = () => {
+const serveGo = () => {
   let r, thrown = false;
   Porffor.c`go_at = 0;`;
   const f = next(), a = next();
@@ -344,9 +334,8 @@ const called = () => {
   give(thrown); give(r);
 };
 
-// 外から関数を呼ぶ入口。slotには this と引数が並び、結果は0番に返す。
 const dispatch = (g, n) => {
-  if (g === -2) { called(); return; }
+  if (g === -2) { serveGo(); return; }
   if (g === -1) { G.__start(); put(0, undefined); return; }
   let swept = 0;
   Porffor.c`${swept} = host_swept; host_swept = 0;`;
@@ -359,20 +348,19 @@ const dispatch = (g, n) => {
   place(0, r);
 };
 const report = (e) => {
-  const f = G.__uncaught ?? G.reportError; // __uncaughtは、Nodeの環境だけにある
-  try { f(e); } catch (x) { host.reportError(e); }
+  const f = G.__uncaught ?? G.reportError;
+  try { f(e); } catch { host.reportError(e); }
 };
 const start = (f) => { Porffor.c`host_dispatch = ${f};`; };
 start(dispatch);
-const deep = (s) => { Porffor.c`host_too_deep_text = ${s};`; };
-deep("Maximum call stack size exceeded"); // Reactはこの文面で見分ける
+const setTooDeepText = (s) => { Porffor.c`host_too_deep_text = ${s};`; };
+setTooDeepText("Maximum call stack size exceeded");
 
 const wellKnown = new Map([[Symbol.iterator, "iterator"], [Symbol.asyncIterator, "asyncIterator"], [Symbol.toStringTag, "toStringTag"], [Symbol.toPrimitive, "toPrimitive"]]);
 const host = wrap(0, false);
 Porffor.c`host_proxy_type = porf_jv_type(${host});`;
 let listen = -1, unlisten = -1;
 const js = (...a) => new host.Function(...a);
-// thisが付かないように、1つずつ変数に置く
 const hostSymbol = js("o", "n", "return o[Symbol[n]]");
 const hostProto = js("o", "return Object.getPrototypeOf(o)");
 const hostKeys = js("o", "return Object.getOwnPropertyNames(o)");
@@ -382,12 +370,11 @@ const hostSpread = js("f", "self", "a", "make", "return make ? new f(...a) : f.a
 const tagOf = js("o", "return Object.prototype.toString.call(o)");
 keep(ids.get(host.Object.prototype), Object.prototype, COPY);
 listen = ids.get(host.EventTarget.prototype.addEventListener); unlisten = ids.get(host.EventTarget.prototype.removeEventListener);
-const listeners = [host.EventTarget.prototype.addEventListener, host.EventTarget.prototype.removeEventListener]; // 番号が変わらないように持っておく
+const listeners = [host.EventTarget.prototype.addEventListener, host.EventTarget.prototype.removeEventListener];
 Porffor.c`host_keep = ${listeners};`;
 
-// Porfforが自分で持つconsoleやsetTimeoutは外し、ブラウザのものを使う。書き換えはpack.mjsが行う
 const language = /^(globalThis|undefined|NaN|Infinity|eval|is(NaN|Finite)|parse(Int|Float)|(en|de)codeURI(Component)?|(un)?escape|__g|Object|Function|Array|String|Number|Boolean|Symbol|BigInt|Math|JSON|Date|RegExp|Promise|Proxy|Reflect|Atomics|DataView|Iterator|Map|Set|Weak(Map|Set|Ref)|FinalizationRegistry|(Shared)?ArrayBuffer|\w*Error|(Big)?(Ui|I)nt\w*Array|Float\d+Array|Generator\w*|Async\w*)$/;
-G.Math = Math; G.Date = Date; G.Error = Error; G.AggregateError = AggregateError; // テストが差し替えるもの
+G.Math = Math; G.Date = Date; G.Error = Error; G.AggregateError = AggregateError;
 for (const k of Object.getOwnPropertyNames(G)) if (!language.test(k)) delete G[k];
 Object.setPrototypeOf(G, host);
 G.window = G; G.self = G;
@@ -396,7 +383,6 @@ Error.captureStackTrace = () => {};
 
 G.__page = (k, v) => (v === undefined ? host[k] : void set(0, k, v));
 G.__send = host.send;
-// f が起こすイベントをユーザー操作と同じ扱いにする。リスナーを1つ呼ぶたびにmicrotaskを流す。
 G.__asUser = (f) => {
   let depth = 0;
   Porffor.c`${depth} = host_depth; host_depth = 0;`;
