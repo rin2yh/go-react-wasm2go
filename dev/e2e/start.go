@@ -36,19 +36,28 @@ func (p project) run(name string, args ...string) {
 	}
 }
 
-func (p project) serve(tool string) (addr string, stop func()) {
+func (p project) serve(limit time.Duration, tool string, args ...string) (addr string, stop func()) {
 	l := web.Must(net.Listen("tcp", "127.0.0.1:0"))
 	addr = l.Addr().String()
 	l.Close()
-	dev := exec.Command(tool, "dev", "-addr", addr)
-	dev.Dir = p.dir
-	web.Do(dev.Start())
-	for range 100 {
+	server := exec.Command(tool, append(args, "-addr", addr)...)
+	server.Dir = p.dir
+	server.Stdout, server.Stderr = os.Stderr, os.Stderr
+	web.Do(server.Start())
+	exited := make(chan error, 1)
+	go func() { exited <- server.Wait() }()
+	stop = func() { server.Process.Signal(os.Interrupt); <-exited }
+	for start := time.Now(); time.Since(start) < limit; {
 		if c, err := net.Dial("tcp", addr); err == nil {
 			c.Close()
-			break
+			return addr, stop
 		}
-		time.Sleep(100 * time.Millisecond)
+		select {
+		case err := <-exited:
+			panic(fmt.Errorf("%v が起動せずに終わった: %v", server.Args, err))
+		case <-time.After(100 * time.Millisecond):
+		}
 	}
-	return addr, func() { dev.Process.Kill(); dev.Wait() }
+	stop()
+	panic(fmt.Errorf("%v が%vたっても起動しない", server.Args, limit))
 }
