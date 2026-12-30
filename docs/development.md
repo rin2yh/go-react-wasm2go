@@ -12,7 +12,7 @@ You need Go 1.27 and Node.js. You can also write an app in JSX and convert it to
 
     dev/convert/setup.sh                      # Install the conversion tools (first time only)
     dev/convert/build.sh engine               # Rebuild internal/engine after changing dev/convert/. About 1 minute
-    dev/convert/build.sh enginedev            # Rebuild internal/enginedev (the development build of React). Do this together with engine
+    dev/convert/build.sh enginedev            # Rebuild internal/enginedev (the development build of React) and cmd/goreact/react.json. Do this together with engine
     dev/convert/build.sh input.jsx output.wasm    # Build an app written in JSX. About 1 minute
 
 `goreact dev` adds the build tag `goreact_dev` to use the development build. `internal/guest` decides which one is used. To test with the development build, add `-tags goreact_dev` to `go test`.
@@ -78,7 +78,7 @@ For users:
 
 - `react`: write components in Go
 - `browser`: show them in the browser
-- `cmd/goreact`: builds apps and runs a development server
+- `cmd/goreact`: builds apps, runs a development server and checks for mistakes. `react.json` is generated from the development build of React
 - `examples/todo`: a TODO app written in Go
 - `examples/fullstack`: a message board with the server and the UI written in Go
 
@@ -100,3 +100,4 @@ For people changing this repository (`dev/`):
 - `dev/conformance`: React's own tests
 - `dev/bench`: benchmarks
 - `dev/oxlint`: rules for the JS linter
+- `dev/quote.mjs`: turns a value into a literal that is safe to put in generated JS

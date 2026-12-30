@@ -27,7 +27,7 @@ jobs:
       - id: diff
         if: github.event_name == 'pull_request'
         run: |
-          if git diff --quiet HEAD^1 HEAD -- .github/workflows go.mod browser/weak.js dev/package.json dev/package-lock.json dev/convert dev/conformance dev/e2e/go.mod dev/e2e/go.sum dev/e2e/web dev/e2e/cmd/conformance; then
+          if git diff --quiet HEAD^1 HEAD -- .github/workflows go.mod browser/weak.js ':(glob)dev/*.mjs' dev/package.json dev/package-lock.json dev/convert dev/conformance dev/e2e/go.mod dev/e2e/go.sum dev/e2e/web dev/e2e/cmd/conformance; then
             echo conformance=false >> "$GITHUB_OUTPUT"
           fi
   # Rebuild the converted React from scratch. The other jobs use the committed code
@@ -44,7 +44,7 @@ jobs:
       - run: dev/convert/setup.sh
       - run: rm -r internal/engine internal/enginedev && dev/convert/build.sh engine && dev/convert/build.sh enginedev
       - name: Committed generated code matches the source
-        run: git add -N internal/engine internal/enginedev && git diff --exit-code --stat -- internal/engine internal/enginedev
+        run: git add -N internal/engine internal/enginedev && git diff --exit-code --stat -- internal/engine internal/enginedev cmd/goreact/react.json
   # The files in cache-dependency-path make the key of the Go build cache. Keep the lists different, or the jobs share one cache and only the first to finish saves what it compiled
   test-go:
     runs-on: ubuntu-24.04
@@ -61,7 +61,7 @@ jobs:
             internal/engine/**
             internal/enginedev/**
       - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium && go -C dev/e2e build -o ../bin/ ./cmd/...
-      - run: go vet ./cmd/goreact ./dev/convert/porffor ./examples/fullstack/... && go test ./examples/fullstack/... && go -C dev/e2e vet ./... && GOOS=js GOARCH=wasm go vet ./react ./browser ./examples/... ./dev/... && GOOS=js GOARCH=wasm go test -count=1 -exec "$PWD/dev/bin/gotest" ./react ./browser
+      - run: go vet ./cmd/goreact ./dev/convert/porffor ./examples/fullstack/... && go test ./cmd/goreact ./examples/fullstack/... && go -C dev/e2e vet ./... && GOOS=js GOARCH=wasm go vet ./react ./browser ./examples/... ./dev/... && GOOS=js GOARCH=wasm go test -count=1 -exec "$PWD/dev/bin/gotest" ./react ./browser
       - name: Go tests pass with the development build of React
         run: GOOS=js GOARCH=wasm go test -count=1 -short -tags goreact_dev -exec "$PWD/dev/bin/gotest" ./react ./browser
   # Build apps as a user does, and operate them in the browser
