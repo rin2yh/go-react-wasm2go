@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -58,6 +59,12 @@ func TestE2EStart(t *testing.T) {
 	}, playwright.PageExpectConsoleMessageOptions{Timeout: build, Predicate: func(m playwright.ConsoleMessage) bool { return m.Type() == "error" }}))
 	if got := warned.Text(); !strings.Contains(got, "Did you mean") || !strings.Contains(got, "onclick onClick") {
 		t.Errorf("警告 = %q", got)
+	}
+
+	vet := exec.Command(tool, "vet")
+	vet.Dir = dir
+	if out, err := vet.CombinedOutput(); err == nil || !strings.Contains(string(out), "button の onclick は onClick の間違いです") {
+		t.Errorf("vet = %v\n%s", err, out)
 	}
 
 	app.write("main.go", strings.Replace(code, "UseState(0)", "UseState(zero)", 1))

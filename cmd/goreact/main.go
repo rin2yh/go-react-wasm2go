@@ -31,14 +31,16 @@ const header = "// " + generated + "\n// This file is Go's wasm_exec.js followed
 func main() {
 	log.SetFlags(0)
 	page = bytes.Replace(page, []byte("<html>"), []byte("<!-- "+generated+" -->\n<html>"), 1)
-	if len(os.Args) < 2 || os.Args[1] != "dev" && os.Args[1] != "build" {
-		log.Fatal("使い方:\n  goreact dev [-addr localhost:8080] [パッケージ]\n  goreact build [-o dist] [パッケージ]")
+	name := ""
+	if len(os.Args) > 1 {
+		name = os.Args[1]
 	}
-	flags := flag.NewFlagSet(os.Args[1], flag.ExitOnError)
-	run := dev(flags)
-	if os.Args[1] == "build" {
-		run = build(flags)
+	command, ok := map[string]func(*flag.FlagSet) func(string) error{"dev": dev, "build": build, "vet": vet}[name]
+	if !ok {
+		log.Fatal("使い方:\n  goreact dev [-addr localhost:8080] [パッケージ]\n  goreact build [-o dist] [パッケージ]\n  goreact vet [パッケージ]")
 	}
+	flags := flag.NewFlagSet(name, flag.ExitOnError)
+	run := command(flags)
 	flags.Parse(os.Args[2:])
 	pkg := "."
 	if flags.NArg() > 0 {
@@ -74,6 +76,9 @@ func dev(flags *flag.FlagSet) func(string) error {
 				out := filepath.Join(tmp, "app.wasm")
 				if err == nil {
 					err = compile(pkg, out, "goreact_dev")
+				}
+				if found, err := checkPackage(pkg); err == nil && len(found) > 0 {
+					log.Print(strings.Join(found, "\n"))
 				}
 				if err != nil {
 					log.Print(err)

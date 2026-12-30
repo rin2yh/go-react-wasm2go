@@ -1,0 +1,14 @@
+import fs from "node:fs";
+import path from "node:path";
+import Module from "node:module";
+const here = import.meta.dirname, file = path.join(here, "../node_modules/react-dom/cjs/react-dom-client.development.js"), mark = "exports.createRoot = ";
+const source = fs.readFileSync(file, "utf8").split(mark);
+if (source.length !== 2) throw new Error(`${file} に ${mark} が1つだけある前提が崩れた`);
+const react = new Module(file);
+react.filename = file;
+react.paths = Module._nodeModulePaths(path.dirname(file));
+react._compile(source.join(`exports.names = [possibleStandardNames, possibleRegistrationNames, ariaProperties];\n${mark}`), file);
+const [attributes, events, aria] = react.exports.names;
+const names = { ...attributes, ...events, innerhtml: "dangerouslySetInnerHTML" };
+for (const name of Object.keys(aria)) names[name] = names[name.replace("-", "")] = name;
+fs.writeFileSync(path.join(here, "../../cmd/goreact/names.json"), `${JSON.stringify(Object.fromEntries(Object.entries(names).sort(([a], [b]) => (a < b ? -1 : 1))), null, "\t")}\n`);

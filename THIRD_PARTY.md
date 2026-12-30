@@ -1,6 +1,6 @@
 # 含まれているほかのソフトウェア
 
-`internal/engine/`と`internal/enginedev/`は、次のソフトウェアから作った生成物です。どれもMIT Licenseです。
+`internal/engine/`、`internal/enginedev/`、`cmd/goreact/names.json`は、次のソフトウェアから作った生成物です。どれもMIT Licenseです。
 
 | もとになったもの | 著作権表示 |
 |---|---|

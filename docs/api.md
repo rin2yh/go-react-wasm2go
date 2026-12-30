@@ -37,8 +37,10 @@
 
     goreact dev [-addr localhost:8080] [パッケージ]
     goreact build [-o dist] [パッケージ]
+    goreact vet [パッケージ]
 
 - `dev`は、ページを読み直すたびにビルドする。失敗すると、その内容をページに出す
+- `vet`は、`CreateElement`に直接書いた属性名を調べ、`onclick`や`class`のような間違いがあれば失敗する。`dev`も、ビルドのたびに同じ結果を端末に出す
 - `dev`はReactの開発版を使い、属性名の間違いや`key`の付け忘れをブラウザのコンソールに出す。そのぶん遅いので、速さは`build`で作ったもので測る
 - パッケージの中の`public/`にあるファイルも一緒に配る
 - `public/index.html`を置くと、用意してあるページの代わりに使う。描画先の要素のあとで`app.js`を読み込む
