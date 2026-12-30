@@ -3,12 +3,18 @@
 package tag
 
 import (
+	_ "embed"
+	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/rin2yh/go-react-wasm2go/browser"
 	"github.com/rin2yh/go-react-wasm2go/internal/page"
 	"github.com/rin2yh/go-react-wasm2go/react"
 )
+
+//go:embed tag.go
+var source string
 
 func Test_define(t *testing.T) {
 	x := define("x-y")
@@ -30,4 +36,11 @@ func Test_define(t *testing.T) {
 			page.Want(t, p.Root.Get("innerHTML").String(), c.want)
 		})
 	}
+	t.Run("変数の名前とタグが揃う", func(t *testing.T) {
+		tags := regexp.MustCompile(`(\w+) += define\("(.*)"\)`).FindAllStringSubmatch(source, -1)
+		page.Want(t, len(tags), 112)
+		for _, m := range tags {
+			page.Want(t, m[2], strings.ToLower(m[1]))
+		}
+	})
 }
