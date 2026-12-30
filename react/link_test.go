@@ -12,7 +12,7 @@ import (
 )
 
 // fake は、JSの代わり。渡された値を文字列にして記録し、決めておいた値を返す。
-type fake struct {
+type fake struct { //nolint:mimicmock // 値の並びを組み立てて返すので、生成したモックでは代えられない
 	rt      *Runtime
 	log     []string
 	replies [][]any // 1回の呼び出しに1組。先頭は、例外かどうか
@@ -42,7 +42,7 @@ func (f *fake) Ask() {
 func (f *fake) receive(values ...any) {
 	w := &writer{rt: f.rt}
 	for _, v := range values {
-		w.arg(v)
+		w.writeArg(v)
 	}
 	const start = 16 // 番地を0から始めない
 	for s := w.slots; len(s) > 0; s = s[16:] {

@@ -44,11 +44,11 @@ func TestWrite(t *testing.T) {
 		{H("p", P{"id": "i"}, "x", 1), `<undefined "p" {"id":"i" "children":["x" 1]}>`},
 		{H("p", P{"style": P{"color": "red"}, "n": count(1)}), `<undefined "p" {"n":1 "style":{"color":"red"}}>`},
 	} {
-		want(t, f.written(func(w *writer) { w.node(c.v) }), c.want)
+		want(t, f.written(func(w *writer) { w.writeNode(c.v) }), c.want)
 	}
-	panics(t, "react: struct {} は描画できない", func() { f.written(func(w *writer) { w.node(struct{}{}) }) })
-	panics(t, "react: id に struct {} は渡せない", func() { f.written(func(w *writer) { w.prop("id", struct{}{}) }) })
-	panics(t, "react: 引数 に struct {} は渡せない", func() { f.written(func(w *writer) { w.arg(callArgs{struct{}{}}) }) })
+	panics(t, "react: struct {} は描画できない", func() { f.written(func(w *writer) { w.writeNode(struct{}{}) }) })
+	panics(t, "react: id に struct {} は渡せない", func() { f.written(func(w *writer) { w.writeProp("id", struct{}{}) }) })
+	panics(t, "react: 引数 に struct {} は渡せない", func() { f.written(func(w *writer) { w.writeArg(callArgs{struct{}{}}) }) })
 }
 
 func TestWriteArg(t *testing.T) {
@@ -68,10 +68,10 @@ func TestWriteArg(t *testing.T) {
 		{callArgs{"a", 1, P{"b": true}, f.held(5)}, `["a" 1 {"b":true} held5]`},
 		{"x", `"x"`},
 	} {
-		want(t, f.written(func(w *writer) { w.arg(c.v) }), c.want)
+		want(t, f.written(func(w *writer) { w.writeArg(c.v) }), c.want)
 	}
-	panics(t, "react: イベントはハンドラの中でだけ使える", func() { f.written(func(w *writer) { w.arg(f.held(-1)) }) })
-	want(t, f.written(func(w *writer) { w.arg(f.held(0)) }), "held0")
+	panics(t, "react: イベントはハンドラの中でだけ使える", func() { f.written(func(w *writer) { w.writeArg(f.held(-1)) }) })
+	want(t, f.written(func(w *writer) { w.writeArg(f.held(0)) }), "held0")
 }
 
 func TestRead(t *testing.T) {
@@ -102,9 +102,9 @@ func TestRead(t *testing.T) {
 func TestWriterReuse(t *testing.T) {
 	f := newFake()
 	a := f.rt.writer()
-	a.string("a")
+	a.writeString("a")
 	b := f.rt.writer()
-	b.string("bc")
+	b.writeString("bc")
 	want(t, a != b, true)
 	b.send()
 	a.send()
@@ -112,7 +112,7 @@ func TestWriterReuse(t *testing.T) {
 	want(t, f.rt.writer(), a)
 	c := f.rt.writer()
 	want(t, c, b)
-	c.number(1)
+	c.writeNumber(1)
 	c.send()
 	want(t, f.took(), "1")
 	want(t, len(f.rt.writers), 1)
@@ -120,16 +120,16 @@ func TestWriterReuse(t *testing.T) {
 
 func TestBoxes(t *testing.T) {
 	f := newFake()
-	box := func(v any) string { return f.written(func(w *writer) { w.box(v) }) }
-	fn := func() string { return f.written(func(w *writer) { w.fn(func([]any) any { return nil }) }) }
+	box := func(v any) string { return f.written(func(w *writer) { w.writeBox(v) }) }
+	fn := func() string { return f.written(func(w *writer) { w.writeFunc(func([]any) any { return nil }) }) }
 	want(t, box("a"), "box0")
 	want(t, box("b"), "box1")
 	want(t, box("a"), "box0")
 	want(t, fn(), "fn2")
 	want(t, fn(), "fn3") // 関数は毎回別のもの
 	want(t, f.rt.Boxes(), 4)
-	f.rt.Gone(0)
-	f.rt.Gone(2)
+	f.rt.Forget(0)
+	f.rt.Forget(2)
 	want(t, f.rt.Boxes(), 2)
 	want(t, f.rt.boxes[0].v, nil) // GoのGCが回収できる
 	want(t, box("c"), "box2")     // 空いた番号を使う
@@ -144,8 +144,8 @@ func TestProps(t *testing.T) {
 	f := newFake()
 	var got []string
 	f.written(func(w *writer) {
-		w.prop("onClick", func() { got = append(got, "click") })
-		w.prop("onChange", func(e *Event) { got = append(got, e.Value()) })
+		w.writeProp("onClick", func() { got = append(got, "click") })
+		w.writeProp("onChange", func(e *Event) { got = append(got, e.Value()) })
 	})
 	call := func(id uint32, a ...any) any { return f.rt.boxes[id].v.(jsFunc)(a) }
 	want(t, call(0), nil)

@@ -76,14 +76,14 @@ func TestRender(t *testing.T) {
 	want(t, f.took(), `0 ["x"]`)
 }
 
-func TestCalled(t *testing.T) {
+func TestExecute(t *testing.T) {
 	f := newFake()
 	called := func(fn jsFunc, a ...Node) string {
 		w := &writer{rt: f.rt}
-		w.fn(fn)
+		w.writeFunc(fn)
 		id := uint32(len(f.rt.boxes) - 1)
 		f.receive([]Node(a))
-		f.rt.Called(id)
+		f.rt.Execute(id)
 		return f.took()
 	}
 	flushed := false
@@ -100,7 +100,7 @@ func TestCalled(t *testing.T) {
 	want(t, called(func([]any) any { panic(boom) }), `true error("boom" box2)`)
 	e := f.rt.boxes[2].v.(*PanicError)
 	want(t, errors.Is(e, boom), true)
-	want(t, strings.Contains(string(e.Stack), "TestCalled"), true)
+	want(t, strings.Contains(string(e.Stack), "TestExecute"), true)
 	want(t, called(func([]any) any { panic(e) }), `true error("boom" box2)`)
 	want(t, called(func([]any) any { panic(jsError{f.held(8)}) }), "true held8") // JSの例外は、元の値のまま
 	// 結果を並べている途中のpanicでも、途中の分は残らない
@@ -114,8 +114,8 @@ func TestErrors(t *testing.T) {
 	want(t, f.took(), "12 [held0 [\"x\"]]\n12 [held1 [\"message\"]]")
 	want(t, jsError{boxed{"箱"}}.Error(), "箱")
 	want(t, jsError{1.5}.Error(), "1.5")
-	want(t, toError(nil), nil)
-	want(t, toError(1).Error(), "1")
+	want(t, wrapPanic(nil), nil)
+	want(t, wrapPanic(1).Error(), "1")
 	want(t, errors.Unwrap(&PanicError{Value: 1}), nil)
 }
 
@@ -163,7 +163,7 @@ func row(n int) Node { return n }
 
 func TestElements(t *testing.T) {
 	f := newFake()
-	write := func(e *Element) string { return f.written(func(w *writer) { w.node(e) }) }
+	write := func(e *Element) string { return f.written(func(w *writer) { w.writeNode(e) }) }
 
 	f.replies = [][]any{{false, f.held(1)}}
 	want(t, write(Fragment("a", "b")), `<undefined held1 {"children":["a" "b"]}>`)
