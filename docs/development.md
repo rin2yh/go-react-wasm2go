@@ -27,7 +27,7 @@ Go 1.27とNode.jsが要る。アプリをJSXで書き、Reactと一緒にGoへ�
 
 環境変数`CHROMIUM`に実行ファイルを指定すると、手元のChromiumを使う。
 
-[gomu](https://github.com/sivchari/gomu)で、`react`と`browser`のコードをわざと壊し、テストが気づくかを調べられる。1か所ごとにブラウザを動かすので、数秒ずつかかる。プルリクエストでは、変えた行だけをCIで調べ、結果をジョブの概要に出す。
+[gomu](https://github.com/sivchari/gomu)で、`react`と`browser`のコードをわざと壊し、テストが気づくかを調べられる。1か所ごとにブラウザを動かすので、数秒ずつかかる。プルリクエストでは、変えた行だけをCIで調べ、結果をコメントとジョブの概要に出す。
 
     e2e/gomu.sh --changed-lines                    # mainから変えた行だけ
     e2e/gomu.sh --incremental=false --shard 1/4    # 全体を4つに分けた1つ目
