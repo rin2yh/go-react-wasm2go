@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"strings"
 	"sync"
+	"syscall/js"
 	"testing"
 
 	"github.com/rin2yh/go-react-wasm2go/internal/page"
@@ -161,4 +162,120 @@ func TestSetFromGoroutines(t *testing.T) {
 	wg.Wait()
 	page.Settle()
 	page.Want(t, p.Text("out"), "100")
+}
+
+// 文字列は、描画、属性、イベントのどこでも、そのまま行き来する。
+func TestText(t *testing.T) {
+	const s = "aあ😀é"
+	var got string
+	p := page.Render(t, func() react.Node {
+		text, set := react.UseState("")
+		return react.H("div", nil, react.H("input", react.P{"id": "in", "defaultValue": s, "onClick": func(e *react.Event) { got = e.Value(); set.Set(got + "!") }}),
+			react.H("output", react.P{"id": "out", "title": s}, text))
+	})
+	p.Click("in")
+	page.Want(t, got, s)
+	page.Want(t, p.Text("out"), s+"!")
+	page.Want(t, p.ID("out").Get("title").String(), s)
+}
+
+func TestEvent(t *testing.T) {
+	var log []string
+	p := page.Render(t, func() react.Node {
+		return react.H("div", react.P{"onClick": func() { log = append(log, "外") }},
+			react.H("input", react.P{"id": "check", "type": "checkbox", "onChange": func(e *react.Event) { log = append(log, fmt.Sprint(e.Checked())) }}),
+			react.H("input", react.P{"id": "key", "onKeyDown": func(e *react.Event) { log = append(log, e.Key()); e.PreventDefault() }}),
+			page.Button("stop", func(e *react.Event) { log = append(log, "中"); e.StopPropagation() }))
+	})
+	p.Click("check")
+	p.Click("stop")
+	ev := js.Global().Get("KeyboardEvent").New("keydown", map[string]any{"key": "Enter", "bubbles": true, "cancelable": true})
+	page.Want(t, p.ID("key").Call("dispatchEvent", ev).Bool(), false) // preventDefaultが効いている
+	page.Want(t, strings.Join(log, ","), "外,true,中,Enter")
+}
+
+var theme = react.CreateContext("既定")
+
+func TestContext(t *testing.T) {
+	label := func() react.Node { return react.H("i", nil, react.UseContext(theme)) }
+	p := page.Render(t, func() react.Node {
+		v, set := react.UseState("外")
+		return react.H("div", nil, page.Button("change", func() { set.Set("変更") }), react.H("output", react.P{"id": "out"},
+			react.C0(label), theme.Provider(v, react.C0(label), theme.Provider("内", react.C0(label)))))
+	})
+	page.Want(t, p.Text("out"), "既定外内")
+	p.Click("change")
+	page.Want(t, p.Text("out"), "既定変更内")
+}
+
+func TestReducer(t *testing.T) {
+	p := page.Render(t, func() react.Node {
+		s, dispatch := react.UseReducer(func(s string, n int) string { return s + fmt.Sprint(n) }, "s")
+		return react.H("div", nil, react.H("output", react.P{"id": "out"}, s), page.Button("go", func() { dispatch(1); dispatch(2) }))
+	})
+	p.Click("go")
+	page.Want(t, p.Text("out"), "s12")
+}
+
+func TestNodeRef(t *testing.T) {
+	var ref *react.NodeRef
+	var gone bool
+	p := page.Render(t, func() react.Node {
+		show, set := react.UseState(true)
+		ref = react.UseNodeRef()
+		var in react.Node
+		if show {
+			in = react.H("input", react.P{"id": "in", "ref": ref})
+		}
+		return react.H("div", nil, in, page.Button("focus", func() { ref.Focus() }),
+			page.Button("hide", func() { set.Set(false) }), page.Button("check", func() { ref.Focus(); gone = ref.Node() == nil }))
+	})
+	p.Click("focus")
+	page.Want(t, js.Global().Get("document").Get("activeElement").Equal(p.ID("in")), true)
+	p.Click("hide")
+	p.Click("check")
+	page.Want(t, gone, true)
+}
+
+// keyが同じ要素は、並べ替えても同じDOMのまま動く。
+func TestKey(t *testing.T) {
+	p := page.Render(t, func() react.Node {
+		keys, set := react.UseState([]string{"a", "b"})
+		var items []react.Node
+		for _, k := range keys {
+			items = append(items, react.H("i", react.P{"key": k, "id": k}), react.H("b", react.P{"id": "k" + k}).Key("k"+k))
+		}
+		return react.H("div", nil, items, page.Button("swap", func() { set.Set([]string{"b", "a"}) }))
+	})
+	a, ka := p.ID("a"), p.ID("ka")
+	p.Click("swap")
+	page.Want(t, p.ID("a").Equal(a), true)
+	page.Want(t, p.ID("ka").Equal(ka), true)
+	page.Want(t, p.Root.Get("firstChild").Get("firstChild").Get("id").String(), "b")
+}
+
+func TestIDAndVersion(t *testing.T) {
+	var a, b, version string
+	page.Render(t, func() react.Node {
+		a, b, version = react.UseID(), react.UseID(), react.Version()
+		return "x"
+	})
+	page.Want(t, a != "" && a != b, true)
+	page.Want(t, strings.HasPrefix(version, "19."), true)
+}
+
+// JSの例外は、Goのpanicとして受け取れる。
+func TestJSError(t *testing.T) {
+	var got any
+	p := page.Render(t, func() react.Node {
+		return page.Button("go", func(e *react.Event) {
+			defer func() { got = recover() }()
+			e.Get("target").(*react.Object).Call("querySelector", "!!")
+		})
+	})
+	p.Click("go")
+	err, _ := got.(error)
+	if err == nil || !strings.Contains(err.Error(), "not a valid selector") {
+		t.Fatalf("got %T %v", got, got)
+	}
 }

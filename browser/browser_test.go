@@ -3,6 +3,8 @@
 package browser_test
 
 import (
+	"errors"
+	"math"
 	"runtime"
 	"strings"
 	"syscall/js"
@@ -29,9 +31,7 @@ func TestHandles(t *testing.T) {
 			}
 			page.Settle()
 			for range 3 { // Go、ブラウザの順に回収され、回収の知らせはあとの仕事として届く
-				runtime.GC()
-				js.Global().Call("gc")
-				time.Sleep(20 * time.Millisecond)
+				gc()
 			}
 		}
 		return browser.Handles()
@@ -89,4 +89,137 @@ func TestGoroutine(t *testing.T) {
 	sec := p.Text("sec")
 	time.Sleep(1100 * time.Millisecond)
 	page.Want(t, p.Text("sec"), sec)
+}
+
+// ブラウザの値は、変換したReactとの間を、変わらずに行き来する。
+func TestEcho(t *testing.T) {
+	page.Mount(t, "x")
+	want := func(got any, v js.Value) {
+		t.Helper()
+		if g := js.ValueOf(got); !g.Equal(v) && !(g.IsNaN() && v.IsNaN()) {
+			t.Errorf("got %v, want %v", g, v)
+		}
+	}
+	for _, v := range []any{nil, true, false, 0, -1.5, 1 << 40, math.NaN(), math.Inf(1), "", "abc", "\x7f", "é", "日本😀", "aあ", js.Undefined()} {
+		want(browser.Echo(js.ValueOf(v)), js.ValueOf(v))
+	}
+	doc := js.Global().Get("document")
+	el, list, f := doc.Call("createElement", "i"), js.Global().Get("Array").New(1, 2), doc.Get("createElement")
+	for range 2 { // 2回目は、番号がもうある
+		for _, v := range []js.Value{el, list, f, js.Global()} {
+			want(browser.Echo(v), v)
+		}
+	}
+}
+
+func gc() {
+	runtime.GC()
+	js.Global().Call("gc")
+	time.Sleep(20 * time.Millisecond)
+}
+
+// churn は、変換したReactのGCがrounds回動くまで、画面の切り替えを繰り返す。
+func churn(t *testing.T, rounds int) {
+	t.Helper()
+	p := page.Mount(t, react.C0(todo.App))
+	last := 0
+	for range 100 {
+		for range 5 {
+			p.Click("nav-counter")
+			p.Click("nav-todo")
+		}
+		_, n := browser.Handles()
+		if n > 3000 {
+			t.Fatalf("要素を%d個持ったまま", n)
+		}
+		if n < last {
+			if rounds--; rounds == 0 {
+				return
+			}
+			gc()
+		}
+		last = n
+	}
+	t.Fatal("使い終えた要素を手放さない")
+}
+
+// 文書から外して持っている画面は、ほかの画面のGCをまたいでも、戻せばそのまま動く。
+func TestDetached(t *testing.T) {
+	const s = "aあ"
+	counter := func() react.Node {
+		n, set := react.UseState(0)
+		return react.H("div", react.P{"title": s}, page.Button("inc", func() { set.Update(func(n int) int { return n + 1 }) }), react.H("output", react.P{"id": "out"}, s, n))
+	}
+	var kept []*page.Page
+	for range 3 {
+		kept = append(kept, page.Render(t, counter))
+	}
+	for i := range kept {
+		kept[i].Click("inc")
+		kept[i].Root.Call("remove")
+	}
+	churn(t, 2)
+	page.Want(t, browser.Weakly() > 0, true)
+	kept[0].Click("inc") // 外したままでも動く
+	page.Want(t, kept[0].Text("out"), s+"2")
+	churn(t, 2)
+	for i, p := range kept {
+		js.Global().Get("document").Get("body").Call("append", p.Root)
+		n := p.Text("out")
+		p.Click("inc")
+		page.Want(t, n, s+[]string{"2", "1", "1"}[i])
+		page.Want(t, p.Text("out"), s+[]string{"3", "2", "2"}[i])
+	}
+	churn(t, 1)
+	for _, p := range kept {
+		p.Click("inc")
+	}
+	page.Want(t, kept[0].Text("out"), s+"4")
+}
+
+// ブラウザの例外は、GoのErrorBoundaryに届く。
+func TestDOMError(t *testing.T) {
+	p := page.Render(t, func() react.Node {
+		return react.ErrorBoundary(func(err error) react.Node { return react.H("p", react.P{"id": "err"}, err.Error()) }, react.H("a b", nil))
+	})
+	page.Want(t, strings.Contains(p.Text("err"), "createElement"), true)
+}
+
+// Reactに渡せなかったエラーは、ページのエラーになる。
+func TestReport(t *testing.T) {
+	page.Mount(t, "x")
+	var got string
+	f := js.FuncOf(func(_ js.Value, a []js.Value) any {
+		got = a[0].Get("error").Get("message").String()
+		a[0].Call("preventDefault")
+		return nil
+	})
+	defer f.Release()
+	js.Global().Call("addEventListener", "error", f)
+	defer js.Global().Call("removeEventListener", "error", f)
+	browser.Report(nil)
+	page.Want(t, got, "")
+	browser.Report(errors.New("だめ"))
+	page.Want(t, got, "だめ")
+}
+
+func TestDo(t *testing.T) {
+	page.Mount(t, "x")
+	o := browser.Do(browser.OpObject)
+	page.Want(t, o.Type(), js.TypeObject)
+	browser.Do(browser.OpSet, o, "a", 1)
+	browser.Do(browser.OpSet, o, "b", 2)
+	browser.Do(browser.OpDelete, o, "a")
+	page.Want(t, js.Global().Get("JSON").Call("stringify", o).String(), `{"b":2}`)
+	page.Want(t, js.Global().Get("Array").Call("isArray", browser.Do(browser.OpArray)).Bool(), true)
+	date := js.Global().Get("Date")
+	d := browser.Do(browser.OpNew, date, nil, 5)
+	page.Want(t, d.Call("getTime").Int(), 5)
+	page.Want(t, browser.Do(browser.OpInstance, d, date).Bool(), true)
+	page.Want(t, browser.Do(browser.OpInstance, o, date).Bool(), false)
+	for name, class := range map[string]string{"TypeError": "TypeError", "独自": "Error", "JSON": "Error"} {
+		e := browser.Do(browser.OpError, name, "文面", "場所")
+		page.Want(t, e.InstanceOf(js.Global().Get(class)), true)
+		page.Want(t, e.Get("name").String()+e.Get("message").String()+e.Get("stack").String(), name+"文面場所")
+	}
 }
