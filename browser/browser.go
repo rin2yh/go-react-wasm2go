@@ -126,7 +126,7 @@ func open(memory int, alive func()) *host {
 	guest.Init(h.m)
 	h.function(-1).Invoke()
 	if n := len(h.m.Memory); n > memory {
-		println("JSのメモリの予約が足りない:", n>>20, "MB")
+		println("not enough memory reserved for JS:", n>>20, "MB")
 	}
 	return h
 }
@@ -284,15 +284,15 @@ func (h *host) function(g int) sys.Value {
 	return v
 }
 
-func (h *host) Unwind(*guest.Module) (done int32) { //nolint:funcname // 名前は、wasm2goがinternal/engineに作るインターフェースで決まる
+func (h *host) Unwind(*guest.Module) (done int32) { //nolint:funcname // the name is fixed by the interface that wasm2go generates in internal/engine
 	defer func() {
 		_ = recover()
 		done = 1
 	}()
-	panic("browser: 巻き戻す")
+	panic("browser: unwind")
 }
 
-func (h *host) Op(_ *guest.Module, op, n int32) { //nolint:funcname // 名前は、wasm2goがinternal/engineに作るインターフェースで決まる
+func (h *host) Op(_ *guest.Module, op, n int32) { //nolint:funcname // the name is fixed by the interface that wasm2go generates in internal/engine
 	if op == opGo {
 		h.react.Execute(uint32(h.read(0).(float64)))
 		return

@@ -106,30 +106,30 @@ func TestEvent_Value(t *testing.T) {
 func TestEvent_PreventDefault(t *testing.T) {
 	var log []string
 	p := render(t, func() react.Node {
-		return react.CreateElement("div", react.Props{"onClick": func() { log = append(log, "外") }},
+		return react.CreateElement("div", react.Props{"onClick": func() { log = append(log, "outer") }},
 			react.CreateElement("input", react.Props{"id": "check", "type": "checkbox", "onChange": func(e *react.Event) { log = append(log, fmt.Sprint(e.Checked())) }}),
 			react.CreateElement("input", react.Props{"id": "key", "onKeyDown": func(e *react.Event) { log = append(log, e.Key()); e.PreventDefault() }}),
-			page.Button("stop", func(e *react.Event) { log = append(log, "中"); e.StopPropagation() }))
+			page.Button("stop", func(e *react.Event) { log = append(log, "inner"); e.StopPropagation() }))
 	})
 	p.Click("check")
 	p.Click("stop")
 	ev := js.Global().Get("KeyboardEvent").New("keydown", map[string]any{"key": "Enter", "bubbles": true, "cancelable": true})
 	page.Want(t, p.ID("key").Call("dispatchEvent", ev).Bool(), false)
-	page.Want(t, strings.Join(log, ","), "外,true,中,Enter")
+	page.Want(t, strings.Join(log, ","), "outer,true,inner,Enter")
 }
 
-var theme = react.CreateContext("既定")
+var theme = react.CreateContext("default")
 
 func TestUseContext(t *testing.T) {
 	label := func() react.Node { return react.CreateElement("i", react.Props{}, react.UseContext(theme)) }
 	p := render(t, func() react.Node {
-		v, set := react.UseState("外")
-		return react.CreateElement("div", react.Props{}, page.Button("change", func() { set.Set("変更") }), react.CreateElement("output", react.Props{"id": "out"},
-			react.CreateElement(label, react.Props{}), theme.Provider(v, react.CreateElement(label, react.Props{}), theme.Provider("内", react.CreateElement(label, react.Props{})))))
+		v, set := react.UseState("outer")
+		return react.CreateElement("div", react.Props{}, page.Button("change", func() { set.Set("changed") }), react.CreateElement("output", react.Props{"id": "out"},
+			react.CreateElement(label, react.Props{}), theme.Provider(v, react.CreateElement(label, react.Props{}), theme.Provider("inner", react.CreateElement(label, react.Props{})))))
 	})
-	page.Want(t, p.Text("out"), "既定外内")
+	page.Want(t, p.Text("out"), "defaultouterinner")
 	p.Click("change")
-	page.Want(t, p.Text("out"), "既定変更内")
+	page.Want(t, p.Text("out"), "defaultchangedinner")
 }
 
 func TestNodeRef_Focus(t *testing.T) {
@@ -169,7 +169,7 @@ func TestElement_Key(t *testing.T) {
 }
 
 func TestUseState(t *testing.T) {
-	t.Run("同じ値なら描画しない", func(t *testing.T) {
+	t.Run("the same value does not render", func(t *testing.T) {
 		renders := 0
 		tags := []string{"a"}
 		p := render(t, func() react.Node {
@@ -193,7 +193,7 @@ func TestUseState(t *testing.T) {
 		page.Want(t, renders, 3)
 		page.Want(t, p.Text("out"), "y!!1")
 	})
-	t.Run("goroutineから変える", func(t *testing.T) {
+	t.Run("change from a goroutine", func(t *testing.T) {
 		var set react.Setter[int]
 		p := render(t, func() react.Node {
 			n, s := react.UseState(0)
@@ -211,7 +211,7 @@ func TestUseState(t *testing.T) {
 }
 
 func TestUseReducer(t *testing.T) {
-	t.Run("続けて呼ぶ", func(t *testing.T) {
+	t.Run("consecutive calls", func(t *testing.T) {
 		p := render(t, func() react.Node {
 			s, dispatch := react.UseReducer(func(s string, n int) string { return s + fmt.Sprint(n) }, "s")
 			return react.CreateElement("div", react.Props{}, react.CreateElement("output", react.Props{"id": "out"}, s), page.Button("go", func() { dispatch(1); dispatch(2) }))
@@ -219,7 +219,7 @@ func TestUseReducer(t *testing.T) {
 		p.Click("go")
 		page.Want(t, p.Text("out"), "s12")
 	})
-	t.Run("dispatchとSetterは変わらない", func(t *testing.T) {
+	t.Run("dispatch and Setter stay the same", func(t *testing.T) {
 		dispatchRenders = 0
 		p := render(t, func() react.Node {
 			n, set := react.UseState(0)
@@ -280,18 +280,18 @@ func TestCreateElement(t *testing.T) {
 		create func() *react.Element
 		want   string
 	}{
-		{func() *react.Element { return react.CreateElement("p", 1) }, "react: p のpropsに int は渡せない"},
-		{func() *react.Element { return react.CreateElement(typed, 1, "x") }, "react: コンポーネントにchildrenは渡せない"},
-		{func() *react.Element { return react.CreateElement(plain, react.Props{}, "x") }, "react: コンポーネントにchildrenは渡せない"},
-		{func() *react.Element { return react.CreateElement(plain, react.Props{"key": 1, "id": "x"}) }, "react: propsを取らないコンポーネントに、key以外は渡せない"},
-		{func() *react.Element { return react.CreateElement(plain, react.Props{"title": "x"}) }, "react: propsを取らないコンポーネントに、key以外は渡せない"},
-		{func() *react.Element { return react.CreateElement(plain, react.Props{"id": "x", "title": "x"}) }, "react: propsを取らないコンポーネントに、key以外は渡せない"},
-		{func() *react.Element { return react.CreateElement(plain, 1) }, "react: propsを取らないコンポーネントに、key以外は渡せない"},
+		{func() *react.Element { return react.CreateElement("p", 1) }, "react: cannot pass int as the props of p"},
+		{func() *react.Element { return react.CreateElement(typed, 1, "x") }, "react: cannot pass children to a component"},
+		{func() *react.Element { return react.CreateElement(plain, react.Props{}, "x") }, "react: cannot pass children to a component"},
+		{func() *react.Element { return react.CreateElement(plain, react.Props{"key": 1, "id": "x"}) }, "react: a component without props accepts only key"},
+		{func() *react.Element { return react.CreateElement(plain, react.Props{"title": "x"}) }, "react: a component without props accepts only key"},
+		{func() *react.Element { return react.CreateElement(plain, react.Props{"id": "x", "title": "x"}) }, "react: a component without props accepts only key"},
+		{func() *react.Element { return react.CreateElement(plain, 1) }, "react: a component without props accepts only key"},
 	} {
 		func() {
 			defer func() {
 				if s := fmt.Sprint(recover()); !strings.HasPrefix(s, c.want) {
-					t.Errorf("panicが %q、期待は %q", s, c.want)
+					t.Errorf("panicked with %q, want %q", s, c.want)
 				}
 			}()
 			c.create()

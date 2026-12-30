@@ -26,7 +26,7 @@ func fetchZig(args []string) error {
 		"windows/amd64": "win_amd64",
 	}[runtime.GOOS+"/"+runtime.GOARCH]
 	if platform == "" {
-		return fmt.Errorf("%s/%s 用のzigがありません", runtime.GOOS, runtime.GOARCH)
+		return fmt.Errorf("no zig for %s/%s", runtime.GOOS, runtime.GOARCH)
 	}
 	info, err := download("https://pypi.org/pypi/ziglang/" + zigVersion + "/json")
 	if err != nil {
@@ -50,11 +50,11 @@ func fetchZig(args []string) error {
 			return err
 		}
 		if sum := sha256.Sum256(data); hex.EncodeToString(sum[:]) != f.Digests.SHA256 {
-			return fmt.Errorf("%s の中身が、公開されているハッシュと違います", f.Filename)
+			return fmt.Errorf("the contents of %s do not match the published hash", f.Filename)
 		}
 		return unzip(data, args[0])
 	}
-	return fmt.Errorf("zig %s に %s 用のものがありません", zigVersion, platform)
+	return fmt.Errorf("zig %s has no build for %s", zigVersion, platform)
 }
 
 func download(url string) ([]byte, error) {
@@ -80,7 +80,7 @@ func unzip(data []byte, dir string) error {
 			continue
 		}
 		if !filepath.IsLocal(name) {
-			return fmt.Errorf("取り出せない名前です: %s", f.Name)
+			return fmt.Errorf("cannot extract this name: %s", f.Name)
 		}
 		if err := extract(f, filepath.Join(dir, name)); err != nil {
 			return err

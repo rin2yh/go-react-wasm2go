@@ -18,9 +18,9 @@ export const funcname = {
         if (!id) return;
         const word = firstWord(id.name);
         if (returnsValue) {
-          if (word === "get") context.report({ node: id, message: `${id.name} は値を返すので、get を外して返すものの名前にする` });
+          if (word === "get") context.report({ node: id, message: `${id.name} returns a value, so drop get and name it after what it returns` });
         } else if (word !== "on" && !verbs.has(word)) {
-          context.report({ node: id, message: `${id.name} は処理をする関数なので、動詞から始める。"${word}" が動詞なら .golangci.yml の verbs に足す` });
+          context.report({ node: id, message: `${id.name} does something, so start it with a verb. If "${word}" is a verb, add it to verbs in .golangci.yml` });
         }
       },
     };

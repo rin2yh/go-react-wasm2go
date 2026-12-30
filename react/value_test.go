@@ -18,7 +18,7 @@ type (
 func row(n int) Node { return n }
 
 func Test_writer_writeNode(t *testing.T) {
-	t.Run("値と要素", func(t *testing.T) {
+	t.Run("values and elements", func(t *testing.T) {
 		f := newFake()
 		for _, c := range []struct {
 			v    any
@@ -53,11 +53,11 @@ func Test_writer_writeNode(t *testing.T) {
 		} {
 			want(t, f.written(func(w *writer) { w.writeNode(c.v) }), c.want)
 		}
-		panics(t, "react: struct {} は描画できない", func() { f.written(func(w *writer) { w.writeNode(struct{}{}) }) })
-		panics(t, "react: id に struct {} は渡せない", func() { f.written(func(w *writer) { w.writeProp("id", struct{}{}) }) })
-		panics(t, "react: 引数 に struct {} は渡せない", func() { f.written(func(w *writer) { w.writeArg(callArgs{struct{}{}}) }) })
+		panics(t, "react: cannot render struct {}", func() { f.written(func(w *writer) { w.writeNode(struct{}{}) }) })
+		panics(t, "react: cannot pass struct {} to id", func() { f.written(func(w *writer) { w.writeProp("id", struct{}{}) }) })
+		panics(t, "react: cannot pass struct {} to argument", func() { f.written(func(w *writer) { w.writeArg(callArgs{struct{}{}}) }) })
 	})
-	t.Run("コンポーネント", func(t *testing.T) {
+	t.Run("components", func(t *testing.T) {
 		f := newFake()
 		write := func(e *Element) string { return f.written(func(w *writer) { w.writeNode(e) }) }
 
@@ -87,10 +87,10 @@ func Test_writer_writeNode(t *testing.T) {
 		f.took()
 
 		f.replies = [][]any{{false, f.held(5)}}
-		c := CreateContext("既定")
-		want(t, write(c.Provider("値", "子")), `<undefined held5 {"value":box9 "children":u"子"}>`)
+		c := CreateContext("default")
+		want(t, write(c.Provider("value", "child")), `<undefined held5 {"value":box9 "children":"child"}>`)
 		want(t, f.took(), "8 [box8]")
-		want(t, write(c.Provider("値", "子")), `<undefined held5 {"value":box9 "children":u"子"}>`)
+		want(t, write(c.Provider("value", "child")), `<undefined held5 {"value":box9 "children":"child"}>`)
 		want(t, f.took(), "")
 
 		f.replies = [][]any{{false, f.held(7)}}
@@ -110,7 +110,7 @@ func Test_writer_writeNode(t *testing.T) {
 		for _, create := range []func(...Node) *Element{
 			Fragment,
 			func(children ...Node) *Element { return ErrorBoundary(none, children...) },
-			func(children ...Node) *Element { return c.Provider("値", children...) },
+			func(children ...Node) *Element { return c.Provider("value", children...) },
 		} {
 			want(t, write(create())[:2], "<u")
 			want(t, write(create("a"))[:2], "<u")
@@ -138,7 +138,7 @@ func Test_writer_writeArg(t *testing.T) {
 	} {
 		want(t, f.written(func(w *writer) { w.writeArg(c.v) }), c.want)
 	}
-	panics(t, "react: イベントはハンドラの中でだけ使える", func() { f.written(func(w *writer) { w.writeArg(f.held(-1)) }) })
+	panics(t, "react: an event is valid only inside its handler", func() { f.written(func(w *writer) { w.writeArg(f.held(-1)) }) })
 	want(t, f.written(func(w *writer) { w.writeArg(f.held(0)) }), "held0")
 }
 
@@ -216,12 +216,12 @@ func Test_writer_writeProp(t *testing.T) {
 	call := func(id uint32, a ...any) any { return f.rt.boxes[id].v.(jsFunc)(a) }
 	want(t, call(0), nil)
 	e := f.held(9)
-	f.replies = [][]any{{false, "入力"}}
+	f.replies = [][]any{{false, "input"}}
 	want(t, call(1, e), nil)
 	want(t, len(got), 2)
-	want(t, got[0]+got[1], "click入力")
+	want(t, got[0]+got[1], "clickinput")
 	want(t, f.took(), "12 [held9 [\"target\" \"value\"]]\nletgo 9")
-	panics(t, "イベントはハンドラの中でだけ使える", func() { e.Get("type") })
+	panics(t, "an event is valid only inside its handler", func() { e.Get("type") })
 }
 
 type (
@@ -299,7 +299,7 @@ func Test_ident(t *testing.T) {
 		{component0{node}, component[int]{func(int) Node { return nil }}, false},
 	} {
 		if got := ident(c.a) == ident(c.b); got != c.want {
-			t.Errorf("%d: %#v と %#v: got %v", i, c.a, c.b, got)
+			t.Errorf("%d: %#v and %#v: got %v", i, c.a, c.b, got)
 		}
 	}
 }

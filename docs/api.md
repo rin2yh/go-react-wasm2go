@@ -1,47 +1,47 @@
-# APIの約束
+# API rules
 
-名前と型だけでは分からない、使うときの決まり。書き方の例は[`react/example_test.go`](../react/example_test.go)にある。
+Rules that the names and types alone do not tell you. For examples, see [`react/example_test.go`](../react/example_test.go).
 
 ## react
 
-| 名前 | 決まり |
+| Name | Rules |
 |---|---|
-| `Node` | 描画できる値。nil、文字列、数、`*Element`、それらのスライス |
-| `CreateElement` | タグか、Goの関数のコンポーネントから要素を作る。タグと、propsを取らないコンポーネントには`Props`、propsを取るコンポーネントにはその型の値を渡す。空のときは`nil`でなく`Props{}`と書く。型は渡した値から決まるので、`float64`を取るなら`1.0`、`Node`を取るなら`react.Node("x")`、空のスライスなら`[]string(nil)`のように、型の合う値を渡す。`children`を渡せるのはタグだけ。関数ごとに別のコンポーネントになる |
-| `Props` | HTML要素のprops。名前はReactと同じ（`className`、`onClick`など）。propsを取らないコンポーネントには、`key`だけを渡せる |
-| `Element.Key` | 並べ替えても同じ要素と見分けるためのkeyを付ける |
-| `Memo`、`CreateContext` | 返す値を、パッケージの変数に入れて使う |
-| `ErrorBoundary` | 中で起きたpanicとJSの例外を受け止める。元の`error`は`errors.Is`で調べられる |
-| `Deps` | 前回と比べる値。nilなら毎回、空なら最初だけ実行する |
-| `UseState`の`Setter`、`UseReducer`のdispatch | どのgoroutineから呼んでもよい。描画のたびに変わらないので、`Memo`したコンポーネントにそのまま渡せる。画面から外れたあとに呼ぶと、無視される |
-| `Setter.Update` | 最新の値から次の値を作る |
-| `UseEffect` | 画面に反映されたあとに実行する。返した関数は後始末になる。なければnilを返す |
-| `UseCallback` | `Deps`が変わるまで同じ関数を返す |
-| `Ref` | 変えても再描画されない |
-| `NodeRef` | propsの`ref`に渡す。`Node`は、画面にある間だけDOMの要素を返し、なければnil |
-| `Event` | ハンドラの中でだけ使える |
-| `Object` | JSの値への参照。Goから参照されなくなると手放される |
-| `Object.Get` | プロパティをたどる。途中がundefinedならnil。数は`float64`、オブジェクトは`*Object`、配列は`[]any`になる |
+| `Node` | A value that can be rendered: nil, a string, a number, an `*Element`, or a slice of these |
+| `CreateElement` | Creates an element from a tag or from a component, which is a Go function. Pass `Props` to tags and to components that take no props, and a value of the matching type to components that take props. When there are none, write `Props{}` instead of `nil`. The type is inferred from the value, so pass one of the right type: `1.0` for `float64`, `react.Node("x")` for `Node`, `[]string(nil)` for an empty slice. Only tags accept `children`. Each function is a separate component |
+| `Props` | Props of an HTML element. The names are the same as in React (`className`, `onClick` and so on). For a component that takes no props, only `key` is allowed |
+| `Element.Key` | Sets the key that identifies an element when elements are reordered |
+| `Memo`, `CreateContext` | Store the result in a package variable |
+| `ErrorBoundary` | Catches panics and JS exceptions raised inside it. Use `errors.Is` to check for the original `error` |
+| `Deps` | Values compared with the previous render. nil runs every time, and an empty list runs only the first time |
+| `Setter` from `UseState`, dispatch from `UseReducer` | Can be called from any goroutine. They stay the same between renders, so they can be passed directly to a component wrapped in `Memo`. Calls made after the component leaves the screen are ignored |
+| `Setter.Update` | Computes the next value from the latest one |
+| `UseEffect` | Runs after the screen is updated. The returned function is the cleanup. Return nil if there is none |
+| `UseCallback` | Returns the same function until `Deps` change |
+| `Ref` | Changing it does not trigger a render |
+| `NodeRef` | Pass it as the `ref` prop. `Node` returns the DOM element while it is on the screen, and nil otherwise |
+| `Event` | Valid only inside the handler |
+| `Object` | A reference to a JS value. It is released when Go no longer refers to it |
+| `Object.Get` | Follows properties. Returns nil if one along the way is undefined. Numbers become `float64`, objects `*Object`, and arrays `[]any` |
 
-前回の値と比べるとき、数と文字列は中身、ポインタ、スライス、map、関数は指している先、構造体はフィールドごとに比べる。
+When values are compared with the previous ones, numbers and strings are compared by content, pointers, slices, maps and functions by what they point to, and structs field by field.
 
-`NewRuntime`、`Link`、`Runtime`は`browser`のためのもので、アプリからは使わない。
+`NewRuntime`, `Link` and `Runtime` are for `browser`. Apps do not use them.
 
 ## browser
 
-- `Render`: `id`の要素の中に描画する。戻らないので、`main`の最後で使う
-- `Mount`: 描画して戻る。1つのページで何度呼んでも、同じReactを使う
-- `Run`、`RunConformance`: 変換したJSを動かすためのもので、アプリからは使わない
+- `Render`: renders into the element with the given `id`. It does not return, so call it at the end of `main`
+- `Mount`: renders and returns. However many times it is called on one page, the same React is used
+- `Run`, `RunConformance`: run converted JS. Apps do not use them
 
 ## cmd/goreact
 
-    goreact dev [-addr localhost:8080] [パッケージ]
-    goreact build [-o dist] [パッケージ]
-    goreact vet [パッケージ]
+    goreact dev [-addr localhost:8080] [package]
+    goreact build [-o dist] [package]
+    goreact vet [package]
 
-- `dev`は、ページを読み直すたびにビルドする。失敗すると、その内容をページに出す
-- `vet`は、Hooksの呼び方、`Deps`の書き忘れ、`CreateElement`に書いた属性や親子の間違いを調べ、あれば失敗する。`dev`も、ビルドのたびに同じ結果を端末に出す
-- わざと書いたところは、その行に`//nolint:goreact`を付けると、`vet`が通す
-- `dev`はReactの開発版を使い、属性名の間違いや`key`の付け忘れをブラウザのコンソールに出す。そのぶん遅いので、速さは`build`で作ったもので測る
-- パッケージの中の`public/`にあるファイルも一緒に配る
-- `public/index.html`を置くと、用意してあるページの代わりに使う。描画先の要素のあとで`app.js`を読み込む
+- `dev` builds every time the page is reloaded. If the build fails, the page shows the error
+- `vet` checks how Hooks are called, missing `Deps`, and mistakes in the props and nesting written in `CreateElement`, and fails if it finds any. `dev` prints the same results in the terminal on every build
+- Add `//nolint:goreact` to a line to make `vet` accept something written on purpose
+- `dev` uses the development build of React, which reports wrong prop names and missing `key`s in the browser console. This makes it slower, so measure speed with the output of `build`
+- Files in `public/` inside the package are served too
+- `public/index.html`, if present, replaces the built-in page. Load `app.js` after the element to render into

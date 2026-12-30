@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8">
-<title>Goで書いたTODOアプリ</title>
+<html lang="en"><head><meta charset="utf-8">
+<title>A TODO app written in Go</title>
 <meta name="viewport" content="width=device-width">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0f1f,#eef1ff);--zone:light-dark(#eef2ff,#151b33);--line:light-dark(#b9c4ee,#36406b);--blue:#1240e0;--link:light-dark(#1240e0,#9db2ff)}
@@ -29,16 +29,16 @@ main>*{padding:20px 16px 28px}
 .done{text-decoration:line-through;opacity:.65}.note{font-size:14px;margin:12px 0 0}
 .big output{display:block;font-size:88px;line-height:1.3}.big div{display:flex;gap:8px}.big button{min-width:88px}
 </style>
-<header><h1>Goで書いたTODOアプリ</h1><p>画面はGoで書き、Goに変換したReact 19で動かしています</p></header>
+<header><h1>A TODO app written in Go</h1><p>The UI is written in Go and runs on React 19 converted to Go</p></header>
 <main>
-<div id="root">読み込んでいます</div>
+<div id="root">Loading</div>
 <style>
 aside{background:var(--zone)}h2{font-size:20px}
 #ms{display:block;font-size:44px;line-height:1.2;color:var(--link)}
 #log{list-style:none;margin:14px 0 0;padding:0;height:330px;overflow-y:auto;font:13px/1.6 ui-monospace,Menlo,monospace}
 #log li{border-top:1px solid var(--line);padding:6px 0;overflow-wrap:anywhere}#log b{color:var(--link)}
 </style>
-<aside><h2>Reactが変えたDOM</h2><output id="ms">–</output><span id="cause">操作すると、イベントからDOM反映までの時間が出ます</span><ol id="log"></ol></aside>
+<aside><h2>DOM changes made by React</h2><output id="ms">–</output><span id="cause">Interact with the app to see the time from the event to the DOM update</span><ol id="log"></ol></aside>
 </main>
 <script>
 {
@@ -46,16 +46,16 @@ const $=id=>document.getElementById(id),log=$('log');
 let cause='',start=0;
 for(const t of ['click','input','submit'])window.addEventListener(t,()=>{cause=t;start=performance.now();setTimeout(()=>cause='')},true);
 const show=n=>n.nodeType===3?JSON.stringify(n.data):`<${n.nodeName.toLowerCase()}>`;
-const text=r=>r.type==='attributes'?`${show(r.target)} ${r.attributeName}="${r.target.getAttribute(r.attributeName)??''}"`:r.type==='characterData'?`文字 ${show(r.target)}`:[...[...r.addedNodes].map(n=>'追加 '+show(n)),...[...r.removedNodes].map(n=>'削除 '+show(n))].join('、');
+const text=r=>r.type==='attributes'?`${show(r.target)} ${r.attributeName}="${r.target.getAttribute(r.attributeName)??''}"`:r.type==='characterData'?`text ${show(r.target)}`:[...[...r.addedNodes].map(n=>'added '+show(n)),...[...r.removedNodes].map(n=>'removed '+show(n))].join(', ');
 let ready=false;
 new MutationObserver(list=>{
-  if(!ready){ready=true;return} // 最初の描画
-  const ms=performance.now()-start,name=cause||'タイマー';
-  if(cause){$('ms').textContent=ms.toFixed(1)+' ms';$('cause').textContent=`${name}：${list.length}件の変更`}
+  if(!ready){ready=true;return} // First render
+  const ms=performance.now()-start,name=cause||'timer';
+  if(cause){$('ms').textContent=ms.toFixed(1)+' ms';$('cause').textContent=`${name}: ${list.length} changes`}
   cause='';
   const li=document.createElement('li'),b=document.createElement('b');b.textContent=name;li.append(b);
   for(const r of list.slice(0,6)){const d=document.createElement('div');d.textContent=text(r);li.append(d)}
-  if(list.length>6){const d=document.createElement('div');d.textContent=`ほか${list.length-6}件`;li.append(d)}
+  if(list.length>6){const d=document.createElement('div');d.textContent=`${list.length-6} more`;li.append(d)}
   log.prepend(li);while(log.children.length>30)log.lastChild.remove();
 }).observe($('root'),{subtree:true,childList:true,attributes:true,characterData:true});
 }

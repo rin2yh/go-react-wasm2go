@@ -46,7 +46,7 @@ func send(ctx context.Context, method, target string, body any, replies map[int]
 	defer context.AfterFunc(ctx, func() { res.Body.Close() })()
 	into, ok := replies[res.StatusCode]
 	if !ok {
-		return fmt.Errorf("サーバーの返事が %s でした", res.Status)
+		return fmt.Errorf("the server responded %s", res.Status)
 	}
 	if err := json.NewDecoder(res.Body).Decode(into); err != nil {
 		return cmp.Or(ctx.Err(), err)

@@ -1,22 +1,22 @@
 Porffor.c`
-static u32 host_top(void) { return 0; } // 関数の定義で始まるものだけが、Cの先頭に置かれる
+static u32 host_top(void) { return 0; } // Only parts that begin with a function definition are placed at the top of the C file
 #define HOST_MAX 32
 typedef struct { u32 tag, len; f64 v; } host_slot;
 enum { H_UNDEF, H_NULL, H_BOOL, H_NUM, H_LATIN1, H_UTF16, H_OBJ, H_FN, H_GUEST, H_THROW, H_ARRAY, H_BIGINT };
-enum { GO_ARRAY = 12, GO_OBJECT, GO_ELEMENT, GO_HELD, GO_BOX, GO_FUNC, GO_ERROR }; // Goとの間だけで使う種類。react/value.goと揃える
+enum { GO_ARRAY = 12, GO_OBJECT, GO_ELEMENT, GO_HELD, GO_BOX, GO_FUNC, GO_ERROR }; // Kinds used only with Go. Keep in sync with react/value.go
 extern void host_op(u32 op, u32 n) __attribute__((import_module("host"), import_name("op")));
 static host_slot host_buf[HOST_MAX];
 static jsval host_dispatch, host_too_deep_text, host_keep;
 static u32 host_depth;
 __attribute__((export_name("buf"))) void *guest_buf(void) { return host_buf; }
 __attribute__((export_name("alloc"))) void *guest_alloc(u32 n) { return malloc(n); }
-// 番号の表。GCの対象にならない場所に置き、何を残すかはentry.cが決める
-enum { HOST_PIN = 1, HOST_COPY = 2, HOST_SENT = 4 }; // PINは、JSの中にだけある情報（_で始まるプロパティ）を持つもの
-static jsbits *host_made, *host_guest; // ブラウザの値の番号 -> JSの値、ブラウザに渡した関数の番号 -> 関数
+// Tables of numbers. They are placed outside the GC, and entry.c decides what to keep
+enum { HOST_PIN = 1, HOST_COPY = 2, HOST_SENT = 4 }; // PIN marks things with information that exists only in JS (properties starting with _)
+static jsbits *host_made, *host_guest; // number of a browser value -> JS value, number of a function passed to the browser -> function
 static u8 *host_flag;
 static i32 host_proxy_type = -1;
 static u32 *host_owned, *host_free, host_own[2], host_ids, host_guests, host_frees, host_guest_cap, host_swept, host_deep;
-static i32 *host_owner, host_this = -1; // ownerは、その関数をリスナーにしているただ1つの要素。ほかでも使うなら-1
+static i32 *host_owner, host_this = -1; // owner is the only element that has the function as a listener, or -1 if it is used elsewhere too
 static void host_room(u32 id) {
   if (id < host_ids) return;
   const u32 n = id * 2 + 1024;
@@ -40,11 +40,11 @@ static u32 host_add(jsval f) {
   if (host_this > 0) { host_room(host_this); host_owned[host_this]++; }
   return g;
 }
-// Goのコンポーネントとの受け渡し（react）。値を前から順に並べ、配列やオブジェクトは、数のあとに中身を続ける
-static host_slot *go_in, *go_out; // Goから、Goへ
-static char* go_text; // go_inの文字列の置き場所
+// Passing values to and from Go components (react). Values are laid out in order. For arrays and objects, the contents follow the count
+static host_slot *go_in, *go_out; // From Go, to Go
+static char* go_text; // Where the strings of go_in are placed
 static u32 go_in_cap, go_out_cap, go_at, go_len;
-static jsbits *go_box, *go_held; // Goの値を見せた箱や関数（GCで消えたら知らせる）、Goが持っているJSの値（Goが手放すまで残す）
+static jsbits *go_box, *go_held; // Boxes and functions that show Go values (reported when the GC removes them), and JS values held by Go (kept until Go releases them)
 static u32 go_boxes, go_helds, go_held_frees, *go_held_free;
 static host_slot* go_push(u32 tag, u32 len, f64 v) {
   if (go_len == go_out_cap) { go_out_cap = go_out_cap * 2 + 64; go_out = realloc(go_out, go_out_cap * sizeof *go_out); }

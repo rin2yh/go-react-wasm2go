@@ -66,7 +66,7 @@ func addChecks(dir string) error {
 		})
 	})
 	if err == nil && !found {
-		return fmt.Errorf("%s に、JSから作られた関数がありません", dir)
+		return fmt.Errorf("no functions generated from JS in %s", dir)
 	}
 	return err
 }
@@ -79,7 +79,7 @@ func replace(dir, files, old, new string) error {
 		return bytes.ReplaceAll(data, []byte(old), []byte(new))
 	})
 	if err == nil && !found {
-		return fmt.Errorf("%s に、書き換えるところがありません: %s", files, old)
+		return fmt.Errorf("nothing to rewrite in %s: %s", files, old)
 	}
 	return err
 }
@@ -112,7 +112,7 @@ func appendEntry(dir, entry string) error {
 		return err
 	}
 	if len(paths) == 0 {
-		return fmt.Errorf("bridge.cjsから作られたCが、%s にありません", dir)
+		return fmt.Errorf("no C generated from bridge.cjs in %s", dir)
 	}
 	code, err := os.ReadFile(entry)
 	if err != nil {

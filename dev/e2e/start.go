@@ -54,10 +54,10 @@ func (p project) serve(limit time.Duration, tool string, args ...string) (addr s
 		}
 		select {
 		case err := <-exited:
-			panic(fmt.Errorf("%v が起動せずに終わった: %v", server.Args, err))
+			panic(fmt.Errorf("%v exited before starting: %v", server.Args, err))
 		case <-time.After(100 * time.Millisecond):
 		}
 	}
 	stop()
-	panic(fmt.Errorf("%v が%vたっても起動しない", server.Args, limit))
+	panic(fmt.Errorf("%v did not start within %v", server.Args, limit))
 }

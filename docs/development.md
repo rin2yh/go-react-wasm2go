@@ -1,100 +1,102 @@
-# このリポジトリを変更する
+# Changing this repository
 
-React（JS）を、次の順でGoのコードに変換している。変換器はすべて既存のもの。仕組みは[porffor.md](porffor.md)、ここまでの判断は[ADR](adr/README.md)にある。
+React (JS) is converted to Go code in the following steps. All the converters are existing tools. See [porffor.md](porffor.md) for how it works, and the [ADRs](adr/README.md) for the decisions so far.
 
-    React（JS）→ Porffor → C → zig cc → wasm → goccy/wasm2go → Go → ブラウザ用のwasm
+    React (JS) -> Porffor -> C -> zig cc -> wasm -> goccy/wasm2go -> Go -> wasm for the browser
 
-## 変換する
+Write documents, messages, commits and pull requests in English.
 
-Go 1.27とNode.jsが要る。アプリをJSXで書き、Reactと一緒にGoへ変換することもできる。
+## Convert
 
-    dev/convert/setup.sh                      # 変換の道具をそろえる（初回のみ）
-    dev/convert/build.sh engine               # internal/engine を作り直す。dev/convert/ を変えたとき。約1分
-    dev/convert/build.sh enginedev            # internal/enginedev（Reactの開発版）と cmd/goreact/react.json を作り直す。engineと一緒に作り直す
-    dev/convert/build.sh 入力.jsx 出力.wasm    # JSXで書いたアプリを作る。約1分
+You need Go 1.27 and Node.js. You can also write an app in JSX and convert it to Go together with React.
 
-`goreact dev`は、ビルドタグ`goreact_dev`を付けて開発版を使う。どちらを使うかは`internal/guest`で決まる。開発版でテストするには、`go test`に`-tags goreact_dev`を付ける。
+    dev/convert/setup.sh                      # Install the conversion tools (first time only)
+    dev/convert/build.sh engine               # Rebuild internal/engine after changing dev/convert/. About 1 minute
+    dev/convert/build.sh enginedev            # Rebuild internal/enginedev (the development build of React) and cmd/goreact/react.json. Do this together with engine
+    dev/convert/build.sh input.jsx output.wasm    # Build an app written in JSX. About 1 minute
 
-## 依存を更新する
+`goreact dev` adds the build tag `goreact_dev` to use the development build. `internal/guest` decides which one is used. To test with the development build, add `-tags goreact_dev` to `go test`.
 
-公開から7日たった版だけを使う。npm、Goのモジュール、GitHub Actionsは、Dependabotが7日待ってから提案する。`setup.sh`と`gomu.sh`、`dev/convert/porffor/zig.go`に版を書いた道具は、手で更新するときに公開日を確かめる。
+## Update dependencies
 
-GitHub Actionsは、`.github/workflows/actions.lock`でコミットに固定している。`uses:`にはタグを書き、足したり変えたりしたら、[gh actions-lock](https://github.com/github/gh-actions-lock)でロックも更新する。Dependabotの提案では、ロックも一緒に更新される。ずれていれば、CIの`verify-lockfile`が失敗する。
+Use only versions that were released at least 7 days ago. For npm, Go modules and GitHub Actions, Dependabot waits 7 days before proposing an update. For tools whose versions are written in `setup.sh`, `gomu.sh` and `dev/convert/porffor/zig.go`, check the release date when updating them by hand.
 
-    gh extension install github/gh-actions-lock    # 初回のみ
+GitHub Actions are pinned to commits in `.github/workflows/actions.lock`. Write tags in `uses:`, and after adding or changing one, update the lock with [gh actions-lock](https://github.com/github/gh-actions-lock). Dependabot updates the lock in its own proposals. If they are out of sync, `verify-lockfile` fails in CI.
+
+    gh extension install github/gh-actions-lock    # First time only
     gh actions-lock
 
-## リリースする
+## Release
 
-[tagpr](https://github.com/Songmu/tagpr)が、`main`への変更をまとめたリリース用のプルリクエストを作り、`main`が進むたびに更新する。マージすると、タグ（`v0.1.0`など）とGitHubのリリースができ、`go get`の`@latest`がその版になる。
+[tagpr](https://github.com/Songmu/tagpr) creates a release pull request that collects the changes to `main`, and updates it whenever `main` moves. Merging it creates a tag (such as `v0.1.0`) and a GitHub release, and `@latest` in `go get` then resolves to that version.
 
-版は、何もしなければ最後の数字が上がる。真ん中の数字を上げるときは、リリース用のプルリクエストに`tagpr:minor`のラベルを付ける（初回はラベルを作る）。変更の一覧は`CHANGELOG.md`に入る。設定は`.tagpr`と`.github/release.yml`にある。
+By default the last number of the version goes up. To raise the middle number, add the `tagpr:minor` label to the release pull request (create the label the first time). The list of changes goes into `CHANGELOG.md`. The settings are in `.tagpr` and `.github/release.yml`.
 
-動かすには、リポジトリのSettings > Actions > Generalで「Allow GitHub Actions to create and approve pull requests」を有効にする。
+For this to work, enable "Allow GitHub Actions to create and approve pull requests" under Settings > Actions > General in the repository.
 
-## テスト
+## Tests
 
-本物のブラウザ（Chromium）の中で動かす。
+Tests run inside a real browser (Chromium).
 
     go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium
     go -C dev/e2e build -o ../bin/ ./cmd/...
-    GOOS=js GOARCH=wasm go test -exec "$PWD/dev/bin/gotest" ./react ./browser   # Goのコンポーネント
-    go -C dev/e2e test -v -run Start .                                 # READMEの手順を、外のプロジェクトとして試す
-    go test ./examples/fullstack/...                                   # サーバーとつなぐ例の、APIと入力チェック
-    go -C dev/e2e test -v -run Fullstack .                             # サーバーとつなぐ例を、ブラウザで操作する
-    dev/e2e/test.sh                                                    # 素のReactと同じ操作をして比べ、メモリの漏れも調べる
+    GOOS=js GOARCH=wasm go test -exec "$PWD/dev/bin/gotest" ./react ./browser   # Go components
+    go -C dev/e2e test -v -run Start .                                 # Follow the README steps as an external project
+    go test ./examples/fullstack/...                                   # API and validation of the example with a server
+    go -C dev/e2e test -v -run Fullstack .                             # Operate the example with a server in the browser
+    dev/e2e/test.sh                                                    # Compare with plain React under the same operations, and check for memory leaks
 
-環境変数`CHROMIUM`に実行ファイルを指定すると、手元のChromiumを使う。
+Set the environment variable `CHROMIUM` to an executable to use your own Chromium.
 
-[gomu](https://github.com/sivchari/gomu)で、`react`と`browser`のコードをわざと壊し、テストが気づくかを調べられる。1か所ごとにブラウザを動かすので、数秒ずつかかる。プルリクエストでは、変えた行だけをCIで調べ、結果をコメントとジョブの概要に出す。
+[gomu](https://github.com/sivchari/gomu) deliberately breaks the code of `react` and `browser` to see whether the tests notice. It runs the browser for each change, so each one takes a few seconds. For pull requests, CI checks only the changed lines and posts the result in a comment and in the job summary.
 
-    dev/e2e/gomu.sh --changed-lines                    # mainから変えた行だけ
-    dev/e2e/gomu.sh --incremental=false --shard 1/4    # 全体を4つに分けた1つ目
-    dev/bin/gomu survivors                             # テストが気づかなかったものの一覧
+    dev/e2e/gomu.sh --changed-lines                    # Only lines changed from main
+    dev/e2e/gomu.sh --incremental=false --shard 1/4    # The first of four parts of the whole
+    dev/bin/gomu survivors                             # List the changes the tests did not notice
 
-`Test_host_sweep`の「増え続けない」は1回に15秒かかるので、gomuでは動かさない。
+The "does not keep growing" case in `Test_host_sweep` takes 15 seconds per run, so gomu skips it.
 
-## リンター
+## Linters
 
-[go-rinlint](https://github.com/rin2yh/go-rinlint)を、golangci-lintに組み込んで動かす。初回は、組み込んだgolangci-lintを`dev/bin/`に作るので1〜2分かかる。
+[go-rinlint](https://github.com/rin2yh/go-rinlint) runs as part of golangci-lint. The first run builds a golangci-lint that includes it in `dev/bin/`, which takes one to two minutes.
 
     dev/lint.sh
 
-JSは、[oxlint](https://oxc.rs)と`dev/oxlint/`のルールで調べる。同じ`dev/lint.sh`から動く（[ADR](adr/20261230162041-oxlint.md)）。
+JS is checked by [oxlint](https://oxc.rs) with the rules in `dev/oxlint/`. The same `dev/lint.sh` runs it ([ADR](adr/20261230162041-oxlint.md)).
 
-使うリンターは`dev/.custom-gcl.yml`と`.golangci.yml`の両方に書く。関数名の先頭に使える動詞は、`.golangci.yml`の`verbs`に足す。JSでも同じ一覧を使う。GoとJSのコードにコメントは書かず、判断は[ADR](adr/README.md)に、使い方は[APIの約束](api.md)に書く（[go-rinlint](adr/20261230144602-go-rinlint.md)）。JSのルールを止めるときは、理由を添える。
+List the linters to use in both `dev/.custom-gcl.yml` and `.golangci.yml`. To allow another verb at the start of function names, add it to `verbs` in `.golangci.yml`. JS uses the same list. Do not write comments in Go or JS code: write decisions in the [ADRs](adr/README.md) and usage in the [API rules](api.md) ([go-rinlint](adr/20261230144602-go-rinlint.md)). To disable a JS rule, give the reason.
 
-    // oxlint-disable-next-line ルール名 -- 理由
+    // oxlint-disable-next-line rule-name -- reason
 
-## ほかのテスト
+## Other tests
 
-React本体のテストは[互換性](conformance.md)、ベンチマークは[性能](performance.md)にある。
+For React's own tests, see [compatibility](conformance.md). For benchmarks, see [performance](performance.md).
 
-## 中身
+## Layout
 
-使う人向け:
+For users:
 
-- `react`: コンポーネントをGoで書く
-- `browser`: ブラウザに表示する
-- `cmd/goreact`: アプリをビルドし、確認用のサーバーを動かし、書き間違いを調べる。`react.json`はReactの開発版から作る
-- `examples/todo`: Goで書いたTODOアプリ
-- `examples/fullstack`: サーバーと画面をGoで書いた伝言板
+- `react`: write components in Go
+- `browser`: show them in the browser
+- `cmd/goreact`: builds apps, runs a development server and checks for mistakes. `react.json` is generated from the development build of React
+- `examples/todo`: a TODO app written in Go
+- `examples/fullstack`: a message board with the server and the UI written in Go
 
-内部のGoのコード（`internal/`）:
+Internal Go code (`internal/`):
 
-- `internal/engine`: 変換したReact（生成物）
-- `internal/enginedev`: 変換したReactの開発版（生成物）
-- `internal/guest`: 2つのうち、使うほうを選ぶ
-- `internal/page`: `react`と`browser`のテストで使う、画面を操作する補助
+- `internal/engine`: the converted React (generated)
+- `internal/enginedev`: the converted development build of React (generated)
+- `internal/guest`: selects which of the two to use
+- `internal/page`: helpers for operating the page, used by the tests of `react` and `browser`
 
-このリポジトリを変更する人向け（`dev/`）:
+For people changing this repository (`dev/`):
 
-- `dev/convert`: 変換に使うものすべて。道具をそろえる`setup.sh`、変換する`build.sh`、JSの側の橋渡しなど
-- `dev/e2e`: ブラウザを動かすテストと道具。Playwrightを使うので、ライブラリの依存を増やさないように、別のGoモジュールにしている
-  - `build.mjs`: ページと、素のReact用のJSを作る。Go版のwasmは`test.sh`が作る。`-raw`の付くページは、Goに変換する前のwasmを直接動かす
-  - `App.jsx`: 操作のテスト（`compare_test.go`）で、素のReactとGo版の両方で動かすアプリ。`bridge.jsx`は、ブラウザとの値の受け渡しを確かめる（`compare.go`の`operateBridge`）
-  - `leak.jsx`: 使い終えたものが残らないことのテスト（`leak_test.go`）。リスナーをわざと外さずに要素を消す。画面にある要素の情報が残ることと、画面に出していない画像のリスナーが動くことも確かめる
-  - `todo.jsx`: `examples/todo`と同じアプリを、JSXで書いたもの
-- `dev/conformance`: React本体のテスト
-- `dev/bench`: ベンチマーク
-- `dev/oxlint`: JSのリンターのルール
+- `dev/convert`: everything used for the conversion, including `setup.sh` to install the tools, `build.sh` to convert, and the JS side of the bridge
+- `dev/e2e`: tests and tools that run a browser. They use Playwright, so they are a separate Go module to keep the library's dependencies small
+  - `build.mjs`: builds the pages and the JS for plain React. `test.sh` builds the wasm of the Go version. Pages with `-raw` run the wasm directly, before it is converted to Go
+  - `App.jsx`: the app that the operation tests (`compare_test.go`) run on both plain React and the Go version. `bridge.jsx` checks how values are passed to and from the browser (`operateBridge` in `compare.go`)
+  - `leak.jsx`: the test that nothing is left behind after use (`leak_test.go`). It removes elements while deliberately leaving their listeners attached. It also checks that information about elements on the screen is kept, and that listeners on images that are not on the screen still run
+  - `todo.jsx`: the same app as `examples/todo`, written in JSX
+- `dev/conformance`: React's own tests
+- `dev/bench`: benchmarks
+- `dev/oxlint`: rules for the JS linter

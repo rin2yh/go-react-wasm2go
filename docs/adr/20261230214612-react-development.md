@@ -1,30 +1,30 @@
-# goreact devで、Reactの開発版を使う
+# Use the development build of React in goreact dev
 
-2026-12-30 / 採用
+2026-12-30 / Accepted
 
-## 背景
+## Background
 
-Reactの開発版は、`onclick`のような属性名の間違いや、`key`の付け忘れをコンソールで知らせる。`Props`は名前を自由に書けるので、この知識を使いたい。そのまま変換すると、`ErrorBoundary`が効かず、正しい画面にも警告が出た。
+The development build of React reports wrong prop names such as `onclick`, and missing `key`s, in the console. `Props` accepts any name, so we want to use this knowledge. When it was converted as it is, `ErrorBoundary` did not work, and correct UIs also produced warnings.
 
-## 判断
+## Decision
 
-開発版も変換して`internal/enginedev`に置く。`goreact dev`はビルドタグ`goreact_dev`を付け、`internal/guest`が使うほうを選ぶ。`goreact build`は本番版のまま。
+Convert the development build too and place it in `internal/enginedev`. `goreact dev` adds the build tag `goreact_dev`, and `internal/guest` selects which one to use. `goreact build` still uses the production build.
 
-開発版が動くように、次の3つを変える。
+Three changes make the development build work.
 
-- `console.createTask`を使わない。Reactはコンポーネントをこれ経由で呼ぶが、ブラウザをまたぐので、中で起きた例外がReactに届かない
-- 並べて書いた子が2つ以上なら`jsxs`、そのほかは`jsx`で要素を作る。Reactは、`jsx`に渡した配列の子に`key`を求める
-- Goの値を包む`Box`が、`current`を持つと答える。Reactは、`ref`に渡したものが`current`を持つかを調べる
+- Do not use `console.createTask`. React calls components through it, but the call crosses the browser, so exceptions raised inside do not reach React
+- Create elements with `jsxs` when two or more children are listed, and with `jsx` otherwise. React requires `key`s on children passed to `jsx` as an array
+- `Box`, which wraps Go values, answers that it has `current`. React checks whether what is passed to `ref` has `current`
 
-本番版でも同じコードを使う。
+The production build uses the same code.
 
-## 引き換えにしたもの
+## Trade-offs
 
-- 開発者ツールの非同期のスタックに、Reactのコンポーネントは出ない
-- ライブラリのダウンロードが約8MB（展開して約61MB）増え、Reactを更新するたびに履歴も増える
-- `goreact dev`は本番より遅く、wasmも大きい
-- CIで開発版の変換とテストも行うので、数分長くなる
+- React components do not appear in the async stacks of the developer tools
+- Downloading the library takes about 8 MB more (about 61 MB unpacked), and the history grows with every React update
+- `goreact dev` is slower than production, and its wasm is larger
+- CI also converts and tests the development build, which adds a few minutes
 
-## 採らなかった案
+## Alternatives not taken
 
-- `go build`の`-overlay`で差し替える: コピーを配らずに済むが、Goはモジュールキャッシュのファイルの差し替えを認めないので、使う人の環境で動かない
+- Replace it with `-overlay` in `go build`: this avoids distributing a copy, but Go does not allow replacing files in the module cache, so it does not work in users' environments

@@ -14,14 +14,14 @@ func TestNew(t *testing.T) {
 		status                     int
 		want                       string
 	}{
-		{"最初は空", "GET", "/api/messages", "", http.StatusOK, `[]`},
-		{"書き込む", "POST", "/api/messages", `{"name":" Gopher ","text":"こんにちは"}`, http.StatusCreated, `{"id":1,"name":"Gopher","text":"こんにちは"}`},
-		{"もう1件", "POST", "/api/messages", `{"name":"Alice","text":"hello"}`, http.StatusCreated, `{"id":2,"name":"Alice","text":"hello"}`},
-		{"入力チェック", "POST", "/api/messages", `{"name":"Alice","text":" "}`, http.StatusUnprocessableEntity, `{"text":"本文を入力してください"}`},
-		{"壊れたJSON", "POST", "/api/messages", `{`, http.StatusBadRequest, `JSONを読めません`},
-		{"大きすぎる", "POST", "/api/messages", `{"name":"` + strings.Repeat("a", maxBody) + `"}`, http.StatusBadRequest, `JSONを読めません`},
-		{"名前で探す", "GET", "/api/messages?q=Goph", "", http.StatusOK, `[{"id":1,"name":"Gopher","text":"こんにちは"}]`},
-		{"本文で探す", "GET", "/api/messages?q=hello", "", http.StatusOK, `[{"id":2,"name":"Alice","text":"hello"}]`},
+		{"empty at first", "GET", "/api/messages", "", http.StatusOK, `[]`},
+		{"post", "POST", "/api/messages", `{"name":" Gopher ","text":"good morning"}`, http.StatusCreated, `{"id":1,"name":"Gopher","text":"good morning"}`},
+		{"one more", "POST", "/api/messages", `{"name":"Alice","text":"hello"}`, http.StatusCreated, `{"id":2,"name":"Alice","text":"hello"}`},
+		{"validation", "POST", "/api/messages", `{"name":"Alice","text":" "}`, http.StatusUnprocessableEntity, `{"text":"Message is required"}`},
+		{"broken JSON", "POST", "/api/messages", `{`, http.StatusBadRequest, `invalid JSON`},
+		{"too large", "POST", "/api/messages", `{"name":"` + strings.Repeat("a", maxBody) + `"}`, http.StatusBadRequest, `invalid JSON`},
+		{"search by name", "GET", "/api/messages?q=Goph", "", http.StatusOK, `[{"id":1,"name":"Gopher","text":"good morning"}]`},
+		{"search by text", "GET", "/api/messages?q=hello", "", http.StatusOK, `[{"id":2,"name":"Alice","text":"hello"}]`},
 	}
 	for _, s := range steps {
 		w := httptest.NewRecorder()

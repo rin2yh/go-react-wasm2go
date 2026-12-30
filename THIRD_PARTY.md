@@ -1,14 +1,14 @@
-# 含まれているほかのソフトウェア
+# Third-party software
 
-`internal/engine/`、`internal/enginedev/`、`cmd/goreact/react.json`は、次のソフトウェアから作った生成物です。どれもMIT Licenseです。
+`internal/engine/`, `internal/enginedev/` and `cmd/goreact/react.json` are generated from the following software. All of it is under the MIT License.
 
-| もとになったもの | 著作権表示 |
+| Source | Copyright notice |
 |---|---|
-| [React](https://github.com/react/react) 19.3.1（react、react-dom、scheduler） | Copyright (c) Meta Platforms, Inc. and affiliates. |
-| [Porffor](https://github.com/CanadaHonk/porffor)（JSの組み込みの機能と、メモリの管理） | Copyright (c) 2023-2025 Oliver Medhurst |
-| [goccy/wasm2go](https://github.com/goccy/wasm2go)（変換ツールが加えた部分） | Copyright (c) 2026 Masaaki Goshima |
+| [React](https://github.com/react/react) 19.3.1 (react, react-dom, scheduler) | Copyright (c) Meta Platforms, Inc. and affiliates. |
+| [Porffor](https://github.com/CanadaHonk/porffor) (JS built-ins and memory management) | Copyright (c) 2023-2025 Oliver Medhurst |
+| [goccy/wasm2go](https://github.com/goccy/wasm2go) (code added by the converter) | Copyright (c) 2026 Masaaki Goshima |
 | [wasi-libc](https://github.com/WebAssembly/wasi-libc) | Copyright (c) wasi-libc contributors |
-| [musl](https://musl.libc.org/)（wasi-libcに含まれる） | Copyright (c) 2005-2020 Rich Felker, et al. |
+| [musl](https://musl.libc.org/) (included in wasi-libc) | Copyright (c) 2005-2020 Rich Felker, et al. |
 
 ## MIT License
 
