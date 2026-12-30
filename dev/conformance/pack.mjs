@@ -2,6 +2,7 @@ import { build } from "esbuild";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { quote } from "../quote.mjs";
 
 const react = path.resolve(process.argv[2] ?? "");
 const here = import.meta.dirname, dist = path.join(here, "dist");
@@ -23,14 +24,14 @@ const vendor = ["expect", "jest-mock", "@jest/fake-timers", "jest-diff", "jest-m
   "abortcontroller-polyfill/dist/cjs-ponyfill"];
 const shims = path.join(here, "shims.js");
 const vendorCode = await bundle({
-  stdin: { contents: vendor.map((v) => `__vendor[${JSON.stringify(v)}] = () => require(${JSON.stringify(v)});`).join("\n"), resolveDir: react },
+  stdin: { contents: vendor.map((v) => `__vendor[${quote(v)}] = () => require(${quote(v)});`).join("\n"), resolveDir: react },
   define: { "process.env.NODE_ENV": '"production"' }, mainFields: ["main"], conditions: ["require"],
   plugins: [{ name: "node", setup(b) {
     b.onResolve({ filter: /^(node:)?(fs|graceful-fs|os|url|module|path|util|assert|crypto|stream|events|worker_threads|child_process|constants|tty|v8|vm|process)(\/.*)?$/ },
       (a) => ({ path: a.path.replace(/^node:/, ""), namespace: "shim" }));
     b.onResolve({ filter: /^(react|react-dom|scheduler|react-is)(\/.*)?$/ }, (a) => ({ path: a.path, namespace: "react" }));
-    b.onLoad({ filter: /.*/, namespace: "react" }, (a) => ({ contents: `module.exports = __requireReact(${JSON.stringify(a.path)})` }));
-    b.onLoad({ filter: /.*/, namespace: "shim" }, (a) => ({ contents: `module.exports = __shims(${JSON.stringify(a.path)})` }));
+    b.onLoad({ filter: /.*/, namespace: "react" }, (a) => ({ contents: `module.exports = __requireReact(${quote(a.path)})` }));
+    b.onLoad({ filter: /.*/, namespace: "shim" }, (a) => ({ contents: `module.exports = __shims(${quote(a.path)})` }));
   } }],
 });
 
@@ -39,7 +40,7 @@ const preprocessor = createRequire(path.join(react, "package.json"))("./scripts/
 const wrap = (id) => {
   let code = preprocessor.process(fs.readFileSync(id, "utf8"), path.join(react, id)).code;
   if (id.endsWith(".json")) code = "module.exports = " + code;
-  return `__define(${JSON.stringify(id)}, function (module, exports, require, jest, __filename, __dirname) {${code}\n});\n`;
+  return `__define(${quote(id)}, function (module, exports, require, jest, __filename, __dirname) {${code}\n});\n`;
 };
 const ls = (dir, f) => fs.readdirSync(dir, { recursive: true }).map((x) => path.join(dir, x)).filter((x) => fs.statSync(x).isFile() && f(x)).sort();
 const packages = ["react", "react-dom", "react-dom-bindings", "react-reconciler", "scheduler", "shared", "react-client", "react-server",
@@ -54,7 +55,7 @@ const sources = [
 let base = fs.readFileSync(shims, "utf8") + vendorCode + fs.readFileSync(path.join(here, "harness.js"), "utf8");
 for (const id of ["react-17/umd/react.production.min.js", "react-dom-17/umd/react-dom.production.min.js"]) {
   const code = fs.readFileSync(createRequire(path.join(react, "package.json")).resolve(id), "utf8");
-  base += `__define(${JSON.stringify("packages/" + id)}, function (module, exports, require) {${code}\n});\n`;
+  base += `__define(${quote("packages/" + id)}, function (module, exports, require) {${code}\n});\n`;
 }
 for (const id of sources) {
   try { base += wrap(id); } catch (e) { console.warn(`skip ${id}: ${e.message.split("\n")[0]}`); }
@@ -70,7 +71,7 @@ for (const id of tests) {
   const src = fs.readFileSync(id, "utf8");
   const env = /@jest-environment\s+(\S+)/.exec(src.slice(0, 1000))?.[1] === "node" ? "node" : "jsdom";
   const name = id.replace(/^packages\//, "").replace("src/__tests__/", "").replace(/-test/, "").replace(/\.(js|ts|coffee)$/, "");
-  write("tests/" + name, wrap(id) + `__runTests(${JSON.stringify(id)});`);
+  write("tests/" + name, wrap(id) + `__runTests(${quote(id)});`);
   list.push(`${env} ${name}`);
 }
 fs.writeFileSync(path.join(dist, "tests.txt"), list.join("\n") + "\n");

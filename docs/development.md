@@ -100,3 +100,4 @@ For people changing this repository (`dev/`):
 - `dev/conformance`: React's own tests
 - `dev/bench`: benchmarks
 - `dev/oxlint`: rules for the JS linter
+- `dev/quote.mjs`: turns a value into a literal that is safe to put in generated JS

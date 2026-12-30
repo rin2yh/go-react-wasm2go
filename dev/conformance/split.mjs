@@ -2,9 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { define, clean } from "../convert/globals.mjs";
+import { quote } from "../quote.mjs";
 const here = import.meta.dirname, dist = process.env.DIST ?? path.join(here, "dist");
 const { transform } = createRequire(path.join(here, "../package.json"))("esbuild");
-const out = path.resolve(process.argv[2]), pick = new RegExp(process.argv[3] ?? "");
+const matches = (list = "") => (name) => list.split(",").some((part) => name.includes(part));
+const out = path.resolve(process.argv[2]), pick = matches(process.argv[3]);
 fs.mkdirSync(out, { recursive: true });
 const names = [], write = [];
 const add = (name, code, keepNames = false) => {
@@ -18,10 +20,10 @@ const add = (name, code, keepNames = false) => {
 };
 const base = fs.readFileSync(path.join(dist, "base.js"), "utf8").split(/^(?=__define\("(?:packages|scripts)\/)/m);
 add("0harness", base[0]);
-const only = new RegExp(process.env.MODULES ?? "");
-for (const m of base.slice(1)) { const id = /"(.*?)"/.exec(m)[1]; if (only.test(id)) add(id, m); }
+const only = matches(process.env.MODULES);
+for (const m of base.slice(1)) { const id = /"(.*?)"/.exec(m)[1]; if (only(id)) add(id, m); }
 const size = (name) => fs.statSync(path.join(dist, "tests", name + ".js")).size;
-let tests = fs.readFileSync(path.join(dist, "tests.txt"), "utf8").trim().split("\n").map((l) => l.split(" ")[1]).filter((n) => pick.test(n));
+let tests = fs.readFileSync(path.join(dist, "tests.txt"), "utf8").trim().split("\n").map((l) => l.split(" ")[1]).filter(pick);
 if (process.env.GROUP) {
   const [i, n] = process.env.GROUP.split("/").map(Number), groups = Array.from({ length: n }, () => ({ size: 0, tests: [] }));
   for (const t of tests.toSorted((a, b) => size(b) - size(a))) { const g = groups.reduce((a, b) => (b.size < a.size ? b : a)); g.tests.push(t); g.size += size(t); }
@@ -29,7 +31,7 @@ if (process.env.GROUP) {
 }
 fs.writeFileSync(out + ".txt", tests.join("\n") + "\n");
 for (const name of tests) {
-  add("test_" + name, fs.readFileSync(path.join(dist, "tests", name + ".js"), "utf8").replace(/__runTests\(("[^"]*")\);\s*$/, (_, id) => `(__g.__tests ??= new Map()).set(${JSON.stringify(name)}, ${id});`), true);
+  add("test_" + name, fs.readFileSync(path.join(dist, "tests", name + ".js"), "utf8").replace(/__runTests\(("[^"]*")\);\s*$/, (_, id) => `(__g.__tests ??= new Map()).set(${quote(name)}, ${id});`), true);
 }
 await Promise.all(write);
 fs.copyFileSync(path.join(here, "../convert/bridge.cjs"), path.join(out, "bridge.cjs"));
