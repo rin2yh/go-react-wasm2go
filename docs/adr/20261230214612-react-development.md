@@ -1,4 +1,4 @@
-# Reactの開発版も、Goに変換できるようにする
+# goreact devで、Reactの開発版を使う
 
 2026-12-30 / 採用
 
@@ -8,7 +8,9 @@ Reactの開発版は、`onclick`のような属性名の間違いや、`key`の�
 
 ## 判断
 
-`dev/convert/build.sh engine-dev`で、開発版を`dev/convert/o/engine-dev`に作る。`go build`の`-overlay`で`internal/engine`と差し替えて使う。開発版が動くように、次の3つを変える。
+開発版も変換して`internal/enginedev`に置く。`goreact dev`はビルドタグ`goreact_dev`を付け、`internal/guest`が使うほうを選ぶ。`goreact build`は本番版のまま。
+
+開発版が動くように、次の3つを変える。
 
 - `console.createTask`を使わない。Reactはコンポーネントをこれ経由で呼ぶが、ブラウザをまたぐので、中で起きた例外がReactに届かない
 - 並べて書いた子が2つ以上なら`jsxs`、そのほかは`jsx`で要素を作る。Reactは、`jsx`に渡した配列の子に`key`を求める
@@ -19,8 +21,10 @@ Reactの開発版は、`onclick`のような属性名の間違いや、`key`の�
 ## 引き換えにしたもの
 
 - 開発者ツールの非同期のスタックに、Reactのコンポーネントは出ない
+- ライブラリのダウンロードが約8MB（展開して約61MB）増え、Reactを更新するたびに履歴も増える
+- `goreact dev`は本番より遅く、wasmも大きい
 - CIで開発版の変換とテストも行うので、数分長くなる
 
-## まだ決めていないこと
+## 採らなかった案
 
-`goreact dev`で開発版を使うには、変換したコードを配る必要がある。約61MB、圧縮して約8MBある。
+- `go build`の`-overlay`で差し替える: コピーを配らずに済むが、Goはモジュールキャッシュのファイルの差し替えを認めないので、使う人の環境で動かない

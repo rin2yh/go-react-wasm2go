@@ -5,24 +5,24 @@ package browser
 import (
 	"runtime/debug"
 
-	"github.com/rin2yh/go-react-wasm2go/internal/engine"
+	"github.com/rin2yh/go-react-wasm2go/internal/guest"
 	"github.com/rin2yh/go-react-wasm2go/react"
 )
 
 type link struct{ *host }
 
-func (l link) Enter() { l.alive(); engine.Enter(l.m) }
-func (l link) Leave() { engine.Leave(l.m); l.alive() }
-func (l link) Ask()   { engine.Ask(l.m) }
+func (l link) Enter() { l.alive(); guest.Enter(l.m) }
+func (l link) Leave() { guest.Leave(l.m); l.alive() }
+func (l link) Ask()   { guest.Ask(l.m) }
 
 func (l link) Send(slots, text []byte) {
-	p := uint32(engine.Send(l.m, int32(len(slots)), int32(len(text))))
+	p := uint32(guest.Send(l.m, int32(len(slots)), int32(len(text))))
 	copy(l.m.Memory[p:], slots)
 	copy(l.m.Memory[p+uint32(len(slots)):], text)
 }
 
-func (l link) Received() ([]byte, uint32) { return l.m.Memory, uint32(engine.Out(l.m)) }
-func (l link) LetGo(held uint32)          { engine.Letgo(l.m, int32(held)) }
+func (l link) Received() ([]byte, uint32) { return l.m.Memory, uint32(guest.Out(l.m)) }
+func (l link) LetGo(held uint32)          { guest.LetGo(l.m, int32(held)) }
 
 var shared *host
 

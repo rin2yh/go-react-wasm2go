@@ -25,12 +25,12 @@ jobs:
         with: { node-version: 22 }
       - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium && go -C dev/e2e build -o ../bin/ ./cmd/...
       - run: dev/convert/setup.sh
-      - run: rm -r internal/engine && dev/convert/build.sh engine
+      - run: rm -r internal/engine internal/enginedev && dev/convert/build.sh engine && dev/convert/build.sh enginedev
       - name: コミット済みの生成コードが、ソースから作ったものと一致する
-        run: git add -N internal/engine && git diff --exit-code --stat -- internal/engine
+        run: git add -N internal/engine internal/enginedev && git diff --exit-code --stat -- internal/engine internal/enginedev
       - run: go vet ./cmd/goreact ./dev/convert/porffor ./examples/fullstack/... && go test ./examples/fullstack/... && go -C dev/e2e vet ./... && GOOS=js GOARCH=wasm go vet ./react ./browser ./examples/... ./dev/... && GOOS=js GOARCH=wasm go test -exec "$PWD/dev/bin/gotest" ./react ./browser
       - name: Reactの開発版でも、Goのテストが通る
-        run: dev/convert/build.sh engine-dev && GOOS=js GOARCH=wasm go test -short -vet=off -overlay "$PWD/dev/convert/o/engine-dev.json" -exec "$PWD/dev/bin/gotest" ./react ./browser
+        run: GOOS=js GOARCH=wasm go test -short -tags goreact_dev -exec "$PWD/dev/bin/gotest" ./react ./browser
       - run: go -C dev/e2e test -v -run 'Start|Fullstack' .
       - run: dev/e2e/test.sh
   # go-rinlintとoxlintで、書き方をそろえる
