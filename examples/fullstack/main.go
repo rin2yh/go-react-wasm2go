@@ -5,13 +5,13 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io/fs"
 	"log"
 	"net/http"
 	"os"
 	"os/exec"
 	"os/signal"
 	"path"
-	"path/filepath"
 	"strings"
 
 	"github.com/rin2yh/go-react-wasm2go/examples/fullstack/api"
@@ -63,7 +63,8 @@ func compile(ctx context.Context, dist string) error {
 }
 
 func handler(dist string) http.Handler {
-	files := http.FileServer(http.Dir(dist))
+	dir := os.DirFS(dist)
+	files := http.FileServerFS(dir)
 	mux := http.NewServeMux()
 	mux.Handle("/api/", api.New())
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
@@ -72,7 +73,7 @@ func handler(dist string) http.Handler {
 		if strings.HasSuffix(r.URL.Path, "/") {
 			name = path.Join(name, "index.html")
 		}
-		if info, err := os.Stat(filepath.Join(dist, filepath.FromSlash(name))); err == nil {
+		if info, err := fs.Stat(dir, strings.TrimPrefix(name, "/")); err == nil {
 			w.Header().Set("ETag", fmt.Sprintf(`"%x-%x"`, info.ModTime().UnixNano(), info.Size()))
 		}
 		files.ServeHTTP(w, r)

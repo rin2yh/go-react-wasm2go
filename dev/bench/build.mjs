@@ -1,11 +1,12 @@
 import { build } from "esbuild";
 import fs from "node:fs";
 import path from "node:path";
+import { quote } from "../quote.mjs";
 
 const here = import.meta.dirname, dist = path.join(here, "dist"), react = process.argv[2] && path.resolve(process.argv[2]);
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist, { recursive: true });
-const file = (...p) => JSON.stringify(path.join(...p));
+const file = (...p) => quote(path.join(...p));
 const apps = ["rows", "window"].map((name) => `"${name}": () => require(${file(here, name + ".jsx")}).start(host)`);
 if (react) for (const name of ["pe-functional-components", "pe-class-components", "pe-no-components", "hacker-news"]) {
   const dir = path.join(react, "scripts/bench/benchmarks", name);

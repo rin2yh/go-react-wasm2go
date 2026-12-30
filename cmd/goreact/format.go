@@ -12,43 +12,49 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"strconv"
 	"strings"
 )
 
-const module = "github.com/rin2yh/go-react-wasm2go/"
-
-func formatAll(*flag.FlagSet) func(string) error {
-	return func(root string) error {
-		return filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
-			if err != nil {
+func formatAll(*flag.FlagSet) func([]string) error {
+	return func(roots []string) error {
+		for _, root := range roots {
+			if err := formatFiles(root); err != nil {
 				return err
 			}
-			if d.IsDir() {
-				if path != root && (strings.HasPrefix(d.Name(), ".") || slices.Contains([]string{"node_modules", "testdata", "vendor"}, d.Name())) {
-					return filepath.SkipDir
-				}
-				return nil
-			}
-			if filepath.Ext(path) != ".go" {
-				return nil
-			}
-			src, err := os.ReadFile(path)
-			if err != nil {
-				return err
-			}
-			out, err := formatSource(path, src)
-			if err != nil || bytes.Equal(src, out) {
-				return err
-			}
-			info, err := d.Info()
-			if err != nil {
-				return err
-			}
-			log.Print(path)
-			return os.WriteFile(path, out, info.Mode().Perm())
-		})
+		}
+		return nil
 	}
+}
+
+func formatFiles(root string) error {
+	return filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() {
+			if path != root && (strings.HasPrefix(d.Name(), ".") || slices.Contains([]string{"node_modules", "testdata", "vendor"}, d.Name())) {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if filepath.Ext(path) != ".go" {
+			return nil
+		}
+		src, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		out, err := formatSource(path, src)
+		if err != nil || bytes.Equal(src, out) {
+			return err
+		}
+		info, err := d.Info()
+		if err != nil {
+			return err
+		}
+		log.Print(path)
+		return os.WriteFile(path, out, info.Mode().Perm())
+	})
 }
 
 type edit struct {
@@ -69,7 +75,7 @@ func formatSource(name string, src []byte) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	f := formatter{src: src, file: fset.File(tree.FileStart), tag: findImport(tree, "tag"), react: findImport(tree, "react")}
+	f := formatter{src: src, file: fset.File(tree.FileStart), tag: findImport(tree, tagPath), react: findImport(tree, reactPath)}
 	if f.tag == "" && f.react == "" || ast.IsGenerated(tree) {
 		return src, nil
 	}
@@ -89,18 +95,6 @@ func formatSource(name string, src []byte) ([]byte, error) {
 	}
 	out.Write(src[at:])
 	return format.Source(out.Bytes())
-}
-
-func findImport(tree *ast.File, pkg string) string {
-	for _, i := range tree.Imports {
-		if path, _ := strconv.Unquote(i.Path.Value); path == module+pkg {
-			if i.Name != nil {
-				return i.Name.Name
-			}
-			return pkg
-		}
-	}
-	return ""
 }
 
 func (f *formatter) editCall(call *ast.CallExpr) {

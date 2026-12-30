@@ -45,7 +45,7 @@ All you need is Go 1.27.
    go run github.com/rin2yh/go-react-wasm2go/cmd/goreact dev
    ```
 
-When you change the code and reload the page, it is rebuilt. React reports mistakes in prop names, such as `onclick`, in the browser console. Put images and CSS in `public/`.
+When you change the code and reload the page, it is rebuilt. Mistakes in prop names, such as `onclick`, are reported in the terminal and in the browser console. `goreact vet` checks for mistakes only, including how Hooks are called. Put images and CSS in `public/`.
 
 To create the files to deploy in `dist/`:
 

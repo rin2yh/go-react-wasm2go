@@ -44,10 +44,13 @@ There is one function per HTML tag, such as `tag.Div` and `tag.Button`, that cal
 
     goreact dev [-addr localhost:8080] [package]
     goreact build [-o dist] [package]
-    goreact fmt [file or directory]
+    goreact fmt [file or directory...]
+    goreact vet [package...]
 
 - `fmt` puts each child and the closing parenthesis of an element that spans several lines on its own line, and prints the names of the files it changed. The rest is the same as `gofmt`
 - `dev` builds every time the page is reloaded. If the build fails, the page shows the error
+- `vet` checks how Hooks are called, missing `Deps`, and mistakes in the props and nesting written with `CreateElement` or `tag`, and fails if it finds any. `dev` prints the same results in the terminal on every build
+- Add `//nolint:goreact` to a line to make `vet` accept something written on purpose
 - `dev` uses the development build of React, which reports wrong prop names and missing `key`s in the browser console. This makes it slower, so measure speed with the output of `build`
 - Files in `public/` inside the package are served too
 - `public/index.html`, if present, replaces the built-in page. Load `app.js` after the element to render into

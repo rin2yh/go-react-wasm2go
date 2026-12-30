@@ -6,7 +6,7 @@ import (
 	"testing"
 )
 
-const imports = "package p\n\nimport (\n\t\"" + module + "react\"\n\t\"" + module + "tag\"\n)\n\n"
+const imports = "package p\n\nimport (\n\t\"" + reactPath + "\"\n\t\"" + tagPath + "\"\n)\n\n"
 
 func Test_formatSource(t *testing.T) {
 	for _, c := range []struct{ name, src, want string }{
@@ -40,9 +40,9 @@ func Test_formatSource(t *testing.T) {
 		})
 	}
 	t.Run("import with an alias", func(t *testing.T) {
-		src := "package p\n\nimport h \"" + module + "tag\"\n\nvar x = h.B(a,\n\tb)\n"
+		src := "package p\n\nimport h \"" + tagPath + "\"\n\nvar x = h.B(a,\n\tb)\n"
 		out, err := formatSource("a.go", []byte(src))
-		if want := "package p\n\nimport h \"" + module + "tag\"\n\nvar x = h.B(\n\ta,\n\tb,\n)\n"; err != nil || string(out) != want {
+		if want := "package p\n\nimport h \"" + tagPath + "\"\n\nvar x = h.B(\n\ta,\n\tb,\n)\n"; err != nil || string(out) != want {
 			t.Fatalf("got %s, %v", out, err)
 		}
 	})
@@ -63,7 +63,7 @@ func Test_formatSource(t *testing.T) {
 func Test_formatAll(t *testing.T) {
 	dir := t.TempDir()
 	src, want := imports+"var x = tag.B(a,\n\tb)\n", imports+"var x = tag.B(\n\ta,\n\tb,\n)\n"
-	files := map[string]string{"a.go": want, "sub/b.go": want, "a.txt": src, "node_modules/c.go": src, ".git/d.go": src}
+	files := map[string]string{"a.go": want, "sub/b.go": want, "e/e.go": want, "a.txt": src, "sub/node_modules/c.go": src, "sub/.git/d.go": src, "other/f.go": src}
 	for name := range files {
 		path := filepath.Join(dir, name)
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
@@ -73,7 +73,7 @@ func Test_formatAll(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := formatAll(nil)(dir); err != nil {
+	if err := formatAll(nil)([]string{filepath.Join(dir, "a.go"), filepath.Join(dir, "sub"), filepath.Join(dir, "e")}); err != nil {
 		t.Fatal(err)
 	}
 	for name, want := range files {

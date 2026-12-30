@@ -35,25 +35,26 @@ func main() {
 	if len(os.Args) > 1 {
 		name = os.Args[1]
 	}
-	command, ok := map[string]func(*flag.FlagSet) func(string) error{"dev": dev, "build": build, "fmt": formatAll}[name]
+	command, ok := map[string]func(*flag.FlagSet) func([]string) error{"dev": dev, "build": build, "fmt": formatAll, "vet": vet}[name]
 	if !ok {
-		log.Fatal("Usage:\n  goreact dev [-addr localhost:8080] [package]\n  goreact build [-o dist] [package]\n  goreact fmt [file or directory]")
+		log.Fatal("Usage:\n  goreact dev [-addr localhost:8080] [package]\n  goreact build [-o dist] [package]\n  goreact fmt [file or directory...]\n  goreact vet [package...]")
 	}
 	flags := flag.NewFlagSet(name, flag.ExitOnError)
 	run := command(flags)
 	flags.Parse(os.Args[2:])
-	pkg := "."
-	if flags.NArg() > 0 {
-		pkg = flags.Arg(0)
+	pkgs := flags.Args()
+	if len(pkgs) == 0 {
+		pkgs = []string{"."}
 	}
-	if err := run(pkg); err != nil {
+	if err := run(pkgs); err != nil {
 		log.Fatal(err)
 	}
 }
 
-func dev(flags *flag.FlagSet) func(string) error {
+func dev(flags *flag.FlagSet) func([]string) error {
 	addr := flags.String("addr", "localhost:8080", "address to listen on")
-	return func(pkg string) error {
+	return func(pkgs []string) error {
+		pkg := pkgs[0]
 		public, js, err := prepare(pkg)
 		if err != nil {
 			return err
@@ -77,6 +78,9 @@ func dev(flags *flag.FlagSet) func(string) error {
 				if err == nil {
 					err = compile(pkg, out, "goreact_dev")
 				}
+				if found, err := checkPackages(pkg); err == nil && len(found) > 0 {
+					log.Print(strings.Join(found, "\n"))
+				}
 				if err != nil {
 					log.Print(err)
 					http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -96,9 +100,10 @@ func dev(flags *flag.FlagSet) func(string) error {
 	}
 }
 
-func build(flags *flag.FlagSet) func(string) error {
+func build(flags *flag.FlagSet) func([]string) error {
 	out := flags.String("o", "dist", "output directory")
-	return func(pkg string) error {
+	return func(pkgs []string) error {
+		pkg := pkgs[0]
 		public, js, err := prepare(pkg)
 		if err != nil {
 			return err

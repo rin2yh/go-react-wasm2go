@@ -72,7 +72,7 @@ The React checkout needs dependencies such as jest and Babel installed at the ve
 
 With `-expect`, the exit code is 1 if a test that used to pass fails. When more tests pass, update the list with `-write dev/conformance/passing.txt`.
 
-A single Go wasm would be too large, so the tests are split into 4 groups. `split.mjs` divides them into groups of similar size (`GROUP=1/4`). Pass regular expressions in `TESTS` and `MODULES` to try only some of the tests or modules.
+A single Go wasm would be too large, so the tests are split into 4 groups. `split.mjs` divides them into groups of similar size (`GROUP=1/4`). To try only some of the tests or modules, pass parts of their names in `TESTS` and `MODULES`, separated by commas (`TESTS=ReactDOMInput,ReactHooks`).
 
 ## Checking with apps
 
