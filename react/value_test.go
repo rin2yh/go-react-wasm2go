@@ -48,7 +48,7 @@ func Test_writer_writeNode(t *testing.T) {
 			{CreateElement("p", Props{"key": 3, "id": "x", "a": nil}), `<3 "p" {"a":null "id":"x"}>`},
 			{CreateElement("p", map[string]any{"key": "k", "id": "x"}), `<"k" "p" {"id":"x"}>`},
 			{CreateElement("p", Props{}, "x"), `<undefined "p" {"children":"x"}>`},
-			{CreateElement("p", Props{"id": "i"}, "x", 1), `<undefined "p" {"id":"i" "children":["x" 1]}>`},
+			{CreateElement("p", Props{"id": "i"}, "x", 1), `<!undefined "p" {"id":"i" "children":["x" 1]}>`},
 			{CreateElement("p", Props{"style": Props{"color": "red"}, "n": count(1)}), `<undefined "p" {"n":1 "style":{"color":"red"}}>`},
 		} {
 			want(t, f.written(func(w *writer) { w.writeNode(c.v) }), c.want)
@@ -62,7 +62,7 @@ func Test_writer_writeNode(t *testing.T) {
 		write := func(e *Element) string { return f.written(func(w *writer) { w.writeNode(e) }) }
 
 		f.replies = [][]any{{false, f.held(1)}}
-		want(t, write(Fragment("a", "b")), `<undefined held1 {"children":["a" "b"]}>`)
+		want(t, write(Fragment("a", "b")), `<!undefined held1 {"children":["a" "b"]}>`)
 		want(t, f.took(), "15 []")
 		want(t, write(Fragment()), `<undefined held1 {}>`)
 		want(t, f.took(), "")
@@ -105,6 +105,17 @@ func Test_writer_writeNode(t *testing.T) {
 
 		f.replies = nil
 		want(t, write(CreateElement(view(row), 7)), write(CreateElement(row, 7)))
+
+		none := func(error) Node { return nil }
+		for _, create := range []func(...Node) *Element{
+			Fragment,
+			func(children ...Node) *Element { return ErrorBoundary(none, children...) },
+			func(children ...Node) *Element { return c.Provider("値", children...) },
+		} {
+			want(t, write(create())[:2], "<u")
+			want(t, write(create("a"))[:2], "<u")
+			want(t, write(create("a", "b"))[:2], "<!")
+		}
 	})
 }
 

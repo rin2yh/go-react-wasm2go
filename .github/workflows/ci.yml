@@ -4,7 +4,6 @@ on:
     branches: [main]
     paths: ["**", "!**/*.md"]
   pull_request:
-    paths: ["**", "!**/*.md"]
   workflow_dispatch:
 # 同じブランチに続けてpushしたら、古いほうは止める
 concurrency:
@@ -18,18 +17,20 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with: { persist-credentials: false }
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      - uses: actions/setup-go@v7.1.0
         with: { go-version: "1.27", cache: false }
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: actions/setup-node@v7.2.0
         with: { node-version: 22 }
       - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium && go -C dev/e2e build -o ../bin/ ./cmd/...
       - run: dev/convert/setup.sh
-      - run: rm -r internal/engine && dev/convert/build.sh engine
+      - run: rm -r internal/engine internal/enginedev && dev/convert/build.sh engine && dev/convert/build.sh enginedev
       - name: コミット済みの生成コードが、ソースから作ったものと一致する
-        run: git add -N internal/engine && git diff --exit-code --stat -- internal/engine
+        run: git add -N internal/engine internal/enginedev && git diff --exit-code --stat -- internal/engine internal/enginedev
       - run: go vet ./cmd/goreact ./dev/convert/porffor ./examples/fullstack/... && go test ./examples/fullstack/... && go -C dev/e2e vet ./... && GOOS=js GOARCH=wasm go vet ./react ./tag ./browser ./examples/... ./dev/... && GOOS=js GOARCH=wasm go test -exec "$PWD/dev/bin/gotest" ./react ./tag ./browser
+      - name: Reactの開発版でも、Goのテストが通る
+        run: GOOS=js GOARCH=wasm go test -short -tags goreact_dev -exec "$PWD/dev/bin/gotest" ./react ./tag ./browser
       - run: go -C dev/e2e test -v -run 'Start|Fullstack' .
       - run: dev/e2e/test.sh
   # go-rinlintとoxlintで、書き方をそろえる
@@ -37,11 +38,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with: { persist-credentials: false }
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      - uses: actions/setup-go@v7.1.0
         with: { go-version: "1.27", cache: false }
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: actions/setup-node@v7.2.0
         with: { node-version: 22 }
       - run: dev/lint.sh
   # 変えた行をわざと壊し、テストが気づくかを調べる。結果はジョブの概要とプルリクエストのコメントに出し、気づかないものがあっても失敗にはしない
@@ -53,9 +54,9 @@ jobs:
       contents: read
       pull-requests: write # コメント
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with: { persist-credentials: false, fetch-depth: 2 }
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      - uses: actions/setup-go@v7.1.0
         with: { go-version: "1.27", cache: false }
       - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium
       - name: gomu
@@ -72,11 +73,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with: { persist-credentials: false }
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      - uses: actions/setup-go@v7.1.0
         with: { go-version: "1.27", cache: false }
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: actions/setup-node@v7.2.0
         with: { node-version: 22 }
       - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium && go -C dev/e2e build -o ../bin/ ./cmd/...
       - run: dev/convert/setup.sh

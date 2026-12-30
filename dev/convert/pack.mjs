@@ -5,7 +5,7 @@ import { define, clean } from "./globals.mjs";
 const here = import.meta.dirname, modules = path.join(here, "../node_modules"), [input, out] = process.argv.slice(2).map((p) => path.resolve(p));
 const { build } = createRequire(path.join(modules, "x"))("esbuild");
 const { outputFiles: [{ text }] } = await build({ entryPoints: [input], bundle: true, write: false, format: "iife", platform: "browser", jsx: "automatic", charset: "utf8", nodePaths: [modules], logLevel: "warning",
-  define: { ...define, "process.env.NODE_ENV": '"production"' } });
+  define: { ...define, "console.createTask": "undefined", "process.env.NODE_ENV": JSON.stringify(process.env.REACT ?? "production") } });
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 fs.copyFileSync(path.join(here, "bridge.cjs"), path.join(out, "bridge.cjs"));

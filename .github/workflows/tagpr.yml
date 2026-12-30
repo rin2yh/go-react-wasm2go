@@ -1,0 +1,24 @@
+name: tagpr
+on:
+  push:
+    branches: [main]
+# 順に動かす。タグを付ける途中では止めない
+concurrency:
+  group: ${{ github.workflow }}
+permissions:
+  contents: read
+jobs:
+  # リリース用のプルリクエストを作り、マージされたらタグとGitHubのリリースを作る
+  tagpr:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # ブランチ、タグ、リリース
+      pull-requests: write # リリース用のプルリクエスト
+      issues: read # ラベル
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with: { persist-credentials: false }
+      - uses: Songmu/tagpr@v1.22.1
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

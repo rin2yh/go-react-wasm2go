@@ -275,7 +275,10 @@ const wrap = (id, isFunction) => {
   return p;
 };
 
-class Box { constructor(n) { this.n = n; } }
+class Box {
+  constructor(n) { this.n = n; }
+  hasOwnProperty(k) { return k === "current" || k === "n"; }
+}
 const give = (v) => {
   const t = typeof v;
   if (t === "string") { Porffor.c`{ const u32 p = porf_jv_ptr(${v}); go_push(porf_jv_type(${v}) == 195 ? H_LATIN1 : H_UTF16, *(u32*)(MEM + p), (f64)(uintptr_t)(MEM + p + 4)); }`; return; }
@@ -307,7 +310,7 @@ const next = () => {
     if (s === undefined) { s = tag === 16 ? new Box(n) : bind(n); Porffor.c`go_show((u32)${n}, ${s});`; }
     return s;
   }
-  if (tag === 14) { const key = next(), type = next(); return G.__element(type, next(), key); }
+  if (tag === 14) { const key = next(), type = next(); return G.__element(type, next(), key, n !== 0); }
   if (tag === 13) { const o = {}; for (let i = 0; i < n; i++) { const k = next(); o[k] = next(); } return o; }
   if (tag === 12) { const a = []; for (let i = 0; i < n; i++) a.push(next()); return a; }
   if (tag === 2) return n !== 0;
