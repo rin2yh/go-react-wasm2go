@@ -385,7 +385,7 @@ listen = ids.get(host.EventTarget.prototype.addEventListener); unlisten = ids.ge
 const listeners = [host.EventTarget.prototype.addEventListener, host.EventTarget.prototype.removeEventListener]; // 番号が変わらないように持っておく
 Porffor.c`host_keep = ${listeners};`;
 
-// Porfforが自分で持つconsoleやsetTimeoutは外し、ブラウザのものを使う。書き換えはpack.mjsが行う
+// Porfforが自分で持つconsoleやsetTimeoutは外し、ブラウザのものを使う。書き換えはbundleが行う
 const language = /^(globalThis|undefined|NaN|Infinity|eval|is(NaN|Finite)|parse(Int|Float)|(en|de)codeURI(Component)?|(un)?escape|__g|Object|Function|Array|String|Number|Boolean|Symbol|BigInt|Math|JSON|Date|RegExp|Promise|Proxy|Reflect|Atomics|DataView|Iterator|Map|Set|Weak(Map|Set|Ref)|FinalizationRegistry|(Shared)?ArrayBuffer|\w*Error|(Big)?(Ui|I)nt\w*Array|Float\d+Array|Generator\w*|Async\w*)$/;
 G.Math = Math; G.Date = Date; G.Error = Error; G.AggregateError = AggregateError; // テストが差し替えるもの
 for (const k of Object.getOwnPropertyNames(G)) if (!language.test(k)) delete G[k];

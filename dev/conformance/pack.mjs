@@ -1,7 +1,7 @@
-// Reactのソースとテストを、ブラウザで動くJSにまとめる。Porfforに渡す形には、split.mjsが分ける。
-// 使い方: node dev/conformance/pack.mjs <reactのチェックアウト> [--base] 
+// Reactのソースとテストを、ブラウザで動くJSにまとめる。Porfforに渡す形には、bundle splitが分ける。
+// 使い方: node dev/conformance/pack.mjs <reactのチェックアウト> [--base]
 //   --base  環境とharnessだけを作り直す。テストの変換は前回のものを使う
-import { build } from "esbuild";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -19,24 +19,9 @@ const write = (name, code) => {
   fs.mkdirSync(path.dirname(js), { recursive: true });
   fs.writeFileSync(js, code);
 };
-const bundle = async (options) => (await build({ bundle: true, write: false, format: "iife", logLevel: "error", ...options })).outputFiles[0].text;
 
 // 1. jestのパッケージと、テストが使うnpmパッケージ
-const vendor = ["expect", "jest-mock", "@jest/fake-timers", "jest-diff", "jest-matcher-utils", "pretty-format", "@jest/expect-utils", "prop-types",
-  "create-react-class/factory", "immutable", "random-seed", "react-lifecycles-compat", "web-streams-polyfill/ponyfill/es6",
-  "abortcontroller-polyfill/dist/cjs-ponyfill"];
-const shims = path.join(here, "shims.js");
-const vendorCode = await bundle({
-  stdin: { contents: vendor.map((v) => `__vendor[${JSON.stringify(v)}] = () => require(${JSON.stringify(v)});`).join("\n"), resolveDir: react },
-  define: { "process.env.NODE_ENV": '"production"' }, mainFields: ["main"], conditions: ["require"],
-  plugins: [{ name: "node", setup(b) {
-    b.onResolve({ filter: /^(node:)?(fs|graceful-fs|os|url|module|path|util|assert|crypto|stream|events|worker_threads|child_process|constants|tty|v8|vm|process)(\/.*)?$/ },
-      (a) => ({ path: a.path.replace(/^node:/, ""), namespace: "shim" }));
-    b.onResolve({ filter: /^(react|react-dom|scheduler|react-is)(\/.*)?$/ }, (a) => ({ path: a.path, namespace: "react" }));
-    b.onLoad({ filter: /.*/, namespace: "react" }, (a) => ({ contents: `module.exports = __requireReact(${JSON.stringify(a.path)})` }));
-    b.onLoad({ filter: /.*/, namespace: "shim" }, (a) => ({ contents: `module.exports = __shims(${JSON.stringify(a.path)})` }));
-  } }],
-});
+const vendor = execFileSync("go", ["-C", path.join(here, "../convert/bundle"), "run", ".", "vendor", react], { encoding: "utf8", maxBuffer: Infinity, stdio: ["ignore", "pipe", "inherit"] });
 
 // 2. Reactのソース。変換はReactのjest設定をそのまま使う
 process.chdir(react);
@@ -56,7 +41,7 @@ const sources = [
   ...ls("scripts/jest/matchers", (x) => /\.js$/.test(x) && !/__tests__/.test(x)),
   "scripts/shared/inlinedHostConfigs.js", "scripts/error-codes/codes.json",
 ];
-let base = fs.readFileSync(shims, "utf8") + vendorCode + fs.readFileSync(path.join(here, "harness.js"), "utf8");
+let base = fs.readFileSync(path.join(here, "shims.js"), "utf8") + vendor + fs.readFileSync(path.join(here, "harness.js"), "utf8");
 // 古いReactは、resetModulesのたびに作り直せるようにモジュールとして登録する
 for (const id of ["react-17/umd/react.production.min.js", "react-dom-17/umd/react-dom.production.min.js"]) {
   const code = fs.readFileSync(createRequire(path.join(react, "package.json")).resolve(id), "utf8");

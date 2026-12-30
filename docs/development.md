@@ -6,7 +6,7 @@ React（JS）を、次の順でGoのコードに変換している。変換器�
 
 ## 変換する
 
-Go 1.27とNode.jsが要る。アプリをJSXで書き、Reactと一緒にGoへ変換することもできる。
+Go 1.27とNode.jsが要る。Node.jsは、JSで書かれたPorfforを動かすため。アプリをJSXで書き、Reactと一緒にGoへ変換することもできる。
 
     dev/convert/setup.sh                      # 変換の道具をそろえる（初回のみ）
     dev/convert/build.sh engine               # internal/engine を作り直す。dev/convert/ を変えたとき。約1分
@@ -50,7 +50,7 @@ React本体のテストは[互換性](conformance.md)、ベンチマークは[�
 
 このリポジトリを変更する人向け（`dev/`）:
 
-- `dev/convert`: 変換に使うものすべて。道具をそろえる`setup.sh`、変換する`build.sh`、JSの側の橋渡しなど
+- `dev/convert`: 変換に使うものすべて。道具をそろえる`setup.sh`、変換する`build.sh`、JSの側の橋渡しなど。JSをまとめる`bundle`は、esbuildを使うので別のGoモジュール
 - `dev/e2e`: ブラウザを動かすテストと道具。Playwrightを使うので、ライブラリの依存を増やさないように、別のGoモジュールにしている
 - `dev/conformance`: React本体のテスト
 - `dev/bench`: ベンチマーク

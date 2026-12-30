@@ -11,7 +11,7 @@ React 19.3.1（react-domを含む）を、JSエンジンに解釈させずにGo�
 - `bridge.cjs`: 変換するJSに入れる橋渡し。ブラウザのオブジェクトを`Proxy`で見せ、読み書きと呼び出しを1つの関数`host_op`に頼む。`Porffor.c`でCを直接書く。アプリとReact本体のテストで同じものを使う
 - `browser`: その相手。`host_op`を`syscall/js`で実行する。`react.go`は、Goのコンポーネントとの出入り口
 - `raw.js`: 同じ働きをJSで書いたもの。Goに変換する前のwasmを動かし、不具合がどちらにあるかを見分ける
-- `pack.mjs`: JSXを1つのJSにまとめる。`globals.mjs`で、Porfforが自分の組み込みにつなぐ名前（`setTimeout`など）をブラウザのものに変える
+- `bundle`: JSXを、esbuildで1つのJSにまとめる。Porfforが自分の組み込みにつなぐ名前（`setTimeout`など）をブラウザのものに変える
 - `porf.mjs`: Porfforのコンパイラを、Node用の代替を取り込まない設定で呼ぶ
 - `c.sh`: 生成されたCを書き換えてコンパイルする（GC、`main`、メモリの上限、深すぎる再帰の検査）
 - `entry.c`: 外から何度も入るための入口と、使い終えたものの解放

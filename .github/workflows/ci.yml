@@ -29,7 +29,7 @@ jobs:
       - run: rm -r internal/engine && dev/convert/build.sh engine
       - name: コミット済みの生成コードが、ソースから作ったものと一致する
         run: git add -N internal/engine && git diff --exit-code --stat -- internal/engine
-      - run: go vet ./cmd/goreact ./dev/convert/porffor && go -C dev/e2e vet ./... && GOOS=js GOARCH=wasm go vet ./react ./browser ./examples/... ./dev/... && GOOS=js GOARCH=wasm go test -exec "$PWD/dev/bin/gotest" ./react ./browser
+      - run: go vet ./cmd/goreact ./dev/convert/porffor && go -C dev/convert/bundle vet . && go -C dev/e2e vet ./... && GOOS=js GOARCH=wasm go vet ./react ./browser ./examples/... ./dev/... && GOOS=js GOARCH=wasm go test -exec "$PWD/dev/bin/gotest" ./react ./browser
       - run: go -C dev/e2e test -v -run Start .
       - run: dev/e2e/test.sh
   # 変えた行をわざと壊し、テストが気づくかを調べる。結果はジョブの概要とプルリクエストのコメントに出し、気づかないものがあっても失敗にはしない
