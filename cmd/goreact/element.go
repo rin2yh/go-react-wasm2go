@@ -31,7 +31,7 @@ var readRules = sync.OnceValue(func() (r rules) {
 var hyphen = regexp.MustCompile(`-(.)`)
 
 type props struct {
-	values map[string]ast.Expr
+	values map[string]*ast.KeyValueExpr
 	open   bool
 }
 
@@ -49,8 +49,7 @@ func checkElement(call *ast.CallExpr, react string) (found []mistake) {
 	r := readRules()
 	p := readProps(call.Args[1])
 	if p.values["is"] == nil {
-		for name, v := range p.values {
-			key := v.(*ast.KeyValueExpr)
+		for name, key := range p.values {
 			if want := r.Names[strings.ToLower(name)]; want != "" && want != name {
 				report(key, "invalid prop %s on <%s>. Did you mean %s?", name, tag, want)
 			}
@@ -67,51 +66,40 @@ func checkElement(call *ast.CallExpr, react string) (found []mistake) {
 			}
 		}
 	}
-	for _, m := range checkInput(tag, p) {
-		report(p.values[m.name], "%s", m.text)
-	}
+	found = append(found, checkInput(tag, p)...)
 	for _, child := range call.Args[2:] {
 		if slices.Contains(r.Empty, tag) {
 			report(child, "<%s> cannot have children", tag)
 			continue
 		}
-		name := ""
+		name, shown := "", ""
 		if lit, ok := child.(*ast.BasicLit); ok && lit.Value != `""` {
-			name = "#text"
+			name, shown = "#text", "text"
 		}
 		if c := findElement(child); c != nil && len(c.Args) > 0 && findName(c.Fun, react) == "CreateElement" {
 			name = readString(c.Args[0])
+			shown = "<" + name + ">"
 		}
-		if name == "" || !slices.Contains(strings.Fields(r.Nesting[tag]), name) {
-			continue
+		if slices.Contains(strings.Fields(r.Nesting[tag]), name) {
+			report(child, "%s cannot be a child of <%s>", shown, tag)
 		}
-		if name == "#text" {
-			name = "text"
-		} else {
-			name = "<" + name + ">"
-		}
-		report(child, "%s cannot be a child of <%s>", name, tag)
 	}
 	return found
 }
 
 func readProps(e ast.Expr) props {
-	p := props{values: map[string]ast.Expr{}}
+	p := props{values: map[string]*ast.KeyValueExpr{}}
 	lit, ok := e.(*ast.CompositeLit)
 	if !ok {
 		p.open = true
 		return p
 	}
 	for _, e := range lit.Elts {
-		kv, ok := e.(*ast.KeyValueExpr)
-		if name := ""; ok {
-			name = readString(kv.Key)
-			if name != "" {
-				p.values[name] = kv
-				continue
-			}
+		if kv, ok := e.(*ast.KeyValueExpr); ok && readString(kv.Key) != "" {
+			p.values[readString(kv.Key)] = kv
+		} else {
+			p.open = true
 		}
-		p.open = true
 	}
 	return p
 }
@@ -120,8 +108,7 @@ func checkStyle(value ast.Expr) (found []mistake) {
 	if readString(value) != "" {
 		return []mistake{{value.Pos(), "style must be Props, not a string"}}
 	}
-	for name, v := range readProps(value).values {
-		kv := v.(*ast.KeyValueExpr)
+	for name, kv := range readProps(value).values {
 		if strings.HasPrefix(name, "--") {
 			continue
 		}
@@ -136,45 +123,40 @@ func checkStyle(value ast.Expr) (found []mistake) {
 	return found
 }
 
-type inputMistake struct{ name, text string }
-
-func checkInput(tag string, p props) (found []inputMistake) {
+func checkInput(tag string, p props) (found []mistake) {
 	if p.open || tag != "input" && tag != "textarea" && tag != "select" {
 		return nil
 	}
-	has := func(name string) bool {
-		kv, ok := p.values[name].(*ast.KeyValueExpr)
-		if !ok {
+	report := func(name, format string) {
+		found = append(found, mistake{p.values[name].Pos(), fmt.Sprintf(format, tag)})
+	}
+	has := func(name string, off ...string) bool {
+		kv := p.values[name]
+		if kv == nil {
 			return false
 		}
 		id, ok := kv.Value.(*ast.Ident)
-		return !ok || id.Name != "nil"
+		return !ok || id.Name != "nil" && !slices.Contains(off, id.Name)
 	}
 	handled := func(names ...string) bool {
-		return slices.ContainsFunc(names, func(name string) bool {
-			if !has(name) {
-				return false
-			}
-			id, ok := p.values[name].(*ast.KeyValueExpr).Value.(*ast.Ident)
-			return !ok || id.Name != "false"
-		})
+		return slices.ContainsFunc(names, func(name string) bool { return has(name, "false") })
 	}
 	unknown := false
-	if kv, ok := p.values["type"].(*ast.KeyValueExpr); ok {
+	if kv := p.values["type"]; kv != nil {
 		kind := readString(kv.Value)
 		unknown = kind == "" || slices.Contains(readRules().Readonly, kind)
 	}
 	if has("value") && !unknown && !handled("onChange", "onInput", "readOnly", "disabled") {
-		found = append(found, inputMistake{"value", "value without onChange makes <" + tag + "> read-only. Add onChange or use defaultValue"})
+		report("value", "value without onChange makes <%s> read-only. Add onChange or use defaultValue")
 	}
 	if has("checked") && !handled("onChange", "readOnly", "disabled") {
-		found = append(found, inputMistake{"checked", "checked without onChange makes <" + tag + "> read-only. Add onChange or use defaultChecked"})
+		report("checked", "checked without onChange makes <%s> read-only. Add onChange or use defaultChecked")
 	}
 	if has("value") && has("defaultValue") {
-		found = append(found, inputMistake{"defaultValue", "<" + tag + "> has both value and defaultValue. Use only one"})
+		report("defaultValue", "<%s> has both value and defaultValue. Use only one")
 	}
 	if has("checked") && has("defaultChecked") {
-		found = append(found, inputMistake{"defaultChecked", "<" + tag + "> has both checked and defaultChecked. Use only one"})
+		report("defaultChecked", "<%s> has both checked and defaultChecked. Use only one")
 	}
 	return found
 }

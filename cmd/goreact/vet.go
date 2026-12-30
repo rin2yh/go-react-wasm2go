@@ -8,6 +8,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"go/types"
 	"os"
 	"path/filepath"
 	"slices"
@@ -22,12 +23,8 @@ type mistake struct {
 	text string
 }
 
-func vet(flags *flag.FlagSet) func(string) error {
-	return func(pkg string) error {
-		pkgs := []string{pkg}
-		if flags.NArg() > 1 {
-			pkgs = flags.Args()
-		}
+func vet(*flag.FlagSet) func([]string) error {
+	return func(pkgs []string) error {
 		found, err := checkPackages(pkgs...)
 		if err == nil && len(found) > 0 {
 			err = errors.New(strings.Join(found, "\n"))
@@ -37,7 +34,7 @@ func vet(flags *flag.FlagSet) func(string) error {
 }
 
 func checkPackages(pkgs ...string) (found []string, err error) {
-	files, err := output("go", append([]string{"list", "-deps", "-f", `{{if not .Standard}}{{if or (not .Module) .Module.Main}}{{range .GoFiles}}{{$.Dir}}/{{.}}{{"\n"}}{{end}}{{end}}{{end}}`}, pkgs...)...)
+	files, err := output("go", append([]string{"list", "-deps", "-f", `{{if not .Standard}}{{if or (not .Module) .Module.Main}}{{range .Imports}}{{if eq . "` + reactPath + `"}}{{range $.GoFiles}}{{$.Dir}}/{{.}}{{"\n"}}{{end}}{{end}}{{end}}{{end}}{{end}}`}, pkgs...)...)
 	if err != nil {
 		return nil, err
 	}
@@ -91,7 +88,9 @@ func checkSource(file string, src []byte) (found []string, err error) {
 			mistakes = append(mistakes, checkElement(call, react)...)
 		}
 		if isHook(call.Fun, name) {
-			mistakes = append(mistakes, checkHook(call, stack, react)...)
+			if text := checkHook(call, stack, react); text != "" {
+				mistakes = append(mistakes, mistake{call.Pos(), types.ExprString(call.Fun) + " " + text})
+			}
 			mistakes = append(mistakes, checkDeps(call, name, stack, react)...)
 		}
 		return true
@@ -119,11 +118,7 @@ func findReact(f *ast.File) string {
 }
 
 func findName(fun ast.Expr, react string) string {
-	switch f := fun.(type) {
-	case *ast.IndexExpr:
-		return findName(f.X, react)
-	case *ast.IndexListExpr:
-		return findName(f.X, react)
+	switch f := trimTypes(fun).(type) {
 	case *ast.Ident:
 		if react == "." && f.Obj == nil {
 			return f.Name
@@ -134,6 +129,19 @@ func findName(fun ast.Expr, react string) string {
 		}
 	}
 	return ""
+}
+
+func trimTypes(e ast.Expr) ast.Expr {
+	for {
+		switch x := e.(type) {
+		case *ast.IndexExpr:
+			e = x.X
+		case *ast.IndexListExpr:
+			e = x.X
+		default:
+			return e
+		}
+	}
 }
 
 func readString(e ast.Expr) string {

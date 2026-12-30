@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import Module, { createRequire } from "node:module";
+import Module from "node:module";
 process.env.NODE_ENV = "development";
 const here = import.meta.dirname, modules = path.join(here, "../node_modules"), file = path.join(modules, "react-dom/cjs/react-dom-client.development.js"), mark = "exports.createRoot = ";
 const tags = "a abbr address area article aside audio b base bdi bdo blockquote body br button canvas caption cite code col colgroup data datalist dd del details dfn dialog div dl dt em embed fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 head header hgroup hr html i iframe img input ins kbd label legend li link main map mark menu meta meter nav noscript object ol optgroup option output p picture pre progress q rp rt ruby s samp script search section select slot small source span strong style sub summary sup svg table tbody td template textarea tfoot th thead time title tr track u ul var video wbr".split(" ");
@@ -10,7 +10,7 @@ const module = new Module(file);
 module.filename = file;
 module.paths = Module._nodeModulePaths(path.dirname(file));
 module._compile(source.join(`exports.rules = { possibleStandardNames, possibleRegistrationNames, ariaProperties, validatePropertiesInDevelopment, validateDOMNesting, validateTextNesting, updatedAncestorInfoDev, hasReadOnlyValue };\n${mark}`), file);
-const react = module.exports.rules, { renderToStaticMarkup } = createRequire(path.join(modules, "x"))("react-dom/server"), { createElement } = createRequire(path.join(modules, "x"))("react");
+const react = module.exports.rules, { renderToStaticMarkup } = module.require("react-dom/server"), { createElement } = module.require("react");
 
 const names = { ...react.possibleStandardNames, ...react.possibleRegistrationNames, innerhtml: "dangerouslySetInnerHTML" };
 for (const name of Object.keys(react.ariaProperties)) names[name] = names[name.replace("-", "")] = name;
@@ -18,16 +18,12 @@ for (const name of Object.keys(react.ariaProperties)) names[name] = names[name.r
 let said = "";
 const original = console.error;
 console.error = (message) => { said += message; };
-const collect = (list, test) => list.filter((x) => { said = ""; test(x); return said !== ""; }).join(" ");
-const booleans = [...new Set(Object.values(names))].filter((name) => {
-  said = "";
-  react.validatePropertiesInDevelopment("div", { [name]: "false" });
-  return said.includes("for the boolean attribute");
-}).sort();
+const listen = (run) => { said = ""; run(); return said; };
+const booleans = [...new Set(Object.values(names))].filter((name) => listen(() => react.validatePropertiesInDevelopment("div", { [name]: "false" })).includes("for the boolean attribute")).sort();
 const nesting = {};
 for (const parent of tags) {
   const info = react.updatedAncestorInfoDev(react.updatedAncestorInfoDev(null, "div"), parent);
-  const wrong = collect(["#text", ...tags], (tag) => { if (tag === "#text") react.validateTextNesting("a", parent, false); else react.validateDOMNesting(tag, info); });
+  const wrong = ["#text", ...tags].filter((tag) => listen(() => { if (tag === "#text") react.validateTextNesting("a", parent, false); else react.validateDOMNesting(tag, info); }) !== "").join(" ");
   if (wrong !== "") nesting[parent] = wrong;
 }
 const empty = tags.filter((tag) => {

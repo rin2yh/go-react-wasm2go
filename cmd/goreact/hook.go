@@ -1,11 +1,9 @@
 package main
 
 import (
-	"cmp"
 	"fmt"
 	"go/ast"
 	"go/token"
-	"go/types"
 	"regexp"
 	"slices"
 	"strings"
@@ -14,23 +12,17 @@ import (
 var hookName = regexp.MustCompile(`^[uU]se[A-Z]`)
 
 func isHook(fun ast.Expr, name string) bool {
-	switch f := fun.(type) {
-	case *ast.IndexExpr:
-		return isHook(f.X, name)
-	case *ast.IndexListExpr:
-		return isHook(f.X, name)
-	case *ast.Ident:
-		name = cmp.Or(name, f.Name)
+	if id, ok := trimTypes(fun).(*ast.Ident); ok {
+		name = id.Name
 	}
 	return hookName.MatchString(name)
 }
 
-func checkHook(call *ast.CallExpr, stack []ast.Node, react string) []mistake {
-	name := types.ExprString(call.Fun)
-	report := func(format string) []mistake { return []mistake{{call.Pos(), fmt.Sprintf(format, name)}} }
+func checkHook(call *ast.CallExpr, stack []ast.Node, react string) string {
 	var child ast.Node = call
 	loop, branch := false, false
 	for i, n := range slices.Backward(stack) {
+		var body *ast.BlockStmt
 		switch n := n.(type) {
 		case *ast.ForStmt:
 			loop = loop || child != n.Init
@@ -44,28 +36,31 @@ func checkHook(call *ast.CallExpr, stack []ast.Node, react string) []mistake {
 			branch = branch || (n.Op == token.LAND || n.Op == token.LOR) && child == n.Y
 		case *ast.FuncLit:
 			if !isComponent(n, stack[:i], react) {
-				return report("%s is called inside a callback. Call Hooks at the top level of a component or a Hook")
+				return "is called inside a callback. Call Hooks at the top level of a component or a Hook"
 			}
-			return checkOrder(report, loop, branch || hasReturn(n.Body, call))
+			body = n.Body
 		case *ast.FuncDecl:
-			if !isRendering(n.Type) && !hookName.MatchString(n.Name.Name) {
-				return report("%s is called in " + n.Name.Name + ", which is neither a component returning Node nor a Hook named use...")
+			if !allowsHooks(n) {
+				return "is called in " + n.Name.Name + ", which is neither a component returning Node nor a Hook named use..."
 			}
-			return checkOrder(report, loop, branch || hasReturn(n.Body, call))
+			body = n.Body
 		}
-		child = n
+		switch {
+		case body == nil:
+			child = n
+		case loop:
+			return "is called in a loop. Hooks must be called in the same order on every render"
+		case branch || hasReturn(body, call):
+			return "is called conditionally. Call Hooks before any if or return"
+		default:
+			return ""
+		}
 	}
-	return report("%s is called outside a function. Call Hooks in a component or a Hook")
+	return "is called outside a function. Call Hooks in a component or a Hook"
 }
 
-func checkOrder(report func(string) []mistake, loop, branch bool) []mistake {
-	if loop {
-		return report("%s is called in a loop. Hooks must be called in the same order on every render")
-	}
-	if branch {
-		return report("%s is called conditionally. Call Hooks before any if or return")
-	}
-	return nil
+func allowsHooks(f *ast.FuncDecl) bool {
+	return isRendering(f.Type) || hookName.MatchString(f.Name.Name)
 }
 
 func isRendering(f *ast.FuncType) bool {
@@ -104,7 +99,7 @@ func isComponent(f *ast.FuncLit, stack []ast.Node, react string) bool {
 				return false
 			}
 		case *ast.FuncDecl:
-			return !isRendering(n.Type) && !hookName.MatchString(n.Name.Name)
+			return !allowsHooks(n)
 		}
 	}
 	return true

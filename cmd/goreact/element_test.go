@@ -5,6 +5,14 @@ import (
 	"testing"
 )
 
+func wantSuffix(t *testing.T, src, want string) {
+	t.Helper()
+	got, err := checkSource("a.go", []byte("package p\n"+plain+src))
+	if err != nil || !strings.HasSuffix(strings.Join(got, "\n"), want) || len(got) != min(len(want), 1) {
+		t.Errorf("%s\ngot  %q, %v\nwant %q", src, got, err, want)
+	}
+}
+
 func Test_checkElement(t *testing.T) {
 	for _, c := range []struct{ name, tag, props, want string }{
 		{"event", "button", `"onclick": f`, "invalid prop onclick on <button>. Did you mean onClick?"},
@@ -38,11 +46,7 @@ func Test_checkElement(t *testing.T) {
 		{"is", "a", `"is": "my-a", "class": "a"`, ""},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			src := plain + "var x = react.CreateElement(\"" + c.tag + "\", react.Props{" + c.props + "})"
-			got, err := checkSource("a.go", []byte("package p\n"+src))
-			if err != nil || !strings.HasSuffix(strings.Join(got, "\n"), c.want) || len(got) != min(len(c.want), 1) {
-				t.Errorf("got %q, %v\nwant %q", got, err, c.want)
-			}
+			wantSuffix(t, "var x = react.CreateElement(\""+c.tag+"\", react.Props{"+c.props+"})", c.want)
 		})
 	}
 	t.Run("children", func(t *testing.T) {
@@ -57,10 +61,7 @@ func Test_checkElement(t *testing.T) {
 			{"p", `f("div")`, ""},
 			{"p", `x`, ""},
 		} {
-			got, err := checkSource("a.go", []byte("package p\n"+plain+`var x = react.CreateElement("`+c.tag+`", nil, `+c.child+")"))
-			if err != nil || !strings.HasSuffix(strings.Join(got, "\n"), c.want) || len(got) != min(len(c.want), 1) {
-				t.Errorf("%s, %s\ngot %q, %v\nwant %q", c.tag, c.child, got, err, c.want)
-			}
+			wantSuffix(t, `var x = react.CreateElement("`+c.tag+`", nil, `+c.child+")", c.want)
 		}
 	})
 }
