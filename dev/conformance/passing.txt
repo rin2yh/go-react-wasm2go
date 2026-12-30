@@ -61,6 +61,7 @@ react-dom/DOMPropertyOperations › DOMPropertyOperations › setValueForPropert
 react-dom/DOMPropertyOperations › DOMPropertyOperations › setValueForProperty › textContent should not work on custom elements
 react-dom/DOMPropertyOperations › DOMPropertyOperations › setValueForProperty › values should not be converted to booleans when assigning into custom elements
 react-dom/DOMPropertyOperations › DOMPropertyOperations › setValueForProperty › warns when using popoverTarget={HTMLElement}
+react-dom/InvalidEventListeners › InvalidEventListeners › should not prevent null listeners, at dispatch
 react-dom/ReactBrowserEventEmitter › ReactBrowserEventEmitter › should bubble simply
 react-dom/ReactBrowserEventEmitter › ReactBrowserEventEmitter › should bubble to the right handler after an update
 react-dom/ReactBrowserEventEmitter › ReactBrowserEventEmitter › should continue bubbling if an error is thrown
@@ -623,6 +624,7 @@ react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can abort synchronously 
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can emit the preamble even if the head renders asynchronously
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can hydrate uSES in StrictMode with different client and server snapshot (concurrent)
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can hydrate uSES in StrictMode with different client and server snapshot (sync)
+react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can recover from very deep trees during resume to avoid stack overflow
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can recover from very deep trees to avoid stack overflow
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can render Suspense before, after, and around <body>
 react-dom/ReactDOMFizzServer › ReactDOMFizzServer › can render Suspense before, after, and around <head>
@@ -5293,6 +5295,7 @@ react/ReactChildren › ReactChildren › with fragments enabled › does not wa
 react/ReactChildren › ReactChildren › with fragments enabled › warns for keys for arrays at the top level
 react/ReactChildren › ReactChildren › with fragments enabled › warns for keys for arrays of elements in a fragment
 react/ReactCoffeeScriptClass › ReactCoffeeScriptClass › does not warn about getInitialState() on class components if state is also defined.
+react/ReactCoffeeScriptClass › ReactCoffeeScriptClass › preserves the name of the class for use in error messages
 react/ReactCoffeeScriptClass › ReactCoffeeScriptClass › renders a simple stateless component with prop
 react/ReactCoffeeScriptClass › ReactCoffeeScriptClass › renders based on state using initial values in this.props
 react/ReactCoffeeScriptClass › ReactCoffeeScriptClass › renders based on state using props in the constructor
@@ -5543,6 +5546,7 @@ react/ReactStrictMode › symbol checks › should switch from a Fragment to Str
 react/ReactStrictMode › symbol checks › should update with StrictMode without losing state
 react/ReactStrictMode.internal › ReactStrictMode › levels › should default to not strict
 react/ReactTypeScriptClass › ReactTypeScriptClass › does not warn about getInitialState() on class components if state is also defined.
+react/ReactTypeScriptClass › ReactTypeScriptClass › preserves the name of the class for use in error messages
 react/ReactTypeScriptClass › ReactTypeScriptClass › renders a simple stateless component with prop
 react/ReactTypeScriptClass › ReactTypeScriptClass › renders based on state using initial values in this.props
 react/ReactTypeScriptClass › ReactTypeScriptClass › renders based on state using props in the constructor

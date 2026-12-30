@@ -9,10 +9,11 @@ const { transform } = createRequire(path.join(here, "../package.json"))("esbuild
 const out = path.resolve(process.argv[2]), pick = new RegExp(process.argv[3] ?? "");
 fs.mkdirSync(out, { recursive: true });
 const names = [], write = [];
-const add = (name, code) => {
+// esbuildは、外側と同じ名前の関数やクラスを Foo2 のように変える。テストは名前を調べるので、元の名前を付け直させる
+const add = (name, code, keepNames = false) => {
   const file = name.replace(/[^\w.-]+/g, "_") + ".cjs";
   names.push(file);
-  write.push(transform(code, { define, loader: "js", charset: "utf8" }).then(({ code }) => {
+  write.push(transform(code, { define, loader: "js", charset: "utf8", keepNames }).then(({ code }) => {
     code = clean(code);
     const p = path.join(out, file);
     if (!fs.existsSync(p) || fs.readFileSync(p, "utf8") !== code) fs.writeFileSync(p, code);
@@ -31,7 +32,7 @@ if (process.env.GROUP) {
 }
 fs.writeFileSync(out + ".txt", tests.join("\n") + "\n");
 for (const name of tests) {
-  add("test_" + name, fs.readFileSync(path.join(dist, "tests", name + ".js"), "utf8").replace(/__runTests\(("[^"]*")\);\s*$/, (_, id) => `(__g.__tests ??= new Map()).set(${JSON.stringify(name)}, ${id});`));
+  add("test_" + name, fs.readFileSync(path.join(dist, "tests", name + ".js"), "utf8").replace(/__runTests\(("[^"]*")\);\s*$/, (_, id) => `(__g.__tests ??= new Map()).set(${JSON.stringify(name)}, ${id});`), true);
 }
 await Promise.all(write);
 fs.copyFileSync(path.join(here, "../convert/bridge.cjs"), path.join(out, "bridge.cjs"));

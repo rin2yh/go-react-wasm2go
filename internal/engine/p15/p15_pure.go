@@ -14969,7 +14969,7 @@ func Fn1651(m *base.Module, l0 int32) int32 {
 	a := m.M
 	var c, b int32
 	_ = c
-	c = 16998884
+	c = 16998888
 	b = *(*int32)(unsafe.Add(a, _consts[30]))
 	*(*int32)(unsafe.Add(a, uint32(l0)+52)) = b
 	if b == 0 {

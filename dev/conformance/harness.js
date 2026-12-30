@@ -97,7 +97,18 @@
   globalThis.AbortSignal ??= AbortSignal;
 
   // ---- jest オブジェクト ----
-  const mocker = new ModuleMocker(globalThis);
+  // jest-mockは、名前のあるモックを new Function で作る。文字列をコードとして動かせないときは、同じ働きの関数を返す
+  const NamedFunction = function (arg, body) {
+    try { return new Function(arg, body); } catch {}
+    const [, name, bound] = /^return function (\S+)\(\) \{.*\}(\.bind\(null\))?$/.exec(body);
+    return (mockConstructor) => {
+      const f = function () { return mockConstructor.apply(this, arguments); };
+      Object.defineProperty(f, "name", { value: name, configurable: true });
+      return bound ? f.bind(null) : f;
+    };
+  };
+  NamedFunction.prototype = Function.prototype;
+  const mocker = new ModuleMocker({ Array, Object, RegExp, Symbol, Promise, Function: NamedFunction });
   const makeTimers = () => new LegacyFakeTimers({
     config: { rootDir: "/react", testMatch: [] }, global: globalThis, moduleMocker: mocker, timerConfig: { idToRef: (id) => id, refToId: (ref) => ref },
   });
