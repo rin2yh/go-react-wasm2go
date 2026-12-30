@@ -36,6 +36,7 @@ linters:
     # JSから変換したReact（生成物）
     paths:
       - ^internal/engine/
+      - ^internal/enginedev/
 issues:
   max-issues-per-linter: 0
   max-same-issues: 0

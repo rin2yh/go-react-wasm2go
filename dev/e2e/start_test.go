@@ -51,6 +51,15 @@ func TestE2EStart(t *testing.T) {
 	defer stop()
 	counter("http://" + addr + "/")
 
+	warned := web.Must(p.ExpectConsoleMessage(func() error {
+		app.write("main.go", strings.Replace(code, `"onClick"`, `"onclick"`, 1))
+		_, err := p.Reload()
+		return err
+	}, playwright.PageExpectConsoleMessageOptions{Timeout: build, Predicate: func(m playwright.ConsoleMessage) bool { return m.Type() == "error" }}))
+	if got := warned.Text(); !strings.Contains(got, "Did you mean") || !strings.Contains(got, "onclick onClick") {
+		t.Errorf("警告 = %q", got)
+	}
+
 	app.write("main.go", strings.Replace(code, "UseState(0)", "UseState(zero)", 1))
 	web.Must(p.Reload())
 	web.Must(p.WaitForFunction("document.body.textContent.includes('undefined: zero')", nil, playwright.PageWaitForFunctionOptions{Timeout: build}))
@@ -61,6 +70,9 @@ func TestE2EStart(t *testing.T) {
 	}
 	if !strings.HasPrefix(app.read("dist/app.js"), "// "+generated+"\n") || !strings.Contains(app.read("dist/index.html"), "<!-- "+generated+" -->") {
 		t.Error("生成メッセージがない")
+	}
+	if strings.Contains(app.read("dist/app.wasm"), "Did you mean") {
+		t.Error("buildに、Reactの開発版が入っている")
 	}
 	counter(fmt.Sprintf("http://127.0.0.1:%d/", web.Must(web.Serve(http.FileServer(http.Dir(filepath.Join(dir, "dist")))))))
 }

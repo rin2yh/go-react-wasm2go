@@ -73,7 +73,7 @@ func dev(flags *flag.FlagSet) func(string) error {
 				defer os.RemoveAll(tmp)
 				out := filepath.Join(tmp, "app.wasm")
 				if err == nil {
-					err = compile(pkg, out)
+					err = compile(pkg, out, "goreact_dev")
 				}
 				if err != nil {
 					log.Print(err)
@@ -134,8 +134,17 @@ func prepare(pkg string) (public string, js []byte, err error) {
 	return filepath.Join(dir, "public"), slices.Concat([]byte(header), runtime, loader), err
 }
 
-func compile(pkg, out string) error {
-	_, err := output("go", "build", "-trimpath", "-ldflags=-s -w", "-o", out, pkg)
+func compile(pkg, out string, tags ...string) error {
+	flags, err := output("go", "env", "GOFLAGS")
+	if err != nil {
+		return err
+	}
+	for flag := range strings.FieldsSeq(flags) {
+		if name, value, _ := strings.Cut(flag, "="); strings.TrimLeft(name, "-") == "tags" {
+			tags = append(tags, value)
+		}
+	}
+	_, err = output("go", "build", "-trimpath", "-tags="+strings.Join(tags, ","), "-ldflags=-s -w", "-o", out, pkg)
 	return err
 }
 
