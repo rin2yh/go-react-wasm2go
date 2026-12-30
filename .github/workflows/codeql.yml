@@ -1,14 +1,7 @@
 name: codeql
+# Called from ci.yml, so that gate can wait for it
 on:
-  push:
-    branches: [main]
-  pull_request:
-  schedule:
-    - cron: "17 3 * * 1"
-# Cancel the older run when the same branch is pushed again
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  workflow_call:
 permissions:
   contents: read
 jobs:
