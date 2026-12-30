@@ -5,6 +5,9 @@ on:
     paths: ["**", "!**/*.md"]
   pull_request:
   workflow_dispatch:
+  # CodeQL finds new problems in unchanged code when its rules are updated
+  schedule:
+    - cron: "17 3 * * 1"
 # Cancel the older run when the same branch is pushed again
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -12,10 +15,25 @@ concurrency:
 permissions:
   contents: read
 jobs:
-  # Rebuild everything from scratch, then run the Go tests and the browser tests
+  # Whether the pull request changes anything that React's own tests depend on. They also run when this job fails
+  detect-changes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      conformance: ${{ steps.diff.outputs.conformance }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with: { persist-credentials: false, fetch-depth: 2 }
+      - id: diff
+        if: github.event_name == 'pull_request'
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- .github/workflows go.mod browser/weak.js ':(glob)dev/*.mjs' dev/package.json dev/package-lock.json dev/convert dev/conformance dev/e2e/go.mod dev/e2e/go.sum dev/e2e/web dev/e2e/cmd/conformance; then
+            echo conformance=false >> "$GITHUB_OUTPUT"
+          fi
+  # Rebuild the converted React from scratch. The other jobs use the committed code
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7.0.1
         with: { persist-credentials: false }
@@ -23,15 +41,66 @@ jobs:
         with: { go-version: "1.27", cache: false }
       - uses: actions/setup-node@v7.2.0
         with: { node-version: 22 }
-      - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium && go -C dev/e2e build -o ../bin/ ./cmd/...
       - run: dev/convert/setup.sh
       - run: rm -r internal/engine internal/enginedev && dev/convert/build.sh engine && dev/convert/build.sh enginedev
       - name: Committed generated code matches the source
         run: git add -N internal/engine internal/enginedev && git diff --exit-code --stat -- internal/engine internal/enginedev cmd/goreact/react.json
-      - run: go vet ./cmd/goreact ./dev/convert/porffor ./examples/fullstack/... && go test ./cmd/goreact ./examples/fullstack/... && go -C dev/e2e vet ./... && GOOS=js GOARCH=wasm go vet ./react ./browser ./examples/... ./dev/... && GOOS=js GOARCH=wasm go test -exec "$PWD/dev/bin/gotest" ./react ./browser
+  # The files in cache-dependency-path make the key of the Go build cache. Keep the lists different, or the jobs share one cache and only the first to finish saves what it compiled
+  test-go:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: "1.27"
+          cache-dependency-path: |
+            dev/e2e/cmd/gotest/main.go
+            dev/e2e/go.sum
+            internal/engine/**
+            internal/enginedev/**
+      - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium && go -C dev/e2e build -o ../bin/ ./cmd/...
+      - run: go vet ./cmd/goreact ./dev/convert/porffor ./examples/fullstack/... && go test ./cmd/goreact ./examples/fullstack/... && go -C dev/e2e vet ./... && GOOS=js GOARCH=wasm go vet ./react ./browser ./examples/... ./dev/... && GOOS=js GOARCH=wasm go test -count=1 -exec "$PWD/dev/bin/gotest" ./react ./browser
       - name: Go tests pass with the development build of React
-        run: GOOS=js GOARCH=wasm go test -short -tags goreact_dev -exec "$PWD/dev/bin/gotest" ./react ./browser
-      - run: go -C dev/e2e test -v -run 'Start|Fullstack' .
+        run: GOOS=js GOARCH=wasm go test -count=1 -short -tags goreact_dev -exec "$PWD/dev/bin/gotest" ./react ./browser
+  # Build apps as a user does, and operate them in the browser
+  e2e-apps:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: "1.27"
+          cache-dependency-path: |
+            dev/e2e/start_test.go
+            dev/e2e/go.sum
+            internal/engine/**
+            internal/enginedev/**
+      - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium
+      - run: go -C dev/e2e test -count=1 -v -run 'Start|Fullstack' .
+  # Compare with plain React
+  e2e-compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: "1.27"
+          cache-dependency-path: |
+            dev/e2e/test.sh
+            dev/e2e/*.jsx
+            dev/convert/**
+            dev/e2e/go.sum
+            internal/engine/**
+      - uses: actions/setup-node@v7.2.0
+        with: { node-version: 22 }
+      - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium
+      - run: dev/convert/setup.sh
       - run: dev/e2e/test.sh
   # Keep the style consistent with go-rinlint and oxlint
   lint:
@@ -41,7 +110,13 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with: { persist-credentials: false }
       - uses: actions/setup-go@v7.1.0
-        with: { go-version: "1.27", cache: false }
+        with:
+          go-version: "1.27"
+          cache-dependency-path: |
+            dev/.custom-gcl.yml
+            dev/lint.sh
+            dev/e2e/go.sum
+            internal/engine/**
       - uses: actions/setup-node@v7.2.0
         with: { node-version: 22 }
       - run: dev/lint.sh
@@ -68,8 +143,10 @@ jobs:
         run: |
           dev/e2e/gomu.sh --ci-mode --threshold 0 --changed-lines --base-sha "$(git rev-parse HEAD^1)" | tee gomu.txt
           { echo '```'; cat gomu.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-  # React's own tests. Fail if a test that used to pass fails
+  # React's own tests. Fail if a test that used to pass fails. Skipped only when the pull request cannot affect them
   conformance:
+    needs: detect-changes
+    if: ${{ !cancelled() && needs.detect-changes.outputs.conformance != 'false' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -85,3 +162,21 @@ jobs:
       - run: node dev/conformance/pack.mjs "$RUNNER_TEMP/react"
       - run: dev/conformance/build.sh
       - run: dev/bin/conformance -expect dev/conformance/passing.txt
+  # Security checks. This fails only when the analysis fails. The rules for main decide whether the alerts block merging
+  codeql:
+    permissions:
+      contents: read
+      security-events: write # Upload the results
+    uses: ./.github/workflows/codeql.yml
+  verify-lockfile:
+    uses: ./.github/workflows/verify-lockfile.yml
+  # The only check that the rules for main need to require. It must fail, not be skipped, when a job does not succeed. Only conformance may be skipped
+  gate:
+    if: always()
+    needs: [build, test-go, e2e-apps, e2e-compare, lint, conformance, codeql, verify-lockfile]
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      - env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: test "$FAILED" = false
