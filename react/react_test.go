@@ -284,6 +284,8 @@ func TestCreateElement(t *testing.T) {
 		{func() *react.Element { return react.CreateElement(typed, 1, "x") }, "react: コンポーネントにchildrenは渡せない"},
 		{func() *react.Element { return react.CreateElement(plain, react.Props{}, "x") }, "react: コンポーネントにchildrenは渡せない"},
 		{func() *react.Element { return react.CreateElement(plain, react.Props{"key": 1, "id": "x"}) }, "react: propsを取らないコンポーネントに、key以外は渡せない"},
+		{func() *react.Element { return react.CreateElement(plain, react.Props{"title": "x"}) }, "react: propsを取らないコンポーネントに、key以外は渡せない"},
+		{func() *react.Element { return react.CreateElement(plain, react.Props{"id": "x", "title": "x"}) }, "react: propsを取らないコンポーネントに、key以外は渡せない"},
 		{func() *react.Element { return react.CreateElement(plain, 1) }, "react: propsを取らないコンポーネントに、key以外は渡せない"},
 	} {
 		func() {
