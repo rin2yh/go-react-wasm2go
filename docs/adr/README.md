@@ -1,22 +1,29 @@
 # ADR
 
-設計上の判断と、その理由の記録です。
+設計上の判断と、その理由の記録です。古い順に並べています。
 
-| 番号 | 判断 |
+ファイル名は「作成した日時（日本時間）-名前.md」です。日時は`TZ=Asia/Tokyo date +%Y%m%d%H%M%S`で作ります。
+
+| 日付 | 判断 |
 |---|---|
-| [0001](0001-quickjs-to-go.md) | JSエンジンごとGoに変換する（0014で置き換え） |
-| [0002](0002-own-dom.md) | react-domは変えず、DOMを自作する（0010で置き換え） |
-| [0003](0003-binary-ops.md) | DOM操作はバイナリの列で渡す（0009で置き換え） |
-| [0004](0004-split-engine.md) | エンジンとアプリを分ける（0014で置き換え） |
-| [0005](0005-react-tests.md) | React本体のテストを互換性の基準にする |
-| [0006](0006-wasm2go-unsafe.md) | wasm2goの`-unsafe`を使う（0012で置き換え） |
-| [0007](0007-compare-in-browser.md) | 本物のブラウザで、素のReactと結果を比べる |
-| [0008](0008-go-components.md) | コンポーネントをGoで書き、本物のReactに呼ばせる |
-| [0009](0009-no-c-bridge.md) | QuickJSとの橋渡しをGoで書く（0014で置き換え） |
-| [0010](0010-real-dom.md) | 自作のDOMをやめ、本物のDOMを使う |
-| [0011](0011-chromium-baseline.md) | 互換性の基準を、同じChromiumで動く素のReactにする |
-| [0012](0012-goccy-wasm2go.md) | 変換にgoccy/wasm2goを使う |
-| [0013](0013-jsdom-iframe.md) | テストのjsdomを、本物のiframeで置き換える |
-| [0014](0014-porffor.md) | QuickJSをやめ、PorfforでReactそのものをGoにする |
+| 2026-12-29 | [JSエンジンごとGoに変換する](20261229125643-quickjs-to-go.md)（[Porffor](20261230104405-porffor.md)で置き換え） |
+| 2026-12-29 | [react-domは変えず、DOMを自作する](20261229125644-own-dom.md)（[本物のDOM](20261229190053-real-dom.md)で置き換え） |
+| 2026-12-29 | [DOM操作はバイナリの列で渡す](20261229125645-binary-ops.md)（[Goの橋渡し](20261229164228-no-c-bridge.md)で置き換え） |
+| 2026-12-29 | [エンジンとアプリを分ける](20261229125646-split-engine.md)（[Porffor](20261230104405-porffor.md)で置き換え） |
+| 2026-12-29 | [React本体のテストを互換性の基準にする](20261229125647-react-tests.md) |
+| 2026-12-29 | [wasm2goの`-unsafe`を使う](20261229125648-wasm2go-unsafe.md)（[goccy/wasm2go](20261229203733-goccy-wasm2go.md)で置き換え） |
+| 2026-12-29 | [本物のブラウザで、素のReactと結果を比べる](20261229132924-compare-in-browser.md) |
+| 2026-12-29 | [コンポーネントをGoで書き、本物のReactに呼ばせる](20261229161218-go-components.md) |
+| 2026-12-29 | [QuickJSとの橋渡しをGoで書く](20261229164228-no-c-bridge.md)（[Porffor](20261230104405-porffor.md)で置き換え） |
+| 2026-12-29 | [自作のDOMをやめ、本物のDOMを使う](20261229190053-real-dom.md) |
+| 2026-12-29 | [互換性の基準を、同じChromiumで動く素のReactにする](20261229190054-chromium-baseline.md) |
+| 2026-12-29 | [変換にgoccy/wasm2goを使う](20261229203733-goccy-wasm2go.md) |
+| 2026-12-30 | [テストのjsdomを、本物のiframeで置き換える](20261230075402-jsdom-iframe.md) |
+| 2026-12-30 | [QuickJSをやめ、PorfforでReactそのものをGoにする](20261230104405-porffor.md) |
+| 2026-12-30 | [Goのコードにコメントを書かず、go-rinlintで調べる](20261230144602-go-rinlint.md) |
+| 2026-12-30 | [GoとJSの値を、16バイトの並びで受け渡す](20261230144603-go-js-values.md) |
+| 2026-12-30 | [使い終えたものを、GoのGCも動かして手放す](20261230144604-gc.md) |
+| 2026-12-30 | [Porfforが作ったCを、コンパイルの前に書き換える](20261230144605-patch-c.md) |
+| 2026-12-30 | [React本体のテストは、止まったことを確かめてから打ち切る](20261230144606-conformance-runner.md) |
 
 ファイルの場所は、判断した時点のもの。Goのモジュールは、2026-12-30に`wasm2go-spa/go`からリポジトリの一番上に移した。

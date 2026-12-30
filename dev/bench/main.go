@@ -1,6 +1,5 @@
 //go:build js && wasm
 
-// bench は、rows.jsx と window.jsx と同じものをGoで書いたベンチマーク。どちらを動かすかは、URLの # のあとで選ぶ。
 package main
 
 import (

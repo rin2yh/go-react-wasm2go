@@ -7,7 +7,6 @@ import (
 	"path/filepath"
 )
 
-// overlay は、engineの中身をbuiltのものに見せる。engineにだけあるファイルは、ないことにする。
 func overlay(args []string) error {
 	built, engine := args[0], args[1]
 	replace := map[string]string{}

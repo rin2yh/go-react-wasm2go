@@ -27,7 +27,7 @@ QuickJS版で失敗した92件のほとんどは、素のReactでもChromiumで�
 
 - `expect`、モック、偽タイマーはjestのパッケージをそのまま使う。変換もReactのjest設定を使う
 - ユーザー操作を模す`simulateEventDispatch`は、jsdomの内部に依存するため、リスナーを1つ呼ぶたびにmicrotaskを流す形に差し替えている
-- `new JSDOM(...)`を呼ぶテストは、本物の`<iframe>`を使う（[ADR 0013](adr/0013-jsdom-iframe.md)）
+- `new JSDOM(...)`を呼ぶテストは、本物の`<iframe>`を使う（[ADR: jsdomとiframe](adr/20261230075402-jsdom-iframe.md)）
 - 外部のサイトと、テストが作った`document`のCSSや画像は、jsdomと同じく読み込まない
 
 ## 動かし方

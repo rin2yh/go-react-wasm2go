@@ -12,13 +12,12 @@ const (
 
 var fixedRow = react.Memo(func(p rowProps) react.Node { return line(p, P{"style": P{"height": rowHeight}}) })
 
-// Window は、window.jsx と同じもの。見える分の行だけを描画する。
 func Window() react.Node {
 	n, setN := react.UseState(0)
 	rows, setRows := react.UseState[[]item](nil)
 	sel, pick := react.UseState(0)
 	key, setKey := react.UseState(0)
-	top, setTop := react.UseState(0) // 一番上に見えている行
+	top, setTop := react.UseState(0)
 	from := min(max(0, top-extraRows), len(rows))
 	to := min(len(rows), top+viewHeight/rowHeight+extraRows)
 	list := make([]react.Node, 0, to-from)

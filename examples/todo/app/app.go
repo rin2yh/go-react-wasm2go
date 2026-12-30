@@ -1,4 +1,3 @@
-// Package app は、TODOアプリの画面。
 package app
 
 import (

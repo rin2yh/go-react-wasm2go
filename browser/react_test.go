@@ -1,0 +1,101 @@
+//go:build js && wasm
+
+package browser_test
+
+import (
+	"strings"
+	"syscall/js"
+	"testing"
+	"time"
+
+	"github.com/rin2yh/go-react-wasm2go/browser"
+	"github.com/rin2yh/go-react-wasm2go/examples/todo/app"
+	"github.com/rin2yh/go-react-wasm2go/internal/page"
+	"github.com/rin2yh/go-react-wasm2go/react"
+)
+
+func ExampleRender() {
+	browser.Render("root", react.H("h1", nil, "Hello"))
+}
+
+func render(t *testing.T, f func() react.Node) *page.Page {
+	t.Helper()
+	return page.Mount(t, browser.Mount, react.C0(f))
+}
+
+func TestMount(t *testing.T) {
+	t.Run("レイアウトの結果を読む", func(t *testing.T) {
+		var width any
+		render(t, func() react.Node {
+			ref := react.UseNodeRef()
+			react.UseLayoutEffect(func() func() {
+				width = ref.Node().Call("getBoundingClientRect").(*react.Object).Get("width")
+				return nil
+			}, react.Deps{})
+			return react.H("div", react.P{"ref": ref, "style": react.P{"width": 123}}, "x")
+		})
+		page.Want(t, width, any(123.0))
+	})
+	t.Run("描画の途中でイベントが起きる", func(t *testing.T) {
+		var log []string
+		p := render(t, func() react.Node {
+			n, set := react.UseState(0)
+			in := react.UseNodeRef()
+			react.UseLayoutEffect(func() func() {
+				if n == 1 {
+					in.Focus()
+				}
+				return nil
+			}, react.Deps{n})
+			return react.H("div", nil, react.H("input", react.P{"ref": in, "onFocus": func() { log = append(log, "focus"); set.Set(2) }}),
+				react.H("output", react.P{"id": "out"}, n), page.Button("go", func() { set.Set(1) }))
+		})
+		p.Click("go")
+		page.Want(t, strings.Join(log, ","), "focus")
+		page.Want(t, p.Text("out"), "2")
+	})
+	t.Run("goroutineで動くタイマー", func(t *testing.T) {
+		p := page.Mount(t, browser.Mount, react.C0(app.App))
+		p.Click("nav-timer")
+		p.WaitUntil(func() bool { return p.Text("sec") != "0秒" })
+		p.Click("timer")
+		sec := p.Text("sec")
+		time.Sleep(1100 * time.Millisecond)
+		page.Want(t, p.Text("sec"), sec)
+	})
+	t.Run("DOMの例外はErrorBoundaryに届く", func(t *testing.T) {
+		p := render(t, func() react.Node {
+			return react.ErrorBoundary(func(err error) react.Node { return react.H("p", react.P{"id": "err"}, err.Error()) }, react.H("a b", nil))
+		})
+		page.Want(t, strings.Contains(p.Text("err"), "createElement"), true)
+	})
+	t.Run("JSの例外はpanicになる", func(t *testing.T) {
+		var got any
+		p := render(t, func() react.Node {
+			return page.Button("go", func(e *react.Event) {
+				defer func() { got = recover() }()
+				e.Get("target").(*react.Object).Call("querySelector", "!!")
+			})
+		})
+		p.Click("go")
+		err, _ := got.(error)
+		if err == nil || !strings.Contains(err.Error(), "not a valid selector") {
+			t.Fatalf("got %T %v", got, got)
+		}
+	})
+	t.Run("描画できない値はページのエラーになる", func(t *testing.T) {
+		var got string
+		f := js.FuncOf(func(_ js.Value, a []js.Value) any {
+			got = a[0].Get("error").Get("message").String()
+			a[0].Call("preventDefault")
+			return nil
+		})
+		defer f.Release()
+		js.Global().Call("addEventListener", "error", f)
+		defer js.Global().Call("removeEventListener", "error", f)
+		p := page.Mount(t, browser.Mount, "x")
+		page.Want(t, got, "")
+		browser.Mount(p.Root.Get("id").String(), struct{}{})
+		page.Want(t, got, "react: struct {} は描画できない")
+	})
+}

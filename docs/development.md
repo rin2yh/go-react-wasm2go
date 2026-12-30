@@ -34,7 +34,17 @@ Go 1.27とNode.jsが要る。アプリをJSXで書き、Reactと一緒にGoへ�
     dev/e2e/gomu.sh --incremental=false --shard 1/4    # 全体を4つに分けた1つ目
     dev/bin/gomu survivors                             # テストが気づかなかったものの一覧
 
-`TestHandles`は1回に15秒かかるので、gomuでは動かさない。
+`Test_host_sweep`の「増え続けない」は1回に15秒かかるので、gomuでは動かさない。
+
+## リンター
+
+[go-rinlint](https://github.com/rin2yh/go-rinlint)を、golangci-lintに組み込んで動かす。初回は、組み込んだgolangci-lintを`dev/bin/`に作るので1〜2分かかる。
+
+    dev/lint.sh
+
+使うリンターは`dev/.custom-gcl.yml`と`.golangci.yml`の両方に書く。関数名の先頭に使える動詞は、`.golangci.yml`の`verbs`に足す。Goのコードにコメントは書かず、判断は[ADR](adr/README.md)に、使い方は[APIの約束](api.md)に書く（[go-rinlint](adr/20261230144602-go-rinlint.md)）。
+
+## ほかのテスト
 
 React本体のテストは[互換性](conformance.md)、ベンチマークは[性能](performance.md)にある。
 

@@ -1,7 +1,3 @@
-// conformance は、React本体のテストを、変換したReactと本物のDOM（Chromium）の上で動かす。
-//
-//	node dev/conformance/pack.mjs <reactのチェックアウト> && dev/conformance/build.sh
-//	bin/conformance [-go | -plain] [-run 正規表現] [-v] [-expect ファイル | -write ファイル]
 package main
 
 import (
@@ -43,13 +39,13 @@ var page []byte
 
 type result struct {
 	ID     string `json:"id"`
-	Status string `json:"status"` // pass、fail、skip
+	Status string `json:"status"`
 	Error  string `json:"error,omitempty"`
 }
 
 type file struct {
-	env, name, wasm string   // wasm は、このテストが入っているwasm
-	Error           string   `json:"error,omitempty"` // ファイル全体の失敗
+	env, name, wasm string
+	Error           string   `json:"error,omitempty"`
 	Results         []result `json:"results"`
 	took            time.Duration
 }
@@ -68,7 +64,6 @@ func main() {
 	root := web.Must(web.Dev())
 	dist := filepath.Join(root, "conformance", "dist")
 	files := load(dist)
-	// テストがタイマーを差し替えても、Goのランタイムは本物を使う
 	js := slices.Concat([]byte("{ const setTimeout = window.setTimeout.bind(window), clearTimeout = window.clearTimeout.bind(window);\n"), web.Must(web.WasmExec()), []byte("}"))
 	static := http.FileServer(http.Dir(root))
 	port := web.Must(web.Serve(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -161,14 +156,12 @@ func main() {
 	}
 }
 
-// line は、一覧に書く1行。
 func (f *file) line(r result) string {
 	return f.name + " › " + strings.ReplaceAll(r.ID, "\n", `\n`)
 }
 
-// load は、動かすテストファイルを選ぶ。
 func load(dist string) (files []*file) {
-	where := map[string]string{} // テストがどのwasmに入っているか。まだ作っていない組のテストは動かさない
+	where := map[string]string{}
 	form := "raw"
 	if *inGo {
 		form = "go"
@@ -182,7 +175,7 @@ func load(dist string) (files []*file) {
 	want := regexp.MustCompile(*match)
 	for l := range strings.Lines(string(web.Must(os.ReadFile(filepath.Join(dist, "tests.txt"))))) {
 		env, name, _ := strings.Cut(strings.TrimSpace(l), " ")
-		if !want.MatchString(name) || *plain && env == "node" || !*plain && where[name] == "" { // Nodeの環境のテストにDOMは関係ない
+		if !want.MatchString(name) || *plain && env == "node" || !*plain && where[name] == "" {
 			continue
 		}
 		files = append(files, &file{env: env, name: name, wasm: where[name], Results: []result{}})
@@ -190,7 +183,6 @@ func load(dist string) (files []*file) {
 	return files
 }
 
-// behind は、一覧にあるのに合格しなかったテストを表示する。
 func behind(passed map[string]bool, out map[string]*file) bool {
 	want, bad := regexp.MustCompile(*match), 0
 	for l := range strings.Lines(string(web.Must(os.ReadFile(*expect)))) {
@@ -217,7 +209,6 @@ func behind(passed map[string]bool, out map[string]*file) bool {
 	return bad > 0
 }
 
-// run は、ファイルの中のテストを動かす。途中で止まるテストは、飛ばしてやり直す。
 func (f *file) run(browser playwright.Browser, home string) {
 	begun := time.Now()
 	for skip := []string{}; ; {
@@ -230,7 +221,6 @@ func (f *file) run(browser playwright.Browser, home string) {
 	f.took = time.Since(begun)
 }
 
-// attempt は、結果をfに入れ、時間切れになったテストを返す。
 func (f *file) attempt(browser playwright.Browser, home string, skip []string) (running string) {
 	f.Results, f.Error = []result{}, ""
 	ctx := web.Must(browser.NewContext())
@@ -258,7 +248,6 @@ func (f *file) attempt(browser playwright.Browser, home string, skip []string) (
 			}
 		}
 	})
-	// jsdomと同じく、外部のサイトと、テストが作ったdocumentのCSSや画像は読み込まない。失敗にするとerrorイベントが起きるので、返事をしないでおく
 	web.Do(ctx.Route(func(url string) bool { return !strings.Contains(url, "/conformance/dist/") }, func(r playwright.Route) {
 		if r.Request().Frame().ParentFrame() == nil && strings.HasPrefix(r.Request().URL(), home) {
 			r.Continue()
@@ -305,8 +294,6 @@ func (f *file) attempt(browser playwright.Browser, home string, skip []string) (
 				return ""
 			}
 		}
-		// 変換したJSが動いた時刻が変わらないまま、手すきのページから何度も返事があったときだけ、止まったとみなす。
-		// 1回の返事では、長い処理の後始末に時間がかかっただけのことがある。
 		if got.Last != seen {
 			seen, since, polls = got.Last, time.Now(), 0
 		}

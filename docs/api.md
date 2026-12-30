@@ -1,0 +1,43 @@
+# APIの約束
+
+名前と型だけでは分からない、使うときの決まり。書き方の例は[`react/example_test.go`](../react/example_test.go)にある。
+
+## react
+
+| 名前 | 決まり |
+|---|---|
+| `Node` | 描画できる値。nil、文字列、数、`*Element`、それらのスライス |
+| `P` | HTML要素のprops。名前はReactと同じ（`className`、`onClick`など） |
+| `Element.Key` | 並べ替えても同じ要素と見分けるためのkeyを付ける |
+| `C`、`C0` | Goの関数をコンポーネントにする。`C0`はpropsを取らないもの。関数ごとに別のコンポーネントになる |
+| `Memo`、`CreateContext` | 返す値を、パッケージの変数に入れて使う |
+| `ErrorBoundary` | 中で起きたpanicとJSの例外を受け止める。元の`error`は`errors.Is`で調べられる |
+| `Deps` | 前回と比べる値。nilなら毎回、空なら最初だけ実行する |
+| `UseState`の`Setter`、`UseReducer`のdispatch | どのgoroutineから呼んでもよい。描画のたびに変わらないので、`Memo`したコンポーネントにそのまま渡せる |
+| `Setter.Update` | 最新の値から次の値を作る |
+| `UseEffect` | 画面に反映されたあとに実行する。返した関数は後始末になる。なければnilを返す |
+| `UseCallback` | `Deps`が変わるまで同じ関数を返す |
+| `Ref` | 変えても再描画されない |
+| `NodeRef` | propsの`ref`に渡す。`Node`は、画面にある間だけDOMの要素を返し、なければnil |
+| `Event` | ハンドラの中でだけ使える |
+| `Object` | JSの値への参照。Goから参照されなくなると手放される |
+| `Object.Get` | プロパティをたどる。途中がundefinedならnil。数は`float64`、オブジェクトは`*Object`、配列は`[]any`になる |
+
+前回の値と比べるとき、数と文字列は中身、ポインタ、スライス、map、関数は指している先、構造体はフィールドごとに比べる。
+
+`NewRuntime`、`Link`、`Runtime`は`browser`のためのもので、アプリからは使わない。
+
+## browser
+
+- `Render`: `id`の要素の中に描画する。戻らないので、`main`の最後で使う
+- `Mount`: 描画して戻る。1つのページで何度呼んでも、同じReactを使う
+- `Run`、`RunConformance`: 変換したJSを動かすためのもので、アプリからは使わない
+
+## cmd/goreact
+
+    goreact dev [-addr localhost:8080] [パッケージ]
+    goreact build [-o dist] [パッケージ]
+
+- `dev`は、ページを読み直すたびにビルドする。失敗すると、その内容をページに出す
+- パッケージの中の`public/`にあるファイルも一緒に配る
+- `public/index.html`を置くと、用意してあるページの代わりに使う。描画先の要素のあとで`app.js`を読み込む

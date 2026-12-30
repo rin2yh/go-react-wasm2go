@@ -17,8 +17,7 @@ import (
 
 const zigVersion = "0.17.1"
 
-// zig は、PyPIにある公式の配布物から、この環境のものを取り出す。中身はziglang.orgのものと同じで、Pythonは使わない。
-func zig(args []string) error {
+func fetchZig(args []string) error {
 	platform := map[string]string{
 		"linux/amd64":   "manylinux_2_12_x86_64",
 		"linux/arm64":   "manylinux_2_17_aarch64",
@@ -29,7 +28,7 @@ func zig(args []string) error {
 	if platform == "" {
 		return fmt.Errorf("%s/%s 用のzigがありません", runtime.GOOS, runtime.GOARCH)
 	}
-	info, err := get("https://pypi.org/pypi/ziglang/" + zigVersion + "/json")
+	info, err := download("https://pypi.org/pypi/ziglang/" + zigVersion + "/json")
 	if err != nil {
 		return err
 	}
@@ -46,7 +45,7 @@ func zig(args []string) error {
 		if !strings.Contains(f.Filename, "-"+platform) {
 			continue
 		}
-		data, err := get(f.URL)
+		data, err := download(f.URL)
 		if err != nil {
 			return err
 		}
@@ -58,7 +57,7 @@ func zig(args []string) error {
 	return fmt.Errorf("zig %s に %s 用のものがありません", zigVersion, platform)
 }
 
-func get(url string) ([]byte, error) {
+func download(url string) ([]byte, error) {
 	res, err := http.Get(url)
 	if err != nil {
 		return nil, err
@@ -70,7 +69,6 @@ func get(url string) ([]byte, error) {
 	return io.ReadAll(res.Body)
 }
 
-// unzip は、ziglang/ の下をdirに取り出す。
 func unzip(data []byte, dir string) error {
 	r, err := zip.NewReader(bytes.NewReader(data), int64(len(data)))
 	if err != nil {

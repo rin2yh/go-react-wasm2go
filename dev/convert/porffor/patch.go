@@ -8,7 +8,6 @@ import (
 	"strings"
 )
 
-// 生成されたCの中で、書き換えるところ。見つからなければ、変換を止める。
 var rules = []struct{ files, old, new string }{
 	{"porf_runtime*.c", "void porf_gc_collect(int minor) {\n", "int host_gc_due, host_gc_open;\nvoid host_gc_mark(void);\nvoid host_gc_sweep(void);\nvoid porf_gc_collect(int minor) {\n  if (!host_gc_open) { host_gc_due = 1; return; }\n"},
 	{"porf_runtime*.c", "  porf_gc_mark_global_raw_roots();\n  porf_gc_drain_mark_queue();\n  porf_gc_process_weakmaps();\n  porf_gc_drain_mark_queue();\n", "  porf_gc_mark_global_raw_roots();\n  host_gc_mark();\n  porf_gc_process_weakmaps();\n  porf_gc_drain_mark_queue();\n  host_gc_sweep();\n"},
@@ -18,13 +17,11 @@ var rules = []struct{ files, old, new string }{
 	{"porf_runtime*.c", "      porf_gc_mark_js_now(val.val, val.type);\n", "      host_reach_through(porf_unpack(key_bits), body, val);\n"},
 	{"porf_runtime*.c", "      porf_gc_mark_js_now((f64)(u32)underlying, 7);\n", "      host_reach_through(original, 0, porf_box((f64)(u32)underlying, 7));\n"},
 	{"porf_runtime*.c", "\nvoid porf_gc_mark_js_now(f64 value, i32 type) {\n", "\nvoid host_reach(u32 body, i32 type, int again);\nvoid host_reach_through(jsval key, u32 map, jsval v);\nvoid porf_gc_mark_js_now(f64 value, i32 type) {\n"},
-	// 何も動いていないときにだけ集めるので、Cのスタックに生きた値はない。古い値を参照と見誤らないように、見ない
 	{"porf_runtime*.c", "  if (_setjmp(regs) == 0) {\n    porf_gc_cons_scan_range(", "  if (0) {\n    porf_gc_cons_scan_range("},
 	{"porf_runtime*.c", "  if (lo < hi) porf_gc_cons_scan_range(lo, hi);\n", ""},
 	{"porf_main*.c", "int main(int argc, char** argv) {", "int porf_guest_main(int argc, char** argv) {"},
 }
 
-// 深すぎる再帰は、V8と同じくRangeErrorにする。Reactはこれを捕まえて続ける。これらの関数の初めで調べる。
 var guarded = []string{
 	"jsval porf_call_dynamic(jsval fn, jsval thisv, jsval newtv, i32 argc, jsbits* argv) {",
 	"PORF_NOINLINE u32 porf_alloc_cls(u32 ci, u32 typeId) {",
@@ -35,7 +32,6 @@ const (
 	check   = "  if ((uintptr_t)__builtin_frame_address(0) < host_stack_end) host_too_deep();\n"
 )
 
-// patch は、環境変数H（porffor/）、ARENA（JSのメモリの上限を2の何乗バイトにするか）、OPT（最適化の指定）も使う。
 func patch(args []string) error {
 	fresh, old, home := args[0], args[1], os.Getenv("H")
 	for _, r := range rules {
@@ -54,7 +50,6 @@ func patch(args []string) error {
 	if err := appendEntry(fresh, filepath.Join(home, "entry.c")); err != nil {
 		return err
 	}
-	// すべてのファイルに効くものが変わったら、全部コンパイルし直す
 	wasi, err := os.ReadFile(filepath.Join(home, "wasi.h"))
 	if err != nil {
 		return err
@@ -90,7 +85,6 @@ func replace(dir, files, old, new string) error {
 	return nil
 }
 
-// appendEntry は、橋渡し（bridge.cjs）から作られたCの後ろに、entry.cを足す。
 func appendEntry(dir, entry string) error {
 	paths, err := filepath.Glob(filepath.Join(dir, "*bridge.cjs*.c"))
 	if err != nil {
@@ -114,7 +108,6 @@ func appendEntry(dir, entry string) error {
 	return f.Close()
 }
 
-// update は、変わったファイルだけをoldに移し、作り直しが要るオブジェクトファイル（.c.o）を消す。
 func update(fresh, old string) error {
 	all := !same(fresh, old, "porf.h") || !same(fresh, old, "flags.h")
 	files, err := os.ReadDir(old)

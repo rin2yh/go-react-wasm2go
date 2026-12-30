@@ -1,0 +1,15 @@
+#!/bin/sh
+# go-rinlintで、書き方を調べる。必要: Go 1.27、git
+set -eu
+cd "$(dirname "$0")"
+lint=$PWD/bin/golangci-lint-custom
+if [ ! -x "$lint" ] || [ .custom-gcl.yml -nt "$lint" ]; then
+  CGO_ENABLED=0 go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0 custom
+fi
+status=0
+(cd e2e && "$lint" run ./...) || status=1
+cd ..
+"$lint" run ./cmd/goreact ./dev/convert/porffor || status=1
+# ブラウザで動くもの
+GOOS=js GOARCH=wasm "$lint" run ./react ./browser ./internal/page ./examples/... ./dev/... || status=1
+exit $status

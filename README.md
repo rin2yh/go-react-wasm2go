@@ -77,6 +77,7 @@ go run github.com/rin2yh/go-react-wasm2go/cmd/goreact dev github.com/rin2yh/go-r
 
 ## ドキュメント
 
+- [APIの約束](docs/api.md): 名前だけでは分からない、使うときの決まり
 - [このリポジトリを変更する](docs/development.md): 変換、テスト、ディレクトリの説明
 - [変換の仕組み](docs/porffor.md)、[判断の記録](docs/adr/README.md)
 - [性能](docs/performance.md)、[互換性](docs/conformance.md)

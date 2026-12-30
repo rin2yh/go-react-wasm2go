@@ -1,13 +1,3 @@
-// goreact は、Goで書いたアプリをブラウザ用にビルドし、開けるようにする。
-//
-//	go run github.com/rin2yh/go-react-wasm2go/cmd/goreact dev [-addr localhost:8080] [パッケージ]
-//	go run github.com/rin2yh/go-react-wasm2go/cmd/goreact build [-o dist] [パッケージ]
-//
-// devは確認用のサーバーを動かす。ページを読み直すたびにビルドし、失敗すればその内容をページに出す。
-// buildは、そのまま配れるファイルを -o に作る。
-//
-// パッケージの中に public というディレクトリがあれば、画像やCSSも一緒に配る。public/index.html を置くと、
-// 用意してあるページの代わりに使う。その中では、描画先の要素のあとで app.js を読み込む。
 package main
 
 import (
@@ -127,7 +117,6 @@ func build(flags *flag.FlagSet) func(string) error {
 	}
 }
 
-// prepare は、パッケージのpublicの場所と、ページに読み込ませるapp.jsを返す。
 func prepare(pkg string) (public string, js []byte, err error) {
 	info, err := output("go", "list", "-f", "{{.Name}} {{.Dir}}", pkg)
 	if err != nil {
@@ -162,7 +151,6 @@ func output(name string, args ...string) (string, error) {
 	return strings.TrimSpace(string(out)), nil
 }
 
-// copyDir は、fromの中身をtoに上書きで写す。fromがなければ何もしない。
 func copyDir(to, from string) error {
 	return filepath.WalkDir(from, func(p string, d fs.DirEntry, err error) error {
 		if errors.Is(err, fs.ErrNotExist) && p == from {

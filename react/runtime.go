@@ -9,7 +9,6 @@ import (
 	"sync"
 )
 
-// JSの関数の番号。dev/convert/runtime.js と揃える。
 const (
 	fnReport = iota
 	fnComponent
@@ -31,23 +30,12 @@ const (
 	fnVersion
 )
 
-// Link は、変換したReactとの出入り口。値の並べ方は、value.goとdev/convert/bridge.cjsで揃える。
-type Link interface {
-	Enter()                                  // JSを動かし始める。入れ子にできる
-	Leave()                                  // 一番外側なら、Promiseの続きを動かす
-	Send(slots, text []byte)                 // JSに値を渡す
-	Ask()                                    // Sendで渡した関数を呼ぶ
-	Received() (memory []byte, slots uint32) // JSから渡された値
-	LetGo(held uint32)                       // 持っていたJSの値を手放す
-}
-
-// Runtime は、ReactとGoの間を取り持つ。
 type Runtime struct {
 	link  Link
 	types map[uintptr]*Object
 	fixed map[int]*Object
 
-	boxes   []boxEntry // 番号 -> JSに見せているGoの値
+	boxes   []boxEntry
 	ids     map[any]uint32
 	unused  []uint32
 	writers []*writer
@@ -64,11 +52,8 @@ func NewRuntime(link Link) *Runtime {
 	return &Runtime{link: link, types: map[uintptr]*Object{}, fixed: map[int]*Object{}, ids: map[any]uint32{}, wake: make(chan struct{}, 1)}
 }
 
-// hooksは引数にRuntimeを取らないので、いま動いているものをここに置く。
-// ブラウザのwasmは1スレッドなので、同時に動くのは1つだけ。
 var cur *Runtime
 
-// Enter は、このRuntimeの中でJSを動かす。focus()がイベントを起こしたときのように、入れ子になることがある。
 func (rt *Runtime) Enter(f func()) {
 	defer func(prev *Runtime) { cur = prev }(cur)
 	cur = rt
@@ -85,7 +70,6 @@ func current() *Runtime {
 	return cur
 }
 
-// Post は f を次の区切りで実行する。どのgoroutineから呼んでもよい。
 func (rt *Runtime) Post(f func()) {
 	rt.mu.Lock()
 	rt.posts = append(rt.posts, f)
@@ -96,10 +80,8 @@ func (rt *Runtime) Post(f func()) {
 	}
 }
 
-// Wake は、Goのgoroutineが状態を変えて、Flushが必要になったことを知らせる。
 func (rt *Runtime) Wake() <-chan struct{} { return rt.wake }
 
-// Flush は溜まっている状態の変更をReactに渡す。Enterの中で呼ぶ。
 func (rt *Runtime) Flush() {
 	for {
 		rt.mu.Lock()
@@ -121,33 +103,29 @@ func (rt *Runtime) Flush() {
 	}
 }
 
-// Apply はFlushと同じだが、JSの例外をエラーで返す。
 func (rt *Runtime) Apply() (err error) {
 	defer func() {
 		if r := recover(); r != nil {
-			err = toError(r)
+			err = wrapPanic(r)
 		}
 	}()
 	rt.Flush()
 	return nil
 }
 
-// Report は、エラーをページのエラーとして知らせる。Enterの中で呼ぶ。
 func (rt *Runtime) Report(err error) { rt.call(fnReport, err.Error()) }
 
-// Render は、id の要素の中に n を描画する。Enterの中で呼ぶ。
 func (rt *Runtime) Render(id string, n Node) (err error) {
 	defer func() {
 		if r := recover(); r != nil {
-			err = toError(r)
+			err = wrapPanic(r)
 		}
 	}()
 	rt.call(fnRender, id, n)
 	return nil
 }
 
-// Called は、JSから呼ばれたGoの関数を実行して、結果を渡す。panicはJSの例外にする。
-func (rt *Runtime) Called(id uint32) {
+func (rt *Runtime) Execute(id uint32) {
 	defer func(prev *Runtime) { cur = prev }(cur)
 	cur = rt
 	args := rt.received().value().([]any)
@@ -156,19 +134,18 @@ func (rt *Runtime) Called(id uint32) {
 		defer func() {
 			if p := recover(); p != nil {
 				w.reset()
-				w.bool(true)
-				w.thrown(p)
+				w.writeBool(true)
+				w.writeThrown(p)
 			}
 		}()
 		out := rt.boxes[id].v.(jsFunc)(args)
 		rt.Flush()
-		w.bool(false)
-		w.node(out)
+		w.writeBool(false)
+		w.writeNode(out)
 	}()
 	w.send()
 }
 
-// jsError はJSで投げられた値。Goの関数を抜けてJSへ戻る。
 type jsError struct{ v any }
 
 func (e jsError) Error() string {
@@ -183,13 +160,12 @@ func (e jsError) Error() string {
 	return fmt.Sprint(e.v)
 }
 
-// call は、fn 番のJSの関数を呼ぶ。JSの例外はpanicになる。
 func (rt *Runtime) call(fn int, args ...any) any {
 	w := rt.writer()
-	w.number(float64(fn))
-	w.array(len(args))
+	w.writeNumber(float64(fn))
+	w.writeArray(len(args))
 	for _, a := range args {
-		w.arg(a)
+		w.writeArg(a)
 	}
 	w.send()
 	rt.link.Ask()
@@ -201,7 +177,6 @@ func (rt *Runtime) call(fn int, args ...any) any {
 	return v
 }
 
-// PanicError は、コンポーネントやイベントハンドラのpanic。
 type PanicError struct {
 	Value any
 	Stack []byte
@@ -210,7 +185,7 @@ type PanicError struct {
 func (e *PanicError) Error() string { return fmt.Sprint(e.Value) }
 func (e *PanicError) Unwrap() error { err, _ := e.Value.(error); return err }
 
-func toError(v any) error {
+func wrapPanic(v any) error {
 	switch v := v.(type) {
 	case nil:
 		return nil
@@ -220,23 +195,22 @@ func toError(v any) error {
 	return errors.New(fmt.Sprint(v))
 }
 
-func (w *writer) thrown(p any) {
+func (w *writer) writeThrown(p any) {
 	switch e := p.(type) {
 	case jsError:
-		w.arg(e.v)
+		w.writeArg(e.v)
 	case *PanicError:
-		w.slot(tagError, 0, 0)
-		w.string(e.Error())
-		w.box(e)
+		w.writeSlot(tagError, 0, 0)
+		w.writeString(e.Error())
+		w.writeBox(e)
 	default:
-		w.thrown(&PanicError{p, debug.Stack()})
+		w.writeThrown(&PanicError{p, debug.Stack()})
 	}
 }
 
-// Object はJSの値への参照。Goから参照されなくなると手放される。
 type Object struct {
 	rt      *Runtime
-	v       int64 // JSの側の番号。手放したら-1
+	v       int64
 	cleanup runtime.Cleanup
 }
 
@@ -246,7 +220,6 @@ func (rt *Runtime) object(v uint32) *Object {
 	return o
 }
 
-// unref は別のgoroutineから呼ばれるので、次にJSを動かすときまで溜めておく。
 func (rt *Runtime) unref(v uint32) {
 	rt.mu.Lock()
 	rt.dead = append(rt.dead, v)
@@ -269,16 +242,13 @@ func (o *Object) free() {
 	o.v = -1
 }
 
-// Get はプロパティをたどる。途中がundefinedならnilになる。
-// 数はfloat64、オブジェクトは*Object、配列は[]anyで返る。
-func (o *Object) Get(path ...string) any { return get(o.rt, o, path) }
+func (o *Object) Get(path ...string) any { return property(o.rt, o, path) } //nolint:funcname // syscall/jsのValue.Getと同じ名前にする
 
-// Call はメソッドを呼ぶ。
 func (o *Object) Call(name string, args ...any) any {
 	return unbox(o.rt.call(fnCall, o, name, callArgs(args)))
 }
 
-func get(rt *Runtime, o any, path []string) any { return unbox(rt.call(fnGet, o, path)) }
+func property(rt *Runtime, o any, path []string) any { return unbox(rt.call(fnGet, o, path)) }
 
 func unbox(v any) any {
 	if b, ok := v.(boxed); ok {
@@ -287,7 +257,6 @@ func unbox(v any) any {
 	return v
 }
 
-// static は、ルートごとに1つだけ作るJSの値。
 func (rt *Runtime) static(fn int) *Object {
 	o := rt.fixed[fn]
 	if o == nil {

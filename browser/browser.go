@@ -1,6 +1,5 @@
 //go:build js && wasm
 
-// Package browser は、Goに変換したReactを、ブラウザの本物のDOMにつなぐ。dev/convert/bridge.cjsの相手。
 package browser
 
 import (
@@ -20,7 +19,6 @@ import (
 	"github.com/rin2yh/go-react-wasm2go/react"
 )
 
-// 受け渡す値の種類。dev/convert/bridge.cjsのenumと同じ並び。
 const (
 	tagUndefined = iota
 	tagNull
@@ -30,7 +28,7 @@ const (
 	tagUTF16
 	tagObject
 	tagFunction
-	tagGuest // JSの関数
+	tagGuest
 	tagThrow
 	tagArray
 	tagBigInt
@@ -48,15 +46,13 @@ const (
 	opArray
 	opInstance
 	opError
-	// 使い終えたものの解放（dev/convert/entry.c）
 	opRelease
 	opCopies
 	opTrees
 	opWeaken
 	opFree
-	// Goのコンポーネント（react）
-	opGone // JSから消えた、Goの値
-	opGo   // Goの関数を呼ぶ
+	opGone
+	opGo
 )
 
 type ref uint64
@@ -66,21 +62,20 @@ func refOf(v sys.Value) ref { return *(*ref)(unsafe.Pointer(&v)) }
 type host struct {
 	m      *base.Module
 	buf    uint32
-	values []sys.Value // 番号 -> ブラウザの値。弱く持っているものはundefined
+	values []sys.Value
 	ids    map[ref]int
 	free   []int
 	weak   weak
-	weakly int              // 弱く持っている組の数。0なら、関数が呼ばれるたびに調べなくてよい
-	guests map[int]sys.Func // JSの関数 -> ブラウザに見せた関数。関数そのものは、weak.jsが弱く持つ
-	forgot int              // 前のGoのGCのあとに手放した数
-	alive  func()           // JSを動かすたびに呼ぶ
+	weakly int
+	guests map[int]sys.Func
+	forgot int
+	alive  func()
 	react  *react.Runtime
 }
 
 //go:embed weak.js
 var weakJS string
 
-// weak は、weak.jsの表。
 type weak struct{ find, copyOf, functionOf, shown, show, copy, roots, tree, restore, weaken sys.Value }
 
 func newWeak(drop, dropFunction func(a []sys.Value)) weak {
@@ -96,24 +91,24 @@ var (
 	array   = sys.Global().Get("Array")
 )
 
-const appMemory = 208 << 20
+const (
+	appMemory         = 208 << 20
+	conformanceMemory = 1400 << 20
+)
 
-// Run は、JSXで書いて変換したアプリを動かす。戻らない。
 func Run() {
 	debug.SetGCPercent(10)
 	open(appMemory, func() {})
 	select {}
 }
 
-// RunConformance は、React本体のテストを動かす（dev/conformance）。どれを動かすかは、ページのtestNameで決まる。戻らない。
 func RunConformance() {
 	now := sys.Global().Get("performance")
-	debug.SetGCPercent(10)                                               // JSのメモリの予約が大きいので、割合が既定のままだと、GoのGCがほとんど動かない
-	open(1400<<20, func() { sys.Global().Set("last", now.Call("now")) }) // まだ動いていることを知らせる
+	debug.SetGCPercent(10)
+	open(conformanceMemory, func() { sys.Global().Set("last", now.Call("now")) })
 	select {}
 }
 
-// open は、JSを読み込んで始める。memoryは、JSのメモリの上限（c.shのARENA）に、スタックとGCの表を足した大きさ。足りないと、倍の領域を取り直す。
 func open(memory int, alive func()) *host {
 	h := &host{alive: alive, ids: map[ref]int{}, guests: map[int]sys.Func{}}
 	h.weak = newWeak(func(a []sys.Value) {
@@ -262,7 +257,6 @@ func (h *host) put(i int, tag, n uint32, x float64) {
 	binary.LittleEndian.PutUint64(s[8:], math.Float64bits(x))
 }
 
-// function は、JSの関数をブラウザの関数にする。同じ関数には同じものを返すので、removeEventListenerも効く。
 func (h *host) function(g int) sys.Value {
 	if old, ok := h.guests[g]; ok {
 		if f := h.weak.shown.Invoke(g); f.Type() == sys.TypeFunction {
@@ -286,15 +280,14 @@ func (h *host) function(g int) sys.Value {
 		return h.read(0)
 	})
 	v := h.weak.show.Invoke(f.Value, g)
-	f.Value = sys.Undefined() // 強く持たない
+	f.Value = sys.Undefined()
 	h.guests[g] = f
 	return v
 }
 
-// Op は、変換したReactからの頼み。例外はpanicのまま通さず、JSの例外として返す。
-func (h *host) Op(_ *base.Module, op, n int32) {
+func (h *host) Op(_ *base.Module, op, n int32) { //nolint:funcname // 名前は、wasm2goがinternal/engineに作るインターフェースで決まる
 	if op == opGo {
-		h.react.Called(uint32(h.read(0).(float64)))
+		h.react.Execute(uint32(h.read(0).(float64)))
 		return
 	}
 	if op >= opRelease {

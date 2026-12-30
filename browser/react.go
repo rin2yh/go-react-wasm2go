@@ -9,7 +9,6 @@ import (
 	"github.com/rin2yh/go-react-wasm2go/react"
 )
 
-// link は、Goのコンポーネントと、変換したReact（dev/convert/runtime.js）との出入り口。
 type link struct{ *host }
 
 func (l link) Enter() { l.alive(); engine.Enter(l.m) }
@@ -25,9 +24,8 @@ func (l link) Send(slots, text []byte) {
 func (l link) Received() ([]byte, uint32) { return l.m.Memory, uint32(engine.Out(l.m)) }
 func (l link) LetGo(held uint32)          { engine.Letgo(l.m, int32(held)) }
 
-var shared *host // 1ページに1つ。いくつ描画しても、同じReactを使う
+var shared *host
 
-// Mount は、id の要素の中に n を描画する。
 func Mount(id string, n react.Node) {
 	if shared == nil {
 		debug.SetGCPercent(10)
@@ -35,7 +33,7 @@ func Mount(id string, n react.Node) {
 		rt := react.NewRuntime(link{shared})
 		shared.react = rt
 		go func() {
-			for range rt.Wake() { // goroutineがstateを変えた
+			for range rt.Wake() {
 				apply(rt.Apply)
 			}
 		}()
@@ -52,7 +50,6 @@ func apply(f func() error) {
 	})
 }
 
-// Render はMountと同じだが、戻らない。mainで使う。
 func Render(id string, n react.Node) {
 	Mount(id, n)
 	select {}

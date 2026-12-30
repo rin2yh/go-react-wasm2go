@@ -11,11 +11,10 @@ import (
 	"unicode/utf16"
 )
 
-// fake は、JSの代わり。渡された値を文字列にして記録し、決めておいた値を返す。
-type fake struct {
+type fake struct { //nolint:mimicmock // 値の並びを組み立てて返すので、生成したモックでは代えられない
 	rt      *Runtime
 	log     []string
-	replies [][]any // 1回の呼び出しに1組。先頭は、例外かどうか
+	replies [][]any
 	memory  []byte
 }
 
@@ -38,13 +37,12 @@ func (f *fake) Ask() {
 	f.receive(r...)
 }
 
-// receive は、JSから値が渡された状態にする。
 func (f *fake) receive(values ...any) {
 	w := &writer{rt: f.rt}
 	for _, v := range values {
-		w.arg(v)
+		w.writeArg(v)
 	}
-	const start = 16 // 番地を0から始めない
+	const start = 16
 	for s := w.slots; len(s) > 0; s = s[16:] {
 		if t := binary.LittleEndian.Uint32(s); t == tagLatin1 || t == tagUTF16 {
 			v := math.Float64frombits(binary.LittleEndian.Uint64(s[8:]))
@@ -52,27 +50,23 @@ func (f *fake) receive(values ...any) {
 		}
 	}
 	f.memory = slices.Concat(make([]byte, start), w.slots, w.text)
-	f.memory = f.memory[:len(f.memory):len(f.memory)] // はみ出して読むとpanicになる
+	f.memory = f.memory[:len(f.memory):len(f.memory)]
 }
 
-// took は、これまでの記録を返して消す。
 func (f *fake) took() string {
 	s := strings.Join(f.log, "\n")
 	f.log = nil
 	return s
 }
 
-// held は、JSの値。
 func (f *fake) held(n int64) *Object { return &Object{rt: f.rt, v: n} }
 
-// written は、writeで並べた値を文字列にする。
 func (f *fake) written(write func(w *writer)) string {
 	w := &writer{rt: f.rt}
 	write(w)
 	return dump(w.slots, w.text)
 }
 
-// dump は、JSに渡す値の並びを読める文字列にする。UTF-16の文字列にはuを付ける。
 func dump(slots, text []byte) string {
 	var next func() string
 	list := func(n int, item func() string) string {
@@ -142,7 +136,6 @@ func want[T comparable](t *testing.T, got, want T) {
 	}
 }
 
-// panics は、fのpanicの文面が want を含むことを確かめる。
 func panics(t *testing.T, want string, f func()) {
 	t.Helper()
 	defer func() {
