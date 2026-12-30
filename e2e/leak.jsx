@@ -1,4 +1,4 @@
-// 画面の出し入れを繰り返して、使い終えたものが残らないことを確かめる（leak.py）
+// 画面の出し入れを繰り返して、使い終えたものが残らないことを確かめる（leak_test.go）
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";

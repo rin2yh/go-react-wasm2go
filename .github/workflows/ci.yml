@@ -24,15 +24,13 @@ jobs:
         with: { go-version: "1.27", cache: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22 }
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with: { python-version: "3.13" }
-      - run: pip install playwright && playwright install --with-deps chromium
+      - run: go -C e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium && go -C e2e build -o ../bin/ ./cmd/...
       - run: ./setup.sh
       - run: rm -r internal/engine && ./build.sh engine
       - name: コミット済みの生成コードが、ソースから作ったものと一致する
         run: git add -N internal/engine && git diff --exit-code --stat -- internal/engine
-      - run: go vet ./cmd/goreact && GOOS=js GOARCH=wasm go vet ./react ./browser ./internal/rows ./internal/todo ./internal/cmd/... && GOOS=js GOARCH=wasm go test -exec "$PWD/e2e/gotest.py" ./browser
-      - run: python3 e2e/start.py
+      - run: go vet ./cmd/goreact ./internal/cmd/porffor && go -C e2e vet ./... && GOOS=js GOARCH=wasm go vet ./react ./browser ./internal/rows ./internal/todo ./internal/cmd/... && GOOS=js GOARCH=wasm go test -exec "$PWD/bin/gotest" ./browser
+      - run: go -C e2e test -v -run Start .
       - run: ./build.sh && e2e/test.sh
   # React本体のテスト。以前通っていたものが落ちたら失敗にする
   conformance:
@@ -45,11 +43,9 @@ jobs:
         with: { go-version: "1.27", cache: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22 }
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with: { python-version: "3.13" }
-      - run: pip install playwright && playwright install --with-deps chromium
+      - run: go -C e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium && go -C e2e build -o ../bin/ ./cmd/...
       - run: ./setup.sh
       - run: git clone --depth 1 --branch v19.3.1 https://github.com/react/react "$RUNNER_TEMP/react" && cd "$RUNNER_TEMP/react" && yarn install --frozen-lockfile --ignore-scripts
       - run: node conformance/pack.mjs "$RUNNER_TEMP/react"
       - run: conformance/build.sh
-      - run: python3 conformance/run.py -expect conformance/passing.txt
+      - run: bin/conformance -expect conformance/passing.txt

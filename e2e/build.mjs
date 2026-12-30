@@ -11,7 +11,7 @@ const go = (name, wasm) => write(name, `<script src="wasm_exec.js"></script><scr
 const go = new Go();
 WebAssembly.instantiateStreaming(fetch("${wasm}"), go.importObject).then((r) => go.run(r.instance));
 </script>`);
-// app は操作のテスト（test.py）、leak は使い終えたものが残らないことのテスト（leak.py）
+// app は操作のテスト（compare_test.go）、leak は使い終えたものが残らないことのテスト（leak_test.go）
 for (const [name, entry] of [["app", "main.jsx"], ["leak", "leak.jsx"]]) {
   await build({ entryPoints: [path.join(here, entry)], outfile: path.join(dist, name + ".js"), bundle: true, minify: true, format: "iife", jsx: "automatic", define: { "process.env.NODE_ENV": '"production"' }, logLevel: "error" });
   write(name + "-plain", `<script src="${name}.js"></script>`);
