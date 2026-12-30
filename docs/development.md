@@ -21,11 +21,19 @@ Go 1.27とNode.jsが要る。アプリをJSXで書き、Reactと一緒にGoへ�
 
     go -C e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium
     go -C e2e build -o ../bin/ ./cmd/...
-    GOOS=js GOARCH=wasm go test -exec "$PWD/bin/gotest" ./browser   # Goのコンポーネント
+    GOOS=js GOARCH=wasm go test -exec "$PWD/bin/gotest" ./react ./browser   # Goのコンポーネント
     go -C e2e test -v -run Start .                                 # READMEの手順を、外のプロジェクトとして試す
     e2e/test.sh                                                    # 素のReactと同じ操作をして比べ、メモリの漏れも調べる
 
 環境変数`CHROMIUM`に実行ファイルを指定すると、手元のChromiumを使う。
+
+[gomu](https://github.com/sivchari/gomu)で、`react`と`browser`のコードをわざと壊し、テストが気づくかを調べられる。1か所ごとにブラウザを動かすので、数秒ずつかかる。プルリクエストでは、変えた行だけをCIで調べ、結果をジョブの概要に出す。
+
+    e2e/gomu.sh --changed-lines                    # mainから変えた行だけ
+    e2e/gomu.sh --incremental=false --shard 1/4    # 全体を4つに分けた1つ目
+    bin/gomu survivors                             # テストが気づかなかったものの一覧
+
+`TestHandles`は1回に15秒かかるので、gomuでは動かさない。
 
 React本体のテストは[互換性](conformance.md)、ベンチマークは[性能](performance.md)にある。
 

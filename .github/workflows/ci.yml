@@ -29,9 +29,25 @@ jobs:
       - run: rm -r internal/engine && ./build.sh engine
       - name: コミット済みの生成コードが、ソースから作ったものと一致する
         run: git add -N internal/engine && git diff --exit-code --stat -- internal/engine
-      - run: go vet ./cmd/goreact ./internal/cmd/porffor && go -C e2e vet ./... && GOOS=js GOARCH=wasm go vet ./react ./browser ./internal/rows ./internal/todo ./internal/cmd/... && GOOS=js GOARCH=wasm go test -exec "$PWD/bin/gotest" ./browser
+      - run: go vet ./cmd/goreact ./internal/cmd/porffor && go -C e2e vet ./... && GOOS=js GOARCH=wasm go vet ./react ./browser ./internal/rows ./internal/todo ./internal/cmd/... && GOOS=js GOARCH=wasm go test -exec "$PWD/bin/gotest" ./react ./browser
       - run: go -C e2e test -v -run Start .
       - run: ./build.sh && e2e/test.sh
+  # 変えた行をわざと壊し、テストが気づくかを調べる。結果はジョブの概要に出し、気づかないものがあっても失敗にはしない
+  gomu:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 2 }
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: { go-version: "1.27", cache: false }
+      - run: go -C e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium
+      - name: gomu
+        shell: bash # パイプの途中の失敗も拾う
+        run: |
+          e2e/gomu.sh --changed-lines --base-sha "$(git rev-parse HEAD^1)" | tee gomu.txt
+          { echo '```'; cat gomu.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
   # React本体のテスト。以前通っていたものが落ちたら失敗にする
   conformance:
     runs-on: ubuntu-24.04
