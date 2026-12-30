@@ -105,6 +105,17 @@ func Test_writer_writeNode(t *testing.T) {
 
 		f.replies = nil
 		want(t, write(CreateElement(view(row), 7)), write(CreateElement(row, 7)))
+
+		none := func(error) Node { return nil }
+		for _, create := range []func(...Node) *Element{
+			Fragment,
+			func(children ...Node) *Element { return ErrorBoundary(none, children...) },
+			func(children ...Node) *Element { return c.Provider("値", children...) },
+		} {
+			want(t, write(create())[:2], "<u")
+			want(t, write(create("a"))[:2], "<u")
+			want(t, write(create("a", "b"))[:2], "<!")
+		}
 	})
 }
 
