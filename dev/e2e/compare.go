@@ -33,12 +33,8 @@ func operate(browser playwright.Browser, url, ready string, s scenario) (got []a
 	defer ctx.Close()
 	p := web.Must(ctx.NewPage())
 	p.SetDefaultTimeout(10000)
-	var log web.Log
-	p.OnPageError(func(err error) { log.Add(err.Error()) })
-	p.OnConsole(func(m playwright.ConsoleMessage) {
-		if m.Type() == "error" || strings.Contains(m.Text(), "panic") {
-			log.Add(m.Text())
-		}
+	log := watch(p, func(m playwright.ConsoleMessage) bool {
+		return m.Type() == "error" || strings.Contains(m.Text(), "panic")
 	})
 	defer func() {
 		errs = log.Lines()
@@ -51,6 +47,17 @@ func operate(browser playwright.Browser, url, ready string, s scenario) (got []a
 	p.WaitForTimeout(200)
 	s(p, func(v ...any) { got = append(got, v) })
 	return got, nil
+}
+
+func watch(p playwright.Page, wanted func(playwright.ConsoleMessage) bool) *web.Log {
+	log := &web.Log{}
+	p.OnPageError(func(err error) { log.Add(err.Error()) })
+	p.OnConsole(func(m playwright.ConsoleMessage) {
+		if wanted(m) {
+			log.Add(m.Text())
+		}
+	})
+	return log
 }
 
 func eval(p playwright.Page, js string) any { return web.Must(p.Evaluate(js)) }

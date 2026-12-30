@@ -60,6 +60,37 @@ go run github.com/rin2yh/go-react-wasm2go/cmd/goreact dev github.com/rin2yh/go-r
 
 エディタが`browser`を見つけられないときは、環境変数を`GOOS=js GOARCH=wasm`にします。
 
+## サーバーもGoで書く
+
+[伝言板の例](examples/fullstack)は、`net/http`のAPIと画面を1つにしたアプリです。このリポジトリの中で次のコマンドを実行すると、画面のビルドからサーバーの起動まで進みます。
+
+```bash
+go run ./examples/fullstack
+```
+
+自分のアプリも、同じ分け方で作れます。
+
+| 場所 | 役割 |
+|---|---|
+| [`message/`](examples/fullstack/message/message.go) | サーバーと画面が一緒に使う、型と入力チェック |
+| [`api/`](examples/fullstack/api/api.go) | `net/http`のAPI |
+| [`web/`](examples/fullstack/web) | 画面。`web/main.go`が入口で、通信は[`web/app/client.go`](examples/fullstack/web/app/client.go) |
+| [`main.go`](examples/fullstack/main.go) | `goreact build`で画面を作り、APIと一緒に配るサーバー |
+
+1. この4つを自分のプロジェクトに写し、importのパスと、`main.go`の`web`のパスを自分のモジュールに合わせます
+2. 型と入力チェックを`message/`に書き、`api/`と`web/app/`の両方から呼びます
+3. 読み込みは`UseEffect`の中のgoroutineで行い、結果を`Setter`で渡します。後始末で`context`を取り消すと、入力が変わったときや画面から外れたときに通信が止まります。書き込みは最後まで送ります（[理由](docs/adr/20261230162614-fullstack.md)）
+4. `go run .`で動かします。画面のコードを直したら、起動し直します
+
+配るときは、画面を先に作っておくと、動かす環境にGoが要りません。
+
+```bash
+go run github.com/rin2yh/go-react-wasm2go/cmd/goreact build -o dist ./web
+go build -o server . && ./server -dist dist
+```
+
+`net/http`を画面で使うと、ブラウザに送るwasmがgzipで約2.1MB増えます。圧縮は、手前に置くサーバーやCDNで行います。
+
 ## できること、まだできないこと
 
 | できること | まだできないこと |
