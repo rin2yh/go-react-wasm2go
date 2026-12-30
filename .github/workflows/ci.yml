@@ -168,10 +168,12 @@ jobs:
       contents: read
       security-events: write # Upload the results
     uses: ./.github/workflows/codeql.yml
+  verify-lockfile:
+    uses: ./.github/workflows/verify-lockfile.yml
   # The only check that the rules for main need to require. It must fail, not be skipped, when a job does not succeed. Only conformance may be skipped
   gate:
     if: always()
-    needs: [build, test-go, e2e-apps, e2e-compare, lint, conformance, codeql]
+    needs: [build, test-go, e2e-apps, e2e-compare, lint, conformance, codeql, verify-lockfile]
     runs-on: ubuntu-slim
     timeout-minutes: 5
     steps:
