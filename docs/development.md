@@ -6,22 +6,26 @@ React（JS）を、次の順でGoのコードに変換している。変換器�
 
 ## 変換する
 
-Go 1.27、Node.js、Python 3が要る。アプリをJSXで書き、Reactと一緒にGoへ変換することもできる。
+Go 1.27とNode.jsが要る。アプリをJSXで書き、Reactと一緒にGoへ変換することもできる。
 
     ./setup.sh                          # 変換の道具をそろえる（初回のみ）
     ./build.sh                          # site/ のデモを作る。約2分
     ./build.sh 入力.jsx 出力.wasm        # JSXで書いたアプリを作る。約1分
     ./build.sh engine                   # internal/engine を作り直す。porffor/ や web/runtime.js を変えたとき
-    python3 -m http.server -d site      # デモを開く。index.html はJSX、index.html#go はGoで書いたTODOアプリ
+
+`site/`を適当なHTTPサーバーで開くと、`index.html`はJSX、`index.html#go`はGoで書いたTODOアプリになる。
 
 ## テスト
 
 本物のブラウザ（Chromium）の中で動かす。
 
-    pip install playwright && playwright install chromium
-    GOOS=js GOARCH=wasm go test -exec "$PWD/e2e/gotest.py" ./browser   # Goのコンポーネント
-    python3 e2e/start.py                                               # READMEの手順を、外のプロジェクトとして試す
-    e2e/test.sh                                                        # 素のReactと同じ操作をして比べ、メモリの漏れも調べる
+    go -C e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium
+    go -C e2e build -o ../bin/ ./cmd/...
+    GOOS=js GOARCH=wasm go test -exec "$PWD/bin/gotest" ./browser   # Goのコンポーネント
+    go -C e2e test -v -run Start .                                 # READMEの手順を、外のプロジェクトとして試す
+    e2e/test.sh                                                    # 素のReactと同じ操作をして比べ、メモリの漏れも調べる
+
+環境変数`CHROMIUM`に実行ファイルを指定すると、手元のChromiumを使う。
 
 React本体のテストは[互換性](conformance.md)、ベンチマークは[性能](performance.md)にある。
 
@@ -38,4 +42,5 @@ React本体のテストは[互換性](conformance.md)、ベンチマークは[�
 - `internal/engine`: 変換したReact（生成物）
 - `porffor/`: 変換のスクリプトと、JSの側の橋渡し
 - `web/`、`internal/todo`: 同じTODOアプリを、JSXとGoで書いたもの。`site/`はそのデモのページ
-- `conformance/`: React本体のテスト。`e2e/`: 画面のテスト。`bench/`、`internal/rows`: ベンチマーク
+- `conformance/`: React本体のテスト。`bench/`、`internal/rows`: ベンチマーク
+- `e2e/`: ブラウザを動かすテストと道具。Playwrightを使うので、ライブラリの依存を増やさないように、別のGoモジュールにしている

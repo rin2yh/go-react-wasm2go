@@ -5,7 +5,8 @@
 set -eu
 [ $# -ne 2 ] || { IN=$(realpath "$1"); OUT=$(realpath -m "$2"); }
 cd "$(dirname "$0")"; T=$PWD/tools
-export NODE="${NODE:-$T/node_modules/.bin/node}" PORF_SRC="${PORF_SRC:-$T/porffor}" ZIG="${ZIG:-$T/venv/bin/python -m ziglang}" OPT="${OPT:--O2}"
+export NODE="${NODE:-$T/node_modules/.bin/node}" PORF_SRC="${PORF_SRC:-$T/porffor}" ZIG="${ZIG:-$T/zig/zig}" OPT="${OPT:--O2}"
+go build -o bin/ ./internal/cmd/porffor
 wasm() { # JSを、Goにする前のwasmにする。web/main.jsx なら o/web-main.wasm
   N=${1#"$PWD"/}; N=o/$(echo "${N%.*}" | tr / -); mkdir -p o
   "$NODE" porffor/pack.mjs "$1" "$N"

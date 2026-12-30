@@ -5,12 +5,10 @@ React v19.3.1のテスト（261ファイル）を、変換したReactと、Chrom
 | | 合格 | 失敗 | 対象外 |
 |---|---:|---:|---:|
 | Goに変換する前のwasm（2026-12-30） | 5713 | 126 | 22 |
-| Goに変換したもの（2026-12-29） | 5710 | 129 | 22 |
+| Goに変換したもの（2026-12-30） | 5712 | 127 | 22 |
 | QuickJS版（2026-12-29） | 5747 | 92 | 22 |
 
 QuickJS版で失敗した92件のほとんどは、素のReactでもChromiumでは通らない（[記録](quickjs/conformance.md)）。
-
-Goに変換したものの数は、橋渡しを直す前に全件を流したもの。直して合格に変わった2件（ReactDOMFloat、ReactIncremental）は、その2ファイルだけをGoにして確かめた。
 
 ## QuickJS版だけが合格する34件
 
@@ -39,12 +37,12 @@ Reactのチェックアウトに、jestやBabelなどの依存が`yarn.lock`の�
     git clone --depth 1 --branch v19.3.1 https://github.com/react/react ../react
     node conformance/pack.mjs ../react
     conformance/build.sh                                     # 1つのwasmにする。4コアで約3分
-    python3 conformance/run.py                               # 全件。4コアで約3分
-    python3 conformance/run.py -v -run ReactDOMInput         # 絞り込んで、失敗の内容も表示
-    python3 conformance/run.py -plain                        # 変換しないReact
-    python3 conformance/run.py -expect conformance/passing.txt
+    bin/conformance                                          # 全件。4コアで約3分
+    bin/conformance -v -run ReactDOMInput                    # 絞り込んで、失敗の内容も表示
+    bin/conformance -plain                                   # 変換しないReact
+    bin/conformance -expect conformance/passing.txt
 
-    conformance/build.sh go && python3 conformance/run.py -go -j 3   # Goに変換したもの。作るのに1組約20分、4組
+    conformance/build.sh go && bin/conformance -go -j 3   # Goに変換したもの。作るのに1組約20分、4組
 
 `-expect`は、以前通っていたテストが失敗すると終了コードが1になる。通る数が増えたら`-write conformance/passing.txt`で一覧を更新する。
 
