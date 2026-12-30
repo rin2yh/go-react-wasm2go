@@ -14,5 +14,5 @@ func main() {
 	if js.Global().Get("location").Get("hash").String() == "#window" {
 		app = Window
 	}
-	browser.Render("root", react.C0(app))
+	browser.Render("root", react.CreateElement(app, react.Props{}))
 }

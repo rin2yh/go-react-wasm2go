@@ -8,9 +8,7 @@ import (
 	"github.com/rin2yh/go-react-wasm2go/react"
 )
 
-type P = react.P
-
-var H = react.H
+type Props = react.Props
 
 type item struct {
 	id    int
@@ -23,14 +21,14 @@ type rowProps struct {
 	pick func(int)
 }
 
-var row = react.Memo(func(p rowProps) react.Node { return line(p, P{}) })
+var row = react.Memo(func(p rowProps) react.Node { return line(p, Props{}) })
 
-func line(p rowProps, li P) react.Node {
+func line(p rowProps, li Props) react.Node {
 	li["className"] = ""
 	if p.on {
 		li["className"] = "done"
 	}
-	return H("li", li, H("span", nil, p.r.id), H("a", P{"onClick": func() { p.pick(p.r.id) }}, p.r.label), H("button", nil, "x"))
+	return react.CreateElement("li", li, react.CreateElement("span", Props{}, p.r.id), react.CreateElement("a", Props{"onClick": func() { p.pick(p.r.id) }}, p.r.label), react.CreateElement("button", Props{}, "x"))
 }
 
 func items() []item {
@@ -56,14 +54,14 @@ func App() react.Node {
 	key, setKey := react.UseState(0)
 	list := make([]react.Node, len(rows))
 	for i, r := range rows {
-		list[i] = react.C(row, rowProps{r, r.id == sel, pick.Set}).Key(r.id)
+		list[i] = react.CreateElement(row, rowProps{r, r.id == sel, pick.Set}).Key(r.id)
 	}
-	return H("div", nil,
-		H("button", P{"id": "inc", "onClick": func() { setN.Set(n + 1) }}, n),
-		H("button", P{"id": "create", "onClick": func() { setRows.Set(items()) }}, "create"),
-		H("button", P{"id": "update", "onClick": func() { setRows.Set(bump(rows)) }}, "update"),
-		H("button", P{"id": "select", "onClick": func() { pick.Set(sel%1000 + 1) }}, "select"),
-		H("button", P{"id": "clear", "onClick": func() { setRows.Set(nil) }}, "clear"),
-		H("button", P{"id": "mount", "onClick": func() { setRows.Set(items()); setKey.Set(key + 1) }}, "mount"),
-		H("ul", P{"key": key}, list))
+	return react.CreateElement("div", Props{},
+		react.CreateElement("button", Props{"id": "inc", "onClick": func() { setN.Set(n + 1) }}, n),
+		react.CreateElement("button", Props{"id": "create", "onClick": func() { setRows.Set(items()) }}, "create"),
+		react.CreateElement("button", Props{"id": "update", "onClick": func() { setRows.Set(bump(rows)) }}, "update"),
+		react.CreateElement("button", Props{"id": "select", "onClick": func() { pick.Set(sel%1000 + 1) }}, "select"),
+		react.CreateElement("button", Props{"id": "clear", "onClick": func() { setRows.Set(nil) }}, "clear"),
+		react.CreateElement("button", Props{"id": "mount", "onClick": func() { setRows.Set(items()); setKey.Set(key + 1) }}, "mount"),
+		react.CreateElement("ul", Props{"key": key}, list))
 }

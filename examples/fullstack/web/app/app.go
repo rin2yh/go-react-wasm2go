@@ -10,11 +10,9 @@ import (
 )
 
 type (
-	Node = react.Node
-	P    = react.P
+	Node  = react.Node
+	Props = react.Props
 )
-
-var H = react.H
 
 type result struct {
 	done     bool
@@ -44,7 +42,7 @@ func listPage() Node {
 	r, loading := useMessages(q)
 	items := make([]Node, len(r.messages))
 	for i, m := range r.messages {
-		items[i] = H("li", nil, H("b", nil, m.Name), " ", m.Text).Key(m.ID)
+		items[i] = react.CreateElement("li", Props{}, react.CreateElement("b", Props{}, m.Name), " ", m.Text).Key(m.ID)
 	}
 	var status, problem Node
 	switch {
@@ -55,10 +53,10 @@ func listPage() Node {
 	default:
 		status = fmt.Sprintf("%d件", len(items))
 	}
-	return H("section", nil,
-		H("input", P{"id": "q", "type": "search", "aria-label": "探す", "placeholder": "名前か本文で探す", "value": q, "onChange": func(e *react.Event) { setQ.Set(e.Value()) }}),
-		H("ul", P{"id": "messages", "aria-busy": loading}, items),
-		H("p", P{"id": "status", "role": "status"}, status),
+	return react.CreateElement("section", Props{},
+		react.CreateElement("input", Props{"id": "q", "type": "search", "aria-label": "探す", "placeholder": "名前か本文で探す", "value": q, "onChange": func(e *react.Event) { setQ.Set(e.Value()) }}),
+		react.CreateElement("ul", Props{"id": "messages", "aria-busy": loading}, items),
+		react.CreateElement("p", Props{"id": "status", "role": "status"}, status),
 		problem)
 }
 
@@ -96,18 +94,18 @@ func writePage() Node {
 			setSending.Set(next)
 		}()
 	}
-	return H("form", P{"onSubmit": submit},
+	return react.CreateElement("form", Props{"onSubmit": submit},
 		field("name", "名前", "input", draft.Name, s.busy, s.problems.Name, func(v string) { setDraft.Update(func(d message.Draft) message.Draft { d.Name = v; return d }) }),
 		field("text", "本文", "textarea", draft.Text, s.busy, s.problems.Text, func(v string) { setDraft.Update(func(d message.Draft) message.Draft { d.Text = v; return d }) }),
-		H("button", P{"id": "send", "disabled": s.busy}, "書き込む"),
-		H("p", P{"id": "sent", "role": "status"}, s.sent),
+		react.CreateElement("button", Props{"id": "send", "disabled": s.busy}, "書き込む"),
+		react.CreateElement("p", Props{"id": "sent", "role": "status"}, s.sent),
 		alert("send-error", s.failure))
 }
 
 func field(id, label, tag, value string, busy bool, problem string, set func(string)) Node {
-	return H("label", nil, label,
-		H(tag, P{"id": id, "value": value, "readOnly": busy, "aria-invalid": problem != "", "aria-describedby": id + "-problem", "onChange": func(e *react.Event) { set(e.Value()) }}),
-		H("span", P{"id": id + "-problem", "className": "problem"}, problem))
+	return react.CreateElement("label", Props{}, label,
+		react.CreateElement(tag, Props{"id": id, "value": value, "readOnly": busy, "aria-invalid": problem != "", "aria-describedby": id + "-problem", "onChange": func(e *react.Event) { set(e.Value()) }}),
+		react.CreateElement("span", Props{"id": id + "-problem", "className": "problem"}, problem))
 }
 
 func explain(err error) string {
@@ -118,7 +116,7 @@ func alert(id, text string) Node {
 	if text == "" {
 		return nil
 	}
-	return H("p", P{"id": id, "role": "alert", "className": "problem"}, text)
+	return react.CreateElement("p", Props{"id": id, "role": "alert", "className": "problem"}, text)
 }
 
 var pages = []struct {
@@ -134,7 +132,7 @@ func App() Node {
 		if i == page {
 			current = "page"
 		}
-		nav[i] = H("button", P{"key": p.id, "type": "button", "id": "nav-" + p.id, "aria-current": current, "onClick": func() { setPage.Set(i) }}, p.label)
+		nav[i] = react.CreateElement("button", Props{"key": p.id, "type": "button", "id": "nav-" + p.id, "aria-current": current, "onClick": func() { setPage.Set(i) }}, p.label)
 	}
-	return react.Fragment(H("nav", nil, nav), react.C0(pages[page].page))
+	return react.Fragment(react.CreateElement("nav", Props{}, nav), react.CreateElement(pages[page].page, Props{}))
 }

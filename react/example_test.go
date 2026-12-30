@@ -7,32 +7,32 @@ import (
 	"github.com/rin2yh/go-react-wasm2go/react"
 )
 
-func ExampleC() {
+func ExampleCreateElement() {
 	type props struct{ Name string }
 	greeting := func(p props) react.Node {
-		return react.H("p", nil, "こんにちは、", p.Name, "さん")
+		return react.CreateElement("p", react.Props{}, "こんにちは、", p.Name, "さん")
 	}
-	_ = react.C(greeting, props{Name: "Gopher"})
+	_ = react.CreateElement(greeting, props{Name: "Gopher"})
 }
 
 func ExampleUseState() {
 	counter := func() react.Node {
 		n, setN := react.UseState(0)
-		return react.H("button", react.P{"onClick": func() { setN.Set(n + 1) }}, "count: ", n)
+		return react.CreateElement("button", react.Props{"onClick": func() { setN.Set(n + 1) }}, "count: ", n)
 	}
-	_ = react.C0(counter)
+	_ = react.CreateElement(counter, react.Props{})
 }
 
 func ExampleEvent_Value() {
 	form := func() react.Node {
 		name, setName := react.UseState("")
-		return react.H("label", nil, "名前",
-			react.H("input", react.P{
+		return react.CreateElement("label", react.Props{}, "名前",
+			react.CreateElement("input", react.Props{
 				"value":    name,
 				"onChange": func(e *react.Event) { setName.Set(e.Value()) },
 			}))
 	}
-	_ = react.C0(form)
+	_ = react.CreateElement(form, react.Props{})
 }
 
 func ExampleUseEffect() {
@@ -52,25 +52,25 @@ func ExampleUseEffect() {
 			}()
 			return func() { t.Stop(); close(done) }
 		}, react.Deps{})
-		return react.H("time", nil, now.Format(time.TimeOnly))
+		return react.CreateElement("time", react.Props{}, now.Format(time.TimeOnly))
 	}
-	_ = react.C0(clock)
+	_ = react.CreateElement(clock, react.Props{})
 }
 
 func ExampleElement_Key() {
 	list := func(names []string) react.Node {
 		items := make([]react.Node, len(names))
 		for i, n := range names {
-			items[i] = react.H("li", nil, n).Key(n)
+			items[i] = react.CreateElement("li", react.Props{}, n).Key(n)
 		}
-		return react.H("ul", nil, items)
+		return react.CreateElement("ul", react.Props{}, items)
 	}
-	_ = react.C(list, []string{"a", "b"})
+	_ = react.CreateElement(list, []string{"a", "b"})
 }
 
 func ExampleErrorBoundary() {
 	broken := func() react.Node { panic("壊れた") }
 	_ = react.ErrorBoundary(func(err error) react.Node {
-		return react.H("p", nil, fmt.Sprint("表示できません: ", err))
-	}, react.C0(broken))
+		return react.CreateElement("p", react.Props{}, fmt.Sprint("表示できません: ", err))
+	}, react.CreateElement(broken, react.Props{}))
 }

@@ -63,7 +63,9 @@ func (p *Page) WaitUntil(ok func() bool) {
 
 func Settle() { time.Sleep(5 * time.Millisecond) }
 
-func Button(id string, f any) react.Node { return react.H("button", react.P{"id": id, "onClick": f}) }
+func Button(id string, f any) react.Node {
+	return react.CreateElement("button", react.Props{"id": id, "onClick": f})
+}
 
 func Want[T comparable](t *testing.T, got, want T) {
 	t.Helper()

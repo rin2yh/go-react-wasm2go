@@ -23,7 +23,7 @@ func gc() {
 
 func churn(t *testing.T, rounds int) {
 	t.Helper()
-	p := page.Mount(t, Mount, react.C0(app.App))
+	p := page.Mount(t, Mount, react.CreateElement(app.App, react.Props{}))
 	last := 0
 	for range 100 {
 		for range 5 {
@@ -47,11 +47,11 @@ func Test_host_sweep(t *testing.T) {
 		const s = "aあ"
 		counter := func() react.Node {
 			n, set := react.UseState(0)
-			return react.H("div", react.P{"title": s}, page.Button("inc", func() { set.Update(func(n int) int { return n + 1 }) }), react.H("output", react.P{"id": "out"}, s, n))
+			return react.CreateElement("div", react.Props{"title": s}, page.Button("inc", func() { set.Update(func(n int) int { return n + 1 }) }), react.CreateElement("output", react.Props{"id": "out"}, s, n))
 		}
 		var kept []*page.Page
 		for range 3 {
-			kept = append(kept, page.Mount(t, Mount, react.C0(counter)))
+			kept = append(kept, page.Mount(t, Mount, react.CreateElement(counter, react.Props{})))
 		}
 		for i := range kept {
 			kept[i].Click("inc")
@@ -79,7 +79,7 @@ func Test_host_sweep(t *testing.T) {
 		if testing.Short() {
 			t.Skip("15秒ほどかかる")
 		}
-		p := page.Mount(t, Mount, react.C0(app.App))
+		p := page.Mount(t, Mount, react.CreateElement(app.App, react.Props{}))
 		cycle := func() (boxes, nodes int) {
 			for range 10 {
 				for range 30 {

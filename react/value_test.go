@@ -41,12 +41,12 @@ func Test_writer_writeNode(t *testing.T) {
 			{[]string{"a", "あ", "bcd", "い"}, `["a" u"あ" "bcd" u"い"]`},
 			{[2]int{1, 2}, "[1 2]"},
 			{(*Element)(nil), "null"},
-			{H("p", nil), `<undefined "p" {}>`},
-			{H("p", nil).Key("k"), `<"k" "p" {}>`},
-			{H("p", P{"key": 3, "id": "x", "a": nil}), `<3 "p" {"a":null "id":"x"}>`},
-			{H("p", nil, "x"), `<undefined "p" {"children":"x"}>`},
-			{H("p", P{"id": "i"}, "x", 1), `<undefined "p" {"id":"i" "children":["x" 1]}>`},
-			{H("p", P{"style": P{"color": "red"}, "n": count(1)}), `<undefined "p" {"n":1 "style":{"color":"red"}}>`},
+			{CreateElement("p", Props{}), `<undefined "p" {}>`},
+			{CreateElement("p", Props{}).Key("k"), `<"k" "p" {}>`},
+			{CreateElement("p", Props{"key": 3, "id": "x", "a": nil}), `<3 "p" {"a":null "id":"x"}>`},
+			{CreateElement("p", Props{}, "x"), `<undefined "p" {"children":"x"}>`},
+			{CreateElement("p", Props{"id": "i"}, "x", 1), `<undefined "p" {"id":"i" "children":["x" 1]}>`},
+			{CreateElement("p", Props{"style": Props{"color": "red"}, "n": count(1)}), `<undefined "p" {"n":1 "style":{"color":"red"}}>`},
 		} {
 			want(t, f.written(func(w *writer) { w.writeNode(c.v) }), c.want)
 		}
@@ -70,17 +70,17 @@ func Test_writer_writeNode(t *testing.T) {
 		want(t, f.rt.boxes[0].v.(jsFunc)([]any{boxed{errors.New("e")}}), any("e"))
 
 		f.replies = [][]any{{false, f.held(3)}, {false, f.held(4)}}
-		want(t, write(C(row, 7)), `<undefined held3 {"f":box2 "p":box3}>`)
+		want(t, write(CreateElement(row, 7)), `<undefined held3 {"f":box2 "p":box3}>`)
 		want(t, f.took(), `1 ["row" false fn1]`)
-		want(t, write(C(row, 7)), `<undefined held3 {"f":box2 "p":box3}>`)
+		want(t, write(CreateElement(row, 7)), `<undefined held3 {"f":box2 "p":box3}>`)
 		want(t, f.took(), "")
 		want(t, f.rt.boxes[1].v.(jsFunc)([]any{boxed{f.rt.boxes[2].v}, boxed{7}}), any(7))
 		memo := Memo(row)
-		want(t, write(C(memo, 7)), `<undefined held4 {"f":box5 "p":box3}>`)
+		want(t, write(CreateElement(memo, 7)), `<undefined held4 {"f":box5 "p":box3}>`)
 		want(t, f.took(), `1 ["row" true fn4]`)
-		want(t, write(C(memo, 7)), `<undefined held4 {"f":box5 "p":box3}>`)
+		want(t, write(CreateElement(memo, 7)), `<undefined held4 {"f":box5 "p":box3}>`)
 		f.replies = [][]any{{false, f.held(6)}}
-		want(t, write(C(Memo(func(int) Node { return nil }), 7))[:16], "<undefined held6")
+		want(t, write(CreateElement(Memo(func(int) Node { return nil }), 7))[:16], "<undefined held6")
 		f.took()
 
 		f.replies = [][]any{{false, f.held(5)}}
@@ -89,6 +89,11 @@ func Test_writer_writeNode(t *testing.T) {
 		want(t, f.took(), "8 [box8]")
 		want(t, write(c.Provider("値", "子")), `<undefined held5 {"value":box9 "children":u"子"}>`)
 		want(t, f.took(), "")
+
+		f.replies = [][]any{{false, f.held(7)}}
+		plain := func() Node { return "x" }
+		want(t, write(CreateElement(plain, Props{}))[:16], "<undefined held7")
+		want(t, write(CreateElement(plain, Props{"key": "k"}))[:10], `<"k" held7`)
 	})
 }
 
@@ -106,7 +111,7 @@ func Test_writer_writeArg(t *testing.T) {
 		{Deps(nil), "undefined"},
 		{Deps{}, "[]"},
 		{Deps{"a", "b"}, "[box0 box2]"},
-		{callArgs{"a", 1, P{"b": true}, f.held(5)}, `["a" 1 {"b":true} held5]`},
+		{callArgs{"a", 1, Props{"b": true}, f.held(5)}, `["a" 1 {"b":true} held5]`},
 		{"x", `"x"`},
 	} {
 		want(t, f.written(func(w *writer) { w.writeArg(c.v) }), c.want)

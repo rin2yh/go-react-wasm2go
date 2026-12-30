@@ -12,10 +12,10 @@ import (
 
 func Counter() react.Node {
 	n, setN := react.UseState(0)
-	return react.H("button", react.P{"onClick": func() { setN.Set(n + 1) }}, "count: ", n)
+	return react.CreateElement("button", react.Props{"onClick": func() { setN.Set(n + 1) }}, "count: ", n)
 }
 
-func main() { browser.Render("root", react.C0(Counter)) }
+func main() { browser.Render("root", react.CreateElement(Counter, react.Props{})) }
 ```
 
 <img src="docs/todo.png" alt="Goで書いたTODOアプリ" width="450">
