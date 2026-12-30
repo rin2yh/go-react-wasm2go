@@ -81,7 +81,7 @@ startRaw = async (url) => {
     random_get(p, l) { crypto.getRandomValues(new Uint8Array(x.memory.buffer, p, l)); return 0; },
   };
   const log = console.log.bind(console);
-  const m = await WebAssembly.compileStreaming(fetch(url)), imports = { host: { op(c, n) { if (c >= 12 && c <= 15) return sweep(c); const a = []; for (let i = 0; i < n; i++) a.push(read(i)); try { write(0, run(c, a)); } catch (e) { put(0, 9, 0, id(e)); } } }, wasi_snapshot_preview1: {} };
+  const m = await WebAssembly.compileStreaming(fetch(url)), imports = { host: { unwind: () => 0, op(c, n) { if (c >= 12 && c <= 15) return sweep(c); const a = []; for (let i = 0; i < n; i++) a.push(read(i)); try { write(0, run(c, a)); } catch (e) { put(0, 9, 0, id(e)); } } }, wasi_snapshot_preview1: {} };
   for (const i of WebAssembly.Module.imports(m)) if (i.module !== "host") imports[i.module][i.name] = wasi[i.name] ?? ((...a) => { if (/sizes/.test(i.name)) for (const p of a) view().setUint32(p, 0, true); return /environ|args/.test(i.name) ? 0 : 8; });
   x = (await WebAssembly.instantiate(m, imports)).exports;
   document.querySelectorAll("script").forEach((s) => s.remove());

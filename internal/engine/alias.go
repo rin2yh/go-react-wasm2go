@@ -4,30 +4,32 @@ import (
 	base "github.com/rin2yh/go-react-wasm2go/internal/engine/base"
 	_ "unsafe"
 )
-//go:linkname Fn17 github.com/rin2yh/go-react-wasm2go/internal/engine/p57.Fn17
-func Fn17(*base.Module)
-//go:linkname Fn971 github.com/rin2yh/go-react-wasm2go/internal/engine/p56.Fn971
-func Fn971(*base.Module, int32, int32)
-//go:linkname Fn972 github.com/rin2yh/go-react-wasm2go/internal/engine/p57.Fn972
-func Fn972(*base.Module)
-//go:linkname Fn973 github.com/rin2yh/go-react-wasm2go/internal/engine/p53.Fn973
-func Fn973(*base.Module, int32, int32)
-//go:linkname Fn974 github.com/rin2yh/go-react-wasm2go/internal/engine/p56.Fn974
-func Fn974(*base.Module)
-//go:linkname Fn975 github.com/rin2yh/go-react-wasm2go/internal/engine/p56.Fn975
-func Fn975(*base.Module)
-//go:linkname Fn976 github.com/rin2yh/go-react-wasm2go/internal/engine/p57.Fn976
-func Fn976(*base.Module, int32, int32) int32
-//go:linkname Fn977 github.com/rin2yh/go-react-wasm2go/internal/engine/p55.Fn977
-func Fn977(*base.Module)
-//go:linkname Fn978 github.com/rin2yh/go-react-wasm2go/internal/engine/p57.Fn978
-func Fn978(*base.Module) int32
-//go:linkname Fn979 github.com/rin2yh/go-react-wasm2go/internal/engine/p57.Fn979
-func Fn979(*base.Module, int32)
-//go:linkname Fn2626 github.com/rin2yh/go-react-wasm2go/internal/engine/p39.Fn2626
-func Fn2626(*base.Module) int32
-//go:linkname Fn2627 github.com/rin2yh/go-react-wasm2go/internal/engine/p57.Fn2627
-func Fn2627(*base.Module, int32) int32
+//go:linkname Fn18 github.com/rin2yh/go-react-wasm2go/internal/engine/p58.Fn18
+func Fn18(*base.Module)
+//go:linkname Fn1002 github.com/rin2yh/go-react-wasm2go/internal/engine/p57.Fn1002
+func Fn1002(*base.Module, int32, int32)
+//go:linkname Fn1003 github.com/rin2yh/go-react-wasm2go/internal/engine/p57.Fn1003
+func Fn1003(*base.Module)
+//go:linkname Fn1004 github.com/rin2yh/go-react-wasm2go/internal/engine/p54.Fn1004
+func Fn1004(*base.Module, int32, int32)
+//go:linkname Fn1005 github.com/rin2yh/go-react-wasm2go/internal/engine/p56.Fn1005
+func Fn1005(*base.Module)
+//go:linkname Fn1006 github.com/rin2yh/go-react-wasm2go/internal/engine/p57.Fn1006
+func Fn1006(*base.Module)
+//go:linkname Fn1007 github.com/rin2yh/go-react-wasm2go/internal/engine/p57.Fn1007
+func Fn1007(*base.Module, int32, int32) int32
+//go:linkname Fn1008 github.com/rin2yh/go-react-wasm2go/internal/engine/p56.Fn1008
+func Fn1008(*base.Module)
+//go:linkname Fn1009 github.com/rin2yh/go-react-wasm2go/internal/engine/p58.Fn1009
+func Fn1009(*base.Module) int32
+//go:linkname Fn1010 github.com/rin2yh/go-react-wasm2go/internal/engine/p58.Fn1010
+func Fn1010(*base.Module, int32)
+//go:linkname Fn2657 github.com/rin2yh/go-react-wasm2go/internal/engine/p22.Fn2657
+func Fn2657(*base.Module) int32
+//go:linkname Fn2658 github.com/rin2yh/go-react-wasm2go/internal/engine/p58.Fn2658
+func Fn2658(*base.Module, int32) int32
+//go:linkname InitElemSeg_11_0 github.com/rin2yh/go-react-wasm2go/internal/engine/p11.InitElemSeg_11_0
+func InitElemSeg_11_0(m *base.Module)
 //go:linkname InitElemSeg_12_0 github.com/rin2yh/go-react-wasm2go/internal/engine/p12.InitElemSeg_12_0
 func InitElemSeg_12_0(m *base.Module)
 //go:linkname InitElemSeg_13_0 github.com/rin2yh/go-react-wasm2go/internal/engine/p13.InitElemSeg_13_0
@@ -44,8 +46,6 @@ func InitElemSeg_17_0(m *base.Module)
 func InitElemSeg_18_0(m *base.Module)
 //go:linkname InitElemSeg_19_0 github.com/rin2yh/go-react-wasm2go/internal/engine/p19.InitElemSeg_19_0
 func InitElemSeg_19_0(m *base.Module)
-//go:linkname InitElemSeg_20_0 github.com/rin2yh/go-react-wasm2go/internal/engine/p20.InitElemSeg_20_0
-func InitElemSeg_20_0(m *base.Module)
 //go:linkname InitElemSeg_21_0 github.com/rin2yh/go-react-wasm2go/internal/engine/p21.InitElemSeg_21_0
 func InitElemSeg_21_0(m *base.Module)
 //go:linkname InitElemSeg_22_0 github.com/rin2yh/go-react-wasm2go/internal/engine/p22.InitElemSeg_22_0
@@ -54,6 +54,8 @@ func InitElemSeg_22_0(m *base.Module)
 func InitElemSeg_23_0(m *base.Module)
 //go:linkname InitElemSeg_24_0 github.com/rin2yh/go-react-wasm2go/internal/engine/p24.InitElemSeg_24_0
 func InitElemSeg_24_0(m *base.Module)
+//go:linkname InitElemSeg_25_0 github.com/rin2yh/go-react-wasm2go/internal/engine/p25.InitElemSeg_25_0
+func InitElemSeg_25_0(m *base.Module)
 //go:linkname InitElemSeg_26_0 github.com/rin2yh/go-react-wasm2go/internal/engine/p26.InitElemSeg_26_0
 func InitElemSeg_26_0(m *base.Module)
 //go:linkname InitElemSeg_27_0 github.com/rin2yh/go-react-wasm2go/internal/engine/p27.InitElemSeg_27_0
@@ -104,8 +106,6 @@ func InitElemSeg_47_0(m *base.Module)
 func InitElemSeg_48_0(m *base.Module)
 //go:linkname InitElemSeg_49_0 github.com/rin2yh/go-react-wasm2go/internal/engine/p49.InitElemSeg_49_0
 func InitElemSeg_49_0(m *base.Module)
-//go:linkname InitElemSeg_4_0 github.com/rin2yh/go-react-wasm2go/internal/engine/p4.InitElemSeg_4_0
-func InitElemSeg_4_0(m *base.Module)
 //go:linkname InitElemSeg_50_0 github.com/rin2yh/go-react-wasm2go/internal/engine/p50.InitElemSeg_50_0
 func InitElemSeg_50_0(m *base.Module)
 //go:linkname InitElemSeg_51_0 github.com/rin2yh/go-react-wasm2go/internal/engine/p51.InitElemSeg_51_0
@@ -120,12 +120,12 @@ func InitElemSeg_54_0(m *base.Module)
 func InitElemSeg_55_0(m *base.Module)
 //go:linkname InitElemSeg_56_0 github.com/rin2yh/go-react-wasm2go/internal/engine/p56.InitElemSeg_56_0
 func InitElemSeg_56_0(m *base.Module)
-//go:linkname InitElemSeg_56_1 github.com/rin2yh/go-react-wasm2go/internal/engine/p56.InitElemSeg_56_1
-func InitElemSeg_56_1(m *base.Module)
 //go:linkname InitElemSeg_57_0 github.com/rin2yh/go-react-wasm2go/internal/engine/p57.InitElemSeg_57_0
 func InitElemSeg_57_0(m *base.Module)
 //go:linkname InitElemSeg_57_1 github.com/rin2yh/go-react-wasm2go/internal/engine/p57.InitElemSeg_57_1
 func InitElemSeg_57_1(m *base.Module)
+//go:linkname InitElemSeg_58_0 github.com/rin2yh/go-react-wasm2go/internal/engine/p58.InitElemSeg_58_0
+func InitElemSeg_58_0(m *base.Module)
 //go:linkname InitElemSeg_5_0 github.com/rin2yh/go-react-wasm2go/internal/engine/p5.InitElemSeg_5_0
 func InitElemSeg_5_0(m *base.Module)
 //go:linkname InitElemSeg_6_0 github.com/rin2yh/go-react-wasm2go/internal/engine/p6.InitElemSeg_6_0

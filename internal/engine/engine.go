@@ -5,7 +5,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"unsafe"
-	_ "github.com/rin2yh/go-react-wasm2go/internal/engine/p57"
+	_ "github.com/rin2yh/go-react-wasm2go/internal/engine/p58"
 	_ "embed"
 )
 
@@ -18,24 +18,24 @@ func NewWithWASIReserve(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Import
 		}
 	}(base.SetPanicOnFault(true))
 	__memcap := reserveBytes
-	if __memcap < 17104896 {
-		__memcap = 17104896
+	if __memcap < 33882112 {
+		__memcap = 33882112
 	}
 	m.MemMu = &sync.Mutex{}
 	m.MemSize = &atomic.Uint64{}
 	m.Threads = &base.ThreadPool{}
 	m.MaxMem = 4294967296
-	m.Memory = base.InitLinearMemory(m, uint64(17104896), uint64(__memcap))
-	m.MemSize.Store(17104896)
+	m.Memory = base.InitLinearMemory(m, uint64(33882112), uint64(__memcap))
+	m.MemSize.Store(33882112)
 	m.M = unsafe.Pointer(unsafe.SliceData(m.Memory))
 	m.T0 = make([]any, 1183)
-	m.G0 = int32(16777216)
+	m.G0 = int32(33554432)
 	InitElemSeg_3_0(m)
-	InitElemSeg_4_0(m)
 	InitElemSeg_5_0(m)
 	InitElemSeg_6_0(m)
 	InitElemSeg_7_0(m)
 	InitElemSeg_9_0(m)
+	InitElemSeg_11_0(m)
 	InitElemSeg_12_0(m)
 	InitElemSeg_13_0(m)
 	InitElemSeg_14_0(m)
@@ -44,11 +44,11 @@ func NewWithWASIReserve(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Import
 	InitElemSeg_17_0(m)
 	InitElemSeg_18_0(m)
 	InitElemSeg_19_0(m)
-	InitElemSeg_20_0(m)
 	InitElemSeg_21_0(m)
 	InitElemSeg_22_0(m)
 	InitElemSeg_23_0(m)
 	InitElemSeg_24_0(m)
+	InitElemSeg_25_0(m)
 	InitElemSeg_26_0(m)
 	InitElemSeg_27_0(m)
 	InitElemSeg_28_0(m)
@@ -80,10 +80,10 @@ func NewWithWASIReserve(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Import
 	InitElemSeg_54_0(m)
 	InitElemSeg_55_0(m)
 	InitElemSeg_56_0(m)
-	InitElemSeg_56_1(m)
 	InitElemSeg_57_0(m)
 	InitElemSeg_57_1(m)
-	m.DataEnd = 16998612
+	InitElemSeg_58_0(m)
+	m.DataEnd = 33775828
 	initData_0(m)
 	return m
 }
@@ -93,7 +93,7 @@ func NewWithWASIReserve(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Import
 // the reservation (e.g. to cover an interpreter's whole boot and
 // avoid reallocating/copying linear memory on the first grow).
 func NewWithWASI(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Imports, host base.HostImports) *base.Module {
-	return NewWithWASIReserve(wasi_snapshot_preview1, host, 21381120)
+	return NewWithWASIReserve(wasi_snapshot_preview1, host, 42352640)
 }
 // New constructs a *Module using NewWASI(WASIConfig{}) for the
 // wasi_snapshot_preview1 import, which gives the guest nothing it
@@ -103,7 +103,7 @@ func New(host base.HostImports) *base.Module {
 	return NewWithWASI(base.NewWASI(base.WASIConfig{}), host)
 }
 
-const InitialMemoryBytes = 17104896
+const InitialMemoryBytes = 33882112
 
 func NewWithMemory(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Imports, host base.HostImports, memory []byte, memSize uint64) *base.Module {
 	m := &base.Module{Wasi_snapshot_preview1: wasi_snapshot_preview1, Host: host}
@@ -128,13 +128,13 @@ func NewWithMemory(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Imports, ho
 	m.MemSize.Store(memSize)
 	m.M = unsafe.Pointer(unsafe.SliceData(m.Memory))
 	m.T0 = make([]any, 1183)
-	m.G0 = int32(16777216)
+	m.G0 = int32(33554432)
 	InitElemSeg_3_0(m)
-	InitElemSeg_4_0(m)
 	InitElemSeg_5_0(m)
 	InitElemSeg_6_0(m)
 	InitElemSeg_7_0(m)
 	InitElemSeg_9_0(m)
+	InitElemSeg_11_0(m)
 	InitElemSeg_12_0(m)
 	InitElemSeg_13_0(m)
 	InitElemSeg_14_0(m)
@@ -143,11 +143,11 @@ func NewWithMemory(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Imports, ho
 	InitElemSeg_17_0(m)
 	InitElemSeg_18_0(m)
 	InitElemSeg_19_0(m)
-	InitElemSeg_20_0(m)
 	InitElemSeg_21_0(m)
 	InitElemSeg_22_0(m)
 	InitElemSeg_23_0(m)
 	InitElemSeg_24_0(m)
+	InitElemSeg_25_0(m)
 	InitElemSeg_26_0(m)
 	InitElemSeg_27_0(m)
 	InitElemSeg_28_0(m)
@@ -179,10 +179,10 @@ func NewWithMemory(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Imports, ho
 	InitElemSeg_54_0(m)
 	InitElemSeg_55_0(m)
 	InitElemSeg_56_0(m)
-	InitElemSeg_56_1(m)
 	InitElemSeg_57_0(m)
 	InitElemSeg_57_1(m)
-	m.DataEnd = 16998612
+	InitElemSeg_58_0(m)
+	m.DataEnd = 33775828
 	return m
 }
 func NewFromSnapshot(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Imports, host base.HostImports, memory []byte, memSize uint64, globals []uint64) *base.Module {
@@ -208,13 +208,13 @@ func NewFromSnapshot(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Imports, 
 	m.MemSize.Store(memSize)
 	m.M = unsafe.Pointer(unsafe.SliceData(m.Memory))
 	m.T0 = make([]any, 1183)
-	m.G0 = int32(16777216)
+	m.G0 = int32(33554432)
 	InitElemSeg_3_0(m)
-	InitElemSeg_4_0(m)
 	InitElemSeg_5_0(m)
 	InitElemSeg_6_0(m)
 	InitElemSeg_7_0(m)
 	InitElemSeg_9_0(m)
+	InitElemSeg_11_0(m)
 	InitElemSeg_12_0(m)
 	InitElemSeg_13_0(m)
 	InitElemSeg_14_0(m)
@@ -223,11 +223,11 @@ func NewFromSnapshot(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Imports, 
 	InitElemSeg_17_0(m)
 	InitElemSeg_18_0(m)
 	InitElemSeg_19_0(m)
-	InitElemSeg_20_0(m)
 	InitElemSeg_21_0(m)
 	InitElemSeg_22_0(m)
 	InitElemSeg_23_0(m)
 	InitElemSeg_24_0(m)
+	InitElemSeg_25_0(m)
 	InitElemSeg_26_0(m)
 	InitElemSeg_27_0(m)
 	InitElemSeg_28_0(m)
@@ -259,15 +259,15 @@ func NewFromSnapshot(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Imports, 
 	InitElemSeg_54_0(m)
 	InitElemSeg_55_0(m)
 	InitElemSeg_56_0(m)
-	InitElemSeg_56_1(m)
 	InitElemSeg_57_0(m)
 	InitElemSeg_57_1(m)
-	m.DataEnd = 16998612
+	InitElemSeg_58_0(m)
+	m.DataEnd = 33775828
 	base.RestoreGlobals(m, globals)
 	return m
 }
 func initData_0(m *base.Module) {
-	copy(m.Memory[16777216:], wasm2goData_data_bin[0:221396])
+	copy(m.Memory[33554432:], wasm2goData_data_bin[0:221396])
 }
 // InstallDataSegments copies the module's active data segments into
 // memory, as New does into the memory it allocates. NewWithMemory takes
@@ -285,7 +285,7 @@ func Initialize(m *base.Module) {
 			panic(base.MemoryAccessTrap(m, r))
 		}
 	}(base.SetPanicOnFault(true))
-	Fn17(m)
+	Fn18(m)
 }
 func Drop(m *base.Module, l0 int32, l1 int32) {
 	defer func(old bool) {
@@ -294,7 +294,7 @@ func Drop(m *base.Module, l0 int32, l1 int32) {
 			panic(base.MemoryAccessTrap(m, r))
 		}
 	}(base.SetPanicOnFault(true))
-	Fn971(m, l0, l1)
+	Fn1002(m, l0, l1)
 }
 func Init(m *base.Module) {
 	defer func(old bool) {
@@ -303,7 +303,7 @@ func Init(m *base.Module) {
 			panic(base.MemoryAccessTrap(m, r))
 		}
 	}(base.SetPanicOnFault(true))
-	Fn972(m)
+	Fn1003(m)
 }
 func Call(m *base.Module, l0 int32, l1 int32) {
 	defer func(old bool) {
@@ -312,7 +312,7 @@ func Call(m *base.Module, l0 int32, l1 int32) {
 			panic(base.MemoryAccessTrap(m, r))
 		}
 	}(base.SetPanicOnFault(true))
-	Fn973(m, l0, l1)
+	Fn1004(m, l0, l1)
 }
 func Enter(m *base.Module) {
 	defer func(old bool) {
@@ -321,7 +321,7 @@ func Enter(m *base.Module) {
 			panic(base.MemoryAccessTrap(m, r))
 		}
 	}(base.SetPanicOnFault(true))
-	Fn974(m)
+	Fn1005(m)
 }
 func Leave(m *base.Module) {
 	defer func(old bool) {
@@ -330,7 +330,7 @@ func Leave(m *base.Module) {
 			panic(base.MemoryAccessTrap(m, r))
 		}
 	}(base.SetPanicOnFault(true))
-	Fn975(m)
+	Fn1006(m)
 }
 func Send(m *base.Module, l0 int32, l1 int32) int32 {
 	defer func(old bool) {
@@ -339,7 +339,7 @@ func Send(m *base.Module, l0 int32, l1 int32) int32 {
 			panic(base.MemoryAccessTrap(m, r))
 		}
 	}(base.SetPanicOnFault(true))
-	return Fn976(m, l0, l1)
+	return Fn1007(m, l0, l1)
 }
 func Ask(m *base.Module) {
 	defer func(old bool) {
@@ -348,7 +348,7 @@ func Ask(m *base.Module) {
 			panic(base.MemoryAccessTrap(m, r))
 		}
 	}(base.SetPanicOnFault(true))
-	Fn977(m)
+	Fn1008(m)
 }
 func Out(m *base.Module) int32 {
 	defer func(old bool) {
@@ -357,7 +357,7 @@ func Out(m *base.Module) int32 {
 			panic(base.MemoryAccessTrap(m, r))
 		}
 	}(base.SetPanicOnFault(true))
-	return Fn978(m)
+	return Fn1009(m)
 }
 func Letgo(m *base.Module, l0 int32) {
 	defer func(old bool) {
@@ -366,7 +366,7 @@ func Letgo(m *base.Module, l0 int32) {
 			panic(base.MemoryAccessTrap(m, r))
 		}
 	}(base.SetPanicOnFault(true))
-	Fn979(m, l0)
+	Fn1010(m, l0)
 }
 func Buf(m *base.Module) int32 {
 	defer func(old bool) {
@@ -375,7 +375,7 @@ func Buf(m *base.Module) int32 {
 			panic(base.MemoryAccessTrap(m, r))
 		}
 	}(base.SetPanicOnFault(true))
-	return Fn2626(m)
+	return Fn2657(m)
 }
 func Alloc(m *base.Module, l0 int32) int32 {
 	defer func(old bool) {
@@ -384,7 +384,7 @@ func Alloc(m *base.Module, l0 int32) int32 {
 			panic(base.MemoryAccessTrap(m, r))
 		}
 	}(base.SetPanicOnFault(true))
-	return Fn2627(m, l0)
+	return Fn2658(m, l0)
 }
 // Memory returns the linear memory. A memory in a guarded reservation
 // (on 64-bit linux and darwin) lives outside the Go heap, so

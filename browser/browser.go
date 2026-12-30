@@ -92,8 +92,8 @@ var (
 )
 
 const (
-	appMemory         = 208 << 20
-	conformanceMemory = 1400 << 20
+	appMemory         = 224 << 20
+	conformanceMemory = 1416 << 20
 )
 
 func Run() {
@@ -283,6 +283,18 @@ func (h *host) function(g int) sys.Value {
 	f.Value = sys.Undefined()
 	h.guests[g] = f
 	return v
+}
+
+type unwound struct{}
+
+func (h *host) Unwind(*base.Module) (done int32) { //nolint:funcname // 名前は、wasm2goがinternal/engineに作るインターフェースで決まる
+	defer func() {
+		if _, ok := recover().(unwound); !ok {
+			panic("browser: 巻き戻しの途中で、ほかのpanicを受け止めた")
+		}
+		done = 1
+	}()
+	panic(unwound{})
 }
 
 func (h *host) Op(_ *base.Module, op, n int32) { //nolint:funcname // 名前は、wasm2goがinternal/engineに作るインターフェースで決まる
