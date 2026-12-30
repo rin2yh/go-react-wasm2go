@@ -1,0 +1,30 @@
+version: "2"
+linters:
+  default: none
+  # go-rinlintのうち、次の3つは、このリポジトリの書き方と合わないので使わない
+  #   nocomment: 説明をコードのコメントに書いている
+  #   onetest、testpair: 関数ごとではなく、画面での動きごとにテストを書いている
+  enable:
+    - funcname
+    - mimicmock
+    - onelinetestdata
+    - structsize
+    - tabletest
+  settings:
+    custom:
+      funcname:
+        type: module
+        settings:
+          # go-rinlintの一覧にない動詞。useはReactのhooks
+          verbs: [box, click, compile, copy, do, enter, extract, focus, free, invoke, let, mount, overlay, patch, prevent, put, render, replace, reset, restore, unref, unzip, use, visit, want]
+      mimicmock:
+        type: module
+      onelinetestdata:
+        type: module
+      structsize:
+        type: module
+      tabletest:
+        type: module
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

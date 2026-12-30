@@ -61,11 +61,13 @@ func leak(t *testing.T, name string) {
 	web.Must(p.Evaluate(`() => { document.querySelector('label a').click(); document.getElementById('kept').dispatchEvent(new Event('check', { bubbles: true })); }`))
 	close(release)
 	web.Must(p.WaitForFunction("document.body.dataset.loaded", nil, playwright.PageWaitForFunctionOptions{Timeout: playwright.Float(5000)}))
-	if got := web.Must(p.Title()); got != "kept 1 true true" {
-		t.Errorf("title = %q", got)
-	}
-	if got := web.Must(p.Evaluate("document.body.dataset.loaded")); got != "1IMG" {
-		t.Errorf("loaded = %q", got)
+	for _, c := range []struct{ expr, want string }{
+		{"document.title", "kept 1 true true"},
+		{"document.body.dataset.loaded", "1IMG"},
+	} {
+		if got := web.Must(p.Evaluate(c.expr)); got != c.want {
+			t.Errorf("%s = %q", c.expr, got)
+		}
 	}
 	for _, e := range errs.Lines() {
 		t.Error(e)

@@ -12,7 +12,7 @@ import (
 
 func main() {
 	log.SetFlags(0)
-	commands := map[string]func(args []string) error{"patch": patch, "overlay": overlay, "zig": zig}
+	commands := map[string]func(args []string) error{"patch": patch, "overlay": overlay, "zig": fetchZig}
 	if len(os.Args) < 2 || commands[os.Args[1]] == nil {
 		log.Fatal("使い方は internal/cmd/porffor/main.go にあります")
 	}

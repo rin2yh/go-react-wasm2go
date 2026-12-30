@@ -84,7 +84,7 @@ func TestNestedEvent(t *testing.T) {
 func TestGoroutine(t *testing.T) {
 	p := page.Mount(t, react.C0(todo.App))
 	p.Click("nav-timer")
-	p.Until(func() bool { return p.Text("sec") != "0秒" })
+	p.WaitUntil(func() bool { return p.Text("sec") != "0秒" })
 	p.Click("timer") // 止める
 	sec := p.Text("sec")
 	time.Sleep(1100 * time.Millisecond)

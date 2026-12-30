@@ -15,7 +15,7 @@ func (h *host) list(i int) []byte {
 	return h.m.Memory[at(i*2):][:at(i*2+1)*4]
 }
 
-func each(b []byte, f func(i, n int)) {
+func visit(b []byte, f func(i, n int)) {
 	for i := 0; i < len(b); i += 4 {
 		f(i/4, int(int32(binary.LittleEndian.Uint32(b[i:]))))
 	}
@@ -54,11 +54,11 @@ func (h *host) sweep(op int32) {
 	a := h.list(0)
 	switch op {
 	case opGone:
-		each(a, func(_, n int) { h.react.Gone(uint32(n)) })
+		visit(a, func(_, n int) { h.react.Forget(uint32(n)) })
 	case opRelease:
-		each(a, func(_, n int) { h.release(n) })
+		visit(a, func(_, n int) { h.release(n) })
 	case opCopies:
-		each(a, func(_, n int) {
+		visit(a, func(_, n int) {
 			h.weak.copy.Invoke(h.values[n], n)
 			h.forget(n)
 		})
@@ -72,7 +72,7 @@ func (h *host) sweep(op int32) {
 			h.free = append(h.free, n)
 			binary.LittleEndian.PutUint32(a[n*4:], ^uint32(2)) // -3
 		}
-		each(a, func(i, n int) {
+		visit(a, func(i, n int) {
 			switch {
 			case n == -2 && i < len(h.values):
 				h.release(i)
@@ -83,16 +83,16 @@ func (h *host) sweep(op int32) {
 		h.weak.roots.Call("clear")
 	case opWeaken:
 		var ids, objects, owners []any
-		each(a, func(_, n int) { ids, objects = append(ids, n), append(objects, h.values[n]) })
-		each(h.list(2), func(_, n int) { owners = append(owners, h.values[n]) })
+		visit(a, func(_, n int) { ids, objects = append(ids, n), append(objects, h.values[n]) })
+		visit(h.list(2), func(_, n int) { owners = append(owners, h.values[n]) })
 		numbers := func(i ...int) (l []any) {
 			for _, i := range i {
-				each(h.list(i), func(_, n int) { l = append(l, n) })
+				visit(h.list(i), func(_, n int) { l = append(l, n) })
 			}
 			return l
 		}
 		h.weakly = h.weak.weaken.Invoke(ids, objects, numbers(1), numbers(2), owners, numbers(4), numbers(3, 5), numbers(6)).Int()
-		each(a, func(_, n int) { h.forget(n) })
+		visit(a, func(_, n int) { h.forget(n) })
 	}
 	if h.forgot > 500+len(h.ids)/2 {
 		h.forgot = 0

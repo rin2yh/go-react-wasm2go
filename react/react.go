@@ -28,27 +28,27 @@ func (e *Element) Key(k any) *Element { e.key = k; return e }
 // H はHTML要素を作る。
 func H(tag string, props P, children ...Node) *Element {
 	return &Element{key: props["key"], write: func(w *writer) {
-		w.string(tag)
-		w.props(props, children)
+		w.writeString(tag)
+		w.writeProps(props, children)
 	}}
 }
 
 // Fragment は、余分な要素を挟まずに子を並べる。
 func Fragment(children ...Node) *Element {
 	return &Element{write: func(w *writer) {
-		w.arg(w.rt.static(fnFragment))
-		w.props(nil, children)
+		w.writeArg(w.rt.static(fnFragment))
+		w.writeProps(nil, children)
 	}}
 }
 
 // ErrorBoundary は、中で起きたpanicや例外を受け止めて fallback を描画する。
 func ErrorBoundary(fallback func(error) Node, children ...Node) *Element {
 	return &Element{write: func(w *writer) {
-		w.arg(w.rt.static(fnErrorBoundary))
-		w.object(2)
-		w.string("fallback")
-		w.fn(func(a []any) any { return fallback(toError(unbox(a[0]))) })
-		w.children(children)
+		w.writeArg(w.rt.static(fnErrorBoundary))
+		w.writeObject(2)
+		w.writeString("fallback")
+		w.writeFunc(func(a []any) any { return fallback(wrapPanic(unbox(a[0]))) })
+		w.writeChildren(children)
 	}}
 }
 
@@ -79,12 +79,12 @@ func C0(f func() Node) *Element { return use(f, component0{f}, nil) }
 
 func use(f any, c renderer, props any) *Element {
 	return &Element{write: func(w *writer) {
-		w.arg(w.rt.component(f))
-		w.object(2)
-		w.string("f")
-		w.box(c)
-		w.string("p")
-		w.box(props)
+		w.writeArg(w.rt.component(f))
+		w.writeObject(2)
+		w.writeString("f")
+		w.writeBox(c)
+		w.writeString("p")
+		w.writeBox(props)
 	}}
 }
 
@@ -162,7 +162,7 @@ func UseMemo[T any](f func() T, deps Deps) T {
 // UseCallback は、depsが変わるまで同じ関数を返す。
 func UseCallback[F any](f F, deps Deps) F { return UseMemo(func() F { return f }, deps) }
 
-func effect(fn int, f func() func(), deps Deps) {
+func scheduleEffect(fn int, f func() func(), deps Deps) {
 	rt := current()
 	rt.call(fn, jsFunc(func([]any) any {
 		if c := f(); c != nil {
@@ -173,9 +173,9 @@ func effect(fn int, f func() func(), deps Deps) {
 }
 
 // UseEffect は、画面に反映されたあとに f を実行する。fが返す関数は後始末で、なければnil。
-func UseEffect(f func() func(), deps Deps) { effect(fnUseEffect, f, deps) }
+func UseEffect(f func() func(), deps Deps) { scheduleEffect(fnUseEffect, f, deps) }
 
-func UseLayoutEffect(f func() func(), deps Deps) { effect(fnUseLayoutEffect, f, deps) }
+func UseLayoutEffect(f func() func(), deps Deps) { scheduleEffect(fnUseLayoutEffect, f, deps) }
 
 func UseID() string { return current().call(fnUseID).(string) }
 
@@ -196,7 +196,7 @@ func UseNodeRef() *NodeRef { return useRef(func() *NodeRef { return &NodeRef{} }
 
 // Node は、画面にある間だけDOMノードを返す。なければnil。
 func (r *NodeRef) Node() *Object {
-	o, _ := get(current(), boxed{r}, []string{"current"}).(*Object)
+	o, _ := property(current(), boxed{r}, []string{"current"}).(*Object)
 	return o
 }
 
@@ -224,11 +224,11 @@ func (c *Context[T]) object(rt *Runtime) *Object {
 
 func (c *Context[T]) Provider(v T, children ...Node) *Element {
 	return &Element{write: func(w *writer) {
-		w.arg(c.object(w.rt))
-		w.object(2)
-		w.string("value")
-		w.box(v)
-		w.children(children)
+		w.writeArg(c.object(w.rt))
+		w.writeObject(2)
+		w.writeString("value")
+		w.writeBox(v)
+		w.writeChildren(children)
 	}}
 }
 

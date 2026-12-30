@@ -292,9 +292,9 @@ func (h *host) function(g int) sys.Value {
 }
 
 // Op は、変換したReactからの頼み。例外はpanicのまま通さず、JSの例外として返す。
-func (h *host) Op(_ *base.Module, op, n int32) {
+func (h *host) Op(_ *base.Module, op, n int32) { //nolint:funcname // 名前は、wasm2goがinternal/engineに作るインターフェースで決まる
 	if op == opGo {
-		h.react.Called(uint32(h.read(0).(float64)))
+		h.react.Execute(uint32(h.read(0).(float64)))
 		return
 	}
 	if op >= opRelease {

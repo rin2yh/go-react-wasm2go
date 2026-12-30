@@ -33,7 +33,7 @@ func Mount(t *testing.T, n react.Node) *Page {
 	p := &Page{t: t, Root: root}
 	browser.Mount(id, n)
 	t.Cleanup(func() { root.Call("remove") })
-	p.Until(func() bool { return !root.Get("firstChild").IsNull() }) // 最初の描画は、Reactがあとの仕事として予約する
+	p.WaitUntil(func() bool { return !root.Get("firstChild").IsNull() }) // 最初の描画は、Reactがあとの仕事として予約する
 	Settle()
 	return p
 }
@@ -60,8 +60,8 @@ func (p *Page) Text(s string) string {
 // Click は、本物のclickイベントを起こす。
 func (p *Page) Click(s string) { p.t.Helper(); p.ID(s).Call("click"); Settle() }
 
-// Until は、okになるまで待つ。
-func (p *Page) Until(ok func() bool) {
+// WaitUntil は、okになるまで待つ。
+func (p *Page) WaitUntil(ok func() bool) {
 	p.t.Helper()
 	for range 300 {
 		if ok() {

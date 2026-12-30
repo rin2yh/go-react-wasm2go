@@ -125,7 +125,7 @@ func (rt *Runtime) Flush() {
 func (rt *Runtime) Apply() (err error) {
 	defer func() {
 		if r := recover(); r != nil {
-			err = toError(r)
+			err = wrapPanic(r)
 		}
 	}()
 	rt.Flush()
@@ -139,15 +139,15 @@ func (rt *Runtime) Report(err error) { rt.call(fnReport, err.Error()) }
 func (rt *Runtime) Render(id string, n Node) (err error) {
 	defer func() {
 		if r := recover(); r != nil {
-			err = toError(r)
+			err = wrapPanic(r)
 		}
 	}()
 	rt.call(fnRender, id, n)
 	return nil
 }
 
-// Called は、JSから呼ばれたGoの関数を実行して、結果を渡す。panicはJSの例外にする。
-func (rt *Runtime) Called(id uint32) {
+// Execute は、JSから呼ばれたGoの関数を実行して、結果を渡す。panicはJSの例外にする。
+func (rt *Runtime) Execute(id uint32) {
 	defer func(prev *Runtime) { cur = prev }(cur)
 	cur = rt
 	args := rt.received().value().([]any)
@@ -156,14 +156,14 @@ func (rt *Runtime) Called(id uint32) {
 		defer func() {
 			if p := recover(); p != nil {
 				w.reset()
-				w.bool(true)
-				w.thrown(p)
+				w.writeBool(true)
+				w.writeThrown(p)
 			}
 		}()
 		out := rt.boxes[id].v.(jsFunc)(args)
 		rt.Flush()
-		w.bool(false)
-		w.node(out)
+		w.writeBool(false)
+		w.writeNode(out)
 	}()
 	w.send()
 }
@@ -186,10 +186,10 @@ func (e jsError) Error() string {
 // call は、fn 番のJSの関数を呼ぶ。JSの例外はpanicになる。
 func (rt *Runtime) call(fn int, args ...any) any {
 	w := rt.writer()
-	w.number(float64(fn))
-	w.array(len(args))
+	w.writeNumber(float64(fn))
+	w.writeArray(len(args))
 	for _, a := range args {
-		w.arg(a)
+		w.writeArg(a)
 	}
 	w.send()
 	rt.link.Ask()
@@ -210,7 +210,7 @@ type PanicError struct {
 func (e *PanicError) Error() string { return fmt.Sprint(e.Value) }
 func (e *PanicError) Unwrap() error { err, _ := e.Value.(error); return err }
 
-func toError(v any) error {
+func wrapPanic(v any) error {
 	switch v := v.(type) {
 	case nil:
 		return nil
@@ -220,16 +220,16 @@ func toError(v any) error {
 	return errors.New(fmt.Sprint(v))
 }
 
-func (w *writer) thrown(p any) {
+func (w *writer) writeThrown(p any) {
 	switch e := p.(type) {
 	case jsError:
-		w.arg(e.v)
+		w.writeArg(e.v)
 	case *PanicError:
-		w.slot(tagError, 0, 0)
-		w.string(e.Error())
-		w.box(e)
+		w.writeSlot(tagError, 0, 0)
+		w.writeString(e.Error())
+		w.writeBox(e)
 	default:
-		w.thrown(&PanicError{p, debug.Stack()})
+		w.writeThrown(&PanicError{p, debug.Stack()})
 	}
 }
 
@@ -271,14 +271,14 @@ func (o *Object) free() {
 
 // Get はプロパティをたどる。途中がundefinedならnilになる。
 // 数はfloat64、オブジェクトは*Object、配列は[]anyで返る。
-func (o *Object) Get(path ...string) any { return get(o.rt, o, path) }
+func (o *Object) Get(path ...string) any { return property(o.rt, o, path) } //nolint:funcname // syscall/jsのValue.Getと同じ名前にする
 
 // Call はメソッドを呼ぶ。
 func (o *Object) Call(name string, args ...any) any {
 	return unbox(o.rt.call(fnCall, o, name, callArgs(args)))
 }
 
-func get(rt *Runtime, o any, path []string) any { return unbox(rt.call(fnGet, o, path)) }
+func property(rt *Runtime, o any, path []string) any { return unbox(rt.call(fnGet, o, path)) }
 
 func unbox(v any) any {
 	if b, ok := v.(boxed); ok {
