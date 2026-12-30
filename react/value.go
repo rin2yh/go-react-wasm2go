@@ -280,7 +280,7 @@ func (w *writer) writeProp(name string, v any) {
 		})
 	case *NodeRef, *Object:
 		w.writeArg(v)
-	case P:
+	case Props:
 		w.writeProps(v, nil)
 	case nil, string, int, bool, *Element, []Node:
 		w.writeNode(v)
@@ -291,7 +291,7 @@ func (w *writer) writeProp(name string, v any) {
 	}
 }
 
-func (w *writer) writeProps(p P, c []Node) {
+func (w *writer) writeProps(p Props, c []Node) {
 	keys := make([]string, 0, len(p))
 	for k := range p {
 		if k != "key" {

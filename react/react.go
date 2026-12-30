@@ -1,6 +1,7 @@
 package react
 
 import (
+	"fmt"
 	"reflect"
 	"runtime"
 	"strings"
@@ -10,7 +11,7 @@ import (
 
 type Node = any
 
-type P map[string]any
+type Props map[string]any
 
 type Element struct {
 	write func(w *writer)
@@ -19,11 +20,46 @@ type Element struct {
 
 func (e *Element) Key(k any) *Element { e.key = k; return e }
 
-func H(tag string, props P, children ...Node) *Element {
-	return &Element{key: props["key"], write: func(w *writer) {
-		w.writeString(tag)
-		w.writeProps(props, children)
-	}}
+func CreateElement[E string | ~func() Node | ~func(T) Node, T any](typ E, props T, children ...Node) *Element {
+	attrs, plain := any(props).(Props)
+	if m, ok := any(props).(map[string]any); ok {
+		attrs, plain = m, true
+	}
+	if tag, ok := any(typ).(string); ok {
+		if !plain {
+			panic(fmt.Sprintf("react: %s のpropsに %T は渡せない。Propsを使う", tag, props))
+		}
+		return &Element{key: attrs["key"], write: func(w *writer) {
+			w.writeString(tag)
+			w.writeProps(attrs, children)
+		}}
+	}
+	if len(children) > 0 {
+		panic("react: コンポーネントにchildrenは渡せない。propsのフィールドで渡す")
+	}
+	if f, ok := convert[func(T) Node](typ); ok {
+		return use(f, component[T]{f}, props).Key(attrs["key"])
+	}
+	for k := range attrs {
+		plain = plain && k == "key"
+	}
+	if !plain {
+		panic("react: propsを取らないコンポーネントに、key以外は渡せない")
+	}
+	f, _ := convert[func() Node](typ)
+	return use(f, component0{f}, nil).Key(attrs["key"])
+}
+
+func convert[F any](f any) (F, bool) {
+	if f, ok := f.(F); ok {
+		return f, true
+	}
+	r, t := reflect.ValueOf(f), reflect.TypeFor[F]()
+	if !r.CanConvert(t) {
+		var zero F
+		return zero, false
+	}
+	return r.Convert(t).Interface().(F), true
 }
 
 func Fragment(children ...Node) *Element {
@@ -61,10 +97,6 @@ func (c component0) render(any) Node { return c.f() }
 func (c component0) ident() any {
 	return funcID{reflect.TypeFor[component0](), closure(reflect.ValueOf(c.f))}
 }
-
-func C[T any](f func(T) Node, props T) *Element { return use(f, component[T]{f}, props) }
-
-func C0(f func() Node) *Element { return use(f, component0{f}, nil) }
 
 func use(f any, c renderer, props any) *Element {
 	return &Element{write: func(w *writer) {

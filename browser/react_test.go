@@ -15,12 +15,12 @@ import (
 )
 
 func ExampleRender() {
-	browser.Render("root", react.H("h1", nil, "Hello"))
+	browser.Render("root", react.CreateElement("h1", react.Props{}, "Hello"))
 }
 
 func render(t *testing.T, f func() react.Node) *page.Page {
 	t.Helper()
-	return page.Mount(t, browser.Mount, react.C0(f))
+	return page.Mount(t, browser.Mount, react.CreateElement(f, react.Props{}))
 }
 
 func TestMount(t *testing.T) {
@@ -32,7 +32,7 @@ func TestMount(t *testing.T) {
 				width = ref.Node().Call("getBoundingClientRect").(*react.Object).Get("width")
 				return nil
 			}, react.Deps{})
-			return react.H("div", react.P{"ref": ref, "style": react.P{"width": 123}}, "x")
+			return react.CreateElement("div", react.Props{"ref": ref, "style": react.Props{"width": 123}}, "x")
 		})
 		page.Want(t, width, any(123.0))
 	})
@@ -47,15 +47,15 @@ func TestMount(t *testing.T) {
 				}
 				return nil
 			}, react.Deps{n})
-			return react.H("div", nil, react.H("input", react.P{"ref": in, "onFocus": func() { log = append(log, "focus"); set.Set(2) }}),
-				react.H("output", react.P{"id": "out"}, n), page.Button("go", func() { set.Set(1) }))
+			return react.CreateElement("div", react.Props{}, react.CreateElement("input", react.Props{"ref": in, "onFocus": func() { log = append(log, "focus"); set.Set(2) }}),
+				react.CreateElement("output", react.Props{"id": "out"}, n), page.Button("go", func() { set.Set(1) }))
 		})
 		p.Click("go")
 		page.Want(t, strings.Join(log, ","), "focus")
 		page.Want(t, p.Text("out"), "2")
 	})
 	t.Run("goroutineで動くタイマー", func(t *testing.T) {
-		p := page.Mount(t, browser.Mount, react.C0(app.App))
+		p := page.Mount(t, browser.Mount, react.CreateElement(app.App, react.Props{}))
 		p.Click("nav-timer")
 		p.WaitUntil(func() bool { return p.Text("sec") != "0秒" })
 		p.Click("timer")
@@ -65,7 +65,7 @@ func TestMount(t *testing.T) {
 	})
 	t.Run("DOMの例外はErrorBoundaryに届く", func(t *testing.T) {
 		p := render(t, func() react.Node {
-			return react.ErrorBoundary(func(err error) react.Node { return react.H("p", react.P{"id": "err"}, err.Error()) }, react.H("a b", nil))
+			return react.ErrorBoundary(func(err error) react.Node { return react.CreateElement("p", react.Props{"id": "err"}, err.Error()) }, react.CreateElement("a b", react.Props{}))
 		})
 		page.Want(t, strings.Contains(p.Text("err"), "createElement"), true)
 	})

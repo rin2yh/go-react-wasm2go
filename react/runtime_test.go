@@ -67,7 +67,7 @@ func TestRuntime_Apply(t *testing.T) {
 
 func TestRuntime_Render(t *testing.T) {
 	f := newFake()
-	want(t, f.rt.Render("root", H("p", nil)), nil)
+	want(t, f.rt.Render("root", CreateElement("p", Props{})), nil)
 	want(t, f.took(), `11 ["root" <undefined "p" {}>]`)
 	f.replies = [][]any{{true, "だめ"}}
 	want(t, f.rt.Render("root", nil).Error(), "だめ")

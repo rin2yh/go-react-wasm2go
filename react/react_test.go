@@ -17,7 +17,7 @@ import (
 
 func render(t *testing.T, f func() react.Node) *page.Page {
 	t.Helper()
-	return page.Mount(t, browser.Mount, react.C0(f))
+	return page.Mount(t, browser.Mount, react.CreateElement(f, react.Props{}))
 }
 
 type user struct {
@@ -40,7 +40,7 @@ func TestMemo(t *testing.T) {
 		n, set := react.UseState(0)
 		click := react.UseCallback(func() { calls += n + 1 }, react.Deps{n / 2})
 		sum := react.UseMemo(func() int { return n * 10 }, react.Deps{n / 2})
-		return react.H("div", nil, react.H("output", react.P{"id": "out"}, sum), react.C(row, rowProps{user{Name: "x"}, click}), page.Button("inc", func() { set.Set(n + 1) }))
+		return react.CreateElement("div", react.Props{}, react.CreateElement("output", react.Props{"id": "out"}, sum), react.CreateElement(row, rowProps{user{Name: "x"}, click}), page.Button("inc", func() { set.Set(n + 1) }))
 	})
 	p.Click("inc")
 	page.Want(t, rowRenders, 1)
@@ -67,8 +67,11 @@ func TestErrorBoundary(t *testing.T) {
 	}
 	p := render(t, func() react.Node {
 		n, set := react.UseState(0)
-		return react.H("div", nil, page.Button("inc", func() { set.Set(n + 1) }), react.H("output", react.P{"id": "n"}, n),
-			react.ErrorBoundary(func(err error) react.Node { got = err; return react.H("p", react.P{"id": "err"}, err.Error()) }, react.C0(child)))
+		return react.CreateElement("div", react.Props{}, page.Button("inc", func() { set.Set(n + 1) }), react.CreateElement("output", react.Props{"id": "n"}, n),
+			react.ErrorBoundary(func(err error) react.Node {
+				got = err
+				return react.CreateElement("p", react.Props{"id": "err"}, err.Error())
+			}, react.CreateElement(child, react.Props{})))
 	})
 	p.Click("break")
 	page.Want(t, p.Text("err"), "boom")
@@ -91,8 +94,8 @@ func TestEvent_Value(t *testing.T) {
 	var got string
 	p := render(t, func() react.Node {
 		text, set := react.UseState("")
-		return react.H("div", nil, react.H("input", react.P{"id": "in", "defaultValue": s, "onClick": func(e *react.Event) { got = e.Value(); set.Set(got + "!") }}),
-			react.H("output", react.P{"id": "out", "title": s}, text))
+		return react.CreateElement("div", react.Props{}, react.CreateElement("input", react.Props{"id": "in", "defaultValue": s, "onClick": func(e *react.Event) { got = e.Value(); set.Set(got + "!") }}),
+			react.CreateElement("output", react.Props{"id": "out", "title": s}, text))
 	})
 	p.Click("in")
 	page.Want(t, got, s)
@@ -103,9 +106,9 @@ func TestEvent_Value(t *testing.T) {
 func TestEvent_PreventDefault(t *testing.T) {
 	var log []string
 	p := render(t, func() react.Node {
-		return react.H("div", react.P{"onClick": func() { log = append(log, "外") }},
-			react.H("input", react.P{"id": "check", "type": "checkbox", "onChange": func(e *react.Event) { log = append(log, fmt.Sprint(e.Checked())) }}),
-			react.H("input", react.P{"id": "key", "onKeyDown": func(e *react.Event) { log = append(log, e.Key()); e.PreventDefault() }}),
+		return react.CreateElement("div", react.Props{"onClick": func() { log = append(log, "外") }},
+			react.CreateElement("input", react.Props{"id": "check", "type": "checkbox", "onChange": func(e *react.Event) { log = append(log, fmt.Sprint(e.Checked())) }}),
+			react.CreateElement("input", react.Props{"id": "key", "onKeyDown": func(e *react.Event) { log = append(log, e.Key()); e.PreventDefault() }}),
 			page.Button("stop", func(e *react.Event) { log = append(log, "中"); e.StopPropagation() }))
 	})
 	p.Click("check")
@@ -118,11 +121,11 @@ func TestEvent_PreventDefault(t *testing.T) {
 var theme = react.CreateContext("既定")
 
 func TestUseContext(t *testing.T) {
-	label := func() react.Node { return react.H("i", nil, react.UseContext(theme)) }
+	label := func() react.Node { return react.CreateElement("i", react.Props{}, react.UseContext(theme)) }
 	p := render(t, func() react.Node {
 		v, set := react.UseState("外")
-		return react.H("div", nil, page.Button("change", func() { set.Set("変更") }), react.H("output", react.P{"id": "out"},
-			react.C0(label), theme.Provider(v, react.C0(label), theme.Provider("内", react.C0(label)))))
+		return react.CreateElement("div", react.Props{}, page.Button("change", func() { set.Set("変更") }), react.CreateElement("output", react.Props{"id": "out"},
+			react.CreateElement(label, react.Props{}), theme.Provider(v, react.CreateElement(label, react.Props{}), theme.Provider("内", react.CreateElement(label, react.Props{})))))
 	})
 	page.Want(t, p.Text("out"), "既定外内")
 	p.Click("change")
@@ -137,9 +140,9 @@ func TestNodeRef_Focus(t *testing.T) {
 		ref = react.UseNodeRef()
 		var in react.Node
 		if show {
-			in = react.H("input", react.P{"id": "in", "ref": ref})
+			in = react.CreateElement("input", react.Props{"id": "in", "ref": ref})
 		}
-		return react.H("div", nil, in, page.Button("focus", func() { ref.Focus() }),
+		return react.CreateElement("div", react.Props{}, in, page.Button("focus", func() { ref.Focus() }),
 			page.Button("hide", func() { set.Set(false) }), page.Button("check", func() { ref.Focus(); gone = ref.Node() == nil }))
 	})
 	p.Click("focus")
@@ -154,9 +157,9 @@ func TestElement_Key(t *testing.T) {
 		keys, set := react.UseState([]string{"a", "b"})
 		var items []react.Node
 		for _, k := range keys {
-			items = append(items, react.H("i", react.P{"key": k, "id": k}), react.H("b", react.P{"id": "k" + k}).Key("k"+k))
+			items = append(items, react.CreateElement("i", react.Props{"key": k, "id": k}), react.CreateElement("b", react.Props{"id": "k" + k}).Key("k"+k))
 		}
-		return react.H("div", nil, items, page.Button("swap", func() { set.Set([]string{"b", "a"}) }))
+		return react.CreateElement("div", react.Props{}, items, page.Button("swap", func() { set.Set([]string{"b", "a"}) }))
 	})
 	a, ka := p.ID("a"), p.ID("ka")
 	p.Click("swap")
@@ -172,7 +175,7 @@ func TestUseState(t *testing.T) {
 		p := render(t, func() react.Node {
 			renders++
 			u, set := react.UseState(user{"x", tags})
-			return react.H("div", nil, react.H("output", react.P{"id": "out"}, u.Name, len(u.Tags)),
+			return react.CreateElement("div", react.Props{}, react.CreateElement("output", react.Props{"id": "out"}, u.Name, len(u.Tags)),
 				page.Button("same", func() { set.Set(user{"x", tags}) }),
 				page.Button("other", func() { set.Set(user{"y", tags}) }),
 				page.Button("twice", func() {
@@ -195,7 +198,7 @@ func TestUseState(t *testing.T) {
 		p := render(t, func() react.Node {
 			n, s := react.UseState(0)
 			set = s
-			return react.H("output", react.P{"id": "out"}, n)
+			return react.CreateElement("output", react.Props{"id": "out"}, n)
 		})
 		var wg sync.WaitGroup
 		for range 100 {
@@ -211,7 +214,7 @@ func TestUseReducer(t *testing.T) {
 	t.Run("続けて呼ぶ", func(t *testing.T) {
 		p := render(t, func() react.Node {
 			s, dispatch := react.UseReducer(func(s string, n int) string { return s + fmt.Sprint(n) }, "s")
-			return react.H("div", nil, react.H("output", react.P{"id": "out"}, s), page.Button("go", func() { dispatch(1); dispatch(2) }))
+			return react.CreateElement("div", react.Props{}, react.CreateElement("output", react.Props{"id": "out"}, s), page.Button("go", func() { dispatch(1); dispatch(2) }))
 		})
 		p.Click("go")
 		page.Want(t, p.Text("out"), "s12")
@@ -221,7 +224,7 @@ func TestUseReducer(t *testing.T) {
 		p := render(t, func() react.Node {
 			n, set := react.UseState(0)
 			_, dispatch := react.UseReducer(func(s, a int) int { return s + a }, 0)
-			return react.H("div", nil, react.C(dispatchRow, dispatchProps{set, set.Set, dispatch}), page.Button("inc", func() { set.Set(n + 1); dispatch(1) }))
+			return react.CreateElement("div", react.Props{}, react.CreateElement(dispatchRow, dispatchProps{set, set.Set, dispatch}), page.Button("inc", func() { set.Set(n + 1); dispatch(1) }))
 		})
 		for range 3 {
 			p.Click("inc")
@@ -243,7 +246,7 @@ func TestUseEffect(t *testing.T) {
 		}, react.Deps{n})
 		react.UseEffect(func() func() { log = append(log, fmt.Sprintf("effect%d", n)); return nil }, react.Deps{n})
 		react.UseEffect(func() func() { log = append(log, "once"); return nil }, react.Deps{})
-		return react.H("div", react.P{"ref": node}, react.H("output", react.P{"id": "out"}, count.Current), page.Button("inc", func() { set.Set(n + 1) }))
+		return react.CreateElement("div", react.Props{"ref": node}, react.CreateElement("output", react.Props{"id": "out"}, count.Current), page.Button("inc", func() { set.Set(n + 1) }))
 	})
 	p.Click("inc")
 	page.Want(t, strings.Join(log, ","), "layout0 DIV,effect0,once,-layout0,layout1 DIV,effect1")
@@ -253,7 +256,7 @@ func TestUseEffect(t *testing.T) {
 func TestFragment(t *testing.T) {
 	type kind string
 	p := render(t, func() react.Node {
-		return react.Fragment(react.H("i", react.P{"id": "a", "data-n": 1 << 40, "tabIndex": -1, "style": react.P{"color": "red"}}, kind("k"), 1.5, nil, false, true, uint8(3)), []*react.Element{react.H("b", react.P{"key": 1}), nil})
+		return react.Fragment(react.CreateElement("i", react.Props{"id": "a", "data-n": 1 << 40, "tabIndex": -1, "style": react.Props{"color": "red"}}, kind("k"), 1.5, nil, false, true, uint8(3)), []*react.Element{react.CreateElement("b", react.Props{"key": 1}), nil})
 	})
 	page.Want(t, p.Root.Get("innerHTML").String(), `<i data-n="1099511627776" id="a" tabindex="-1" style="color: red;">k1.53</i><b></b>`)
 }
@@ -268,4 +271,30 @@ func TestVersion(t *testing.T) {
 	var version string
 	render(t, func() react.Node { version = react.Version(); return "x" })
 	page.Want(t, strings.HasPrefix(version, "19."), true)
+}
+
+func TestCreateElement(t *testing.T) {
+	plain := func() react.Node { return nil }
+	typed := func(int) react.Node { return nil }
+	for _, c := range []struct {
+		create func() *react.Element
+		want   string
+	}{
+		{func() *react.Element { return react.CreateElement("p", 1) }, "react: p のpropsに int は渡せない"},
+		{func() *react.Element { return react.CreateElement(typed, 1, "x") }, "react: コンポーネントにchildrenは渡せない"},
+		{func() *react.Element { return react.CreateElement(plain, react.Props{}, "x") }, "react: コンポーネントにchildrenは渡せない"},
+		{func() *react.Element { return react.CreateElement(plain, react.Props{"key": 1, "id": "x"}) }, "react: propsを取らないコンポーネントに、key以外は渡せない"},
+		{func() *react.Element { return react.CreateElement(plain, react.Props{"title": "x"}) }, "react: propsを取らないコンポーネントに、key以外は渡せない"},
+		{func() *react.Element { return react.CreateElement(plain, react.Props{"id": "x", "title": "x"}) }, "react: propsを取らないコンポーネントに、key以外は渡せない"},
+		{func() *react.Element { return react.CreateElement(plain, 1) }, "react: propsを取らないコンポーネントに、key以外は渡せない"},
+	} {
+		func() {
+			defer func() {
+				if s := fmt.Sprint(recover()); !strings.HasPrefix(s, c.want) {
+					t.Errorf("panicが %q、期待は %q", s, c.want)
+				}
+			}()
+			c.create()
+		}()
+	}
 }

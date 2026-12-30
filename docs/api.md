@@ -7,9 +7,9 @@
 | 名前 | 決まり |
 |---|---|
 | `Node` | 描画できる値。nil、文字列、数、`*Element`、それらのスライス |
-| `P` | HTML要素のprops。名前はReactと同じ（`className`、`onClick`など） |
+| `CreateElement` | タグか、Goの関数のコンポーネントから要素を作る。タグと、propsを取らないコンポーネントには`Props`、propsを取るコンポーネントにはその型の値を渡す。空のときは`nil`でなく`Props{}`と書く。型は渡した値から決まるので、`float64`を取るなら`1.0`、`Node`を取るなら`react.Node("x")`、空のスライスなら`[]string(nil)`のように、型の合う値を渡す。`children`を渡せるのはタグだけ。関数ごとに別のコンポーネントになる |
+| `Props` | HTML要素のprops。名前はReactと同じ（`className`、`onClick`など）。propsを取らないコンポーネントには、`key`だけを渡せる |
 | `Element.Key` | 並べ替えても同じ要素と見分けるためのkeyを付ける |
-| `C`、`C0` | Goの関数をコンポーネントにする。`C0`はpropsを取らないもの。関数ごとに別のコンポーネントになる |
 | `Memo`、`CreateContext` | 返す値を、パッケージの変数に入れて使う |
 | `ErrorBoundary` | 中で起きたpanicとJSの例外を受け止める。元の`error`は`errors.Is`で調べられる |
 | `Deps` | 前回と比べる値。nilなら毎回、空なら最初だけ実行する |
