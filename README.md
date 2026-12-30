@@ -52,7 +52,13 @@ func main() { browser.Render("root", react.C0(Counter)) }
 go run github.com/rin2yh/go-react-wasm2go/cmd/goreact build
 ```
 
-書き方の例は、[`react`](react/example_test.go)と[TODOアプリ](internal/todo/app.go)にあります。エディタが`browser`を見つけられないときは、環境変数を`GOOS=js GOARCH=wasm`にします。
+書き方の例は、[`react`](react/example_test.go)と[TODOアプリ](examples/todo)にあります。TODOアプリは、次のコマンドで動かせます。
+
+```bash
+go run github.com/rin2yh/go-react-wasm2go/cmd/goreact dev github.com/rin2yh/go-react-wasm2go/examples/todo
+```
+
+エディタが`browser`を見つけられないときは、環境変数を`GOOS=js GOARCH=wasm`にします。
 
 ## できること、まだできないこと
 

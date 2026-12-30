@@ -24,14 +24,14 @@ jobs:
         with: { go-version: "1.27", cache: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22 }
-      - run: go -C e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium && go -C e2e build -o ../bin/ ./cmd/...
-      - run: ./setup.sh
-      - run: rm -r internal/engine && ./build.sh engine
+      - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium && go -C dev/e2e build -o ../bin/ ./cmd/...
+      - run: dev/convert/setup.sh
+      - run: rm -r internal/engine && dev/convert/build.sh engine
       - name: コミット済みの生成コードが、ソースから作ったものと一致する
         run: git add -N internal/engine && git diff --exit-code --stat -- internal/engine
-      - run: go vet ./cmd/goreact ./internal/cmd/porffor && go -C e2e vet ./... && GOOS=js GOARCH=wasm go vet ./react ./browser ./internal/rows ./internal/todo ./internal/cmd/... && GOOS=js GOARCH=wasm go test -exec "$PWD/bin/gotest" ./react ./browser
-      - run: go -C e2e test -v -run Start .
-      - run: ./build.sh && e2e/test.sh
+      - run: go vet ./cmd/goreact ./dev/convert/porffor && go -C dev/e2e vet ./... && GOOS=js GOARCH=wasm go vet ./react ./browser ./examples/... ./dev/... && GOOS=js GOARCH=wasm go test -exec "$PWD/dev/bin/gotest" ./react ./browser
+      - run: go -C dev/e2e test -v -run Start .
+      - run: dev/e2e/test.sh
   # go-rinlintで、書き方をそろえる
   lint:
     runs-on: ubuntu-24.04
@@ -41,7 +41,7 @@ jobs:
         with: { persist-credentials: false }
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with: { go-version: "1.27", cache: false }
-      - run: ./lint.sh
+      - run: dev/lint.sh
   # 変えた行をわざと壊し、テストが気づくかを調べる。結果はジョブの概要とプルリクエストのコメントに出し、気づかないものがあっても失敗にはしない
   gomu:
     if: github.event_name == 'pull_request'
@@ -55,7 +55,7 @@ jobs:
         with: { persist-credentials: false, fetch-depth: 2 }
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with: { go-version: "1.27", cache: false }
-      - run: go -C e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium
+      - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium
       - name: gomu
         shell: bash # パイプの途中の失敗も拾う
         env:
@@ -63,7 +63,7 @@ jobs:
           GITHUB_PR_NUMBER: ${{ github.event.pull_request.number }}
           GOMU_GITHUB_TOKEN: ${{ github.token }}
         run: |
-          e2e/gomu.sh --ci-mode --threshold 0 --changed-lines --base-sha "$(git rev-parse HEAD^1)" | tee gomu.txt
+          dev/e2e/gomu.sh --ci-mode --threshold 0 --changed-lines --base-sha "$(git rev-parse HEAD^1)" | tee gomu.txt
           { echo '```'; cat gomu.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
   # React本体のテスト。以前通っていたものが落ちたら失敗にする
   conformance:
@@ -76,9 +76,9 @@ jobs:
         with: { go-version: "1.27", cache: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22 }
-      - run: go -C e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium && go -C e2e build -o ../bin/ ./cmd/...
-      - run: ./setup.sh
+      - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium && go -C dev/e2e build -o ../bin/ ./cmd/...
+      - run: dev/convert/setup.sh
       - run: git clone --depth 1 --branch v19.3.1 https://github.com/react/react "$RUNNER_TEMP/react" && cd "$RUNNER_TEMP/react" && yarn install --frozen-lockfile --ignore-scripts
-      - run: node conformance/pack.mjs "$RUNNER_TEMP/react"
-      - run: conformance/build.sh
-      - run: bin/conformance -expect conformance/passing.txt
+      - run: node dev/conformance/pack.mjs "$RUNNER_TEMP/react"
+      - run: dev/conformance/build.sh
+      - run: dev/bin/conformance -expect dev/conformance/passing.txt
