@@ -5,6 +5,9 @@ on:
     paths: ["**", "!**/*.md"]
   pull_request:
   workflow_dispatch:
+  # CodeQL finds new problems in unchanged code when its rules are updated
+  schedule:
+    - cron: "17 3 * * 1"
 # Cancel the older run when the same branch is pushed again
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -159,10 +162,16 @@ jobs:
       - run: node dev/conformance/pack.mjs "$RUNNER_TEMP/react"
       - run: dev/conformance/build.sh
       - run: dev/bin/conformance -expect dev/conformance/passing.txt
+  # Security checks. This fails only when the analysis fails. The rules for main decide whether the alerts block merging
+  codeql:
+    permissions:
+      contents: read
+      security-events: write # Upload the results
+    uses: ./.github/workflows/codeql.yml
   # The only check that the rules for main need to require. It must fail, not be skipped, when a job does not succeed. Only conformance may be skipped
   gate:
     if: always()
-    needs: [build, test-go, e2e-apps, e2e-compare, lint, conformance]
+    needs: [build, test-go, e2e-apps, e2e-compare, lint, conformance, codeql]
     runs-on: ubuntu-slim
     timeout-minutes: 5
     steps:
