@@ -15,7 +15,10 @@ import (
 	"github.com/rin2yh/go-react-wasm2go/dev/e2e/web"
 )
 
-const messages = "/api/messages"
+const (
+	messages = "/api/messages"
+	stalled  = 0
+)
 
 type gate struct {
 	next  http.Handler
@@ -45,6 +48,12 @@ func (g *gate) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		case <-h.canceled:
 			return
 		case status := <-h.release:
+			if status == stalled {
+				w.WriteHeader(http.StatusOK)
+				w.(http.Flusher).Flush()
+				<-h.canceled
+				return
+			}
 			if status != http.StatusOK {
 				w.WriteHeader(status)
 				return

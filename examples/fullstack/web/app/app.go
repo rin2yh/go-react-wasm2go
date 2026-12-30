@@ -53,11 +53,15 @@ func listPage() Node {
 	case r.err == nil:
 		status = fmt.Sprintf("%d件", len(items))
 	}
+	var problem error
+	if !loading {
+		problem = r.err
+	}
 	return H("section", nil,
 		H("input", P{"id": "q", "type": "search", "aria-label": "探す", "placeholder": "名前か本文で探す", "value": q, "onChange": func(e *react.Event) { setQ.Set(e.Value()) }}),
 		H("ul", P{"id": "messages", "aria-busy": loading}, items),
 		H("p", P{"id": "status", "role": "status"}, status),
-		alert("load-error", r.err))
+		alert("load-error", problem))
 }
 
 type sending struct {

@@ -42,13 +42,22 @@ func (p project) serve(limit time.Duration, tool string, args ...string) (addr s
 	l.Close()
 	server := exec.Command(tool, append(args, "-addr", addr)...)
 	server.Dir = p.dir
+	server.Stdout, server.Stderr = os.Stderr, os.Stderr
 	web.Do(server.Start())
+	exited := make(chan error, 1)
+	go func() { exited <- server.Wait() }()
+	stop = func() { server.Process.Signal(os.Interrupt); <-exited }
 	for start := time.Now(); time.Since(start) < limit; {
 		if c, err := net.Dial("tcp", addr); err == nil {
 			c.Close()
-			break
+			return addr, stop
 		}
-		time.Sleep(100 * time.Millisecond)
+		select {
+		case err := <-exited:
+			panic(fmt.Errorf("%v が起動せずに終わった: %v", server.Args, err))
+		case <-time.After(100 * time.Millisecond):
+		}
 	}
-	return addr, func() { server.Process.Signal(os.Interrupt); server.Wait() }
+	stop()
+	panic(fmt.Errorf("%v が%vたっても起動しない", server.Args, limit))
 }

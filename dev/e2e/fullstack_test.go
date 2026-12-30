@@ -71,6 +71,13 @@ func TestE2EFullstack(t *testing.T) {
 		held.waitCanceled()
 		waitText(p, "#status", "0件")
 	})
+	step("返事の途中で止まっても、読み込みを中断する", func(t *testing.T) {
+		held := g.hold("GET "+messages+"?q=Go", search("Go"))
+		web.Must(p.ExpectResponse("**"+messages+"?q=Go", func() error { held.release <- stalled; return nil }))
+		search("Alice")()
+		held.waitCanceled()
+		waitText(p, "#status", "0件")
+	})
 	step("画面から外れると、読み込みを中断する", func(t *testing.T) {
 		held := g.hold("GET "+messages+"?q=Bob", search("Bob"))
 		click(p, "#nav-write")
