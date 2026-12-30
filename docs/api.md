@@ -27,6 +27,13 @@
 
 `NewRuntime`、`Link`、`Runtime`は`browser`のためのもので、アプリからは使わない。
 
+## tag
+
+`tag.Div`や`tag.Button`のように、HTMLのタグごとに`CreateElement`を呼ぶ関数がある。
+
+- 最初の引数が`react.Props`なら属性、そのほかは子になる。属性がないときは`tag.Div("x")`と、`Props{}`を省ける
+- 自分で書いたコンポーネント、SVG、独自の要素には`react.CreateElement`を使う
+
 ## browser
 
 - `Render`: `id`の要素の中に描画する。戻らないので、`main`の最後で使う

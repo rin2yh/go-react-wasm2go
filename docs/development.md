@@ -22,7 +22,7 @@ Go 1.27とNode.jsが要る。アプリをJSXで書き、Reactと一緒にGoへ�
 
     go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium
     go -C dev/e2e build -o ../bin/ ./cmd/...
-    GOOS=js GOARCH=wasm go test -exec "$PWD/dev/bin/gotest" ./react ./browser   # Goのコンポーネント
+    GOOS=js GOARCH=wasm go test -exec "$PWD/dev/bin/gotest" ./react ./tag ./browser   # Goのコンポーネント
     go -C dev/e2e test -v -run Start .                                 # READMEの手順を、外のプロジェクトとして試す
     go test ./examples/fullstack/...                                   # サーバーとつなぐ例の、APIと入力チェック
     go -C dev/e2e test -v -run Fullstack .                             # サーバーとつなぐ例を、ブラウザで操作する
@@ -59,6 +59,7 @@ React本体のテストは[互換性](conformance.md)、ベンチマークは[�
 使う人向け:
 
 - `react`: コンポーネントをGoで書く
+- `tag`: HTMLのタグごとの関数。`react.CreateElement`を呼ぶだけの層
 - `browser`: ブラウザに表示する
 - `cmd/goreact`: アプリをビルドし、確認用のサーバーを動かす
 - `examples/todo`: Goで書いたTODOアプリ

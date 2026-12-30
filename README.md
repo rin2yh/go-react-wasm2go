@@ -108,6 +108,7 @@ go build -o server . && ./server -dist dist
 
 ## ドキュメント
 
+- [`tag`](docs/api.md#tag): `tag.Div(...)`のように、HTMLの要素を短く書く関数
 - [APIの約束](docs/api.md): 名前だけでは分からない、使うときの決まり
 - [このリポジトリを変更する](docs/development.md): 変換、テスト、ディレクトリの説明
 - [変換の仕組み](docs/porffor.md)、[判断の記録](docs/adr/README.md)

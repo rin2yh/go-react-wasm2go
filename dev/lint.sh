@@ -20,5 +20,5 @@ dev/node_modules/.bin/oxlint -c dev/.oxlintrc.json || status=1
 (cd dev/e2e && "$lint" run ./...) || status=1
 "$lint" run ./cmd/goreact ./dev/convert/porffor || status=1
 # ブラウザで動くもの
-GOOS=js GOARCH=wasm "$lint" run ./react ./browser ./internal/page ./examples/... ./dev/... || status=1
+GOOS=js GOARCH=wasm "$lint" run ./react ./tag ./browser ./internal/page ./examples/... ./dev/... || status=1
 exit $status
