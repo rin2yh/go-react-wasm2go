@@ -7,3 +7,4 @@ site/wasm_exec.js
 bench/dist/
 conformance/dist/
 e2e/dist/
+.gomu/
