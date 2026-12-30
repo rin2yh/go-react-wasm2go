@@ -353,7 +353,6 @@ type (
 		len int
 	}
 	pair  struct{ a, b any }
-	nan   struct{}
 	undef struct{}
 	empty struct{ t reflect.Type }
 )
@@ -367,11 +366,6 @@ func ident(v any) any {
 		return empty{}
 	case string, int, bool:
 		return v
-	case float64:
-		if v != v {
-			return nan{}
-		}
-		return v
 	case renderer:
 		return v.ident()
 	}
@@ -381,6 +375,10 @@ func ident(v any) any {
 func identOf(r reflect.Value) any {
 	t := r.Type()
 	switch r.Kind() {
+	case reflect.Float32, reflect.Float64:
+		if f := r.Float(); f != f { // NaNは自分自身と等しくない
+			return empty{t}
+		}
 	case reflect.Func:
 		return funcID{t, closure(r)}
 	case reflect.Map:
@@ -432,7 +430,7 @@ func identOf(r reflect.Value) any {
 
 func hasInterface(t reflect.Type) bool {
 	switch t.Kind() {
-	case reflect.Interface, reflect.Float32, reflect.Float64: // NaNは自分自身と等しくない
+	case reflect.Interface, reflect.Float32, reflect.Float64: // floatは、NaNかもしれない
 		return true
 	case reflect.Array:
 		return hasInterface(t.Elem())
