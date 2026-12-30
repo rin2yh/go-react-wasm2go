@@ -16,6 +16,14 @@ Go 1.27とNode.jsが要る。アプリをJSXで書き、Reactと一緒にGoへ�
 
 公開から7日たった版だけを使う。npm、Goのモジュール、GitHub Actionsは、Dependabotが7日待ってから提案する。`setup.sh`と`gomu.sh`、`dev/convert/porffor/zig.go`に版を書いた道具は、手で更新するときに公開日を確かめる。
 
+## リリースする
+
+[tagpr](https://github.com/Songmu/tagpr)が、`main`への変更をまとめたリリース用のプルリクエストを作り、`main`が進むたびに更新する。マージすると、タグ（`v0.1.0`など）とGitHubのリリースができ、`go get`の`@latest`がその版になる。
+
+版は、何もしなければ最後の数字が上がる。真ん中の数字を上げるときは、リリース用のプルリクエストに`tagpr:minor`のラベルを付ける（初回はラベルを作る）。変更の一覧は`CHANGELOG.md`に入る。設定は`.tagpr`と`.github/release.yml`にある。
+
+動かすには、リポジトリのSettings > Actions > Generalで「Allow GitHub Actions to create and approve pull requests」を有効にする。
+
 ## テスト
 
 本物のブラウザ（Chromium）の中で動かす。
