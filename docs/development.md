@@ -8,30 +8,27 @@ React（JS）を、次の順でGoのコードに変換している。変換器�
 
 Go 1.27とNode.jsが要る。アプリをJSXで書き、Reactと一緒にGoへ変換することもできる。
 
-    internal/setup.sh                      # 変換の道具をそろえる（初回のみ）
-    internal/build.sh                      # internal/site/ のデモを作る。約2分
-    internal/build.sh 入力.jsx 出力.wasm    # JSXで書いたアプリを作る。約1分
-    internal/build.sh engine               # internal/engine を作り直す。internal/porffor/ や internal/web/runtime.js を変えたとき
-
-`internal/site/`を適当なHTTPサーバーで開くと、`index.html`はJSX、`index.html#go`はGoで書いたTODOアプリになる。
+    dev/convert/setup.sh                      # 変換の道具をそろえる（初回のみ）
+    dev/convert/build.sh engine               # internal/engine を作り直す。dev/convert/ を変えたとき。約1分
+    dev/convert/build.sh 入力.jsx 出力.wasm    # JSXで書いたアプリを作る。約1分
 
 ## テスト
 
 本物のブラウザ（Chromium）の中で動かす。
 
-    go -C internal/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium
-    go -C internal/e2e build -o ../bin/ ./cmd/...
-    GOOS=js GOARCH=wasm go test -exec "$PWD/internal/bin/gotest" ./react ./browser   # Goのコンポーネント
-    go -C internal/e2e test -v -run Start .                                 # READMEの手順を、外のプロジェクトとして試す
-    internal/e2e/test.sh                                                    # 素のReactと同じ操作をして比べ、メモリの漏れも調べる
+    go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium
+    go -C dev/e2e build -o ../bin/ ./cmd/...
+    GOOS=js GOARCH=wasm go test -exec "$PWD/dev/bin/gotest" ./react ./browser   # Goのコンポーネント
+    go -C dev/e2e test -v -run Start .                                 # READMEの手順を、外のプロジェクトとして試す
+    dev/e2e/test.sh                                                    # 素のReactと同じ操作をして比べ、メモリの漏れも調べる
 
 環境変数`CHROMIUM`に実行ファイルを指定すると、手元のChromiumを使う。
 
 [gomu](https://github.com/sivchari/gomu)で、`react`と`browser`のコードをわざと壊し、テストが気づくかを調べられる。1か所ごとにブラウザを動かすので、数秒ずつかかる。プルリクエストでは、変えた行だけをCIで調べ、結果をコメントとジョブの概要に出す。
 
-    internal/e2e/gomu.sh --changed-lines                    # mainから変えた行だけ
-    internal/e2e/gomu.sh --incremental=false --shard 1/4    # 全体を4つに分けた1つ目
-    internal/bin/gomu survivors                             # テストが気づかなかったものの一覧
+    dev/e2e/gomu.sh --changed-lines                    # mainから変えた行だけ
+    dev/e2e/gomu.sh --incremental=false --shard 1/4    # 全体を4つに分けた1つ目
+    dev/bin/gomu survivors                             # テストが気づかなかったものの一覧
 
 `TestHandles`は1回に15秒かかるので、gomuでは動かさない。
 
@@ -44,12 +41,16 @@ React本体のテストは[互換性](conformance.md)、ベンチマークは[�
 - `react`: コンポーネントをGoで書く
 - `browser`: ブラウザに表示する
 - `cmd/goreact`: アプリをビルドし、確認用のサーバーを動かす
+- `examples/todo`: Goで書いたTODOアプリ
 
-内部。使う人は見なくてよいものを、すべて`internal/`に置く:
+内部のGoのコード（`internal/`）:
 
 - `internal/engine`: 変換したReact（生成物）
-- `internal/porffor/`: 変換のスクリプトと、JSの側の橋渡し
-- `internal/web/`、`internal/todo`: 同じTODOアプリを、JSXとGoで書いたもの。`internal/site/`はそのデモのページ
-- `internal/conformance/`: React本体のテスト。`internal/bench/`、`internal/rows`: ベンチマーク
-- `internal/e2e/`: ブラウザを動かすテストと道具。Playwrightを使うので、ライブラリの依存を増やさないように、別のGoモジュールにしている
-- `internal/setup.sh`、`internal/build.sh`、`internal/package.json`: 変換の道具と、もとになるReactをそろえて、変換する
+- `internal/page`: `react`と`browser`のテストで使う、画面を操作する補助
+
+このリポジトリを変更する人向け（`dev/`）:
+
+- `dev/convert`: 変換に使うものすべて。道具をそろえる`setup.sh`、変換する`build.sh`、JSの側の橋渡しなど
+- `dev/e2e`: ブラウザを動かすテストと道具。Playwrightを使うので、ライブラリの依存を増やさないように、別のGoモジュールにしている
+- `dev/conformance`: React本体のテスト
+- `dev/bench`: ベンチマーク

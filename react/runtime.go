@@ -9,7 +9,7 @@ import (
 	"sync"
 )
 
-// JSの関数の番号。internal/web/runtime.js と揃える。
+// JSの関数の番号。dev/convert/runtime.js と揃える。
 const (
 	fnReport = iota
 	fnComponent
@@ -31,7 +31,7 @@ const (
 	fnVersion
 )
 
-// Link は、変換したReactとの出入り口。値の並べ方は、value.goとinternal/porffor/bridge.cjsで揃える。
+// Link は、変換したReactとの出入り口。値の並べ方は、value.goとdev/convert/bridge.cjsで揃える。
 type Link interface {
 	Enter()                                  // JSを動かし始める。入れ子にできる
 	Leave()                                  // 一番外側なら、Promiseの続きを動かす

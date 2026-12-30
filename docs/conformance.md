@@ -35,22 +35,22 @@ QuickJS版で失敗した92件のほとんどは、素のReactでもChromiumで�
 Reactのチェックアウトに、jestやBabelなどの依存が`yarn.lock`の版で入っている必要がある（通常は`yarn install`）。メモリは約12GB要る。
 
     git clone --depth 1 --branch v19.3.1 https://github.com/react/react ../react
-    node internal/conformance/pack.mjs ../react
-    internal/conformance/build.sh                                     # 1つのwasmにする。4コアで約3分
-    internal/bin/conformance                                          # 全件。4コアで約3分
-    internal/bin/conformance -v -run ReactDOMInput                    # 絞り込んで、失敗の内容も表示
-    internal/bin/conformance -plain                                   # 変換しないReact
-    internal/bin/conformance -expect internal/conformance/passing.txt
+    node dev/conformance/pack.mjs ../react
+    dev/conformance/build.sh                                     # 1つのwasmにする。4コアで約3分
+    dev/bin/conformance                                          # 全件。4コアで約3分
+    dev/bin/conformance -v -run ReactDOMInput                    # 絞り込んで、失敗の内容も表示
+    dev/bin/conformance -plain                                   # 変換しないReact
+    dev/bin/conformance -expect dev/conformance/passing.txt
 
-    internal/conformance/build.sh go && internal/bin/conformance -go -j 3   # Goに変換したもの。作るのに1組約20分、4組
+    dev/conformance/build.sh go && dev/bin/conformance -go -j 3   # Goに変換したもの。作るのに1組約20分、4組
 
-`-expect`は、以前通っていたテストが失敗すると終了コードが1になる。通る数が増えたら`-write internal/conformance/passing.txt`で一覧を更新する。
+`-expect`は、以前通っていたテストが失敗すると終了コードが1になる。通る数が増えたら`-write dev/conformance/passing.txt`で一覧を更新する。
 
 1つにまとめたGoのwasmは大きくなりすぎるので、4組に分ける。
 
 ## アプリでの確認
 
-同じアプリを素のReactと変換版で動かし、Chromiumで同じ操作をして、結果が一致することを確かめる（`internal/e2e/test.sh`）。
+同じアプリを素のReactと変換版で動かし、Chromiumで同じ操作をして、結果が一致することを確かめる（`dev/e2e/test.sh`）。
 
 | シナリオ | 内容 |
 |---|---|
