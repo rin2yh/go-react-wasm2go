@@ -1,2 +1,3 @@
 internal/engine/** linguist-generated -diff
 internal/enginedev/** linguist-generated -diff
+cmd/goreact/react.json linguist-generated -diff

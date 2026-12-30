@@ -27,8 +27,8 @@ jobs:
       - run: dev/convert/setup.sh
       - run: rm -r internal/engine internal/enginedev && dev/convert/build.sh engine && dev/convert/build.sh enginedev
       - name: Committed generated code matches the source
-        run: git add -N internal/engine internal/enginedev && git diff --exit-code --stat -- internal/engine internal/enginedev
-      - run: go vet ./cmd/goreact ./dev/convert/porffor ./examples/fullstack/... && go test ./examples/fullstack/... && go -C dev/e2e vet ./... && GOOS=js GOARCH=wasm go vet ./react ./tag ./browser ./examples/... ./dev/... && GOOS=js GOARCH=wasm go test -exec "$PWD/dev/bin/gotest" ./react ./tag ./browser
+        run: git add -N internal/engine internal/enginedev && git diff --exit-code --stat -- internal/engine internal/enginedev cmd/goreact/react.json
+      - run: go vet ./cmd/goreact ./dev/convert/porffor ./examples/fullstack/... && go test ./cmd/goreact ./examples/fullstack/... && go -C dev/e2e vet ./... && GOOS=js GOARCH=wasm go vet ./react ./tag ./browser ./examples/... ./dev/... && GOOS=js GOARCH=wasm go test -exec "$PWD/dev/bin/gotest" ./react ./tag ./browser
       - name: Go tests pass with the development build of React
         run: GOOS=js GOARCH=wasm go test -short -tags goreact_dev -exec "$PWD/dev/bin/gotest" ./react ./tag ./browser
       - run: go -C dev/e2e test -v -run 'Start|Fullstack' .

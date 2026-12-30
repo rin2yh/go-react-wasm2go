@@ -1,6 +1,6 @@
 # Third-party software
 
-`internal/engine/` and `internal/enginedev/` are generated from the following software. All of it is under the MIT License.
+`internal/engine/`, `internal/enginedev/` and `cmd/goreact/react.json` are generated from the following software. All of it is under the MIT License.
 
 | Source | Copyright notice |
 |---|---|
