@@ -1,19 +1,19 @@
-# 互換性の基準を、同じChromiumで動く素のReactにする
+# Use plain React on the same Chromium as the baseline for compatibility
 
-2026-12-29 / 採用。[React本体のテスト](20261229125647-react-tests.md)の基準を改める
+2026-12-29 / Accepted. Revises the baseline of [React's own tests](20261229125647-react-tests.md)
 
-## 背景
+## Background
 
-これまでの基準は、Nodeとjsdomで通ったテストだった。本物のDOMに切り替えると、jsdomに合わせた期待値のために落ちるテストが出る。たとえばReactが付ける`display: none !important`は、jsdomでは`!important`が表示されない。
+The baseline so far was the tests that passed with Node and jsdom. After switching to the real DOM, some tests fail because their expected values were written for jsdom. For example, jsdom does not show the `!important` of `display: none !important`, which React sets.
 
-## 判断
+## Decision
 
-同じテストを、QuickJSを使わずに同じChromiumのV8でも動かす（`conformance/run.py -plain`）。素のReactがそこで通るテストを、すべて通すことを目標にする。
+Run the same tests on V8 in the same Chromium too, without QuickJS (`conformance/run.py -plain`). The goal is to pass every test that plain React passes there.
 
-- DOMを使わないテスト（55ファイル）は、これまでどおりNodeとjsdomの結果と比べる
-- JSエンジン自身が出すエラーの文面の差は、対象から外す
-- 通った一覧は`conformance/passing.txt`に残し、CIで後退を見つける
+- Tests that do not use the DOM (55 files) are compared with the results of Node and jsdom, as before
+- Differences in the wording of errors raised by the JS engine itself are excluded
+- The list of tests that pass is kept in `conformance/passing.txt`, and CI detects regressions
 
-## 結果
+## Results
 
-Goの不具合と、環境の違いを区別できるようになった。現状は[互換性](../quickjs/conformance.md)にある。
+Bugs in Go can now be told apart from differences in the environment. The current state is in [compatibility](../quickjs/conformance.md).

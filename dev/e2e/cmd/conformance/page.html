@@ -1,7 +1,7 @@
 <!DOCTYPE html><meta charset="utf-8"><script src="/conformance/dist/wasm_exec.js"></script><script>
 events = []; last = performance.now();
 send = (kind, data) => { last = performance.now(); events.push([kind, JSON.parse(data)]); };
-start = async (env, name, wasm) => { // 複数のテストが1つのwasmに入っていて、名前で選ぶ
+start = async (env, name, wasm) => { // One wasm contains several tests, selected by name
   nodeEnv = env === "node"; testName = name;
   if (wasm.endsWith(".raw.wasm")) return startRaw(wasm);
   const go = new Go(), { instance } = await WebAssembly.instantiateStreaming(fetch(wasm), go.importObject);
@@ -11,7 +11,7 @@ start = async (env, name, wasm) => { // 複数のテストが1つのwasmに入�
 plain = async (name) => {
   document.querySelectorAll("script").forEach((s) => s.remove());
   __send = (kind, data) => send(kind, data); __asUser = (f) => f(); __page = (k, v) => (v === undefined ? window[k] : void (window[k] = v));
-  // テストは global.document などを差し替えるが、本物のwindowでは変えられない。withで、コードから見えるものだけを差し替える。
+  // Tests replace global.document and the like, but the real window does not allow it. with replaces only what the code sees.
   const own = Object.assign(Object.create(null), { window, document, navigator });
   const at = (k) => (k in own ? own : window);
   own.global = new Proxy({}, {

@@ -1,4 +1,4 @@
-# go-rinlintを組み込んだgolangci-lintの作り方。lint.shが使う
+# How to build golangci-lint with go-rinlint. Used by lint.sh
 version: v2.16.0
 name: golangci-lint-custom
 destination: ./bin

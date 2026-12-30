@@ -2,20 +2,20 @@ name: tagpr
 on:
   push:
     branches: [main]
-# 順に動かす。タグを付ける途中では止めない
+# Run in order. Do not cancel while tagging
 concurrency:
   group: ${{ github.workflow }}
 permissions:
   contents: read
 jobs:
-  # リリース用のプルリクエストを作り、マージされたらタグとGitHubのリリースを作る
+  # Create the release pull request, and create the tag and the GitHub release when it is merged
   tagpr:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
-      contents: write # ブランチ、タグ、リリース
-      pull-requests: write # リリース用のプルリクエスト
-      issues: read # ラベル
+      contents: write # Branches, tags, releases
+      pull-requests: write # Release pull request
+      issues: read # Labels
     steps:
       - uses: actions/checkout@v7.0.1
         with: { persist-credentials: false }

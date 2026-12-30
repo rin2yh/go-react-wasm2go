@@ -58,10 +58,10 @@ func (g *gate) hold(key string, act func()) heldRequest {
 	g.holds[key] = held
 	g.mu.Unlock()
 	act()
-	return receive(held, key+" が届かない")
+	return receive(held, key+" did not arrive")
 }
 
-func (h heldRequest) waitCanceled() { receive(h.canceled, "通信が中断されない") }
+func (h heldRequest) waitCanceled() { receive(h.canceled, "the request was not canceled") }
 
 func hang(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)

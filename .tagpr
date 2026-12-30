@@ -1,4 +1,4 @@
-# 版はGitのタグだけで決める。Goのモジュールなので、版を書いたファイルはない
+# Git tags alone decide the version. This is a Go module, so no file contains the version
 [tagpr]
 	releaseBranch = main
 	versionFile = -
