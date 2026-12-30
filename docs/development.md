@@ -24,6 +24,7 @@ Go 1.27とNode.jsが要る。アプリをJSXで書き、Reactと一緒にGoへ�
     go -C dev/e2e build -o ../bin/ ./cmd/...
     GOOS=js GOARCH=wasm go test -exec "$PWD/dev/bin/gotest" ./react ./tag ./browser   # Goのコンポーネント
     go -C dev/e2e test -v -run Start .                                 # READMEの手順を、外のプロジェクトとして試す
+    go test ./cmd/goreact                                              # goreact fmt
     go test ./examples/fullstack/...                                   # サーバーとつなぐ例の、APIと入力チェック
     go -C dev/e2e test -v -run Fullstack .                             # サーバーとつなぐ例を、ブラウザで操作する
     dev/e2e/test.sh                                                    # 素のReactと同じ操作をして比べ、メモリの漏れも調べる
