@@ -1,6 +1,6 @@
 // conformance は、React本体のテストを、変換したReactと本物のDOM（Chromium）の上で動かす。
 //
-//	node conformance/pack.mjs <reactのチェックアウト> && conformance/build.sh
+//	node internal/conformance/pack.mjs <reactのチェックアウト> && internal/conformance/build.sh
 //	bin/conformance [-go | -plain] [-run 正規表現] [-v] [-expect ファイル | -write ファイル]
 package main
 
@@ -22,7 +22,7 @@ import (
 
 	"github.com/mxschmitt/playwright-go"
 
-	"github.com/rin2yh/go-react-wasm2go/e2e/web"
+	"github.com/rin2yh/go-react-wasm2go/internal/e2e/web"
 )
 
 var (
@@ -65,7 +65,7 @@ func (f *file) count(status string) (n int) {
 
 func main() {
 	flag.Parse()
-	root := web.Must(web.Root())
+	root := web.Must(web.Internal())
 	dist := filepath.Join(root, "conformance", "dist")
 	files := load(dist)
 	// テストがタイマーを差し替えても、Goのランタイムは本物を使う

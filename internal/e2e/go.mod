@@ -1,4 +1,4 @@
-module github.com/rin2yh/go-react-wasm2go/e2e
+module github.com/rin2yh/go-react-wasm2go/internal/e2e
 
 go 1.27
 

@@ -1,6 +1,6 @@
 // gotest は、GOOS=js のGoのテストを、Chromiumの中で動かす。go test の -exec に渡す。
 //
-//	go -C e2e build -o ../bin/ ./cmd/...
+//	go -C internal/e2e build -o ../bin/ ./cmd/...
 //	GOOS=js GOARCH=wasm go test -exec "$PWD/bin/gotest" ./react ./browser
 package main
 
@@ -12,7 +12,7 @@ import (
 
 	"github.com/mxschmitt/playwright-go"
 
-	"github.com/rin2yh/go-react-wasm2go/e2e/web"
+	"github.com/rin2yh/go-react-wasm2go/internal/e2e/web"
 )
 
 const page = "<!DOCTYPE html><meta charset=utf-8><body><script src=wasm_exec.js></script>"

@@ -45,7 +45,7 @@ func (h *host) restore(group sys.Value) {
 	}
 }
 
-// sweep は、使い終えたものを手放す。何を手放すかは、../porffor/entry.cが決める。
+// sweep は、使い終えたものを手放す。何を手放すかは、internal/porffor/entry.cが決める。
 func (h *host) sweep(op int32) {
 	if op == opFree {
 		h.release(int(math.Float64frombits(binary.LittleEndian.Uint64(h.slot(0)[8:]))))

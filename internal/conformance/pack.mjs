@@ -1,5 +1,5 @@
 // Reactのソースとテストを、ブラウザで動くJSにまとめる。Porfforに渡す形には、split.mjsが分ける。
-// 使い方: node conformance/pack.mjs <reactのチェックアウト> [--base] （リポジトリの一番上で実行）
+// 使い方: node internal/conformance/pack.mjs <reactのチェックアウト> [--base] 
 //   --base  環境とharnessだけを作り直す。テストの変換は前回のものを使う
 import { build } from "esbuild";
 import fs from "node:fs";

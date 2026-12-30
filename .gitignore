@@ -2,9 +2,9 @@ node_modules/
 bin/
 tools/
 o/
-site/*.wasm
-site/wasm_exec.js
-bench/dist/
-conformance/dist/
-e2e/dist/
+internal/site/*.wasm
+internal/site/wasm_exec.js
+internal/bench/dist/
+internal/conformance/dist/
+internal/e2e/dist/
 .gomu/

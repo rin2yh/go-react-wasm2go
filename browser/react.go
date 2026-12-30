@@ -9,7 +9,7 @@ import (
 	"github.com/rin2yh/go-react-wasm2go/react"
 )
 
-// link は、Goのコンポーネントと、変換したReact（../web/runtime.js）との出入り口。
+// link は、Goのコンポーネントと、変換したReact（internal/web/runtime.js）との出入り口。
 type link struct{ *host }
 
 func (l link) Enter() { l.alive(); engine.Enter(l.m) }

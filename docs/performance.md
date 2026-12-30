@@ -36,7 +36,7 @@ QuickJS版の値は[記録](quickjs/performance.md)にある。
 ## 測り方
 
     git clone --depth 1 --branch v19.3.1 https://github.com/react/react ../react
-    ./build.sh
-    node bench/build.mjs ../react && ./build.sh bench/dist/main.js bench/dist/bench.wasm
-    bin/bench                   # 準備は development.md の「テスト」
-    bin/bench rows rows-go      # 絞り込み。-go はGoで書いたもの。window は見える分だけを描画する
+    internal/build.sh
+    node internal/bench/build.mjs ../react && internal/build.sh internal/bench/dist/main.js internal/bench/dist/bench.wasm
+    internal/bin/bench                   # 準備は development.md の「テスト」
+    internal/bin/bench rows rows-go      # 絞り込み。-go はGoで書いたもの。window は見える分だけを描画する

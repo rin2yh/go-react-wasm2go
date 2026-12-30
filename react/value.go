@@ -11,7 +11,7 @@ import (
 	"unsafe"
 )
 
-// JSとの間で受け渡す値の種類。1つが16バイト（種類、長さ、値）で、配列などは中身があとに続く。porffor/bridge.cjs と揃える。
+// JSとの間で受け渡す値の種類。1つが16バイト（種類、長さ、値）で、配列などは中身があとに続く。internal/porffor/bridge.cjs と揃える。
 const (
 	tagUndefined = 0
 	tagNull      = 1

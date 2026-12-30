@@ -10,7 +10,7 @@ import (
 
 	"github.com/mxschmitt/playwright-go"
 
-	"github.com/rin2yh/go-react-wasm2go/e2e/web"
+	"github.com/rin2yh/go-react-wasm2go/internal/e2e/web"
 )
 
 // TestLeak は、画面の出し入れを繰り返し、ブラウザに残る要素とリスナーの数が増え続けないことを確かめる。
@@ -23,7 +23,7 @@ func TestLeak(t *testing.T) {
 func leak(t *testing.T, name string) {
 	defer failOnPanic(t)
 	release := make(chan struct{}) // 画像の読み込みを、ここが閉じるまで待たせる
-	files := http.FileServer(http.Dir(filepath.Join(web.Must(web.Root()), "e2e", "dist")))
+	files := http.FileServer(http.Dir(filepath.Join(web.Must(web.Internal()), "e2e", "dist")))
 	port := web.Must(web.Serve(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !strings.HasSuffix(r.URL.Path, "slow.svg") {
 			files.ServeHTTP(w, r)

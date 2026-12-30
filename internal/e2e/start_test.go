@@ -15,7 +15,7 @@ import (
 
 	"github.com/mxschmitt/playwright-go"
 
-	"github.com/rin2yh/go-react-wasm2go/e2e/web"
+	"github.com/rin2yh/go-react-wasm2go/internal/e2e/web"
 )
 
 const (

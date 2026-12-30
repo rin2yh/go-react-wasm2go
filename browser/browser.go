@@ -1,6 +1,6 @@
 //go:build js && wasm
 
-// Package browser は、Goに変換したReactを、ブラウザの本物のDOMにつなぐ。porffor/bridge.cjsの相手。
+// Package browser は、Goに変換したReactを、ブラウザの本物のDOMにつなぐ。internal/porffor/bridge.cjsの相手。
 package browser
 
 import (
@@ -20,7 +20,7 @@ import (
 	"github.com/rin2yh/go-react-wasm2go/react"
 )
 
-// 受け渡す値の種類。porffor/bridge.cjsのenumと同じ並び。
+// 受け渡す値の種類。internal/porffor/bridge.cjsのenumと同じ並び。
 const (
 	tagUndefined = iota
 	tagNull
@@ -48,7 +48,7 @@ const (
 	opArray
 	opInstance
 	opError
-	// 使い終えたものの解放（../porffor/entry.c）
+	// 使い終えたものの解放（internal/porffor/entry.c）
 	opRelease
 	opCopies
 	opTrees
@@ -105,7 +105,7 @@ func Run() {
 	select {}
 }
 
-// RunConformance は、React本体のテストを動かす（../conformance）。どれを動かすかは、ページのtestNameで決まる。戻らない。
+// RunConformance は、React本体のテストを動かす（internal/conformance）。どれを動かすかは、ページのtestNameで決まる。戻らない。
 func RunConformance() {
 	now := sys.Global().Get("performance")
 	debug.SetGCPercent(10)                                               // JSのメモリの予約が大きいので、割合が既定のままだと、GoのGCがほとんど動かない

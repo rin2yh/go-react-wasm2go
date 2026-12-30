@@ -21,13 +21,19 @@ func Root() (string, error) {
 		return "", err
 	}
 	for dir := start; ; dir = filepath.Dir(dir) {
-		if _, err := os.Stat(filepath.Join(dir, "e2e", "go.mod")); err == nil {
+		if _, err := os.Stat(filepath.Join(dir, "internal", "e2e", "go.mod")); err == nil {
 			return dir, nil
 		}
 		if dir == filepath.Dir(dir) {
 			return "", fmt.Errorf("%s はgo-react-wasm2goのリポジトリの中ではありません", start)
 		}
 	}
+}
+
+// Internal は、ライブラリを使う人には関係のないものを入れるディレクトリ。
+func Internal() (string, error) {
+	root, err := Root()
+	return filepath.Join(root, "internal"), err
 }
 
 // WasmExec は、Goに付属するwasm_exec.jsを返す。
@@ -53,7 +59,7 @@ func Serve(h http.Handler) (int, error) {
 func Launch(args ...string) (playwright.Browser, error) {
 	pw, err := playwright.Run()
 	if err != nil {
-		return nil, fmt.Errorf("%w\ngo -C e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium を先に実行してください", err)
+		return nil, fmt.Errorf("%w\ngo -C internal/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium を先に実行してください", err)
 	}
 	o := playwright.BrowserTypeLaunchOptions{Args: args}
 	if path := os.Getenv("CHROMIUM"); path != "" {

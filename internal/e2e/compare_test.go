@@ -1,4 +1,4 @@
-// Package e2e は、変換したReactで動くアプリを、Chromiumで操作して確かめる。先に e2e/test.sh で、動かすページを作る。
+// Package e2e は、変換したReactで動くアプリを、Chromiumで操作して確かめる。先に internal/e2e/test.sh で、動かすページを作る。
 package e2e
 
 import (
@@ -13,7 +13,7 @@ import (
 
 	"github.com/mxschmitt/playwright-go"
 
-	"github.com/rin2yh/go-react-wasm2go/e2e/web"
+	"github.com/rin2yh/go-react-wasm2go/internal/e2e/web"
 )
 
 // 1つのシナリオは、画面を操作しながら、比べる値をoutに渡す。
@@ -23,7 +23,7 @@ type scenario func(p playwright.Page, out func(...any))
 // rawは、Goに変換する前のwasm。todoは、JSXで書いたアプリとGoで書いたアプリを比べる。
 func TestCompare(t *testing.T) {
 	defer failOnPanic(t)
-	port := web.Must(web.Serve(http.FileServer(http.Dir(web.Must(web.Root())))))
+	port := web.Must(web.Serve(http.FileServer(http.Dir(web.Must(web.Internal())))))
 	browser := web.Must(web.Launch())
 	defer browser.Close()
 	scenarios := []struct {

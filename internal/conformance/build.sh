@@ -1,12 +1,12 @@
 #!/bin/sh
-# React本体のテストを、JS -> C -> wasm（-> Go -> ブラウザ用のwasm）にする。メモリは約12GB必要。先に setup.sh と conformance/pack.mjs を済ませておく
-#   conformance/build.sh              すべてを1つのwasmにする。Goにはしない。4コアで約3分
-#   conformance/build.sh go [組...]   4組に分けて、Goにする。1組に約20分
+# React本体のテストを、JS -> C -> wasm（-> Go -> ブラウザ用のwasm）にする。メモリは約12GB必要。先に internal/setup.sh と internal/conformance/pack.mjs を済ませておく
+#   internal/conformance/build.sh              すべてを1つのwasmにする。Goにはしない。4コアで約3分
+#   internal/conformance/build.sh go [組...]   4組に分けて、Goにする。1組に約20分
 set -eu
 cd "$(dirname "$0")/.."; T=$PWD/tools
 export NODE="${NODE:-$T/node_modules/.bin/node}" PORF_SRC="${PORF_SRC:-$T/porffor}" ZIG="${ZIG:-$T/zig/zig}" ARENA=30 OPT="${OPT:--Os}"
 DIST=$(realpath "${DIST:-conformance/dist}"); export DIST; P=$DIST/porffor; mkdir -p o "$P"
-go build -o bin/ ./internal/cmd/porffor
+go build -o bin/ ./cmd/porffor
 porffor/raw.sh "$P/host.js"
 MODE=${1:-raw}; [ $# -eq 0 ] || shift
 if [ "$MODE" = raw ]; then

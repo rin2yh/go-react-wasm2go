@@ -1,6 +1,6 @@
 // bench は、素のReactとGo版を、ヘッドレスChromiumで比べる。
 //
-//	bin/bench [名前...]
+//	internal/bin/bench [名前...]
 //
 // クリック（scrollとjumpはscrollイベント）からDOM反映までの中央値（ミリ秒）。レイアウトと描画は含まない。
 // 名前に -go を付けると、Goで書いたもの。windowは見える分だけを描画する。
@@ -14,7 +14,7 @@ import (
 
 	"github.com/mxschmitt/playwright-go"
 
-	"github.com/rin2yh/go-react-wasm2go/e2e/web"
+	"github.com/rin2yh/go-react-wasm2go/internal/e2e/web"
 )
 
 var (
@@ -53,7 +53,7 @@ const run = `async ([steps, n]) => {
 }`
 
 func main() {
-	port := web.Must(web.Serve(http.FileServer(http.Dir(web.Must(web.Root())))))
+	port := web.Must(web.Serve(http.FileServer(http.Dir(web.Must(web.Internal())))))
 	browser := web.Must(web.Launch())
 	if len(os.Args) > 1 {
 		names = os.Args[1:]

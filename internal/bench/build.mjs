@@ -1,5 +1,5 @@
 // ベンチマークを1つのJSにまとめる。どれを動かすかは、URLの # のあとで選ぶ。
-// 使い方: node bench/build.mjs [reactのチェックアウト]   渡すと、React本体のscripts/benchも入れる
+// 使い方: node internal/bench/build.mjs [reactのチェックアウト]   渡すと、React本体のscripts/benchも入れる
 import { build } from "esbuild";
 import fs from "node:fs";
 import path from "node:path";
