@@ -1,4 +1,4 @@
-// ブラウザとの値の受け渡しを確かめる（compare_test.goのbridge）。ページの<script>が置いたpageを通して、値をやり取りする。
+// ブラウザとの値の受け渡しを確かめる（compare.goのoperateBridge）。ページの<script>が置いたpageを通して、値をやり取りする。
 document.addEventListener("bridge", () => {
   const { page } = window, f = () => 7, error = new RangeError("x"), cyclic = { a: 1 }, list = [cyclic];
   cyclic.self = cyclic; cyclic.list = list;

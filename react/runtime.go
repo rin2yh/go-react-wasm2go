@@ -30,15 +30,6 @@ const (
 	fnVersion
 )
 
-type Link interface {
-	Enter()
-	Leave()
-	Send(slots, text []byte)
-	Ask()
-	Received() (memory []byte, slots uint32)
-	LetGo(held uint32)
-}
-
 type Runtime struct {
 	link  Link
 	types map[uintptr]*Object

@@ -7,24 +7,30 @@ linters:
     - mimicmock
     - nocomment
     - onelinetestdata
+    - onetest
     - structsize
     - tabletest
+    - testpair
   settings:
     custom:
       funcname:
         type: module
         settings:
           # go-rinlintの一覧にない動詞。useはReactのhooks
-          verbs: [box, click, compile, copy, do, enter, extract, focus, free, invoke, let, mount, overlay, patch, prevent, put, render, replace, reset, restore, unref, unzip, use, visit, want]
+          verbs: [box, click, compile, copy, do, enter, extract, focus, free, invoke, let, mount, operate, overlay, patch, prevent, put, render, replace, reset, restore, unref, unzip, use, visit, want]
       mimicmock:
         type: module
       nocomment:
         type: module
       onelinetestdata:
         type: module
+      onetest:
+        type: module
       structsize:
         type: module
       tabletest:
+        type: module
+      testpair:
         type: module
 issues:
   max-issues-per-linter: 0

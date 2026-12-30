@@ -30,7 +30,7 @@ Go 1.27とNode.jsが要る。アプリをJSXで書き、Reactと一緒にGoへ�
     dev/e2e/gomu.sh --incremental=false --shard 1/4    # 全体を4つに分けた1つ目
     dev/bin/gomu survivors                             # テストが気づかなかったものの一覧
 
-`TestHandles`は1回に15秒かかるので、gomuでは動かさない。
+`Test_host_sweep`の「増え続けない」は1回に15秒かかるので、gomuでは動かさない。
 
 ## リンター
 

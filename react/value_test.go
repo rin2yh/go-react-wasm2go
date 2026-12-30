@@ -1,6 +1,7 @@
 package react
 
 import (
+	"errors"
 	"math"
 	"reflect"
 	"testing"
@@ -12,46 +13,86 @@ type (
 	count int8
 )
 
-func TestWrite(t *testing.T) {
-	f := newFake()
-	for _, c := range []struct {
-		v    any
-		want string
-	}{
-		{nil, "null"},
-		{"", `""`},
-		{"abc", `"abc"`},
-		{"é", `u"é"`},
-		{"日本😀", `u"日本😀"`},
-		{12, "12"},
-		{true, "true"},
-		{false, "false"},
-		{name("n"), `"n"`},
-		{flag(true), "true"},
-		{count(-3), "-3"},
-		{uint16(7), "7"},
-		{float32(1.5), "1.5"},
-		{2.5, "2.5"},
-		{undefined, "undefined"},
-		{[]Node{"a", 1, nil}, `["a" 1 null]`},
-		{[]string{"a", "あ", "bcd", "い"}, `["a" u"あ" "bcd" u"い"]`},
-		{[2]int{1, 2}, "[1 2]"},
-		{(*Element)(nil), "null"},
-		{H("p", nil), `<undefined "p" {}>`},
-		{H("p", nil).Key("k"), `<"k" "p" {}>`},
-		{H("p", P{"key": 3, "id": "x", "a": nil}), `<3 "p" {"a":null "id":"x"}>`},
-		{H("p", nil, "x"), `<undefined "p" {"children":"x"}>`},
-		{H("p", P{"id": "i"}, "x", 1), `<undefined "p" {"id":"i" "children":["x" 1]}>`},
-		{H("p", P{"style": P{"color": "red"}, "n": count(1)}), `<undefined "p" {"n":1 "style":{"color":"red"}}>`},
-	} {
-		want(t, f.written(func(w *writer) { w.writeNode(c.v) }), c.want)
-	}
-	panics(t, "react: struct {} は描画できない", func() { f.written(func(w *writer) { w.writeNode(struct{}{}) }) })
-	panics(t, "react: id に struct {} は渡せない", func() { f.written(func(w *writer) { w.writeProp("id", struct{}{}) }) })
-	panics(t, "react: 引数 に struct {} は渡せない", func() { f.written(func(w *writer) { w.writeArg(callArgs{struct{}{}}) }) })
+func row(n int) Node { return n }
+
+func Test_writer_writeNode(t *testing.T) {
+	t.Run("値と要素", func(t *testing.T) {
+		f := newFake()
+		for _, c := range []struct {
+			v    any
+			want string
+		}{
+			{nil, "null"},
+			{"", `""`},
+			{"abc", `"abc"`},
+			{"é", `u"é"`},
+			{"日本😀", `u"日本😀"`},
+			{12, "12"},
+			{true, "true"},
+			{false, "false"},
+			{name("n"), `"n"`},
+			{flag(true), "true"},
+			{count(-3), "-3"},
+			{uint16(7), "7"},
+			{float32(1.5), "1.5"},
+			{2.5, "2.5"},
+			{undefined, "undefined"},
+			{[]Node{"a", 1, nil}, `["a" 1 null]`},
+			{[]string{"a", "あ", "bcd", "い"}, `["a" u"あ" "bcd" u"い"]`},
+			{[2]int{1, 2}, "[1 2]"},
+			{(*Element)(nil), "null"},
+			{H("p", nil), `<undefined "p" {}>`},
+			{H("p", nil).Key("k"), `<"k" "p" {}>`},
+			{H("p", P{"key": 3, "id": "x", "a": nil}), `<3 "p" {"a":null "id":"x"}>`},
+			{H("p", nil, "x"), `<undefined "p" {"children":"x"}>`},
+			{H("p", P{"id": "i"}, "x", 1), `<undefined "p" {"id":"i" "children":["x" 1]}>`},
+			{H("p", P{"style": P{"color": "red"}, "n": count(1)}), `<undefined "p" {"n":1 "style":{"color":"red"}}>`},
+		} {
+			want(t, f.written(func(w *writer) { w.writeNode(c.v) }), c.want)
+		}
+		panics(t, "react: struct {} は描画できない", func() { f.written(func(w *writer) { w.writeNode(struct{}{}) }) })
+		panics(t, "react: id に struct {} は渡せない", func() { f.written(func(w *writer) { w.writeProp("id", struct{}{}) }) })
+		panics(t, "react: 引数 に struct {} は渡せない", func() { f.written(func(w *writer) { w.writeArg(callArgs{struct{}{}}) }) })
+	})
+	t.Run("コンポーネント", func(t *testing.T) {
+		f := newFake()
+		write := func(e *Element) string { return f.written(func(w *writer) { w.writeNode(e) }) }
+
+		f.replies = [][]any{{false, f.held(1)}}
+		want(t, write(Fragment("a", "b")), `<undefined held1 {"children":["a" "b"]}>`)
+		want(t, f.took(), "15 []")
+		want(t, write(Fragment()), `<undefined held1 {}>`)
+		want(t, f.took(), "")
+
+		f.replies = [][]any{{false, f.held(2)}}
+		want(t, write(ErrorBoundary(func(err error) Node { return err.Error() }, "a")), `<undefined held2 {"fallback":fn0 "children":"a"}>`)
+		want(t, f.took(), "16 []")
+		want(t, f.rt.boxes[0].v.(jsFunc)([]any{boxed{errors.New("e")}}), any("e"))
+
+		f.replies = [][]any{{false, f.held(3)}, {false, f.held(4)}}
+		want(t, write(C(row, 7)), `<undefined held3 {"f":box2 "p":box3}>`)
+		want(t, f.took(), `1 ["row" false fn1]`)
+		want(t, write(C(row, 7)), `<undefined held3 {"f":box2 "p":box3}>`)
+		want(t, f.took(), "")
+		want(t, f.rt.boxes[1].v.(jsFunc)([]any{boxed{f.rt.boxes[2].v}, boxed{7}}), any(7))
+		memo := Memo(row)
+		want(t, write(C(memo, 7)), `<undefined held4 {"f":box5 "p":box3}>`)
+		want(t, f.took(), `1 ["row" true fn4]`)
+		want(t, write(C(memo, 7)), `<undefined held4 {"f":box5 "p":box3}>`)
+		f.replies = [][]any{{false, f.held(6)}}
+		want(t, write(C(Memo(func(int) Node { return nil }), 7))[:16], "<undefined held6")
+		f.took()
+
+		f.replies = [][]any{{false, f.held(5)}}
+		c := CreateContext("既定")
+		want(t, write(c.Provider("値", "子")), `<undefined held5 {"value":box9 "children":u"子"}>`)
+		want(t, f.took(), "8 [box8]")
+		want(t, write(c.Provider("値", "子")), `<undefined held5 {"value":box9 "children":u"子"}>`)
+		want(t, f.took(), "")
+	})
 }
 
-func TestWriteArg(t *testing.T) {
+func Test_writer_writeArg(t *testing.T) {
 	f := newFake()
 	ref := &NodeRef{}
 	for _, c := range []struct {
@@ -74,7 +115,7 @@ func TestWriteArg(t *testing.T) {
 	want(t, f.written(func(w *writer) { w.writeArg(f.held(0)) }), "held0")
 }
 
-func TestRead(t *testing.T) {
+func Test_reader_value(t *testing.T) {
 	f := newFake()
 	b := &struct{ int }{1}
 	f.receive(undefined, nil, true, false, 1.5, "abc", "", "日本😀", []Node{"a", []Node{2, "い"}}, boxed{b}, f.held(6))
@@ -97,7 +138,7 @@ func TestRead(t *testing.T) {
 	}
 }
 
-func TestWriterReuse(t *testing.T) {
+func TestRuntime_writer(t *testing.T) {
 	f := newFake()
 	a := f.rt.writer()
 	a.writeString("a")
@@ -116,7 +157,7 @@ func TestWriterReuse(t *testing.T) {
 	want(t, len(f.rt.writers), 1)
 }
 
-func TestBoxes(t *testing.T) {
+func TestRuntime_Boxes(t *testing.T) {
 	f := newFake()
 	box := func(v any) string { return f.written(func(w *writer) { w.writeBox(v) }) }
 	fn := func() string { return f.written(func(w *writer) { w.writeFunc(func([]any) any { return nil }) }) }
@@ -138,7 +179,7 @@ func TestBoxes(t *testing.T) {
 	want(t, f.rt.boxes[2].v, any("c"))
 }
 
-func TestProps(t *testing.T) {
+func Test_writer_writeProp(t *testing.T) {
 	f := newFake()
 	var got []string
 	f.written(func(w *writer) {
@@ -168,7 +209,7 @@ type (
 	comp   struct{ f func() Node }
 )
 
-func TestIdent(t *testing.T) {
+func Test_ident(t *testing.T) {
 	s, m, p := []int{1, 2, 3}, map[string]int{}, &flat{}
 	f := func() {}
 	node := func() Node { return nil }

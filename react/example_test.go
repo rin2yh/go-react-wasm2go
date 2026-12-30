@@ -1,4 +1,4 @@
-package react_test
+package react_test //nolint:testpair // react_test.goはブラウザ用のビルドに限るので、pkg.go.devに例が出るように分ける
 
 import (
 	"fmt"

@@ -8,7 +8,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rin2yh/go-react-wasm2go/browser"
 	"github.com/rin2yh/go-react-wasm2go/react"
 )
 
@@ -19,7 +18,7 @@ type Page struct {
 
 var pages int
 
-func Mount(t *testing.T, n react.Node) *Page {
+func Mount(t *testing.T, mount func(string, react.Node), n react.Node) *Page {
 	t.Helper()
 	pages++
 	id := fmt.Sprint("root", pages)
@@ -28,14 +27,12 @@ func Mount(t *testing.T, n react.Node) *Page {
 	root.Set("id", id)
 	doc.Get("body").Call("append", root)
 	p := &Page{t: t, Root: root}
-	browser.Mount(id, n)
+	mount(id, n)
 	t.Cleanup(func() { root.Call("remove") })
 	p.WaitUntil(func() bool { return !root.Get("firstChild").IsNull() })
 	Settle()
 	return p
 }
-
-func Render(t *testing.T, f func() react.Node) *Page { t.Helper(); return Mount(t, react.C0(f)) }
 
 func (p *Page) ID(s string) js.Value {
 	p.t.Helper()

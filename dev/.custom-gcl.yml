@@ -16,8 +16,14 @@ plugins:
     import: github.com/rin2yh/go-rinlint/golangci/onelinetestdata
     version: v0.1.0
   - module: github.com/rin2yh/go-rinlint
+    import: github.com/rin2yh/go-rinlint/golangci/onetest
+    version: v0.1.0
+  - module: github.com/rin2yh/go-rinlint
     import: github.com/rin2yh/go-rinlint/golangci/structsize
     version: v0.1.0
   - module: github.com/rin2yh/go-rinlint
     import: github.com/rin2yh/go-rinlint/golangci/tabletest
+    version: v0.1.0
+  - module: github.com/rin2yh/go-rinlint
+    import: github.com/rin2yh/go-rinlint/golangci/testpair
     version: v0.1.0
