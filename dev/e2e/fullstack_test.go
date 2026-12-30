@@ -90,6 +90,15 @@ func TestE2EFullstack(t *testing.T) {
 		search("Bob")()
 		waitText(p, "#messages", "Bob あとから届く")
 	})
+	step("書き込みの時間切れでは、書き込めた可能性を伝える", func(t *testing.T) {
+		click(p, "#nav-write")
+		g.hold("POST "+messages, func() { writeMessage(p, "Carol", "返事が遅い") })
+		waitText(p, "#send-error", "書き込めた可能性があります。一覧で確かめてください")
+		if body := value(p, "#text"); body != "返事が遅い" {
+			t.Errorf("本文が残っていない: %q", body)
+		}
+		click(p, "#nav-list")
+	})
 	step("サーバーの失敗を画面に出し、次は読み込める", func(t *testing.T) {
 		held := g.hold("GET "+messages+"?q=x", search("x"))
 		held.release <- http.HandlerFunc(fail)

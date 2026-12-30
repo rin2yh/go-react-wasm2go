@@ -51,7 +51,7 @@ func listPage() Node {
 	case loading:
 		status = "読み込んでいます"
 	case r.err != nil:
-		problem = alert("load-error", r.err)
+		problem = alert("load-error", explain(r.err))
 	default:
 		status = fmt.Sprintf("%d件", len(items))
 	}
@@ -66,7 +66,7 @@ type sending struct {
 	busy     bool
 	sent     string
 	problems message.Problems
-	err      error
+	failure  string
 }
 
 func writePage() Node {
@@ -83,8 +83,13 @@ func writePage() Node {
 			ctx, cancel := context.WithTimeout(context.Background(), timeout)
 			defer cancel()
 			m, p, err := create(ctx, draft)
-			next := sending{problems: p, err: err}
-			if err == nil && p == (message.Problems{}) {
+			next := sending{problems: p}
+			switch {
+			case errors.Is(err, context.DeadlineExceeded):
+				next.failure = "書き込めた可能性があります。一覧で確かめてください"
+			case err != nil:
+				next.failure = explain(err)
+			case p == (message.Problems{}):
 				next.sent = m.Name + "さんの伝言を書き込みました"
 				setDraft.Set(message.Draft{Name: m.Name})
 			}
@@ -96,7 +101,7 @@ func writePage() Node {
 		field("text", "本文", "textarea", draft.Text, s.busy, s.problems.Text, func(v string) { setDraft.Update(func(d message.Draft) message.Draft { d.Text = v; return d }) }),
 		H("button", P{"id": "send", "disabled": s.busy}, "書き込む"),
 		H("p", P{"id": "sent", "role": "status"}, s.sent),
-		alert("send-error", s.err))
+		alert("send-error", s.failure))
 }
 
 func field(id, label, tag, value string, busy bool, problem string, set func(string)) Node {
@@ -105,11 +110,15 @@ func field(id, label, tag, value string, busy bool, problem string, set func(str
 		H("span", P{"id": id + "-problem", "className": "problem"}, problem))
 }
 
-func alert(id string, err error) Node {
-	if err == nil {
+func explain(err error) string {
+	return "サーバーとの通信に失敗しました: " + err.Error()
+}
+
+func alert(id, text string) Node {
+	if text == "" {
 		return nil
 	}
-	return H("p", P{"id": id, "role": "alert", "className": "problem"}, "サーバーとの通信に失敗しました: ", err.Error())
+	return H("p", P{"id": id, "role": "alert", "className": "problem"}, text)
 }
 
 var pages = []struct {

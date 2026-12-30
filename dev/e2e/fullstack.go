@@ -87,7 +87,7 @@ func post(url, body string) (status int, reply string) {
 }
 
 func waitText(p playwright.Page, selector, want string) {
-	web.Do(playwright.NewPlaywrightAssertions(10_000).Locator(p.Locator(selector)).ToHaveText(want))
+	web.Do(playwright.NewPlaywrightAssertions(15_000).Locator(p.Locator(selector)).ToHaveText(want))
 }
 
 func writeMessage(p playwright.Page, name, text string) {
