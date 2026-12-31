@@ -3,3 +3,4 @@ internal/enginedev/** linguist-generated -diff
 cmd/goreact/react.json linguist-generated -diff
 tag/types.go linguist-generated
 cmd/goreact/testdata/fmt/** linguist-language=Go
+cmd/goreact/fields.json linguist-generated

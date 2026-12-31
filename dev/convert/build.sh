@@ -1,7 +1,7 @@
 #!/bin/sh
 # dev/convert/build.sh engine              Rebuild internal/engine (the React used by apps written in Go) after changing dev/convert/. About 1 minute
-# dev/convert/build.sh enginedev           Rebuild internal/enginedev (the development build of React used by goreact dev) and cmd/goreact/react.json, then tag/types.go. About a minute and a half
-# dev/convert/build.sh types               Rebuild tag/types.go (the props of each tag) from @types/react. A few seconds
+# dev/convert/build.sh enginedev           Rebuild internal/enginedev (the development build of React used by goreact dev) and cmd/goreact/react.json, then what types rebuilds. About a minute and a half
+# dev/convert/build.sh types               Rebuild tag/types.go (the props of each tag) and cmd/goreact/fields.json from @types/react. A few seconds
 # dev/convert/build.sh input.jsx output.wasm   Build an app written in JSX. JSX -> C -> wasm -> Go -> wasm for the browser. About 1 minute
 set -eu
 [ $# -ne 2 ] || { IN=$(realpath "$1"); OUT=$(realpath -m "$2"); }

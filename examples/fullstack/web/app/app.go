@@ -10,10 +10,7 @@ import (
 	"github.com/rin2yh/goreact/tag"
 )
 
-type (
-	Node  = react.Node
-	Props = react.Props
-)
+type Node = react.Node
 
 type result struct {
 	done     bool
@@ -154,13 +151,15 @@ func field(p fieldProps) Node {
 		AriaDescribedby: p.id + "-problem",
 		OnChange:        p.onChange,
 	}
-	control := tag.Input(tag.InputProps{
-		HTMLAttributes: common,
-		Value:          p.value,
-		ReadOnly:       p.busy,
-	})
+	var control Node
 	if p.multiline {
 		control = tag.Textarea(tag.TextareaProps{
+			HTMLAttributes: common,
+			Value:          p.value,
+			ReadOnly:       p.busy,
+		})
+	} else {
+		control = tag.Input(tag.InputProps{
 			HTMLAttributes: common,
 			Value:          p.value,
 			ReadOnly:       p.busy,
@@ -217,6 +216,6 @@ func App() Node {
 	}
 	return react.Fragment(
 		tag.Nav(nav),
-		react.CreateElement(pages[page].page, Props{}),
+		react.CreateElement(pages[page].page, react.Props{}),
 	)
 }

@@ -9,10 +9,7 @@ import (
 	"github.com/rin2yh/goreact/tag"
 )
 
-type (
-	Node  = react.Node
-	Props = react.Props
-)
+type Node = react.Node
 
 type Todo struct {
 	ID   int
@@ -248,7 +245,7 @@ func App() Node {
 	}
 	return todosContext.Provider(store{todos, dispatch},
 		tag.Nav(nav),
-		react.CreateElement(pages[page].page, Props{}),
+		react.CreateElement(pages[page].page, react.Props{}),
 		tag.P(tag.PProps{ClassName: "note"}, "React ", react.Version()),
 	)
 }

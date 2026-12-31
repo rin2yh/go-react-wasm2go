@@ -16,6 +16,11 @@ var afterPropsOfTag = tag.Div(
 	"a",
 )
 
+var afterSharedProps = tag.Div(
+	tag.HTMLAttributes{},
+	"a",
+)
+
 var afterFirstChild = tag.Div(
 	"a",
 	"b",
