@@ -40,5 +40,6 @@ File names are "creation time (Japan time)-name.md". Create the time with `TZ=As
 | 2026-12-31 | [Break lines in elements by their structure](20261231105816-fmt-structure.md) |
 | 2026-12-31 | [Compare in Firefox and WebKit too](20261231132642-other-browsers.md) |
 | 2026-12-31 | [Take a syscall/js value out of an Object in browser](20261231133457-value-of.md) |
+| 2026-12-31 | [Split the comparison with plain React into stories](20261231142734-stories.md) |
 
 File locations are those at the time of each decision. On 2026-12-30, the Go module moved from `wasm2go-spa/go` to the top of the repository.

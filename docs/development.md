@@ -104,7 +104,7 @@ For people changing this repository (`dev/`):
 - `dev/convert`: everything used for the conversion, including `setup.sh` to install the tools, `build.sh` to convert, and the JS side of the bridge
 - `dev/e2e`: tests and tools that run a browser. They use Playwright, so they are a separate Go module to keep the library's dependencies small
   - `build.mjs`: builds the pages and the JS for plain React. `test.sh` builds the wasm of the Go version. Pages with `-raw` run the wasm directly, before it is converted to Go
-  - `App.jsx`: the app that the operation tests (`compare_test.go`) run on both plain React and the Go version. `bridge.jsx` checks how values are passed to and from the browser (`operateBridge` in `compare.go`)
+  - `stories/`: one component per file, which the operation tests (`compare_test.go`) run on both plain React and the Go version. To add one, list it in `main.jsx`, and write its operations in `compare.go`. After `test.sh`, serve `dist/` and open `app-plain.html` or `app-go.html` to see the list, or `app-go.html#form` to see one
   - `ime.go`: composes text as an IME does, in Chromium and Firefox
   - `leak.jsx`: the test that nothing is left behind after use (`leak_test.go`). It removes elements while deliberately leaving their listeners attached. It also checks that information about elements on the screen is kept, and that listeners on images that are not on the screen still run
   - `todo.jsx`: the same app as `examples/todo`, written in JSX

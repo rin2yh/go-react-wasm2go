@@ -14,9 +14,9 @@ func TestE2ECompare(t *testing.T) {
 	port := web.Must(web.Serve(http.FileServer(http.Dir(web.Must(web.Dev())))))
 	browser := web.Must(web.Launch())
 	defer browser.Close()
-	compare := func(t *testing.T, s scenario, ready, plain string, converted ...string) {
+	compare := func(t *testing.T, s scenario, ready, story, plain string, converted ...string) {
 		run := func(file string) []any {
-			got, errs := operate(browser, fmt.Sprintf("http://127.0.0.1:%d/e2e/dist/%s.html", port, file), ready, s)
+			got, errs := operate(browser, fmt.Sprintf("http://127.0.0.1:%d/e2e/dist/%s.html#%s", port, file, story), ready, s)
 			for _, e := range errs {
 				t.Errorf("error in %s: %.300s", file, e)
 			}
@@ -42,10 +42,10 @@ func TestE2ECompare(t *testing.T) {
 			if reason := s.skip[browser.BrowserType().Name()]; reason != "" {
 				t.Skip(reason)
 			}
-			compare(t, s.run, "#list", "app-plain", "app-raw", "app-go")
+			compare(t, s.run, "#root > *", s.name, "app-plain", "app-raw", "app-go")
 		})
 	}
-	t.Run("todo", func(t *testing.T) { compare(t, operateTodo, "#todo-text", "todo-jsx", "todo-go") })
+	t.Run("todo", func(t *testing.T) { compare(t, operateTodo, "#todo-text", "", "todo-jsx", "todo-go") })
 }
 
 func at(l []any, i int) any {

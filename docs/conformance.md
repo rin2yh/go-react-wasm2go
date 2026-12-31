@@ -78,13 +78,12 @@ A single Go wasm would be too large, so the tests are split into 4 groups. `spli
 
 The same app runs on plain React and on the converted version. The same operations are performed in Chromium, Firefox and WebKit (the engine of Safari), and the results must match (`dev/e2e/test.sh`).
 
-| Scenario | What it covers |
+Each scenario is a story: one small component in `dev/e2e/stories/`, shown alone on the page, plus the operations in `dev/e2e/compare.go`. Behavior that React's own tests already cover, such as portals and reordering, has no story ([ADR](adr/20261231142734-stories.md)).
+
+| Story | What it covers |
 |---|---|
-| portal | A portal to `document.body`, and how clicks inside it propagate |
-| title | `<title>` inside a component |
 | events | Mouse, pointer, touch, wheel, scroll, keys, focus, clipboard, drag, animation, loading |
 | form | Controlled inputs, checkboxes, radios, selects, and `FormData` for each submit button |
-| list | Reordering, removal, SVG, focus through `ref`, listeners on `window` |
 | layout | Values such as `getBoundingClientRect`, `offsetWidth`, `scrollHeight` and `getComputedStyle` |
 | bridge | Passing functions, errors, cyclic objects, values shared with a `<script>`, and iframes |
 | ime | Japanese IME composition in controlled inputs: converting, committing, composing in the middle of text and cancelling. One input changes the text while it is being composed |
