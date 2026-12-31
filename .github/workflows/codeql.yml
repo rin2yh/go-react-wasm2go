@@ -37,7 +37,7 @@ jobs:
         with: { go-version: "1.27", cache: false }
       - uses: github/codeql-action/init@v4.39.7
         with: { languages: go, build-mode: manual }
-      - run: go build ./cmd/goreact ./dev/convert/porffor ./react ./tag ./internal/served ./examples/fullstack/... ./examples/todo/app
+      - run: go build ./cmd/goreact ./dev/convert/porffor ./react ./tag ./internal/served ./examples/fullstack/... ./examples/todo/app ./examples/ssr/web/app
       - run: GOOS=js GOARCH=wasm go build ./internal/page
       # CodeQL does not notice builds with go -C
       - run: cd dev/e2e && go build -o /dev/null ./...

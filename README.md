@@ -63,7 +63,8 @@ If your editor cannot find `browser`, set the environment variables `GOOS=js GOA
 
 - [Coming from React](docs/from-react.md): how to write in Go what you write in JSX
 - [Writing the server in Go too](docs/fullstack.md): combine a `net/http` API and a UI in one app
-- API: [`react`](https://pkg.go.dev/github.com/rin2yh/goreact/react), [`tag`](https://pkg.go.dev/github.com/rin2yh/goreact/tag), [`browser`](https://pkg.go.dev/github.com/rin2yh/goreact/browser?GOOS=js&GOARCH=wasm) and [the `goreact` command](docs/api.md)
+- [Rendering on the server](docs/server-rendering.md): send the HTML of the first render, and take it over in the browser
+- API: [`react`](https://pkg.go.dev/github.com/rin2yh/goreact/react), [`tag`](https://pkg.go.dev/github.com/rin2yh/goreact/tag), [`browser`](https://pkg.go.dev/github.com/rin2yh/goreact/browser?GOOS=js&GOARCH=wasm), [`server`](https://pkg.go.dev/github.com/rin2yh/goreact/server) and [the `goreact` command](docs/api.md)
 - [Performance](docs/performance.md) and [compatibility](docs/conformance.md)
 - [How the conversion works](docs/porffor.md), [decision records](docs/adr/README.md) and [records of the QuickJS version](docs/quickjs/README.md), the earlier approach
 
@@ -82,12 +83,19 @@ If your editor cannot find `browser`, set the environment variables `GOOS=js GOA
   go run ./examples/fullstack
   ```
 
+- [Server rendering](examples/ssr), the TODO app rendered on the server and taken over in the browser. Run it inside this repository:
+
+  ```bash
+  go run ./examples/ssr
+  ```
+
 ## What works and what does not yet
 
 | Works | Not yet |
 |---|---|
 | state, reducer, effect, memo, ref, context, `UseID` | Portals, Suspense, `use`, transitions, `useSyncExternalStore` ([#9](https://github.com/rin2yh/goreact/issues/9)) |
-| Events, controlled inputs, error boundaries | Server rendering and hydration ([#6](https://github.com/rin2yh/goreact/issues/6)) |
+| Events, controlled inputs, error boundaries | Streaming from the server |
+| Rendering on the server and taking over in the browser | |
 | Updates from goroutines | Using React components written in JS from Go |
 
 Things to know before using it:
