@@ -58,21 +58,9 @@ How deep can calls go? Measured in Chromium (2026-12-30). The left value is a de
 
 ## How to run
 
-The React checkout needs dependencies such as jest and Babel installed at the versions in `yarn.lock` (normally with `yarn install`). About 12 GB of memory is needed.
+The `conformance` job in [`ci.yml`](../.github/workflows/ci.yml) shows every step, from the React checkout to the run. For other ways to build and run them, see the top of `dev/conformance/build.sh` and `dev/bin/conformance -h`.
 
-    git clone --depth 1 --branch v19.3.1 https://github.com/react/react ../react
-    node dev/conformance/pack.mjs ../react                       # With --base, rebuild only the environment and the harness
-    dev/conformance/build.sh                                     # Build a single wasm. About 3 minutes on 4 cores
-    dev/bin/conformance                                          # All tests. About 3 minutes on 4 cores
-    dev/bin/conformance -v -run ReactDOMInput                    # Filter, and show the details of failures
-    dev/bin/conformance -plain                                   # React without conversion
-    dev/bin/conformance -expect dev/conformance/passing.txt
-
-    dev/conformance/build.sh go && dev/bin/conformance -go -j 3   # Converted to Go. About 20 minutes to build each of the 4 groups
-
-With `-expect`, the exit code is 1 if a test that used to pass fails. When more tests pass, update the list with `-write dev/conformance/passing.txt`.
-
-A single Go wasm would be too large, so the tests are split into 4 groups. `split.mjs` divides them into groups of similar size (`GROUP=1/4`). To try only some of the tests or modules, pass parts of their names in `TESTS` and `MODULES`, separated by commas (`TESTS=ReactDOMInput,ReactHooks`).
+A single Go wasm would be too large, so for that version `split.mjs` divides the tests into groups of similar size.
 
 ## Checking with apps
 
