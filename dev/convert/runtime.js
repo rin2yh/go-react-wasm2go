@@ -1,46 +1,10 @@
-import * as R from "react";
-import { jsx, jsxs } from "react/jsx-runtime";
-import { createRoot } from "react-dom/client";
-
-class ErrorBoundary extends R.Component {
-  state = { error: null };
-  static getDerivedStateFromError(e) { return { error: { e } }; }
-  render() {
-    const { error } = this.state, { fallback, children } = this.props;
-    return error ? fallback(error.e?.go ?? String(error.e)) : children;
-  }
-}
-
-const stateful = ([state, set], make) => {
-  const r = R.useRef(null);
-  return [state, (r.current ??= make(new WeakRef(set)))];
-};
+import { createRoot, hydrateRoot } from "react-dom/client";
+import { table } from "./table.js";
 
 const roots = {};
-globalThis.__element = (type, props, key, fixed) => (fixed ? jsxs : jsx)(type, props, key);
-/* oxlint-disable rinlint/nocomment -- numbers to keep in sync with fn… in react/runtime.go */
-globalThis.__table = [
-  /*  0 report          */ (message) => { reportError(new Error(message)); },
-  /*  1 component       */ (name, memo, render) => {
-    const f = (props) => render(props.f, props.p);
-    Object.defineProperty(f, "name", { value: name });
-    return memo ? R.memo(f) : f;
-  },
-  /*  2 useState        */ (init, make) => stateful(R.useState(init), make),
-  /*  3 useReducer      */ (init, make, reducer) => stateful(R.useReducer(reducer, init), make),
-  /*  4 useMemo         */ R.useMemo,
-  /*  5 useEffect       */ R.useEffect,
-  /*  6 useLayoutEffect */ R.useLayoutEffect,
-  /*  7 useContext      */ R.useContext,
-  /*  8 createContext   */ R.createContext,
-  /*  9 useId           */ R.useId,
-  /* 10 useRef          */ (make) => { const r = R.useRef(null); return (r.current ??= make()); },
-  /* 11 render          */ (id, el) => { (roots[id] ??= createRoot(document.getElementById(id))).render(el); },
-  /* 12 get             */ (o, path) => path.reduce((o, k) => o?.[k], o),
-  /* 13 call            */ (o, name, args) => o?.[name](...args),
-  /* 14 invoke          */ (set, x) => { set.deref()?.(x); },
-  /* 15 fragment        */ () => R.Fragment,
-  /* 16 errorBoundary   */ () => ErrorBoundary,
-  /* 17 version         */ () => R.version,
-];
-/* oxlint-enable rinlint/nocomment */
+table[11] = (id, el) => { (roots[id] ??= createRoot(document.getElementById(id))).render(el); };
+table[18] = (id, el) => {
+  const at = document.getElementById(id);
+  if (!roots[id] && (at.firstElementChild || at.textContent)) roots[id] = hydrateRoot(at, el);
+  else table[11](id, el);
+};
