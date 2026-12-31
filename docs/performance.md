@@ -39,7 +39,4 @@ The values of the QuickJS version are in the [records](quickjs/performance.md).
 - The version that renders only the visible part puts 20px rows in a frame 600px high (`dev/bench/window.jsx`)
 - React's own `scripts/bench` uses `ReactDOM.render`, so it is connected to `createRoot` and `flushSync` (`dev/bench/official.js`)
 
-    git clone --depth 1 --branch v19.3.1 https://github.com/react/react ../react
-    dev/bench/build.sh ../react
-    dev/bin/bench                   # Built, like the browser setup, as in the test-go job of ci.yml
-    dev/bin/bench rows rows-go      # Filter. -go is written in Go. window renders only the visible part
+The top of `dev/bench/build.sh` explains how to build the pages and run the measurement.
