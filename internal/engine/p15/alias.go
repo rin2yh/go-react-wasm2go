@@ -16,20 +16,20 @@ func Fn91(*base.Module, int32, int32)
 func Fn92(*base.Module, int32, int32)
 //go:linkname Fn94 github.com/rin2yh/goreact/internal/engine/p53.Fn94
 func Fn94(*base.Module, int32, int32, int32)
-//go:linkname Fn253 github.com/rin2yh/goreact/internal/engine/p42.Fn253
-func Fn253(*base.Module, int32, int32, int32, int32)
-//go:linkname Fn257 github.com/rin2yh/goreact/internal/engine/p26.Fn257
-func Fn257(*base.Module, int32, int32, int32, int32, int32, int32)
-//go:linkname Fn353 github.com/rin2yh/goreact/internal/engine/p50.Fn353
-func Fn353(*base.Module, int32, int32, int32)
-//go:linkname Fn356 github.com/rin2yh/goreact/internal/engine/p56.Fn356
-func Fn356(*base.Module, int32, int32, int32, int32)
-//go:linkname Fn358 github.com/rin2yh/goreact/internal/engine/p50.Fn358
+//go:linkname Fn255 github.com/rin2yh/goreact/internal/engine/p42.Fn255
+func Fn255(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn259 github.com/rin2yh/goreact/internal/engine/p26.Fn259
+func Fn259(*base.Module, int32, int32, int32, int32, int32, int32)
+//go:linkname Fn354 github.com/rin2yh/goreact/internal/engine/p50.Fn354
+func Fn354(*base.Module, int32, int32, int32)
+//go:linkname Fn358 github.com/rin2yh/goreact/internal/engine/p56.Fn358
 func Fn358(*base.Module, int32, int32, int32, int32)
-//go:linkname Fn359 github.com/rin2yh/goreact/internal/engine/p43.Fn359
-func Fn359(*base.Module, int32, int32, int32)
-//go:linkname Fn452 github.com/rin2yh/goreact/internal/engine/p29.Fn452
-func Fn452(*base.Module, int32, int32)
+//go:linkname Fn360 github.com/rin2yh/goreact/internal/engine/p50.Fn360
+func Fn360(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn361 github.com/rin2yh/goreact/internal/engine/p43.Fn361
+func Fn361(*base.Module, int32, int32, int32)
+//go:linkname Fn451 github.com/rin2yh/goreact/internal/engine/p29.Fn451
+func Fn451(*base.Module, int32, int32)
 //go:linkname Fn492 github.com/rin2yh/goreact/internal/engine/p54.Fn492
 func Fn492(*base.Module, int32, int32, int32)
 //go:linkname Fn493 github.com/rin2yh/goreact/internal/engine/p29.Fn493
