@@ -119,7 +119,7 @@ function Ime() {
   return <section><input {...props("plain")} /><input {...props("upper")} /><textarea {...props("area")} /><pre id="ime-log">{JSON.stringify(log)}</pre></section>;
 }
 
-const SOUND = "data:audio/wav;base64,UklGRsQPAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YaAPAACA" + "gICA".repeat(1333);
+const SOUND = "data:audio/wav;base64,UklGRqQ+AABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YYA+AACA" + "gICA".repeat(5333);
 const MEDIA = ["LoadStart", "DurationChange", "LoadedMetadata", "LoadedData", "CanPlay", "CanPlayThrough", "VolumeChange", "RateChange", "Seeking", "Seeked", "TimeUpdate", "Play", "Playing", "Pause", "Ended", "Emptied", "Error"];
 function Media({ tag: Tag }) {
   const media = useRef(null);
@@ -132,7 +132,7 @@ function Media({ tag: Tag }) {
     setSeen((s) => (s[e.type] ? s : { ...s, [e.type]: got }));
   };
   const actions = {
-    mute: () => setMuted(true), quiet: () => { media.current.volume = 0.5; }, slow: () => { media.current.playbackRate = 0.5; }, seek: () => { media.current.currentTime = 0.25; },
+    mute: () => setMuted(true), quiet: () => { media.current.volume = 0.5; }, slow: () => { media.current.playbackRate = 0.5; }, seek: () => { media.current.currentTime = 1; },
     play: () => media.current.play(), pause: () => media.current.pause(), break: () => setSrc("data:audio/wav;base64,AAAA"),
   };
   return (
