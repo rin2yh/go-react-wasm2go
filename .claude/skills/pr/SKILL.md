@@ -31,7 +31,7 @@ Write only:
 - What you checked by other means, such as operating the page by hand, and the result
 - What remains unchecked, starting with "Not checked:"
 
-If neither applies, write "Covered by CI."
+If neither applies, remove this section.
 
 ### Screenshots
 
