@@ -1,17 +1,27 @@
 ---
-name: pr-body
-description: Write the body of a pull request in this repository. Use every time you create a pull request, and every time you push to one or edit its body. Also use when the user asks to fix or shorten a PR body, PR本文, or PRの説明.
+name: pr
+description: Create or update a pull request in this repository, including the reviews before opening it and how to write its body. Use every time you create a pull request, and every time you push to one or edit its body. Also use when the user asks to fix or shorten a PR body, PR本文, or PRの説明.
 ---
 
-# Write a pull request body
+# Create or update a pull request
+
+## Before opening
+
+1. Run the check skill
+2. Run the code-review skill once and fix what it finds
+3. Run the simplify skill once
+
+Do these once, before opening. For later pushes, run only the check skill.
+
+## Body
 
 Write in English and fill in the headings of `.github/pull_request_template.md`. Remove its comments.
 
-## Summary
+### Summary
 
 Say what changed and why in one or two sentences. Leave out lists of files and details that the diff shows. If there is an issue or an ADR, link to it instead of repeating it.
 
-## Verification
+### Verification
 
 Leave out what CI already checks, such as `dev/lint.sh`, builds and tests. `.github/workflows/ci.yml` shows what it runs.
 
@@ -22,7 +32,7 @@ Write only:
 
 If neither applies, write "Covered by CI."
 
-## Screenshots
+### Screenshots
 
 Keep this section only if the pull request changes what a page shows. Otherwise remove it, including Before and After.
 
