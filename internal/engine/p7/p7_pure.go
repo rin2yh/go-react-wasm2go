@@ -1,8 +1,8 @@
 package p7
 
 import (
-	base "github.com/rin2yh/go-react-wasm2go/internal/engine/base"
-	_ "github.com/rin2yh/go-react-wasm2go/internal/engine/p6"
+	base "github.com/rin2yh/goreact/internal/engine/base"
+	_ "github.com/rin2yh/goreact/internal/engine/p6"
 	"unsafe"
 )
 

@@ -1,8 +1,8 @@
 package p14
 
 import (
-	base "github.com/rin2yh/go-react-wasm2go/internal/engine/base"
-	_ "github.com/rin2yh/go-react-wasm2go/internal/engine/p13"
+	base "github.com/rin2yh/goreact/internal/engine/base"
+	_ "github.com/rin2yh/goreact/internal/engine/p13"
 	"unsafe"
 )
 

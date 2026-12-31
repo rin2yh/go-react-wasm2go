@@ -30,10 +30,12 @@ File names are "creation time (Japan time)-name.md". Create the time with `TZ=As
 | 2026-12-30 | [Unwind the browser's stack during deep recursion](20261230174104-deep-recursion.md) |
 | 2026-12-30 | [Create elements with a single CreateElement, as in React](20261230184548-create-element.md) |
 | 2026-12-30 | [Add a tag package with one function per HTML tag](20261230204004-tag.md) |
+| 2026-12-30 | [Make line breaks in elements consistent with goreact fmt](20261230210514-goreact-fmt.md) |
 | 2026-12-30 | [Use the development build of React in goreact dev](20261230214612-react-development.md) |
 | 2026-12-30 | [Find mistakes with goreact vet](20261230231932-goreact-vet.md) |
 | 2026-12-31 | [Leave the generated code out of CodeQL](20261231080519-codeql.md) |
 | 2026-12-31 | [Split the CI jobs and skip React's tests when they cannot be affected](20261231081753-ci-time.md) |
+| 2026-12-31 | [Rename the project to goreact](20261231094619-goreact.md) |
 | 2026-12-31 | [Generate the props of each tag from React's types](20261231094628-tag-props.md) |
 
 File locations are those at the time of each decision. On 2026-12-30, the Go module moved from `wasm2go-spa/go` to the top of the repository.

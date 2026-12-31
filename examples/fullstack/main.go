@@ -14,12 +14,12 @@ import (
 	"path"
 	"strings"
 
-	"github.com/rin2yh/go-react-wasm2go/examples/fullstack/api"
+	"github.com/rin2yh/goreact/examples/fullstack/api"
 )
 
 const (
-	goreact = "github.com/rin2yh/go-react-wasm2go/cmd/goreact"
-	web     = "github.com/rin2yh/go-react-wasm2go/examples/fullstack/web"
+	goreact = "github.com/rin2yh/goreact/cmd/goreact"
+	web     = "github.com/rin2yh/goreact/examples/fullstack/web"
 )
 
 func main() {

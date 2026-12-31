@@ -3,8 +3,8 @@
 package guest
 
 import (
-	"github.com/rin2yh/go-react-wasm2go/internal/enginedev"
-	"github.com/rin2yh/go-react-wasm2go/internal/enginedev/base"
+	"github.com/rin2yh/goreact/internal/enginedev"
+	"github.com/rin2yh/goreact/internal/enginedev/base"
 )
 
 type (

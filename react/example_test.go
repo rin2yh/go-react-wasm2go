@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/rin2yh/go-react-wasm2go/react"
+	"github.com/rin2yh/goreact/react"
 )
 
 func ExampleCreateElement() {

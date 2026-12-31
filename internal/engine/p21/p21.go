@@ -1,8 +1,8 @@
 package p21
 
 import (
-	base "github.com/rin2yh/go-react-wasm2go/internal/engine/base"
-	_ "github.com/rin2yh/go-react-wasm2go/internal/engine/p20"
+	base "github.com/rin2yh/goreact/internal/engine/base"
+	_ "github.com/rin2yh/goreact/internal/engine/p20"
 )
 
 var _consts = [53]uintptr{33761411, 33761008, 33844848, 33844852, 33778528, 33778504, 33776100, 4776, 4768, 6176, 6168, 4752, 4760, 33778512, 33778532, 33778536, 33575600, 33761412, 4576, 4568, 6296, 6304, 5128, 5136, 5064, 5072, 4784, 6312, 6320, 5080, 5088, 33761413, 4216, 4208, 33778124, 33778176, 1070360, 108160, 4368, 4376, 4104, 4096, 4112, 4120, 4480, 4488, 33761416, 1064312, 100216, 33761415, 1064528, 100344, 33761414}

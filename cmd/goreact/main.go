@@ -35,9 +35,9 @@ func main() {
 	if len(os.Args) > 1 {
 		name = os.Args[1]
 	}
-	command, ok := map[string]func(*flag.FlagSet) func([]string) error{"dev": dev, "build": build, "vet": vet}[name]
+	command, ok := map[string]func(*flag.FlagSet) func([]string) error{"dev": dev, "build": build, "fmt": formatAll, "vet": vet}[name]
 	if !ok {
-		log.Fatal("Usage:\n  goreact dev [-addr localhost:8080] [package]\n  goreact build [-o dist] [package]\n  goreact vet [package...]")
+		log.Fatal("Usage:\n  goreact dev [-addr localhost:8080] [package]\n  goreact build [-o dist] [package]\n  goreact fmt [file or directory...]\n  goreact vet [package...]")
 	}
 	flags := flag.NewFlagSet(name, flag.ExitOnError)
 	run := command(flags)
