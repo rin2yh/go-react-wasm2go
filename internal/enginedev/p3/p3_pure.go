@@ -1,8 +1,8 @@
 package p3
 
 import (
-	base "github.com/rin2yh/go-react-wasm2go/internal/enginedev/base"
-	_ "github.com/rin2yh/go-react-wasm2go/internal/enginedev/p2"
+	base "github.com/rin2yh/goreact/internal/enginedev/base"
+	_ "github.com/rin2yh/goreact/internal/enginedev/p2"
 	"unsafe"
 )
 

@@ -7,8 +7,8 @@ import (
 	"syscall/js"
 	"testing"
 
-	"github.com/rin2yh/go-react-wasm2go/internal/guest"
-	"github.com/rin2yh/go-react-wasm2go/internal/page"
+	"github.com/rin2yh/goreact/internal/guest"
+	"github.com/rin2yh/goreact/internal/page"
 )
 
 func echo(v js.Value) any {

@@ -14,7 +14,7 @@ wasm() { # Turn JS into the wasm before conversion to Go. dev/e2e/main.jsx becom
 }
 react() { # Place the converted React under internal/
   wasm convert/runtime.js; rm -rf "../internal/$1"
-  bin/wasm2go -pure -i "$N.wasm" -out-dir "../internal/$1" -pkg engine -import "github.com/rin2yh/go-react-wasm2go/internal/$1" > "$N.log" 2>&1 || { cat "$N.log"; exit 1; }
+  bin/wasm2go -pure -i "$N.wasm" -out-dir "../internal/$1" -pkg engine -import "github.com/rin2yh/goreact/internal/$1" > "$N.log" 2>&1 || { cat "$N.log"; exit 1; }
 }
 case $#${1:-} in
 1engine) react engine ;;

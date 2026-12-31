@@ -2,7 +2,7 @@
 
 package main
 
-import "github.com/rin2yh/go-react-wasm2go/browser"
+import "github.com/rin2yh/goreact/browser"
 
 func main() {
 	browser.RunConformance()

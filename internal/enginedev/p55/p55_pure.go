@@ -1,8 +1,8 @@
 package p55
 
 import (
-	base "github.com/rin2yh/go-react-wasm2go/internal/enginedev/base"
-	_ "github.com/rin2yh/go-react-wasm2go/internal/enginedev/p54"
+	base "github.com/rin2yh/goreact/internal/enginedev/base"
+	_ "github.com/rin2yh/goreact/internal/enginedev/p54"
 	"unsafe"
 )
 

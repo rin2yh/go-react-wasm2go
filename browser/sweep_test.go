@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/rin2yh/go-react-wasm2go/examples/todo/app"
-	"github.com/rin2yh/go-react-wasm2go/internal/page"
-	"github.com/rin2yh/go-react-wasm2go/react"
+	"github.com/rin2yh/goreact/examples/todo/app"
+	"github.com/rin2yh/goreact/internal/page"
+	"github.com/rin2yh/goreact/react"
 )
 
 func handles() (boxes, nodes int) { return shared.react.Boxes(), len(shared.ids) }

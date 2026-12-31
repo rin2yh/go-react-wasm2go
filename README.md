@@ -1,4 +1,4 @@
-# go-react-wasm2go
+# goreact
 
 A library for writing browser UIs entirely in Go. Go functions become components, while hooks such as `UseState` and screen updates are handled by the real React 19, converted automatically to Go.
 
@@ -6,9 +6,9 @@ A library for writing browser UIs entirely in Go. Go functions become components
 package main
 
 import (
-	"github.com/rin2yh/go-react-wasm2go/browser"
-	"github.com/rin2yh/go-react-wasm2go/react"
-	"github.com/rin2yh/go-react-wasm2go/tag"
+	"github.com/rin2yh/goreact/browser"
+	"github.com/rin2yh/goreact/react"
+	"github.com/rin2yh/goreact/tag"
 )
 
 func Counter() react.Node {
@@ -36,13 +36,13 @@ All you need is Go 1.27.
 2. Save the code above as `main.go` and add the library
 
    ```bash
-   go get github.com/rin2yh/go-react-wasm2go@latest
+   go get github.com/rin2yh/goreact@latest
    ```
 
 3. Run it and open <http://localhost:8080>. The first build takes one to two minutes
 
    ```bash
-   go run github.com/rin2yh/go-react-wasm2go/cmd/goreact dev
+   go run github.com/rin2yh/goreact/cmd/goreact dev
    ```
 
 When you change the code and reload the page, it is rebuilt. Mistakes in prop names, such as `onclick`, are reported in the terminal and in the browser console. `goreact vet` checks for mistakes only, including how Hooks are called. Put images and CSS in `public/`.
@@ -50,13 +50,13 @@ When you change the code and reload the page, it is rebuilt. Mistakes in prop na
 To create the files to deploy in `dist/`:
 
 ```bash
-go run github.com/rin2yh/go-react-wasm2go/cmd/goreact build
+go run github.com/rin2yh/goreact/cmd/goreact build
 ```
 
 For examples, see [`react`](react/example_test.go) and the [TODO app](examples/todo). Run the TODO app with:
 
 ```bash
-go run github.com/rin2yh/go-react-wasm2go/cmd/goreact dev github.com/rin2yh/go-react-wasm2go/examples/todo
+go run github.com/rin2yh/goreact/cmd/goreact dev github.com/rin2yh/goreact/examples/todo
 ```
 
 If your editor cannot find `browser`, set the environment variables `GOOS=js GOARCH=wasm`.
@@ -86,7 +86,7 @@ You can structure your own app the same way.
 For deployment, build the UI in advance so that the target machine does not need Go.
 
 ```bash
-go run github.com/rin2yh/go-react-wasm2go/cmd/goreact build -o dist ./web
+go run github.com/rin2yh/goreact/cmd/goreact build -o dist ./web
 go build -o server . && ./server -dist dist
 ```
 
@@ -96,15 +96,15 @@ Using `net/http` in the UI adds about 2.1 MB (gzipped) to the wasm sent to the b
 
 | Works | Not yet |
 |---|---|
-| state, reducer, effect, memo, ref, context, `UseID` | Portals, Suspense, `use`, transitions, `useSyncExternalStore` ([#9](https://github.com/rin2yh/go-react-wasm2go/issues/9)) |
-| Events, controlled inputs, error boundaries | Server rendering and hydration ([#6](https://github.com/rin2yh/go-react-wasm2go/issues/6)) |
+| state, reducer, effect, memo, ref, context, `UseID` | Portals, Suspense, `use`, transitions, `useSyncExternalStore` ([#9](https://github.com/rin2yh/goreact/issues/9)) |
+| Events, controlled inputs, error boundaries | Server rendering and hydration ([#6](https://github.com/rin2yh/goreact/issues/6)) |
 | Updates from goroutines | Using React components written in JS from Go |
 
 Things to know before using it:
 
 - **Size**: the wasm sent to the browser is about 6.6 MB gzipped
 - **Speed**: slower than plain React. Creating a list of 1,000 rows takes about 0.6 seconds. If you render only the visible part, every operation finishes within 50 ms ([measurements](docs/performance.md))
-- **Tested browsers**: Chromium only ([#10](https://github.com/rin2yh/go-react-wasm2go/issues/10))
+- **Tested browsers**: Chromium only ([#10](https://github.com/rin2yh/goreact/issues/10))
 - **CSP**: it does not run on pages that forbid `unsafe-eval`
 
 ## Documentation

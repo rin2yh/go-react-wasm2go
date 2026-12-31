@@ -1,7 +1,7 @@
 package p0
 
 import (
-	base "github.com/rin2yh/go-react-wasm2go/internal/enginedev/base"
+	base "github.com/rin2yh/goreact/internal/enginedev/base"
 	"unsafe"
 )
 

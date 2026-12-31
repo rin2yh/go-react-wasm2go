@@ -1,11 +1,11 @@
 package engine
 
 import (
-	base "github.com/rin2yh/go-react-wasm2go/internal/enginedev/base"
+	base "github.com/rin2yh/goreact/internal/enginedev/base"
 	"sync"
 	"sync/atomic"
 	"unsafe"
-	_ "github.com/rin2yh/go-react-wasm2go/internal/enginedev/p94"
+	_ "github.com/rin2yh/goreact/internal/enginedev/p94"
 	_ "embed"
 )
 
