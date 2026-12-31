@@ -171,6 +171,9 @@ func (w *writer) writeArg(v any) {
 		}
 		w.writeSlot(tagHeld, 0, float64(v.v))
 	case *NodeRef:
+		if v.rt == nil {
+			v.rt = w.rt
+		}
 		w.writeBox(v)
 	case Deps:
 		if v == nil {

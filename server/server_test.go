@@ -99,7 +99,7 @@ func TestRenderToString(t *testing.T) {
 			if _, err := RenderToString(rows); err != nil {
 				t.Fatal(err)
 			}
-			most = max(most, idle[0].react.Boxes())
+			most = max(most, idle[len(idle)-1].react.Boxes())
 		}
 		if most > 20000 {
 			t.Errorf("%d Go values were held at once", most)

@@ -37,13 +37,23 @@ func RenderToString(n react.Node) (html string, err error) {
 func take() *host {
 	slots <- struct{}{}
 	mu.Lock()
-	defer mu.Unlock()
-	if n := len(idle); n > 0 {
+	n := len(idle)
+	if n > 0 {
 		h := idle[n-1]
 		idle = idle[:n-1]
+		mu.Unlock()
 		return h
 	}
-	return open()
+	mu.Unlock()
+	opened := false
+	defer func() {
+		if !opened {
+			<-slots
+		}
+	}()
+	h := open()
+	opened = true
+	return h
 }
 
 func put(h *host) {
