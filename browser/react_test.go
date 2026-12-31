@@ -178,6 +178,14 @@ func TestValueOf(t *testing.T) {
 		p.Click("b")
 		page.Want(t, same, true)
 	})
+	t.Run("undefined for an object that exists only inside React", func(t *testing.T) {
+		var got js.Value
+		p := render(t, func() react.Node {
+			return page.Button("b", func(e *react.Event) { got = browser.ValueOf(e.Object) })
+		})
+		p.Click("b")
+		page.Want(t, got.IsUndefined(), true)
+	})
 	t.Run("null while the element is not on the screen", func(t *testing.T) {
 		var got js.Value
 		render(t, func() react.Node {
