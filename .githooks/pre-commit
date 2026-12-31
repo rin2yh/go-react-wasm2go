@@ -1,0 +1,10 @@
+#!/bin/sh
+# Run the linters when the commit changes Go, JS or the settings of the linters. Enable with: git config core.hooksPath .githooks
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+if git diff --cached --quiet -- '*.go' '*.js' '*.mjs' '*.cjs' '*.jsx' '*go.mod' .golangci.yml dev/.custom-gcl.yml dev/.oxlintrc.json dev/package.json dev/package-lock.json dev/lint.sh; then
+  exit 0
+fi
+# Git points these at this repository, but lint.sh also uses git to download golangci-lint
+unset $(git rev-parse --local-env-vars)
+exec dev/lint.sh
