@@ -33,7 +33,9 @@ GitHub Actions are pinned to commits in `.github/workflows/actions.lock`. Write 
 
 [tagpr](https://github.com/Songmu/tagpr) creates a release pull request that collects the changes to `main`, and updates it whenever `main` moves. Merging it creates a tag (such as `v0.1.0`) and a GitHub release, and `@latest` in `go get` then resolves to that version.
 
-By default the last number of the version goes up. To raise the middle number, add the `tagpr:minor` label to the release pull request (create the label the first time). The list of changes goes into `CHANGELOG.md`. The settings are in `.tagpr` and `.github/release.yml`.
+By default the last number of the version goes up. To raise the middle number, add the `tagpr:minor` label to the release pull request. The list of changes goes into `CHANGELOG.md`. The settings are in `.tagpr` and `.github/release.yml`.
+
+Pull requests that change only documents (`docs/`, `*.md`, `LICENSE`) or CI (`.github/`, `.tagpr`) are left out of the list. `.github/workflows/label.yml` gives them the `documentation` or `ci` label, and `.github/release.yml` excludes those labels. A pull request that also changes code stays in the list.
 
 For this to work, enable "Allow GitHub Actions to create and approve pull requests" under Settings > Actions > General in the repository.
 
