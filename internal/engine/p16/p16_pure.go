@@ -9970,7 +9970,7 @@ i:
 	*(*int64)(unsafe.Add(a, uint32(b)+1168)) = mY
 	mZ = *(*int64)(unsafe.Add(a, uint32(b)+3752))
 	*(*int64)(unsafe.Add(a, uint32(b)+1176)) = mZ
-	Fn295(m, b+5904, hD, b+1200, b+1184, b+1168)
+	Fn293(m, b+5904, hD, b+1200, b+1184, b+1168)
 	a = m.M
 	hE = m.ExcPending
 	if hE != 0 {
@@ -10076,7 +10076,7 @@ ap:
 	*(*int64)(unsafe.Add(a, uint32(b)+1008)) = nh
 	ni = *(*int64)(unsafe.Add(a, uint32(l2)+8))
 	*(*int64)(unsafe.Add(a, uint32(b)+1016)) = ni
-	Fn343(m, b+5904, b+1040, b+1024, b+1008)
+	Fn344(m, b+5904, b+1040, b+1024, b+1008)
 	a = m.M
 	hK = m.ExcPending
 	if hK != 0 {
@@ -10424,7 +10424,7 @@ z:
 	*(*int64)(unsafe.Add(a, uint32(b)+288)) = md
 	me = *(*int64)(unsafe.Add(a, uint32(b)+3624))
 	*(*int64)(unsafe.Add(a, uint32(b)+296)) = me
-	Fn295(m, b+5904, ha, b+320, b+304, b+288)
+	Fn293(m, b+5904, ha, b+320, b+304, b+288)
 	a = m.M
 	hb = m.ExcPending
 	if hb != 0 {
@@ -10454,7 +10454,7 @@ z:
 	*(*int64)(unsafe.Add(a, uint32(b)+224)) = mj
 	mk = *(*int64)(unsafe.Add(a, uint32(l2)+8))
 	*(*int64)(unsafe.Add(a, uint32(b)+232)) = mk
-	Fn343(m, b+5904, b+256, b+240, b+224)
+	Fn344(m, b+5904, b+256, b+240, b+224)
 	a = m.M
 	hd = m.ExcPending
 	if hd != 0 {
@@ -10647,7 +10647,7 @@ C:
 	*(*int64)(unsafe.Add(a, uint32(b)+1984)) = lo
 	lp = *(*int64)(unsafe.Add(a, uint32(b)+3752))
 	*(*int64)(unsafe.Add(a, uint32(b)+1992)) = lp
-	Fn295(m, b+5904, gu, b+2016, b+2000, b+1984)
+	Fn293(m, b+5904, gu, b+2016, b+2000, b+1984)
 	a = m.M
 	gv = m.ExcPending
 	if gv != 0 {
@@ -11938,7 +11938,7 @@ bm:
 	*(*int64)(unsafe.Add(a, uint32(b)+2672)) = kL
 	kM = *(*int64)(unsafe.Add(a, uint32(l2)+8))
 	*(*int64)(unsafe.Add(a, uint32(b)+2680)) = kM
-	Fn343(m, b+5904, b+2704, b+2688, b+2672)
+	Fn344(m, b+5904, b+2704, b+2688, b+2672)
 	a = m.M
 	f2 = m.ExcPending
 	if f2 != 0 {
@@ -12051,7 +12051,7 @@ bt:
 	*(*int64)(unsafe.Add(a, uint32(b)+2176)) = k5
 	k6 = *(*int64)(unsafe.Add(a, uint32(b)+3624))
 	*(*int64)(unsafe.Add(a, uint32(b)+2184)) = k6
-	Fn507(m, b+5904, b+2192, b+2176)
+	Fn506(m, b+5904, b+2192, b+2176)
 	a = m.M
 	gk = m.ExcPending
 	if gk != 0 {

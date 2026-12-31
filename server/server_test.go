@@ -41,6 +41,8 @@ func TestRenderToString(t *testing.T) {
 	}{
 		{"escapes text and attributes, and leaves handlers out", tag.P(react.Props{"title": `"a"`, "onClick": func() {}}, "1 < 2"), `<p title="&quot;a&quot;">1 &lt; 2</p>`, nil},
 		{"keeps characters outside ASCII", tag.P("日本語 é"), "<p>日本語 é</p>", nil},
+		{"keeps characters outside the basic plane", tag.P("a😀b"), "<p>a😀b</p>", nil},
+		{"a page larger than one chunk of the stream", tag.P(strings.Repeat("日本語", 2000)), "<p>" + strings.Repeat("日本語", 2000) + "</p>", nil},
 		{"hooks return their first values and effects do not run", react.CreateElement(hooks, react.Props{}), `<output id="_R_0_">1<!-- -->2<!-- -->3<!-- -->4<!-- -->light</output>`, nil},
 		{"each component gets its own id and reads the context above it", react.Fragment(react.CreateElement(hooks, react.Props{}), theme.Provider("dark", react.CreateElement(hooks, react.Props{}))), `<output id="_R_1_">1<!-- -->2<!-- -->3<!-- -->4<!-- -->light</output><output id="_R_2_">1<!-- -->2<!-- -->3<!-- -->4<!-- -->dark</output>`, nil},
 		{"nothing", nil, "", nil},

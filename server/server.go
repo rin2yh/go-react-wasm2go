@@ -1,6 +1,7 @@
 package server
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -37,8 +38,22 @@ func RenderToString(n react.Node) (html string, err error) {
 			html, err = "", fmt.Errorf("server: the render stopped: %v", r)
 		}
 	}()
-	shared.react.Enter(func() { html, err = shared.react.RenderToString(n) })
-	return html, err
+	var stream *react.Object
+	shared.react.Enter(func() { stream, err = shared.react.Start(n) })
+	var out []byte
+	for done := false; err == nil && !done; {
+		var part []byte
+		var ran int
+		shared.react.Enter(func() { part, done, ran, err = shared.react.Pump(stream) })
+		out = append(out, part...)
+		if err == nil && !done && ran == 0 {
+			err = errors.New("server: the render waits for something that never comes")
+		}
+	}
+	if err != nil {
+		return "", err
+	}
+	return string(out), nil
 }
 
 // Handler answers with page, with the HTML of the node in place of [Slot]. It panics if the page has no slot. When rendering fails, it logs the error and answers 500.
