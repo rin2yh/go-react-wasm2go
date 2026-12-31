@@ -1,6 +1,6 @@
 ## Summary
 
-<!-- Describe what changed and why. -->
+<!-- Say what changed and why in one or two sentences. -->
 
 ## Verification
 
