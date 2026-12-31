@@ -4,6 +4,7 @@ package browser
 
 import (
 	"runtime/debug"
+	sys "syscall/js"
 
 	"github.com/rin2yh/goreact/internal/guest"
 	"github.com/rin2yh/goreact/react"
@@ -53,4 +54,15 @@ func apply(f func() error) {
 func Render(id string, n react.Node) {
 	Mount(id, n)
 	select {}
+}
+
+func ValueOf(o *react.Object) sys.Value { //nolint:funcname // same name as ValueOf in syscall/js
+	if o == nil {
+		return sys.Null()
+	}
+	v := sys.Undefined()
+	shared.caught = &v
+	defer func() { shared.caught = nil }()
+	o.Call("valueOf")
+	return v
 }

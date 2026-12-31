@@ -44,6 +44,7 @@ There is one function per HTML tag, such as `tag.Div` and `tag.Button`, that cal
 
 - `Render`: renders into the element with the given `id`. It does not return, so call it at the end of `main`
 - `Mount`: renders and returns. However many times it is called on one page, the same React is used
+- `ValueOf`: the `syscall/js` value of a `*react.Object`, for drawing on a canvas or passing an element to a library loaded in the page. `nil` gives `js.Null()`, so `browser.ValueOf(ref.Node())` is null while the element is not on the screen. Call it where `Object.Call` is allowed, such as in an effect or a handler. See [`ExampleValueOf`](../browser/react_test.go)
 - `Run`, `RunConformance`: run converted JS. Apps do not use them
 
 ## cmd/goreact
