@@ -8,6 +8,6 @@ Write everything in this repository in English: documents, messages, test names,
 
 - Read [docs/development.md](docs/development.md) for how to convert, test and lint, and for the directory layout
 - Before changing a design decision, and when recording one, follow the [adr skill](.claude/skills/adr/SKILL.md)
-- When usage changes, update [docs/api.md](docs/api.md)
+- When usage changes, update the doc comments of `react`, `tag` and `browser`, or [docs/api.md](docs/api.md) for the `goreact` command
 - Before pushing, follow the [check skill](.claude/skills/check/SKILL.md)
 - When creating or updating a pull request, follow the [pr skill](.claude/skills/pr/SKILL.md)

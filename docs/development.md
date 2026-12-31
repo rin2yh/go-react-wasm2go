@@ -73,7 +73,7 @@ The "does not keep growing" case in `Test_host_sweep` takes 15 seconds per run, 
 
 JS is checked by [oxlint](https://oxc.rs) with the rules in `dev/oxlint/`. The same `dev/lint.sh` runs it ([ADR](adr/20261230162041-oxlint.md)).
 
-List the linters to use in both `dev/.custom-gcl.yml` and `.golangci.yml`. To allow another verb at the start of function names, add it to `verbs` in `.golangci.yml`. JS uses the same list. Do not write comments in Go or JS code: write decisions in the [ADRs](adr/README.md) and usage in the [API rules](api.md) ([go-rinlint](adr/20261230144602-go-rinlint.md)). To disable a JS rule, give the reason.
+List the linters to use in both `dev/.custom-gcl.yml` and `.golangci.yml`. To allow another verb at the start of function names, add it to `verbs` in `.golangci.yml`. JS uses the same list. The only comments in Go and JS code are doc comments on the public API of `react`, `tag` and `browser` ([ADR](adr/20261231161320-doc-comments.md)). Write decisions in the [ADRs](adr/README.md). To disable a JS rule, give the reason.
 
     // oxlint-disable-next-line rule-name -- reason
 
