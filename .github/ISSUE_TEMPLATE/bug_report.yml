@@ -1,0 +1,87 @@
+name: Bug report
+description: Report something that does not work as documented
+type: Bug
+labels: [bug]
+body:
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I have searched the existing issues
+          required: true
+        - label: I have checked [what does not work yet](https://github.com/rin2yh/goreact#what-works-and-what-does-not-yet)
+          required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - react
+        - tag
+        - browser
+        - goreact command
+        - documentation
+        - not sure
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What goes wrong? One sentence.
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Code
+      description: The smallest `main.go` that shows the problem, if the bug depends on code.
+      render: go
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. 
+        2. 
+        3. 
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: One sentence.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: One sentence.
+    validations:
+      required: true
+  - type: dropdown
+    id: plain-react
+    attributes:
+      label: Plain React
+      description: goreact runs the real React, so it helps to know whether the same component written in JSX behaves differently in plain React. Leave this empty if you have not checked.
+      options:
+        - Plain React behaves the same way
+        - Plain React behaves differently
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: Output of `go list -m github.com/rin2yh/goreact` and `go version`, and the name and version of the browser.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Messages in the terminal and in the browser console.
+      render: text

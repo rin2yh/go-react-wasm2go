@@ -63,7 +63,7 @@ If your editor cannot find `browser`, set the environment variables `GOOS=js GOA
 
 - [Coming from React](docs/from-react.md): how to write in Go what you write in JSX
 - [Writing the server in Go too](docs/fullstack.md): combine a `net/http` API and a UI in one app
-- [API rules](docs/api.md): rules that the names alone do not tell you, for [`react`](docs/api.md#react), [`tag`](docs/api.md#tag), [`browser`](docs/api.md#browser) and [the `goreact` command](docs/api.md#cmdgoreact)
+- API: [`react`](https://pkg.go.dev/github.com/rin2yh/goreact/react), [`tag`](https://pkg.go.dev/github.com/rin2yh/goreact/tag), [`browser`](https://pkg.go.dev/github.com/rin2yh/goreact/browser?GOOS=js&GOARCH=wasm) and [the `goreact` command](docs/api.md)
 - [Performance](docs/performance.md) and [compatibility](docs/conformance.md)
 - [How the conversion works](docs/porffor.md), [decision records](docs/adr/README.md) and [records of the QuickJS version](docs/quickjs/README.md), the earlier approach
 

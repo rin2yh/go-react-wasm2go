@@ -27,6 +27,7 @@ func (l link) LetGo(held uint32)          { guest.LetGo(l.m, int32(held)) }
 
 var shared *host
 
+// Mount renders n into the element with the given id and returns. However many times it is called on one page, the same React is used.
 func Mount(id string, n react.Node) {
 	if shared == nil {
 		debug.SetGCPercent(10)
@@ -51,11 +52,15 @@ func apply(f func() error) {
 	})
 }
 
+// Render renders n into the element with the given id. It does not return, so call it at the end of main.
 func Render(id string, n react.Node) {
 	Mount(id, n)
 	select {}
 }
 
+// ValueOf returns the [syscall/js] value of o, for drawing on a canvas or passing an element to a library loaded in the page. For nil it returns [syscall/js.Null], so ValueOf(ref.Node()) is null while the element is not on the screen.
+//
+// Call it where [react.Object.Call] is allowed, such as in an effect or a handler.
 func ValueOf(o *react.Object) sys.Value { //nolint:funcname // same name as ValueOf in syscall/js
 	if o == nil {
 		return sys.Null()
