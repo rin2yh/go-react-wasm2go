@@ -62,6 +62,8 @@ type edit struct {
 	text     string
 }
 
+const maxInlineProps = 2
+
 type formatter struct {
 	src        []byte
 	file       *token.File
@@ -80,8 +82,13 @@ func formatSource(name string, src []byte) ([]byte, error) {
 		return src, nil
 	}
 	ast.Inspect(tree, func(n ast.Node) bool {
-		if call, ok := n.(*ast.CallExpr); ok {
-			f.editCall(call)
+		switch n := n.(type) {
+		case *ast.CallExpr:
+			f.editCall(n)
+		case *ast.CompositeLit:
+			if _, ok := n.Type.(*ast.MapType); !ok {
+				f.editProps(n)
+			}
 		}
 		return true
 	})
@@ -102,30 +109,73 @@ func (f *formatter) editCall(call *ast.CallExpr) {
 	if !ok || len(call.Args) == 0 {
 		return
 	}
+	if head < len(call.Args) {
+		if lit, ok := call.Args[head].(*ast.CompositeLit); ok {
+			if _, ok := lit.Type.(*ast.MapType); ok {
+				f.editProps(lit)
+			}
+		}
+	}
 	split := f.isSplit(call)
 	for i := range len(call.Args) + 1 {
 		from, to := f.findGap(call, i)
 		gap := string(f.src[from:to])
-		if strings.Trim(gap, ", \t\r\n") != "" {
-			continue
-		}
-		last := i == len(call.Args)
 		text := gap
 		switch broken := strings.Contains(gap, "\n"); {
-		case i < head || last && !split:
-			if broken && (i == 0 || last) {
+		case i < head || !split:
+			if broken && (i == 0 || i == len(call.Args)) {
 				text = ""
 			} else if broken {
 				text = ", "
 			}
-		case split && !broken && i == 0:
+		case !broken && i == 0:
 			text = "\n"
-		case split && !broken:
+		case !broken:
 			text = ",\n"
 		}
-		if text != gap {
-			f.edits = append(f.edits, edit{from, to, text})
+		f.replaceGap(from, to, text)
+	}
+}
+
+func (f *formatter) editProps(lit *ast.CompositeLit) {
+	if !isProps(lit) || !f.isOpen(lit) {
+		return
+	}
+	for i := range len(lit.Elts) + 1 {
+		from, to := f.findPropsGap(lit, i)
+		switch {
+		case bytes.Contains(f.src[from:to], []byte("\n")):
+		case i == 0:
+			f.replaceGap(from, to, "\n")
+		default:
+			f.replaceGap(from, to, ",\n")
 		}
+	}
+}
+
+func (f *formatter) isOpen(lit *ast.CompositeLit) bool {
+	if len(lit.Elts) < 2 {
+		return false
+	}
+	for i := range len(lit.Elts) + 1 {
+		if from, to := f.findPropsGap(lit, i); bytes.Contains(f.src[from:to], []byte("\n")) {
+			return true
+		}
+	}
+	return len(lit.Elts) > maxInlineProps || slices.ContainsFunc(lit.Elts, func(e ast.Expr) bool {
+		kv, ok := e.(*ast.KeyValueExpr)
+		if ok {
+			e = kv.Value
+		}
+		_, ok = e.(*ast.FuncLit)
+		return ok
+	})
+}
+
+func (f *formatter) replaceGap(from, to int, text string) {
+	gap := string(f.src[from:to])
+	if text != gap && strings.Trim(gap, ", \t\r\n") == "" {
+		f.edits = append(f.edits, edit{from, to, text})
 	}
 }
 
@@ -137,12 +187,9 @@ func (f *formatter) countHead(call *ast.CallExpr) (head int, ok bool) {
 	pkg, _ := fun.X.(*ast.Ident)
 	switch {
 	case pkg != nil && pkg.Name == f.tag:
-		if len(call.Args) > 0 && isProps(call.Args[0]) {
-			return 1, true
-		}
 		return 0, true
 	case pkg != nil && pkg.Name == f.react:
-		head, ok = map[string]int{"CreateElement": 2, "ErrorBoundary": 1, "Fragment": 0}[fun.Sel.Name]
+		head, ok = map[string]int{"CreateElement": 1, "ErrorBoundary": 1, "Fragment": 0}[fun.Sel.Name]
 	default:
 		head, ok = 1, fun.Sel.Name == "Provider" && slices.ContainsFunc(call.Args, func(a ast.Expr) bool { return f.findElement(a) != nil })
 	}
@@ -154,20 +201,26 @@ func isProps(arg ast.Expr) bool {
 	if !ok {
 		return false
 	}
+	name := ""
 	switch t := lit.Type.(type) {
 	case *ast.Ident:
-		return t.Name == "Props"
+		name = t.Name
 	case *ast.SelectorExpr:
-		return t.Sel.Name == "Props"
+		name = t.Sel.Name
 	case *ast.MapType:
 		return true
 	}
-	return false
+	return strings.HasSuffix(name, "Props") || name == "HTMLAttributes"
+}
+
+func hasOnlyProps(args []ast.Expr) bool {
+	return len(args) == 1 && isProps(args[0])
 }
 
 func (f *formatter) isSplit(call *ast.CallExpr) bool {
 	head, _ := f.countHead(call)
-	if head == len(call.Args) {
+	args := call.Args[head:]
+	if len(args) == 0 || hasOnlyProps(args) {
 		return false
 	}
 	for i := head; i <= len(call.Args); i++ {
@@ -175,10 +228,14 @@ func (f *formatter) isSplit(call *ast.CallExpr) bool {
 			return true
 		}
 	}
-	return slices.ContainsFunc(call.Args[head:], func(a ast.Expr) bool {
-		child := f.findElement(a)
-		return child != nil && f.isSplit(child)
-	})
+	return slices.ContainsFunc(args, f.isTall)
+}
+
+func (f *formatter) isTall(arg ast.Expr) bool {
+	if f.findElement(arg) != nil {
+		return true
+	}
+	return isProps(arg) && (f.file.Line(arg.Pos()) != f.file.Line(arg.End()) || f.isOpen(arg.(*ast.CompositeLit)))
 }
 
 func (f *formatter) findElement(arg ast.Expr) *ast.CallExpr {
@@ -204,6 +261,17 @@ func (f *formatter) findGap(call *ast.CallExpr, i int) (from, to int) {
 		end = call.Args[i].Pos()
 	} else if call.Ellipsis.IsValid() {
 		start = call.Ellipsis + 3
+	}
+	return f.file.Offset(start), f.file.Offset(end)
+}
+
+func (f *formatter) findPropsGap(lit *ast.CompositeLit, i int) (from, to int) {
+	start, end := lit.Lbrace+1, lit.Rbrace
+	if i > 0 {
+		start = lit.Elts[i-1].End()
+	}
+	if i < len(lit.Elts) {
+		end = lit.Elts[i].Pos()
 	}
 	return f.file.Offset(start), f.file.Offset(end)
 }
