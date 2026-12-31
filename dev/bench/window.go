@@ -38,8 +38,7 @@ func Window() react.Node {
 		tag.Button(tag.ButtonProps{ID: "select", OnClick: func(*react.Event) { pick.Set(sel%1000 + 1) }}, "select"),
 		tag.Button(tag.ButtonProps{ID: "clear", OnClick: func(*react.Event) { setRows.Set(nil) }}, "clear"),
 		tag.Button(tag.ButtonProps{ID: "mount", OnClick: func(*react.Event) { setRows.Set(items()); setKey.Set(key + 1) }}, "mount"),
-		tag.Div(
-			tag.DivProps{ID: "view", Style: react.Props{"height": viewHeight, "overflow": "auto"}, OnScroll: scroll},
+		tag.Div(tag.DivProps{ID: "view", Style: react.Props{"height": viewHeight, "overflow": "auto"}, OnScroll: scroll},
 			tag.Ul(tag.UlProps{Key: key, Style: react.Props{"boxSizing": "border-box", "margin": 0, "height": len(rows) * rowHeight, "paddingTop": from * rowHeight}}, list),
 		),
 	)
