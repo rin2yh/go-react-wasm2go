@@ -13,7 +13,7 @@ import (
 
 func Counter() react.Node {
 	n, setN := react.UseState(0)
-	return tag.Button(react.Props{"onClick": func() { setN.Set(n + 1) }}, "count: ", n)
+	return tag.Button(tag.ButtonProps{OnClick: func(*react.Event) { setN.Set(n + 1) }}, "count: ", n)
 }
 
 func main() { browser.Render("root", react.CreateElement(Counter, react.Props{})) }

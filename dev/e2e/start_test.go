@@ -53,7 +53,7 @@ func TestE2EStart(t *testing.T) {
 	counter("http://" + addr + "/")
 
 	warned := web.Must(p.ExpectConsoleMessage(func() error {
-		app.write("main.go", strings.Replace(code, `"onClick"`, `"onclick"`, 1))
+		app.write("main.go", strings.Replace(code, "tag.ButtonProps{OnClick:", `react.Props{"onclick":`, 1))
 		_, err := p.Reload()
 		return err
 	}, playwright.PageExpectConsoleMessageOptions{Timeout: build, Predicate: func(m playwright.ConsoleMessage) bool { return m.Type() == "error" }}))
