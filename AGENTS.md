@@ -16,3 +16,4 @@ Write everything in this repository in English: documents, messages, test names,
 - Do not edit `internal/engine`, `internal/enginedev` or `internal/engineserver` by hand. Change `dev/convert/` and rebuild all three
 - Write one test per function
 - Run `dev/lint.sh` and the tests for what you changed before pushing
+- Before opening a pull request, run the code-review skill once and fix what it finds, then run the simplify skill once
