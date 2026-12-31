@@ -2,6 +2,8 @@ package tag
 
 import "github.com/rin2yh/goreact/react"
 
+type attributes interface{ props() react.Props }
+
 func define(name string) func(args ...react.Node) *react.Element {
 	return func(args ...react.Node) *react.Element {
 		if len(args) > 0 {
@@ -10,6 +12,8 @@ func define(name string) func(args ...react.Node) *react.Element {
 				return react.CreateElement(name, props, args[1:]...)
 			case map[string]any:
 				return react.CreateElement(name, props, args[1:]...)
+			case attributes:
+				return react.CreateElement(name, props.props(), args[1:]...)
 			}
 		}
 		return react.CreateElement(name, react.Props{}, args...)

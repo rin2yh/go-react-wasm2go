@@ -2,7 +2,7 @@
 # Install the tools used for the conversion. Requires Go 1.27 and Node.js
 set -eu
 cd "$(dirname "$0")/.."
-[ -d node_modules ] || npm ci
+[ node_modules/.package-lock.json -nt package-lock.json ] || npm ci
 GOBIN="$PWD/bin" go install github.com/goccy/wasm2go/cmd/wasm2go@72c98d6eb76e
 [ -d convert/tools/zig ] || go run ./convert/porffor zig convert/tools/zig
 # The compiler is called from its source (porf.mjs)

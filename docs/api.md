@@ -31,7 +31,13 @@ When values are compared with the previous ones, numbers and strings are compare
 
 There is one function per HTML tag, such as `tag.Div` and `tag.Button`, that calls `CreateElement`.
 
-- If the first argument is `react.Props`, it becomes the props, and everything else becomes children. When there are no props, leave out `Props{}`, as in `tag.Div("x")`
+- If the first argument is `react.Props` or the struct of a tag such as `tag.ButtonProps`, it becomes the props, and everything else becomes children. When there are no props, leave out `Props{}`, as in `tag.Div("x")`
+- Every tag has a struct named after it, such as `tag.ButtonProps` for `tag.Button`. Its fields are the props that React's types (`@types/react`) allow on that tag, with the first letter in upper case: `ClassName`, `OnClick`, `AriaLabel`. `id` is `ID`
+- The props shared by all tags are in the embedded `tag.HTMLAttributes`. Write them directly, as in `tag.ButtonProps{ClassName: "a", Type: "submit"}`
+- A field left at `""`, `false` or `nil` is not passed. Fields where `0`, `false` or `""` means something, such as `TabIndex`, `Checked`, `Value` and `Alt`, are `any`, and only `nil` leaves them out. To pass `""` or `false` in another field, use `Attrs`
+- `Key` and `Ref` are `key` and `ref`. `Attrs` takes a `react.Props` for the names that have no field, such as `data-*`. A field wins over the same name in `Attrs`
+- A struct is slower to pass than `react.Props`: about 10 µs per element instead of 2. Use `react.Props` for rows rendered by the thousand
+- Event handlers are `func(*react.Event)`. The `...Capture` handlers have no field
 - Use `react.CreateElement` for your own components, SVG and custom elements
 
 ## browser

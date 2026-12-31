@@ -10,10 +10,7 @@ import (
 	"github.com/rin2yh/goreact/tag"
 )
 
-type (
-	Node  = react.Node
-	Props = react.Props
-)
+type Node = react.Node
 
 type result struct {
 	done     bool
@@ -55,9 +52,9 @@ func listPage() Node {
 		status = fmt.Sprintf("Messages: %d", len(items))
 	}
 	return tag.Section(
-		tag.Input(Props{"id": "q", "type": "search", "aria-label": "Search", "placeholder": "Search by name or message", "value": q, "onChange": func(e *react.Event) { setQ.Set(e.Value()) }}),
-		tag.Ul(Props{"id": "messages", "aria-busy": loading}, items),
-		tag.P(Props{"id": "status", "role": "status"}, status),
+		tag.Input(tag.InputProps{ID: "q", Type: "search", AriaLabel: "Search", Placeholder: "Search by name or message", Value: q, OnChange: func(e *react.Event) { setQ.Set(e.Value()) }}),
+		tag.Ul(tag.UlProps{ID: "messages", AriaBusy: loading}, items),
+		tag.P(tag.PProps{ID: "status", Role: "status"}, status),
 		problem,
 	)
 }
@@ -96,20 +93,27 @@ func writePage() Node {
 			setSending.Set(next)
 		}()
 	}
-	return tag.Form(Props{"onSubmit": submit},
-		field("name", "Name", tag.Input, draft.Name, s.busy, s.problems.Name, func(v string) { setDraft.Update(func(d message.Draft) message.Draft { d.Name = v; return d }) }),
-		field("text", "Message", tag.Textarea, draft.Text, s.busy, s.problems.Text, func(v string) { setDraft.Update(func(d message.Draft) message.Draft { d.Text = v; return d }) }),
-		tag.Button(Props{"id": "send", "disabled": s.busy}, "Post"),
-		tag.P(Props{"id": "sent", "role": "status"}, s.sent),
+	return tag.Form(tag.FormProps{OnSubmit: submit},
+		field("name", "Name", false, draft.Name, s.busy, s.problems.Name, func(v string) { setDraft.Update(func(d message.Draft) message.Draft { d.Name = v; return d }) }),
+		field("text", "Message", true, draft.Text, s.busy, s.problems.Text, func(v string) { setDraft.Update(func(d message.Draft) message.Draft { d.Text = v; return d }) }),
+		tag.Button(tag.ButtonProps{ID: "send", Disabled: s.busy}, "Post"),
+		tag.P(tag.PProps{ID: "sent", Role: "status"}, s.sent),
 		alert("send-error", s.failure),
 	)
 }
 
-func field(id, label string, control func(...Node) *react.Element, value string, busy bool, problem string, set func(string)) Node {
+func field(id, label string, multiline bool, value string, busy bool, problem string, set func(string)) Node {
+	common := tag.HTMLAttributes{ID: id, AriaInvalid: problem != "", AriaDescribedby: id + "-problem", OnChange: func(e *react.Event) { set(e.Value()) }}
+	var control Node
+	if multiline {
+		control = tag.Textarea(tag.TextareaProps{HTMLAttributes: common, Value: value, ReadOnly: busy})
+	} else {
+		control = tag.Input(tag.InputProps{HTMLAttributes: common, Value: value, ReadOnly: busy})
+	}
 	return tag.Label(
 		label,
-		control(Props{"id": id, "value": value, "readOnly": busy, "aria-invalid": problem != "", "aria-describedby": id + "-problem", "onChange": func(e *react.Event) { set(e.Value()) }}),
-		tag.Span(Props{"id": id + "-problem", "className": "problem"}, problem),
+		control,
+		tag.Span(tag.SpanProps{ID: id + "-problem", ClassName: "problem"}, problem),
 	)
 }
 
@@ -121,7 +125,7 @@ func alert(id, text string) Node {
 	if text == "" {
 		return nil
 	}
-	return tag.P(Props{"id": id, "role": "alert", "className": "problem"}, text)
+	return tag.P(tag.PProps{ID: id, Role: "alert", ClassName: "problem"}, text)
 }
 
 var pages = []struct {
@@ -137,7 +141,7 @@ func App() Node {
 		if i == page {
 			current = "page"
 		}
-		nav[i] = tag.Button(Props{"key": p.id, "type": "button", "id": "nav-" + p.id, "aria-current": current, "onClick": func() { setPage.Set(i) }}, p.label)
+		nav[i] = tag.Button(tag.ButtonProps{Key: p.id, Type: "button", ID: "nav-" + p.id, AriaCurrent: current, OnClick: func(*react.Event) { setPage.Set(i) }}, p.label)
 	}
-	return react.Fragment(tag.Nav(nav), react.CreateElement(pages[page].page, Props{}))
+	return react.Fragment(tag.Nav(nav), react.CreateElement(pages[page].page, react.Props{}))
 }

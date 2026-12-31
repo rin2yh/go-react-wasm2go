@@ -1,10 +1,11 @@
 # Third-party software
 
-`internal/engine/`, `internal/enginedev/` and `cmd/goreact/react.json` are generated from the following software. All of it is under the MIT License.
+`internal/engine/`, `internal/enginedev/`, `cmd/goreact/react.json`, `cmd/goreact/fields.json` and `tag/types.go` are generated from the following software. All of it is under the MIT License.
 
 | Source | Copyright notice |
 |---|---|
 | [React](https://github.com/react/react) 19.3.1 (react, react-dom, scheduler) | Copyright (c) Meta Platforms, Inc. and affiliates. |
+| [@types/react](https://github.com/DefinitelyTyped/DefinitelyTyped) 19.3.4 (names and types of the props in `tag/types.go` and `cmd/goreact/fields.json`) | Copyright (c) Microsoft Corporation. |
 | [Porffor](https://github.com/CanadaHonk/porffor) (JS built-ins and memory management) | Copyright (c) 2023-2025 Oliver Medhurst |
 | [goccy/wasm2go](https://github.com/goccy/wasm2go) (code added by the converter) | Copyright (c) 2026 Masaaki Goshima |
 | [wasi-libc](https://github.com/WebAssembly/wasi-libc) | Copyright (c) wasi-libc contributors |
