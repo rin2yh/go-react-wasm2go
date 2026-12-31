@@ -9,6 +9,8 @@ import (
 	"unicode/utf16"
 	"unicode/utf8"
 	"unsafe"
+
+	"github.com/rin2yh/goreact/internal/wire"
 )
 
 const (
@@ -50,23 +52,9 @@ func (r *reader) value() any {
 	case tagNumber:
 		return v
 	case tagLatin1:
-		b := r.memory[uint32(v):][:n]
-		for i, c := range b {
-			if c >= utf8.RuneSelf {
-				u := utf8.AppendRune(slices.Clone(b[:i]), rune(c))
-				for _, c := range b[i+1:] {
-					u = utf8.AppendRune(u, rune(c))
-				}
-				return string(u)
-			}
-		}
-		return string(b)
+		return wire.DecodeLatin1(r.memory[uint32(v):][:n])
 	case tagUTF16:
-		b, u := r.memory[uint32(v):][:n*2], make([]uint16, n)
-		for i := range u {
-			u[i] = binary.LittleEndian.Uint16(b[i*2:])
-		}
-		return string(utf16.Decode(u))
+		return wire.DecodeUTF16(r.memory[uint32(v):][:n*2])
 	case tagArray:
 		a := make([]any, int(v))
 		for i := range a {

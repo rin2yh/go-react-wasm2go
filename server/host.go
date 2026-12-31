@@ -3,50 +3,14 @@ package server
 import (
 	"encoding/binary"
 	"io"
-	"math"
-	"unicode/utf16"
 
 	"github.com/rin2yh/goreact/internal/engineserver"
 	"github.com/rin2yh/goreact/internal/engineserver/base"
+	"github.com/rin2yh/goreact/internal/wire"
 	"github.com/rin2yh/goreact/react"
 )
 
-const (
-	tagUndefined = iota
-	tagNull
-	tagBool
-	tagNumber
-	tagLatin1
-	tagUTF16
-	tagObject
-	tagFunction
-)
-
-const (
-	opGet = 1 + iota
-	opSet
-	opHas
-	opDelete
-	opCall
-	opNew
-	_
-	opObject
-	opArray
-	_
-	opError
-	opRelease
-	opCopies
-	opTrees
-	opWeaken
-	opFree
-	opGone
-	opGo
-)
-
-const (
-	memory   = 224 << 20
-	notANode = ^uint32(0)
-)
+const notANode = ^uint32(0)
 
 type object struct {
 	fields   map[string]any
@@ -80,7 +44,7 @@ func open() *host {
 		console.fields[level] = h.add(true)
 	}
 	global.fields["console"] = console
-	h.m = engine.NewWithWASIReserve(base.NewWASI(base.WASIConfig{Stdout: io.Discard, Stderr: io.Discard}), h, memory)
+	h.m = engine.NewWithWASIReserve(base.NewWASI(base.WASIConfig{Stdout: io.Discard, Stderr: io.Discard}), h, wire.Memory)
 	engine.Initialize(h.m)
 	h.buf = uint32(engine.Buf(h.m))
 	engine.Init(h.m)
@@ -114,35 +78,27 @@ func (h *host) id(o *object) int {
 	return len(h.values) - 1
 }
 
-func (h *host) slot(i int) []byte { return h.m.Memory[h.buf+uint32(i)*16:][:16] }
+func (h *host) slot(i int) []byte { return h.m.Memory[h.buf+uint32(i)*wire.SlotSize:][:wire.SlotSize] }
 
 func (h *host) number(i int) float64 {
-	return math.Float64frombits(binary.LittleEndian.Uint64(h.slot(i)[8:]))
+	_, _, x := wire.Read(h.slot(i))
+	return x
 }
 
 func (h *host) read(i int) any {
-	s := h.slot(i)
-	n, v := binary.LittleEndian.Uint32(s[4:]), h.number(i)
-	switch binary.LittleEndian.Uint32(s) {
-	case tagNull:
+	tag, n, v := wire.Read(h.slot(i))
+	switch tag {
+	case wire.TagNull:
 		return nil
-	case tagBool:
+	case wire.TagBool:
 		return v != 0
-	case tagNumber:
+	case wire.TagNumber:
 		return v
-	case tagLatin1:
-		r := make([]rune, n)
-		for i, c := range h.m.Memory[uint32(v):][:n] {
-			r[i] = rune(c)
-		}
-		return string(r)
-	case tagUTF16:
-		b, u := h.m.Memory[uint32(v):][:n*2], make([]uint16, n)
-		for i := range u {
-			u[i] = binary.LittleEndian.Uint16(b[i*2:])
-		}
-		return string(utf16.Decode(u))
-	case tagObject, tagFunction:
+	case wire.TagLatin1:
+		return wire.DecodeLatin1(h.m.Memory[uint32(v):][:n])
+	case wire.TagUTF16:
+		return wire.DecodeUTF16(h.m.Memory[uint32(v):][:n*2])
+	case wire.TagObject, wire.TagFunction:
 		if int(v) < len(h.values) && h.values[int(v)] != nil {
 			return h.values[int(v)]
 		}
@@ -151,40 +107,37 @@ func (h *host) read(i int) any {
 }
 
 func (h *host) write(v any) {
-	tag, x := uint32(tagUndefined), 0.0
+	tag, x := uint32(wire.TagUndefined), 0.0
 	switch v := v.(type) {
 	case nil:
-		tag = tagNull
+		tag = wire.TagNull
 	case bool:
-		tag = tagBool
+		tag = wire.TagBool
 		if v {
 			x = 1
 		}
 	case float64:
-		tag, x = tagNumber, v
+		tag, x = wire.TagNumber, v
 	case *object:
-		tag, x = tagObject, float64(h.id(v))
+		tag, x = wire.TagObject, float64(h.id(v))
 		if v.function {
-			tag = tagFunction
+			tag = wire.TagFunction
 		}
 	}
 	h.put(0, tag, x)
 }
 
 func (h *host) put(i int, tag uint32, x float64) {
-	s := h.slot(i)
-	binary.LittleEndian.PutUint32(s, tag)
-	binary.LittleEndian.PutUint32(s[4:], 0)
-	binary.LittleEndian.PutUint64(s[8:], math.Float64bits(x))
+	wire.Put(h.slot(i), tag, 0, x)
 }
 
 func (h *host) Unwind(*base.Module) int32 { return 1 } //nolint:funcname // the name is fixed by the interface that wasm2go generates in internal/engineserver
 
 func (h *host) Op(_ *base.Module, op, n int32) { //nolint:funcname // the name is fixed by the interface that wasm2go generates in internal/engineserver
 	switch {
-	case op == opGo:
+	case op == wire.OpGo:
 		h.react.Execute(uint32(h.number(0)))
-	case op >= opRelease:
+	case op >= wire.OpRelease:
 		h.sweep(op)
 	default:
 		a := make([]any, n)
@@ -197,9 +150,9 @@ func (h *host) Op(_ *base.Module, op, n int32) { //nolint:funcname // the name i
 
 func (h *host) do(op int32, a []any) any {
 	switch op {
-	case opObject, opArray, opError, opNew:
-		return h.add(op == opNew)
-	case opCall:
+	case wire.OpObject, wire.OpArray, wire.OpError, wire.OpNew:
+		return h.add(op == wire.OpNew)
+	case wire.OpCall:
 		return nil
 	}
 	if len(a) < 2 {
@@ -211,18 +164,18 @@ func (h *host) do(op int32, a []any) any {
 	}
 	name, _ := a[1].(string)
 	switch op {
-	case opGet:
+	case wire.OpGet:
 		if v, ok := o.fields[name]; ok {
 			return v
 		}
-	case opSet:
+	case wire.OpSet:
 		if len(a) > 2 {
 			o.fields[name] = a[2]
 		}
-	case opHas:
+	case wire.OpHas:
 		_, ok := o.fields[name]
 		return ok
-	case opDelete:
+	case wire.OpDelete:
 		delete(o.fields, name)
 	}
 	return undefined{}
@@ -230,12 +183,6 @@ func (h *host) do(op int32, a []any) any {
 
 func (h *host) list(i int) []byte {
 	return h.m.Memory[uint32(h.number(i*2)):][:uint32(h.number(i*2+1))*4]
-}
-
-func visit(b []byte, f func(i, n int)) {
-	for i := 0; i < len(b); i += 4 {
-		f(i/4, int(int32(binary.LittleEndian.Uint32(b[i:]))))
-	}
 }
 
 func (h *host) release(i int) bool {
@@ -249,17 +196,17 @@ func (h *host) release(i int) bool {
 
 func (h *host) sweep(op int32) {
 	switch op {
-	case opFree:
+	case wire.OpFree:
 		h.release(int(h.number(0)))
-	case opGone:
-		visit(h.list(0), func(_, n int) { h.react.Forget(uint32(n)) })
-	case opRelease:
-		visit(h.list(0), func(_, n int) { h.release(n) })
-	case opCopies, opWeaken:
-		visit(h.list(0), func(_, n int) { h.gone = append(h.gone, n) })
-	case opTrees:
+	case wire.OpGone:
+		wire.Visit(h.list(0), func(_, n int) { h.react.Forget(uint32(n)) })
+	case wire.OpRelease:
+		wire.Visit(h.list(0), func(_, n int) { h.release(n) })
+	case wire.OpCopies, wire.OpWeaken:
+		wire.Visit(h.list(0), func(_, n int) { h.gone = append(h.gone, n) })
+	case wire.OpTrees:
 		a := h.list(0)
-		visit(a, func(i, n int) {
+		wire.Visit(a, func(i, n int) {
 			switch n {
 			case -2:
 				h.release(i)

@@ -101,6 +101,7 @@ Internal Go code (`internal/`):
 - `internal/enginedev`: the converted development build of React (generated)
 - `internal/engineserver`: the converted `react-dom/server` (generated)
 - `internal/guest`: selects which of the two to use
+- `internal/wire`: the numbers and byte layout that the converted React and its host exchange, shared by `browser`, `server` and `react`
 - `internal/page`: helpers for operating the page, used by the tests of `react` and `browser`
 
 For people changing this repository (`dev/`):
