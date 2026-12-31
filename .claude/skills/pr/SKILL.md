@@ -18,7 +18,9 @@ Write in English and fill in the headings of `.github/pull_request_template.md`.
 
 ### Summary
 
-Say what changed and why in one or two sentences. Leave out lists of files and details that the diff shows. If there is an issue or an ADR, link to it instead of repeating it.
+Write one sentence of at most 25 words: what changes, and why. Leave out what the diff shows. If there is an issue or an ADR, link to it instead of repeating it.
+
+If that is not enough, split the pull request.
 
 ### Verification
 
@@ -36,6 +38,8 @@ If neither applies, write "Covered by CI."
 Keep this section only if the pull request changes what a page shows. Otherwise remove it, including Before and After.
 
 ## When updating
+
+Open another pull request for a request about something else.
 
 After each push, read the current body and compare it with the whole diff from the base branch.
 

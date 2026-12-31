@@ -1,6 +1,6 @@
 ## Summary
 
-<!-- Say what changed and why in one or two sentences. -->
+<!-- One sentence of at most 25 words: what changes, and why. -->
 
 ## Verification
 
