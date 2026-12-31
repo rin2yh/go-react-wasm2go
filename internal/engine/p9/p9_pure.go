@@ -7339,7 +7339,7 @@ c4:
 	*(*int64)(unsafe.Add(a, uint32(b)+24)) = Sh
 	Si = *(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[69])))
 	*(*int64)(unsafe.Add(a, uint32(b)+8)) = Si
-	Fn531(m, b+9968, ET, b+24, b+8)
+	Fn527(m, b+9968, ET, b+24, b+8)
 	a = m.M
 	EU = m.ExcPending
 	if EU != 0 {
@@ -8542,7 +8542,7 @@ L:
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[326]))) = HH
 	HI = *(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[92])))
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[327]))) = HI
-	Fn478(m, b+7568, vM, b+4872, b+4856)
+	Fn477(m, b+7568, vM, b+4872, b+4856)
 	a = m.M
 	vN = m.ExcPending
 	if vN != 0 {
@@ -10014,7 +10014,7 @@ bi:
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[429]))) = Jf
 	Jg = *(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[80])))
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[430]))) = Jg
-	Fn375(m, b+6824, xG, b+4152)
+	Fn374(m, b+6824, xG, b+4152)
 	a = m.M
 	xH = m.ExcPending
 	if xH != 0 {
@@ -10505,7 +10505,7 @@ bn:
 	*(*int64)(unsafe.Add(a, uint32(b)+3824)) = JX
 	JY = *(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[81])))
 	*(*int64)(unsafe.Add(a, uint32(b)+3816)) = JY
-	Fn375(m, b+9968, x0, b+3816)
+	Fn374(m, b+9968, x0, b+3816)
 	a = m.M
 	x1 = m.ExcPending
 	if x1 != 0 {
@@ -11106,7 +11106,7 @@ bz:
 	*(*int64)(unsafe.Add(a, uint32(b)+3384)) = K7
 	K8 = *(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[204])))
 	*(*int64)(unsafe.Add(a, uint32(b)+3392)) = K8
-	Fn375(m, b+6672, yH, b+3384)
+	Fn374(m, b+6672, yH, b+3384)
 	a = m.M
 	yI = m.ExcPending
 	if yI != 0 {
@@ -12605,7 +12605,7 @@ hL:
 	*(*int64)(unsafe.Add(a, uint32(b)+2296)) = Nl
 	Nm = *(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[204])))
 	*(*int64)(unsafe.Add(a, uint32(b)+2304)) = Nm
-	Fn529(m, b+9968, zT, b+2344, b+2328, b+2312, b+2296)
+	Fn525(m, b+9968, zT, b+2344, b+2328, b+2312, b+2296)
 	a = m.M
 	zU = m.ExcPending
 	if zU != 0 {
@@ -13924,7 +13924,7 @@ ce:
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[106]))) = 37
 	*(*float64)(unsafe.Add(a, uint32(b)+uint32(_consts[107]))) = d
 	Bj = *(*int32)(unsafe.Add(a, uint32(c)))
-	Fn276(m, b+7440, Bj)
+	Fn275(m, b+7440, Bj)
 	a = m.M
 	Bk = m.ExcPending
 	if Bk != 0 {

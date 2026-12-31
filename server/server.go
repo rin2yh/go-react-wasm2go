@@ -1,6 +1,7 @@
 package server
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -38,8 +39,22 @@ func RenderToString(n react.Node) (html string, err error) {
 		}
 		put(h)
 	}()
-	h.react.Enter(func() { html, err = h.react.RenderToString(n) })
-	return html, err
+	var stream *react.Object
+	h.react.Enter(func() { stream, err = h.react.Start(n) })
+	var out []byte
+	for done := false; err == nil && !done; {
+		var part []byte
+		var ran int
+		h.react.Enter(func() { part, done, ran, err = h.react.Pump(stream) })
+		out = append(out, part...)
+		if err == nil && !done && ran == 0 {
+			err = errors.New("server: the render waits for something that never comes")
+		}
+	}
+	if err != nil {
+		return "", err
+	}
+	return string(out), nil
 }
 
 func take() *host {

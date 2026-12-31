@@ -165,18 +165,34 @@ func TestRuntime_Hydrate(t *testing.T) {
 	want(t, f.rt.Hydrate("root", nil).Error(), "failed")
 }
 
-func TestRuntime_RenderToString(t *testing.T) {
+func TestRuntime_Start(t *testing.T) {
 	f := newFake()
-	f.replies = [][]any{{false, "<p></p>"}}
-	html, err := f.rt.RenderToString(CreateElement("p", Props{}))
-	want(t, html, "<p></p>")
+	f.replies = [][]any{{false, nil}}
+	_, err := f.rt.Start(CreateElement("p", Props{}))
 	want(t, err, nil)
 	want(t, f.took(), `19 [<undefined "p" {}>]`)
 	f.replies = [][]any{{true, "failed"}}
-	html, err = f.rt.RenderToString(nil)
-	want(t, html, "")
+	_, err = f.rt.Start(nil)
 	want(t, err.Error(), "failed")
-	panics(t, "react: cannot render struct {}", func() { _, _ = f.rt.RenderToString(struct{}{}) })
+	panics(t, "react: cannot render struct {}", func() { _, _ = f.rt.Start(struct{}{}) })
+}
+
+func TestRuntime_Pump(t *testing.T) {
+	f := newFake()
+	stream := f.rt.object(7)
+	f.replies = [][]any{{false, []any{"<p>\u00c3\u00a9</p>", true, 2.0, nil}}}
+	html, done, ran, err := f.rt.Pump(stream)
+	want(t, string(html), "<p>é</p>")
+	want(t, done, true)
+	want(t, ran, 2)
+	want(t, err, nil)
+	want(t, f.took(), `20 [held7]`)
+	f.replies = [][]any{{false, []any{"", true, 0.0, "failed"}}}
+	_, _, _, err = f.rt.Pump(stream)
+	want(t, err.Error(), "failed")
+	f.replies = [][]any{{true, "stopped"}}
+	_, _, _, err = f.rt.Pump(stream)
+	want(t, err.Error(), "stopped")
 }
 
 func Test_copyError(t *testing.T) {

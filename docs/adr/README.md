@@ -45,5 +45,6 @@ File names are "creation time (Japan time)-name.md". Create the time with `TZ=As
 | 2026-12-31 | [Write doc comments on the public API](20261231161320-doc-comments.md) |
 | 2026-12-31 | [Keep the host protocol in one package](20261231144500-wire.md) |
 | 2026-12-31 | [Pass the render to hooks as an argument](20261231172300-hook-context.md) |
+| 2026-12-31 | [Convert the streaming build of react-dom/server](20261231200152-streaming-engine.md) |
 
 File locations are those at the time of each decision. On 2026-12-30, the Go module moved from `wasm2go-spa/go` to the top of the repository.
