@@ -94,6 +94,7 @@ jobs:
           cache-dependency-path: |
             dev/e2e/test.sh
             dev/e2e/*.jsx
+            dev/e2e/stories/**
             dev/convert/**
             dev/e2e/go.sum
             internal/engine/**

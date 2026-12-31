@@ -13,3 +13,5 @@ document.addEventListener("bridge", () => {
   page.marked = page.node.__reactFiber$x.secret === 1;
   page.frame = page.win.__x;
 });
+
+export default () => <section>bridge</section>;

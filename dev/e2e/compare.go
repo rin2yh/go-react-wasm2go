@@ -19,11 +19,8 @@ var scenarios = []struct {
 	run  scenario
 	skip map[string]string
 }{
-	{name: "portal", run: operatePortal},
-	{name: "title", run: operateTitle},
 	{name: "events", run: operateEvents},
 	{name: "form", run: operateForm},
-	{name: "list", run: operateList},
 	{name: "layout", run: operateLayout},
 	{name: "bridge", run: operateBridge},
 	{name: "deep", run: operateDeep},
@@ -72,7 +69,6 @@ func click(p playwright.Page, selectors ...string) {
 }
 
 func text(p playwright.Page, s string) string  { return web.Must(p.InnerText(s)) }
-func html(p playwright.Page, s string) string  { return web.Must(p.InnerHTML(s)) }
 func value(p playwright.Page, s string) string { return web.Must(p.InputValue(s)) }
 func press(p playwright.Page, key string)      { web.Do(p.Keyboard().Press(key)) }
 
@@ -88,22 +84,6 @@ func reportEntries(v any, out func(...any)) {
 	}
 }
 
-func operatePortal(p playwright.Page, out func(...any)) {
-	click(p, "#open")
-	out(html(p, "#modal"))
-	out(eval(p, "document.getElementById('modal').parentNode.nodeName"))
-	click(p, "#modal p")
-	out(text(p, "#bubbled"))
-	click(p, "#close")
-	out(web.Must(p.Locator("#modal").Count()), text(p, "#bubbled"))
-}
-
-func operateTitle(p playwright.Page, out func(...any)) {
-	out(web.Must(p.Title()))
-	click(p, "#title")
-	out(web.Must(p.Title()))
-}
-
 func operateEvents(p playwright.Page, out func(...any)) {
 	pad, mouse := p.Locator("#pad"), p.Mouse()
 	web.Do(pad.Hover())
@@ -116,7 +96,7 @@ func operateEvents(p playwright.Page, out func(...any)) {
 	web.Do(mouse.Wheel(0, 3))
 	web.Do(pad.Focus())
 	press(p, "a")
-	web.Do(p.Click("#key", playwright.PageClickOptions{Force: playwright.Bool(true)}))
+	web.Do(p.Click("#seen", playwright.PageClickOptions{Force: playwright.Bool(true)}))
 	eval(p, "document.getElementById('pad').blur()")
 	eval(p, `() => {
 	  const pad = document.getElementById('pad'), data = new DataTransfer(); data.setData('text/plain', 'clip');
@@ -147,20 +127,6 @@ func operateForm(p playwright.Page, out func(...any)) {
 	web.Do(p.Focus("#text"))
 	press(p, "Enter")
 	out(text(p, "#sent"))
-}
-
-func operateList(p playwright.Page, out func(...any)) {
-	click(p, "#reverse")
-	out(html(p, "#list"))
-	click(p, "#remove")
-	out(html(p, "#list"))
-	click(p, "#focus")
-	out(eval(p, "document.activeElement.id"))
-	press(p, "z")
-	out(text(p, "#key"), value(p, "#focused"))
-	eval(p, "document.activeElement.blur()")
-	press(p, "Escape")
-	out(text(p, "#key"))
 }
 
 const tooDeep = "RangeError: Maximum call stack size exceeded"

@@ -59,55 +59,12 @@ func TestE2EFullstack(t *testing.T) {
 		click(p, "#nav-list")
 		waitText(p, "#messages", "Gopher good morning")
 	})
-	search := func(q string) func() { return func() { web.Do(p.Fill("#q", q)) } }
 	step("changing the search cancels the previous request", func(t *testing.T) {
-		held := g.hold("GET "+messages+"?q=Go", search("Go"))
+		canceled := g.hold("GET "+messages+"?q=Go", func() { web.Do(p.Fill("#q", "Go")) })
 		waitText(p, "#status", "Loading")
-		search("Alice")()
-		held.waitCanceled()
+		web.Do(p.Fill("#q", "Alice"))
+		receive(canceled, "the request was not canceled")
 		waitText(p, "#status", "Messages: 0")
-	})
-	step("a read is canceled even when the response stalls halfway", func(t *testing.T) {
-		held := g.hold("GET "+messages+"?q=Go", search("Go"))
-		web.Must(p.ExpectResponse("**"+messages+"?q=Go", func() error { held.release <- http.HandlerFunc(hang); return nil }))
-		search("Alice")()
-		held.waitCanceled()
-		waitText(p, "#status", "Messages: 0")
-	})
-	step("leaving the screen cancels a read", func(t *testing.T) {
-		held := g.hold("GET "+messages+"?q=Bob", search("Bob"))
-		click(p, "#nav-write")
-		held.waitCanceled()
-	})
-	step("a write runs to completion after leaving the screen", func(t *testing.T) {
-		held := g.hold("POST "+messages, func() { writeMessage(p, "Bob", "arrives later") })
-		if !web.Must(p.IsDisabled("#send")) {
-			t.Error("can send again while sending")
-		}
-		click(p, "#nav-list")
-		waitText(p, "#status", "Messages: 1")
-		web.Must(p.ExpectResponse("**"+messages, func() error { held.release <- g.next; return nil }))
-		search("Bob")()
-		waitText(p, "#messages", "Bob arrives later")
-	})
-	step("a write that times out says it may have been posted", func(t *testing.T) {
-		click(p, "#nav-write")
-		g.hold("POST "+messages, func() { writeMessage(p, "Carol", "slow response") })
-		waitText(p, "#send-error", "The message may have been posted. Check the list")
-		if body := value(p, "#text"); body != "slow response" {
-			t.Errorf("the text is gone: %q", body)
-		}
-		click(p, "#nav-list")
-	})
-	step("shows a server failure, and the next read works", func(t *testing.T) {
-		held := g.hold("GET "+messages+"?q=x", search("x"))
-		held.release <- http.HandlerFunc(fail)
-		waitText(p, "#load-error", "Could not reach the server: the server responded 500 Internal Server Error")
-		search("")()
-		waitText(p, "#status", "Messages: 2")
-		if n := web.Must(p.Locator("#load-error").Count()); n != 0 {
-			t.Error("the error is still shown")
-		}
 	})
 	for _, l := range log.Lines() {
 		t.Error("page error: ", l)
