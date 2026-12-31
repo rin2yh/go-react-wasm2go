@@ -47,6 +47,7 @@ There is one function per HTML tag, such as `tag.Div` and `tag.Button`, that cal
 - `Hydrate`: takes over the HTML that `server` rendered into the element, keeping its elements. Pass the same node as on the server. It does not return. When the element is empty, it renders as `Render` does
 - `MountHydrated`: the same as `Hydrate`, but returns
 - Input made before the wasm starts is not passed to the components
+- `ValueOf`: the `syscall/js` value of a `*react.Object`, for drawing on a canvas or passing an element to a library loaded in the page. `nil` gives `js.Null()`, so `browser.ValueOf(ref.Node())` is null while the element is not on the screen. Call it where `Object.Call` is allowed, such as in an effect or a handler. See [`ExampleValueOf`](../browser/react_test.go)
 - `Run`, `RunConformance`: run converted JS. Apps do not use them
 
 ## server

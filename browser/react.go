@@ -4,6 +4,7 @@ package browser
 
 import (
 	"runtime/debug"
+	sys "syscall/js"
 
 	"github.com/rin2yh/goreact/internal/guest"
 	"github.com/rin2yh/goreact/react"
@@ -67,4 +68,14 @@ func Render(id string, n react.Node) {
 func Hydrate(id string, n react.Node) {
 	MountHydrated(id, n)
 	select {}
+}
+
+func ValueOf(o *react.Object) sys.Value { //nolint:funcname // same name as ValueOf in syscall/js
+	if o == nil {
+		return sys.Null()
+	}
+	v := sys.Undefined()
+	shared.caught = &v
+	o.Get("valueOf")
+	return v
 }

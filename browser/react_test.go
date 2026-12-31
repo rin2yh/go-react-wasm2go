@@ -12,10 +12,23 @@ import (
 	"github.com/rin2yh/goreact/examples/todo/app"
 	"github.com/rin2yh/goreact/internal/page"
 	"github.com/rin2yh/goreact/react"
+	"github.com/rin2yh/goreact/tag"
 )
 
 func ExampleRender() {
 	browser.Render("root", react.CreateElement("h1", react.Props{}, "Hello"))
+}
+
+func ExampleValueOf() {
+	browser.Render("root", react.CreateElement(func() react.Node {
+		ref := react.UseNodeRef()
+		react.UseEffect(func() func() {
+			ctx := browser.ValueOf(ref.Node()).Call("getContext", "2d")
+			ctx.Call("fillRect", 10, 10, 100, 50)
+			return nil
+		}, react.Deps{})
+		return tag.Canvas(tag.CanvasProps{Ref: ref})
+	}, react.Props{}))
 }
 
 func render(t *testing.T, f func() react.Node) *page.Page {
@@ -164,4 +177,67 @@ func TestMountHydrated(t *testing.T) {
 			page.Want(t, strings.Join(problems, "\n"), "")
 		})
 	}
+}
+
+func TestValueOf(t *testing.T) {
+	t.Run("the element of a ref is the real DOM element", func(t *testing.T) {
+		var got js.Value
+		p := render(t, func() react.Node {
+			ref := react.UseNodeRef()
+			react.UseLayoutEffect(func() func() {
+				got = browser.ValueOf(ref.Node())
+				return nil
+			}, react.Deps{})
+			return react.CreateElement("canvas", react.Props{"id": "c", "ref": ref})
+		})
+		page.Want(t, got.Equal(p.ID("c")), true)
+	})
+	t.Run("draws on a canvas", func(t *testing.T) {
+		p := render(t, func() react.Node {
+			ref := react.UseNodeRef()
+			react.UseLayoutEffect(func() func() {
+				ctx := browser.ValueOf(ref.Node()).Call("getContext", "2d")
+				ctx.Set("fillStyle", "#ff0000")
+				ctx.Call("fillRect", 0, 0, 2, 2)
+				return nil
+			}, react.Deps{})
+			return tag.Canvas(tag.CanvasProps{ID: "c", Ref: ref, Width: 2, Height: 2})
+		})
+		px := p.ID("c").Call("getContext", "2d").Call("getImageData", 0, 0, 1, 1).Get("data")
+		page.Want(t, [4]int{px.Index(0).Int(), px.Index(1).Int(), px.Index(2).Int(), px.Index(3).Int()}, [4]int{255, 0, 0, 255})
+	})
+	t.Run("the target of an event", func(t *testing.T) {
+		var same bool
+		p := render(t, func() react.Node {
+			return page.Button("b", func(e *react.Event) { same = browser.ValueOf(e.Get("target").(*react.Object)).Equal(js.Global().Get("document").Call("getElementById", "b")) })
+		})
+		p.Click("b")
+		page.Want(t, same, true)
+	})
+	t.Run("an object without a prototype", func(t *testing.T) {
+		bare := js.Global().Get("Object").Call("create", nil)
+		js.Global().Set("bare", bare)
+		var same bool
+		p := render(t, func() react.Node {
+			return page.Button("b", func(e *react.Event) { same = browser.ValueOf(e.Get("view", "bare").(*react.Object)).Equal(bare) })
+		})
+		p.Click("b")
+		page.Want(t, same, true)
+	})
+	t.Run("undefined for an object that exists only inside React", func(t *testing.T) {
+		var got js.Value
+		p := render(t, func() react.Node {
+			return page.Button("b", func(e *react.Event) { got = browser.ValueOf(e.Object) })
+		})
+		p.Click("b")
+		page.Want(t, got.IsUndefined(), true)
+	})
+	t.Run("null while the element is not on the screen", func(t *testing.T) {
+		var got js.Value
+		render(t, func() react.Node {
+			got = browser.ValueOf(react.UseNodeRef().Node())
+			return "x"
+		})
+		page.Want(t, got.IsNull(), true)
+	})
 }
