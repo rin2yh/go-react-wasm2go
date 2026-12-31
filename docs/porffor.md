@@ -12,6 +12,7 @@ They are in `dev/convert/` and `browser`.
 - `browser`: the other side. It runs `host_op` with `syscall/js`. `react.go` is the way in and out for Go components
 - `raw.js`: the same thing written in JS. It runs the wasm before it is converted to Go, to tell which side a bug is on
 - `browser/weak.js`: a table that holds browser values weakly. Used by `browser.go` and `raw.js`
+- `table.js`: the features of React as numbered functions, for Go components. `runtime.js` adds rendering in the browser and is what `internal/engine` is made from
 - `pack.mjs`: bundles JSX into one JS file. With `globals.mjs`, names that Porffor would connect to its own built-ins (such as `setTimeout`) are changed to refer to the browser's
 - `porf.mjs`: calls the Porffor compiler with settings that keep its replacements for Node out
 - `c.sh`: rewrites and compiles the generated C (GC, `main`, the memory limit, the check for recursion that is too deep)
@@ -22,14 +23,14 @@ They are in `dev/convert/` and `browser`.
 
 ## Passing values to and from Go components
 
-`dev/convert/runtime.js` lists the features of React as numbered functions, and `react` calls them. When a component renders, React calls the Go function instead.
+`dev/convert/table.js` lists the features of React as numbered functions, and `react` calls them. When a component renders, React calls the Go function instead.
 
 - The tree of elements created in Go is packed into one sequence and passed in a single call (`writer` in `react/value.go`, `next` in `bridge.cjs`), rather than going back and forth for each value
 - Go values are numbered, and JS sees them as opaque boxes. When the JS GC removes a box, the Go value is released too
 - JS values held by Go remain until Go releases them
 - However many times you render on a page, the same React is used
 - Equal Go values get the same box, so React's own comparisons for deps and memo work unchanged
-- The setter in `runtime.js` is created once, on the first render, and the same one is returned after that. It holds React's setter through a weak reference. A strong one would form the cycle "fiber → box → Go → fiber", which remains after unmounting
+- The setter in `table.js` is created once, on the first render, and the same one is returned after that. It holds React's setter through a weak reference. A strong one would form the cycle "fiber → box → Go → fiber", which remains after unmounting
 
 ## Passing values to and from the browser
 
