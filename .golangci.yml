@@ -17,7 +17,7 @@ linters:
         type: module
         settings:
           # Verbs missing from go-rinlint's list. The JS linter uses them too (dev/lint.sh). "use" is for React hooks
-          verbs: [attempt, box, click, compile, copy, define, dispatch, do, enter, extract, focus, free, give, invoke, let, mount, operate, overlay, patch, pin, place, prevent, put, render, replace, reset, restore, unpin, unref, unzip, use, visit, want]
+          verbs: [attempt, box, click, compile, copy, define, dispatch, do, enter, extract, focus, free, give, hydrate, invoke, let, mount, operate, overlay, patch, pin, place, prevent, put, render, replace, reset, restore, unpin, unref, unzip, use, visit, want]
       mimicmock:
         type: module
       nocomment:
