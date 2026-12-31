@@ -12,7 +12,8 @@ They are in `dev/convert/` and `browser`.
 - `browser`: the other side. It runs `host_op` with `syscall/js`. `react.go` is the way in and out for Go components
 - `raw.js`: the same thing written in JS. It runs the wasm before it is converted to Go, to tell which side a bug is on
 - `browser/weak.js`: a table that holds browser values weakly. Used by `browser.go` and `raw.js`
-- `table.js`: the features of React as numbered functions, for Go components. `runtime.js` adds rendering in the browser and is what `internal/engine` is made from
+- `table.js`: the features of React as numbered functions, for Go components. `runtime.js` adds rendering in the browser and is what `internal/engine` is made from. `server.js` adds rendering to a stream, with `web.js` standing in for the browser features that needs, and is what `internal/engineserver` is made from
+- `server/host.go`: the other side when there is no browser. Every global is undefined, except the few that the bridge needs to start and a `console` that discards
 - `pack.mjs`: bundles JSX into one JS file. With `globals.mjs`, names that Porffor would connect to its own built-ins (such as `setTimeout`) are changed to refer to the browser's
 - `porf.mjs`: calls the Porffor compiler with settings that keep its replacements for Node out
 - `c.sh`: rewrites and compiles the generated C (GC, `main`, the memory limit, the check for recursion that is too deep)

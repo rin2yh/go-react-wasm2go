@@ -1,6 +1,6 @@
 # The goreact command
 
-For the rules of the Go packages, see their documentation on pkg.go.dev: [`react`](https://pkg.go.dev/github.com/rin2yh/goreact/react), [`tag`](https://pkg.go.dev/github.com/rin2yh/goreact/tag) and [`browser`](https://pkg.go.dev/github.com/rin2yh/goreact/browser?GOOS=js&GOARCH=wasm).
+For the rules of the Go packages, see their documentation on pkg.go.dev: [`react`](https://pkg.go.dev/github.com/rin2yh/goreact/react), [`tag`](https://pkg.go.dev/github.com/rin2yh/goreact/tag), [`browser`](https://pkg.go.dev/github.com/rin2yh/goreact/browser?GOOS=js&GOARCH=wasm) and [`server`](https://pkg.go.dev/github.com/rin2yh/goreact/server).
 
     goreact dev [-addr localhost:8080] [package]
     goreact build [-o dist] [package]

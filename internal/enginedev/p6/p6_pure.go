@@ -1627,7 +1627,7 @@ R:
 	*(*int64)(unsafe.Add(a, uint32(b)+1632)) = uF
 	uG = *(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[71])))
 	*(*int64)(unsafe.Add(a, uint32(b)+1624)) = uG
-	Fn1212(m, b+4432, l1, b+1624)
+	Fn1093(m, b+4432, l1, b+1624)
 	a = m.M
 	pE = m.ExcPending
 	if pE != 0 {
@@ -14573,7 +14573,7 @@ r:
 	*(*int64)(unsafe.Add(a, uint32(b)+40)) = yE
 	yF = *(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[60])))
 	*(*int64)(unsafe.Add(a, uint32(b)+48)) = yF
-	Fn1140(m, b+2800, l1, b+56, b+40)
+	Fn706(m, b+2800, l1, b+56, b+40)
 	a = m.M
 	rB = m.ExcPending
 	if rB != 0 {

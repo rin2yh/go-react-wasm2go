@@ -8,8 +8,8 @@ import (
 func Fn21(*base.Module, int32, int32)
 //go:linkname Fn177 github.com/rin2yh/goreact/internal/engine/p51.Fn177
 func Fn177(*base.Module, int32, int32)
-//go:linkname Fn545 github.com/rin2yh/goreact/internal/engine/p39.Fn545
-func Fn545(*base.Module, int32, int32, int32)
+//go:linkname Fn542 github.com/rin2yh/goreact/internal/engine/p39.Fn542
+func Fn542(*base.Module, int32, int32, int32)
 //go:linkname Fn764 github.com/rin2yh/goreact/internal/engine/p40.Fn764
 func Fn764(*base.Module, int32, int32, int32, int32, int32)
 //go:linkname Fn844 github.com/rin2yh/goreact/internal/engine/p33.Fn844

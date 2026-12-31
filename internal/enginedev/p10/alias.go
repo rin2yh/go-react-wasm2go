@@ -12,10 +12,10 @@ func Fn442(*base.Module, int32, int32, int32, int32, int32, int32, int32, int32,
 func Fn445(*base.Module, int32, int32, int32, int32, int32, int32)
 //go:linkname Fn446 github.com/rin2yh/goreact/internal/enginedev/p74.Fn446
 func Fn446(*base.Module, int32, int32, int32, int32, int32)
-//go:linkname Fn737 github.com/rin2yh/goreact/internal/enginedev/p79.Fn737
-func Fn737(*base.Module, int32, int32)
-//go:linkname Fn753 github.com/rin2yh/goreact/internal/enginedev/p33.Fn753
-func Fn753(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn735 github.com/rin2yh/goreact/internal/enginedev/p79.Fn735
+func Fn735(*base.Module, int32, int32)
+//go:linkname Fn751 github.com/rin2yh/goreact/internal/enginedev/p33.Fn751
+func Fn751(*base.Module, int32, int32, int32, int32)
 //go:linkname Fn1311 github.com/rin2yh/goreact/internal/enginedev/p16.Fn1311
 func Fn1311(*base.Module, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32)
 //go:linkname Fn1428 github.com/rin2yh/goreact/internal/enginedev/p91.Fn1428

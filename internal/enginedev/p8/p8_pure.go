@@ -1000,7 +1000,7 @@ i:
 	*(*int64)(unsafe.Add(a, uint32(b)+2920)) = jF
 	t8 = *(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[120])))
 	*(*int64)(unsafe.Add(a, uint32(b)+2912)) = t8
-	Fn1212(m, b+5152, l1, b+2912)
+	Fn1093(m, b+5152, l1, b+2912)
 	a = m.M
 	pZ = m.ExcPending
 	if pZ != 0 {
@@ -2098,7 +2098,7 @@ cC:
 	*(*int64)(unsafe.Add(a, uint32(b)+1464)) = xp
 	xq = *(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[105])))
 	*(*int64)(unsafe.Add(a, uint32(b)+1456)) = xq
-	Fn1093(m, b+3832, l1, b+1520, b+1504, b+1488, b+1472, b+1456)
+	Fn1095(m, b+3832, l1, b+1520, b+1504, b+1488, b+1472, b+1456)
 	a = m.M
 	rL = m.ExcPending
 	if rL != 0 {
@@ -2164,7 +2164,7 @@ cE:
 	*(*int64)(unsafe.Add(a, uint32(b)+704)) = y3
 	y4 = *(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[108])))
 	*(*int64)(unsafe.Add(a, uint32(b)+712)) = y4
-	Fn1140(m, b+3304, l1, b+720, b+704)
+	Fn706(m, b+3304, l1, b+720, b+704)
 	a = m.M
 	sO = m.ExcPending
 	if sO != 0 {
