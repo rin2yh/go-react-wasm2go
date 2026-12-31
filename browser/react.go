@@ -1,6 +1,5 @@
 //go:build js && wasm
 
-//nolint:nocomment // doc comments, until go-rinlint can allow them: https://github.com/rin2yh/goreact/issues/70
 package browser
 
 import (
