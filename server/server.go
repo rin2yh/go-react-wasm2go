@@ -1,6 +1,7 @@
 package server
 
 import (
+	"fmt"
 	"log"
 	"net/http"
 	"strings"
@@ -22,6 +23,13 @@ func RenderToString(n react.Node) (html string, err error) {
 	if shared == nil {
 		shared = open()
 	}
+	defer func() {
+		if r := recover(); r != nil {
+			shared.close()
+			shared = nil
+			html, err = "", fmt.Errorf("server: the render stopped: %v", r)
+		}
+	}()
 	shared.react.Enter(func() { html, err = shared.react.RenderToString(n) })
 	return html, err
 }

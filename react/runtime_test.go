@@ -181,6 +181,7 @@ func TestRuntime_RenderToString(t *testing.T) {
 	html, err = f.rt.RenderToString(nil)
 	want(t, html, "")
 	want(t, err.Error(), "failed")
+	panics(t, "react: cannot render struct {}", func() { _, _ = f.rt.RenderToString(struct{}{}) })
 }
 
 func Test_copyError(t *testing.T) {

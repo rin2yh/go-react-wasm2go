@@ -127,10 +127,18 @@ func (rt *Runtime) Hydrate(id string, n Node) error {
 	return err
 }
 
-func (rt *Runtime) RenderToString(n Node) (string, error) {
-	v, err := rt.attempt(fnRenderToString, n)
-	html, _ := v.(string)
-	return html, copyError(err)
+func (rt *Runtime) RenderToString(n Node) (html string, err error) {
+	defer func() {
+		switch r := recover().(type) {
+		case nil:
+		case jsError:
+			err = copyError(r)
+		default:
+			panic(r)
+		}
+	}()
+	html, _ = rt.call(fnRenderToString, n).(string)
+	return html, nil
 }
 
 func copyError(err error) error {

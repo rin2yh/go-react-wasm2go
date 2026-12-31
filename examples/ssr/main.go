@@ -1,11 +1,14 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"flag"
 	"log"
 	"net/http"
 	"os"
 	"os/exec"
+	"os/signal"
 	"path/filepath"
 
 	"github.com/rin2yh/goreact/examples/ssr/web/app"
@@ -23,12 +26,14 @@ func main() {
 	addr := flag.String("addr", "localhost:8080", "address to listen on")
 	dist := flag.String("dist", "", "directory of the UI built with goreact build. If empty, build it on every start")
 	flag.Parse()
-	if err := run(*addr, *dist); err != nil {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
+	if err := run(ctx, *addr, *dist); err != nil {
 		log.Fatal(err)
 	}
 }
 
-func run(addr, dist string) error {
+func run(ctx context.Context, addr, dist string) error {
 	if dist == "" {
 		tmp, err := os.MkdirTemp("", "ssr")
 		if err != nil {
@@ -36,7 +41,7 @@ func run(addr, dist string) error {
 		}
 		defer os.RemoveAll(tmp)
 		log.Print("Building the UI. The first build takes one to two minutes")
-		cmd := exec.Command("go", "run", goreact, "build", "-o", tmp, web)
+		cmd := exec.CommandContext(ctx, "go", "run", goreact, "build", "-o", tmp, web)
 		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 		if err := cmd.Run(); err != nil {
 			return err
@@ -47,8 +52,13 @@ func run(addr, dist string) error {
 	if err != nil {
 		return err
 	}
+	listener := &http.Server{Addr: addr, Handler: h}
+	defer context.AfterFunc(ctx, func() { listener.Close() })()
 	log.Printf("Open http://%s", addr)
-	return http.ListenAndServe(addr, h)
+	if err := listener.ListenAndServe(); !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
+	return nil
 }
 
 func handler(dist string) (http.Handler, error) {

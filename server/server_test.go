@@ -57,6 +57,18 @@ func TestRenderToString(t *testing.T) {
 			}
 		})
 	}
+	t.Run("starts again after the converted React stops", func(t *testing.T) {
+		var deep react.Node = "x"
+		for range 4000 {
+			deep = tag.Div(deep)
+		}
+		if got, err := RenderToString(deep); got != "" || err == nil {
+			t.Errorf("got %d bytes, %v", len(got), err)
+		}
+		if got, err := RenderToString(tag.P("ok")); got != "<p>ok</p>" || err != nil {
+			t.Errorf("got %q, %v", got, err)
+		}
+	})
 	t.Run("goroutines get their own results", func(t *testing.T) {
 		var wg sync.WaitGroup
 		for i := range 8 {

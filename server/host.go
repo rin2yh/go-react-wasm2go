@@ -89,6 +89,11 @@ func open() *host {
 	return h
 }
 
+func (h *host) close() {
+	engine.ReleaseMemory(h.m)
+	h.m, h.values, h.free, h.gone = nil, nil, nil, nil
+}
+
 func (h *host) add(function bool) *object {
 	o := &object{fields: map[string]any{}, function: function}
 	if n := len(h.free); n > 0 {
@@ -191,13 +196,16 @@ func (h *host) Op(_ *base.Module, op, n int32) { //nolint:funcname // the name i
 }
 
 func (h *host) do(op int32, a []any) any {
-	o, _ := a[0].(*object)
 	switch op {
 	case opObject, opArray, opError, opNew:
 		return h.add(op == opNew)
 	case opCall:
 		return nil
 	}
+	if len(a) < 2 {
+		return undefined{}
+	}
+	o, _ := a[0].(*object)
 	if o == nil {
 		return undefined{}
 	}
@@ -208,7 +216,9 @@ func (h *host) do(op int32, a []any) any {
 			return v
 		}
 	case opSet:
-		o.fields[name] = a[2]
+		if len(a) > 2 {
+			o.fields[name] = a[2]
+		}
 	case opHas:
 		_, ok := o.fields[name]
 		return ok

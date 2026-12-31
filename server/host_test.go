@@ -19,6 +19,14 @@ func Test_open(t *testing.T) {
 	}
 }
 
+func Test_host_close(t *testing.T) {
+	h := open()
+	h.close()
+	if h.m != nil || h.values != nil {
+		t.Error("the converted React is still held")
+	}
+}
+
 func Test_host_add(t *testing.T) {
 	h := &host{}
 	a, b := h.add(false), h.add(true)
@@ -129,6 +137,7 @@ func Test_host_do(t *testing.T) {
 		{"delete", opDelete, []any{o, "b"}, undefined{}},
 		{"get what was deleted", opGet, []any{o, "b"}, undefined{}},
 		{"call returns null", opCall, []any{o, nil}, nil},
+		{"get with no arguments", opGet, nil, undefined{}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -138,7 +147,7 @@ func Test_host_do(t *testing.T) {
 		})
 	}
 	for _, op := range []int32{opObject, opArray, opError, opNew} {
-		made, _ := h.do(op, []any{o}).(*object)
+		made, _ := h.do(op, nil).(*object)
 		if made == nil || made == o || made.function != (op == opNew) {
 			t.Errorf("op %d made %v", op, made)
 		}

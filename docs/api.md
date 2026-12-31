@@ -47,6 +47,7 @@ There is one function per HTML tag, such as `tag.Div` and `tag.Button`, that cal
 - `Hydrate`: takes over the HTML that `server` rendered into the element, keeping its elements. Pass the same node as on the server. It does not return. When the element is empty, it renders as `Render` does
 - `MountHydrated`: the same as `Hydrate`, but returns
 - Input made before the wasm starts is not passed to the components
+- `Run`, `RunConformance`: run converted JS. Apps do not use them
 
 ## server
 
@@ -54,9 +55,9 @@ For programs that run outside the browser. Importing it adds about 28 MB to the 
 
 - `RenderToString`: returns the HTML of the first render. Hooks return their first values, and effects do not run. A panic in a component becomes the error, and `react.ErrorBoundary` does not catch it
 - It can be called from any goroutine, and renders one node at a time. Do not call it from inside a component
+- A tree nested several thousand levels deep, or a page too large for the memory of the converted React, becomes the error too. The next render starts again
 - `Handler`: answers with `page`, with the HTML in place of `server.Slot` (`<!--goreact-->`). Put the slot directly inside the element that `browser.Hydrate` takes over, with no spaces around it. It panics if the page has no slot. When rendering fails, it logs the error and answers 500
 - A node may depend on the request, but must render the same in the browser. Pass what both sides need as props
-- `Run`, `RunConformance`: run converted JS. Apps do not use them
 
 ## cmd/goreact
 

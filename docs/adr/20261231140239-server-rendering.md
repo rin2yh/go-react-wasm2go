@@ -14,6 +14,7 @@ Hooks take no context argument, so the running root is kept in a package variabl
 - `server.RenderToString` renders Go components to HTML, and `server.Handler` puts that HTML where the page has `<!--goreact-->`
 - `browser.Hydrate` takes over the HTML with `hydrateRoot`. When the element is empty, it renders as `browser.Render` does, so the same wasm works with `goreact dev`, which has no server
 - **The server renders one page at a time.** `RenderToString` holds a lock for the whole render, and there is one converted React per process. Requests are still accepted concurrently, and wait their turn only for the render
+- When a render stops inside the converted React, for example on a tree nested several thousand levels deep or a page too large for its memory, `RenderToString` returns an error, releases that React and starts a new one for the next render, in about 1.5 ms. Left as it was, every later render in the process failed too
 - On the server there is no browser. The bridge is unchanged, and `server/host.go` answers it with plain objects that have nothing in them, apart from a `console` that discards what React reports. A panic in a component comes back as the error of `RenderToString`
 - The numbered functions shared with Go move to `dev/convert/table.js`. `runtime.js` (browser) and `server.js` (server) add their own
 
