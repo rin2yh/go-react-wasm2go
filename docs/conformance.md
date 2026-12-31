@@ -100,6 +100,8 @@ Results (2026-12-31). "By hand" means that `test.sh` does not run it.
 
 - An input that changes the text during composition breaks the composition in plain React too, for example by repeating characters. The converted version gives the same result
 - Recursion that is too deep throws an `InternalError` in Firefox with plain React. The converted version throws a `RangeError` in every browser. The comparison treats them as equal
-- WebKit here is the Linux build of the engine. Safari itself on macOS and iOS, browsers on real phones, and video with a picture are not checked
+- WebKit here is the Linux build of the engine
+- On a real iPhone, `media` and a shorter `ime` (converting and committing a word, then inserting a character in the middle, in one input) matched by hand. They ran in the browser view inside the Claude app, which uses the WebKit of iOS. Its user agent says iOS 18.7. The volume stays at 1 there in both versions, because iOS does not let a page change it
+- Safari itself on macOS and iOS, Android phones, and video with a picture are not checked
 
 The reasons for the methods are in the [ADR](adr/20261231132642-other-browsers.md).
