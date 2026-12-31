@@ -168,6 +168,16 @@ func TestValueOf(t *testing.T) {
 		p.Click("b")
 		page.Want(t, same, true)
 	})
+	t.Run("an object without a prototype", func(t *testing.T) {
+		bare := js.Global().Get("Object").Call("create", nil)
+		js.Global().Set("bare", bare)
+		var same bool
+		p := render(t, func() react.Node {
+			return page.Button("b", func(e *react.Event) { same = browser.ValueOf(e.Get("view", "bare").(*react.Object)).Equal(bare) })
+		})
+		p.Click("b")
+		page.Want(t, same, true)
+	})
 	t.Run("null while the element is not on the screen", func(t *testing.T) {
 		var got js.Value
 		render(t, func() react.Node {

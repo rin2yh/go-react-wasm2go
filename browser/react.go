@@ -63,6 +63,6 @@ func ValueOf(o *react.Object) sys.Value { //nolint:funcname // same name as Valu
 	v := sys.Undefined()
 	shared.caught = &v
 	defer func() { shared.caught = nil }()
-	o.Call("valueOf")
+	o.Get("valueOf")
 	return v
 }

@@ -321,7 +321,11 @@ func (h *host) Op(_ *guest.Module, op, n int32) { //nolint:funcname // the name 
 func (h *host) do(op int32, a []any) sys.Value {
 	switch op {
 	case opGet:
-		return a[0].(sys.Value).Get(a[1].(string))
+		v := a[0].(sys.Value)
+		if h.caught != nil {
+			*h.caught, h.caught = v, nil
+		}
+		return v.Get(a[1].(string))
 	case opSet:
 		a[0].(sys.Value).Set(a[1].(string), a[2])
 	case opHas:
@@ -329,9 +333,6 @@ func (h *host) do(op int32, a []any) sys.Value {
 	case opDelete:
 		a[0].(sys.Value).Delete(a[1].(string))
 	case opCall:
-		if h.caught != nil {
-			*h.caught, h.caught = a[1].(sys.Value), nil
-		}
 		return reflect.Call("apply", a[0], a[1], sys.ValueOf(a[2:]))
 	case opNew:
 		return a[0].(sys.Value).New(a[2:]...)
