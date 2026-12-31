@@ -6,9 +6,8 @@ import (
 	"fmt"
 
 	"github.com/rin2yh/goreact/react"
+	"github.com/rin2yh/goreact/tag"
 )
-
-type Props = react.Props
 
 type item struct {
 	id    int
@@ -21,14 +20,13 @@ type rowProps struct {
 	pick func(int)
 }
 
-var row = react.Memo(func(p rowProps) react.Node { return line(p, Props{}) })
+var row = react.Memo(func(p rowProps) react.Node { return line(p, tag.LiProps{}) })
 
-func line(p rowProps, li Props) react.Node {
-	li["className"] = ""
+func line(p rowProps, li tag.LiProps) react.Node {
 	if p.on {
-		li["className"] = "done"
+		li.ClassName = "done"
 	}
-	return react.CreateElement("li", li, react.CreateElement("span", Props{}, p.r.id), react.CreateElement("a", Props{"onClick": func() { p.pick(p.r.id) }}, p.r.label), react.CreateElement("button", Props{}, "x"))
+	return tag.Li(li, tag.Span(p.r.id), tag.A(tag.AProps{OnClick: func(*react.Event) { p.pick(p.r.id) }}, p.r.label), tag.Button("x"))
 }
 
 func items() []item {
@@ -56,12 +54,13 @@ func App() react.Node {
 	for i, r := range rows {
 		list[i] = react.CreateElement(row, rowProps{r, r.id == sel, pick.Set}).Key(r.id)
 	}
-	return react.CreateElement("div", Props{},
-		react.CreateElement("button", Props{"id": "inc", "onClick": func() { setN.Set(n + 1) }}, n),
-		react.CreateElement("button", Props{"id": "create", "onClick": func() { setRows.Set(items()) }}, "create"),
-		react.CreateElement("button", Props{"id": "update", "onClick": func() { setRows.Set(bump(rows)) }}, "update"),
-		react.CreateElement("button", Props{"id": "select", "onClick": func() { pick.Set(sel%1000 + 1) }}, "select"),
-		react.CreateElement("button", Props{"id": "clear", "onClick": func() { setRows.Set(nil) }}, "clear"),
-		react.CreateElement("button", Props{"id": "mount", "onClick": func() { setRows.Set(items()); setKey.Set(key + 1) }}, "mount"),
-		react.CreateElement("ul", Props{"key": key}, list))
+	return tag.Div(
+		tag.Button(tag.ButtonProps{ID: "inc", OnClick: func(*react.Event) { setN.Set(n + 1) }}, n),
+		tag.Button(tag.ButtonProps{ID: "create", OnClick: func(*react.Event) { setRows.Set(items()) }}, "create"),
+		tag.Button(tag.ButtonProps{ID: "update", OnClick: func(*react.Event) { setRows.Set(bump(rows)) }}, "update"),
+		tag.Button(tag.ButtonProps{ID: "select", OnClick: func(*react.Event) { pick.Set(sel%1000 + 1) }}, "select"),
+		tag.Button(tag.ButtonProps{ID: "clear", OnClick: func(*react.Event) { setRows.Set(nil) }}, "clear"),
+		tag.Button(tag.ButtonProps{ID: "mount", OnClick: func(*react.Event) { setRows.Set(items()); setKey.Set(key + 1) }}, "mount"),
+		tag.Ul(tag.UlProps{Key: key}, list),
+	)
 }

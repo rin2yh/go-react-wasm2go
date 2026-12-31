@@ -2,7 +2,10 @@
 
 package main
 
-import "github.com/rin2yh/goreact/react"
+import (
+	"github.com/rin2yh/goreact/react"
+	"github.com/rin2yh/goreact/tag"
+)
 
 const (
 	rowHeight  = 20
@@ -10,7 +13,7 @@ const (
 	extraRows  = 5
 )
 
-var fixedRow = react.Memo(func(p rowProps) react.Node { return line(p, Props{"style": Props{"height": rowHeight}}) })
+var fixedRow = react.Memo(func(p rowProps) react.Node { return line(p, tag.LiProps{Style: react.Props{"height": rowHeight}}) })
 
 func Window() react.Node {
 	n, setN := react.UseState(0)
@@ -28,13 +31,16 @@ func Window() react.Node {
 		y, _ := e.Get("currentTarget", "scrollTop").(float64)
 		setTop.Set(int(y) / rowHeight)
 	}
-	return react.CreateElement("div", Props{},
-		react.CreateElement("button", Props{"id": "inc", "onClick": func() { setN.Set(n + 1) }}, n),
-		react.CreateElement("button", Props{"id": "create", "onClick": func() { setRows.Set(items()) }}, "create"),
-		react.CreateElement("button", Props{"id": "update", "onClick": func() { setRows.Set(bump(rows)) }}, "update"),
-		react.CreateElement("button", Props{"id": "select", "onClick": func() { pick.Set(sel%1000 + 1) }}, "select"),
-		react.CreateElement("button", Props{"id": "clear", "onClick": func() { setRows.Set(nil) }}, "clear"),
-		react.CreateElement("button", Props{"id": "mount", "onClick": func() { setRows.Set(items()); setKey.Set(key + 1) }}, "mount"),
-		react.CreateElement("div", Props{"id": "view", "style": Props{"height": viewHeight, "overflow": "auto"}, "onScroll": scroll},
-			react.CreateElement("ul", Props{"key": key, "style": Props{"boxSizing": "border-box", "margin": 0, "height": len(rows) * rowHeight, "paddingTop": from * rowHeight}}, list)))
+	return tag.Div(
+		tag.Button(tag.ButtonProps{ID: "inc", OnClick: func(*react.Event) { setN.Set(n + 1) }}, n),
+		tag.Button(tag.ButtonProps{ID: "create", OnClick: func(*react.Event) { setRows.Set(items()) }}, "create"),
+		tag.Button(tag.ButtonProps{ID: "update", OnClick: func(*react.Event) { setRows.Set(bump(rows)) }}, "update"),
+		tag.Button(tag.ButtonProps{ID: "select", OnClick: func(*react.Event) { pick.Set(sel%1000 + 1) }}, "select"),
+		tag.Button(tag.ButtonProps{ID: "clear", OnClick: func(*react.Event) { setRows.Set(nil) }}, "clear"),
+		tag.Button(tag.ButtonProps{ID: "mount", OnClick: func(*react.Event) { setRows.Set(items()); setKey.Set(key + 1) }}, "mount"),
+		tag.Div(
+			tag.DivProps{ID: "view", Style: react.Props{"height": viewHeight, "overflow": "auto"}, OnScroll: scroll},
+			tag.Ul(tag.UlProps{Key: key, Style: react.Props{"boxSizing": "border-box", "margin": 0, "height": len(rows) * rowHeight, "paddingTop": from * rowHeight}}, list),
+		),
+	)
 }
