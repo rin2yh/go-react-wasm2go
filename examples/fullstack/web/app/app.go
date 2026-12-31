@@ -7,6 +7,7 @@ import (
 
 	"github.com/rin2yh/go-react-wasm2go/examples/fullstack/message"
 	"github.com/rin2yh/go-react-wasm2go/react"
+	"github.com/rin2yh/go-react-wasm2go/tag"
 )
 
 type (
@@ -42,7 +43,7 @@ func listPage() Node {
 	r, loading := useMessages(q)
 	items := make([]Node, len(r.messages))
 	for i, m := range r.messages {
-		items[i] = react.CreateElement("li", Props{}, react.CreateElement("b", Props{}, m.Name), " ", m.Text).Key(m.ID)
+		items[i] = tag.Li(tag.B(m.Name), " ", m.Text).Key(m.ID)
 	}
 	var status, problem Node
 	switch {
@@ -53,10 +54,10 @@ func listPage() Node {
 	default:
 		status = fmt.Sprintf("Messages: %d", len(items))
 	}
-	return react.CreateElement("section", Props{},
-		react.CreateElement("input", Props{"id": "q", "type": "search", "aria-label": "Search", "placeholder": "Search by name or message", "value": q, "onChange": func(e *react.Event) { setQ.Set(e.Value()) }}),
-		react.CreateElement("ul", Props{"id": "messages", "aria-busy": loading}, items),
-		react.CreateElement("p", Props{"id": "status", "role": "status"}, status),
+	return tag.Section(
+		tag.Input(Props{"id": "q", "type": "search", "aria-label": "Search", "placeholder": "Search by name or message", "value": q, "onChange": func(e *react.Event) { setQ.Set(e.Value()) }}),
+		tag.Ul(Props{"id": "messages", "aria-busy": loading}, items),
+		tag.P(Props{"id": "status", "role": "status"}, status),
 		problem)
 }
 
@@ -94,18 +95,18 @@ func writePage() Node {
 			setSending.Set(next)
 		}()
 	}
-	return react.CreateElement("form", Props{"onSubmit": submit},
-		field("name", "Name", "input", draft.Name, s.busy, s.problems.Name, func(v string) { setDraft.Update(func(d message.Draft) message.Draft { d.Name = v; return d }) }),
-		field("text", "Message", "textarea", draft.Text, s.busy, s.problems.Text, func(v string) { setDraft.Update(func(d message.Draft) message.Draft { d.Text = v; return d }) }),
-		react.CreateElement("button", Props{"id": "send", "disabled": s.busy}, "Post"),
-		react.CreateElement("p", Props{"id": "sent", "role": "status"}, s.sent),
+	return tag.Form(Props{"onSubmit": submit},
+		field("name", "Name", tag.Input, draft.Name, s.busy, s.problems.Name, func(v string) { setDraft.Update(func(d message.Draft) message.Draft { d.Name = v; return d }) }),
+		field("text", "Message", tag.Textarea, draft.Text, s.busy, s.problems.Text, func(v string) { setDraft.Update(func(d message.Draft) message.Draft { d.Text = v; return d }) }),
+		tag.Button(Props{"id": "send", "disabled": s.busy}, "Post"),
+		tag.P(Props{"id": "sent", "role": "status"}, s.sent),
 		alert("send-error", s.failure))
 }
 
-func field(id, label, tag, value string, busy bool, problem string, set func(string)) Node {
-	return react.CreateElement("label", Props{}, label,
-		react.CreateElement(tag, Props{"id": id, "value": value, "readOnly": busy, "aria-invalid": problem != "", "aria-describedby": id + "-problem", "onChange": func(e *react.Event) { set(e.Value()) }}),
-		react.CreateElement("span", Props{"id": id + "-problem", "className": "problem"}, problem))
+func field(id, label string, control func(...Node) *react.Element, value string, busy bool, problem string, set func(string)) Node {
+	return tag.Label(label,
+		control(Props{"id": id, "value": value, "readOnly": busy, "aria-invalid": problem != "", "aria-describedby": id + "-problem", "onChange": func(e *react.Event) { set(e.Value()) }}),
+		tag.Span(Props{"id": id + "-problem", "className": "problem"}, problem))
 }
 
 func explain(err error) string {
@@ -116,7 +117,7 @@ func alert(id, text string) Node {
 	if text == "" {
 		return nil
 	}
-	return react.CreateElement("p", Props{"id": id, "role": "alert", "className": "problem"}, text)
+	return tag.P(Props{"id": id, "role": "alert", "className": "problem"}, text)
 }
 
 var pages = []struct {
@@ -132,7 +133,7 @@ func App() Node {
 		if i == page {
 			current = "page"
 		}
-		nav[i] = react.CreateElement("button", Props{"key": p.id, "type": "button", "id": "nav-" + p.id, "aria-current": current, "onClick": func() { setPage.Set(i) }}, p.label)
+		nav[i] = tag.Button(Props{"key": p.id, "type": "button", "id": "nav-" + p.id, "aria-current": current, "onClick": func() { setPage.Set(i) }}, p.label)
 	}
-	return react.Fragment(react.CreateElement("nav", Props{}, nav), react.CreateElement(pages[page].page, Props{}))
+	return react.Fragment(tag.Nav(nav), react.CreateElement(pages[page].page, Props{}))
 }

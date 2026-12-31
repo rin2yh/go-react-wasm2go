@@ -8,11 +8,12 @@ package main
 import (
 	"github.com/rin2yh/go-react-wasm2go/browser"
 	"github.com/rin2yh/go-react-wasm2go/react"
+	"github.com/rin2yh/go-react-wasm2go/tag"
 )
 
 func Counter() react.Node {
 	n, setN := react.UseState(0)
-	return react.CreateElement("button", react.Props{"onClick": func() { setN.Set(n + 1) }}, "count: ", n)
+	return tag.Button(react.Props{"onClick": func() { setN.Set(n + 1) }}, "count: ", n)
 }
 
 func main() { browser.Render("root", react.CreateElement(Counter, react.Props{})) }
@@ -108,6 +109,7 @@ Things to know before using it:
 
 ## Documentation
 
+- [`tag`](docs/api.md#tag): functions for writing HTML elements briefly, such as `tag.Div(...)`
 - [API rules](docs/api.md): rules that the names alone do not tell you
 - [Changing this repository](docs/development.md): conversion, tests and directories
 - [How the conversion works](docs/porffor.md), [decision records](docs/adr/README.md)

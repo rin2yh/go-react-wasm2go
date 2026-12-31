@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/rin2yh/go-react-wasm2go/react"
+	"github.com/rin2yh/go-react-wasm2go/tag"
 )
 
 type (
@@ -84,18 +85,18 @@ func todoPage() Node {
 	}
 	var buttons, items []Node
 	for _, f := range filters {
-		buttons = append(buttons, react.CreateElement("button", Props{"key": f.key, "type": "button", "id": "filter-" + f.key, "aria-pressed": filter == f.key, "onClick": func() { setFilter.Set(f.key) }}, f.label))
+		buttons = append(buttons, tag.Button(Props{"key": f.key, "type": "button", "id": "filter-" + f.key, "aria-pressed": filter == f.key, "onClick": func() { setFilter.Set(f.key) }}, f.label))
 	}
 	for _, t := range shown {
 		var class any
 		if t.Done {
 			class = "done"
 		}
-		items = append(items, react.CreateElement("li", Props{"key": t.ID},
-			react.CreateElement("label", Props{"className": class},
-				react.CreateElement("input", Props{"type": "checkbox", "checked": t.Done, "onChange": func() { s.dispatch(toggle{t.ID}) }}),
+		items = append(items, tag.Li(Props{"key": t.ID},
+			tag.Label(Props{"className": class},
+				tag.Input(Props{"type": "checkbox", "checked": t.Done, "onChange": func() { s.dispatch(toggle{t.ID}) }}),
 				t.Text),
-			react.CreateElement("button", Props{"type": "button", "aria-label": "Delete " + t.Text, "onClick": func() { s.dispatch(remove{t.ID}) }}, "Delete")))
+			tag.Button(Props{"type": "button", "aria-label": "Delete " + t.Text, "onClick": func() { s.dispatch(remove{t.ID}) }}, "Delete")))
 	}
 	left := 0
 	for _, t := range s.todos {
@@ -103,23 +104,23 @@ func todoPage() Node {
 			left++
 		}
 	}
-	return react.CreateElement("section", Props{},
-		react.CreateElement("form", Props{"onSubmit": submit},
-			react.CreateElement("input", Props{"id": "todo-text", "ref": input, "aria-label": "New TODO", "placeholder": "What needs to be done?", "value": text, "onChange": func(e *react.Event) { setText.Set(e.Value()) }}),
-			react.CreateElement("button", Props{"id": "todo-add", "disabled": strings.TrimSpace(text) == ""}, "Add")),
-		react.CreateElement("div", Props{"className": "filters"}, buttons),
-		react.CreateElement("ul", Props{}, items),
-		react.CreateElement("p", Props{"className": "note"}, left, " left"))
+	return tag.Section(
+		tag.Form(Props{"onSubmit": submit},
+			tag.Input(Props{"id": "todo-text", "ref": input, "aria-label": "New TODO", "placeholder": "What needs to be done?", "value": text, "onChange": func(e *react.Event) { setText.Set(e.Value()) }}),
+			tag.Button(Props{"id": "todo-add", "disabled": strings.TrimSpace(text) == ""}, "Add")),
+		tag.Div(Props{"className": "filters"}, buttons),
+		tag.Ul(items),
+		tag.P(Props{"className": "note"}, left, " left"))
 }
 
 func counterPage() Node {
 	n, setN := react.UseState(0)
 	by := func(d int) func() { return func() { setN.Update(func(v int) int { return v + d }) } }
-	return react.CreateElement("section", Props{"className": "big"},
-		react.CreateElement("output", Props{"id": "count"}, n),
-		react.CreateElement("div", Props{},
-			react.CreateElement("button", Props{"type": "button", "id": "dec", "onClick": by(-1)}, "−1"),
-			react.CreateElement("button", Props{"type": "button", "id": "inc", "onClick": by(1)}, "+1")))
+	return tag.Section(Props{"className": "big"},
+		tag.Output(Props{"id": "count"}, n),
+		tag.Div(
+			tag.Button(Props{"type": "button", "id": "dec", "onClick": by(-1)}, "−1"),
+			tag.Button(Props{"type": "button", "id": "inc", "onClick": by(1)}, "+1")))
 }
 
 func timerPage() Node {
@@ -147,9 +148,9 @@ func timerPage() Node {
 	if on {
 		label = "Stop"
 	}
-	return react.CreateElement("section", Props{"className": "big"},
-		react.CreateElement("output", Props{"id": "sec"}, fmt.Sprintf("%d s", sec)),
-		react.CreateElement("div", Props{}, react.CreateElement("button", Props{"type": "button", "id": "timer", "onClick": func() { setOn.Set(!on) }}, label)))
+	return tag.Section(Props{"className": "big"},
+		tag.Output(Props{"id": "sec"}, fmt.Sprintf("%d s", sec)),
+		tag.Div(tag.Button(Props{"type": "button", "id": "timer", "onClick": func() { setOn.Set(!on) }}, label)))
 }
 
 var pages = []struct {
@@ -170,10 +171,10 @@ func App() Node {
 		if i == page {
 			current = "page"
 		}
-		nav = append(nav, react.CreateElement("button", Props{"key": p.key, "type": "button", "id": "nav-" + p.key, "aria-current": current, "onClick": func() { setPage.Set(i) }}, p.label))
+		nav = append(nav, tag.Button(Props{"key": p.key, "type": "button", "id": "nav-" + p.key, "aria-current": current, "onClick": func() { setPage.Set(i) }}, p.label))
 	}
 	return todosContext.Provider(store{todos, dispatch},
-		react.CreateElement("nav", Props{}, nav),
+		tag.Nav(nav),
 		react.CreateElement(pages[page].page, Props{}),
-		react.CreateElement("p", Props{"className": "note"}, "React ", react.Version()))
+		tag.P(Props{"className": "note"}, "React ", react.Version()))
 }

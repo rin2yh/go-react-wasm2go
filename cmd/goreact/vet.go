@@ -10,13 +10,17 @@ import (
 	"go/token"
 	"go/types"
 	"os"
+	"path"
 	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
 )
 
-const reactPath = "github.com/rin2yh/go-react-wasm2go/react"
+const (
+	reactPath = "github.com/rin2yh/go-react-wasm2go/react"
+	tagPath   = "github.com/rin2yh/go-react-wasm2go/tag"
+)
 
 type mistake struct {
 	pos  token.Pos
@@ -34,7 +38,7 @@ func vet(*flag.FlagSet) func([]string) error {
 }
 
 func checkPackages(pkgs ...string) (found []string, err error) {
-	files, err := output("go", append([]string{"list", "-deps", "-f", `{{if not .Standard}}{{if or (not .Module) .Module.Main}}{{range .Imports}}{{if eq . "` + reactPath + `"}}{{range $.GoFiles}}{{$.Dir}}/{{.}}{{"\n"}}{{end}}{{end}}{{end}}{{end}}{{end}}`}, pkgs...)...)
+	list, err := output("go", append([]string{"list", "-deps", "-f", `{{if not .Standard}}{{if or (not .Module) .Module.Main}}{{range .Imports}}{{if eq . "` + reactPath + `" "` + tagPath + `"}}{{range $.GoFiles}}{{$.Dir}}/{{.}}{{"\n"}}{{end}}{{end}}{{end}}{{end}}{{end}}`}, pkgs...)...)
 	if err != nil {
 		return nil, err
 	}
@@ -42,7 +46,9 @@ func checkPackages(pkgs ...string) (found []string, err error) {
 	if err != nil {
 		return nil, err
 	}
-	for file := range strings.FieldsFuncSeq(files, func(r rune) bool { return r == '\n' }) {
+	files := strings.FieldsFunc(list, func(r rune) bool { return r == '\n' })
+	slices.Sort(files)
+	for _, file := range slices.Compact(files) {
 		src, err := os.ReadFile(file)
 		if err != nil {
 			return nil, err
@@ -65,8 +71,11 @@ func checkSource(file string, src []byte) (found []string, err error) {
 	if err != nil {
 		return nil, err
 	}
-	react := findReact(f)
-	if react == "" {
+	react, tag := findImport(f, reactPath), findImport(f, tagPath)
+	if tag == "." {
+		tag = ""
+	}
+	if react == "" && tag == "" {
 		return nil, nil
 	}
 	allowed := map[int]bool{}
@@ -84,9 +93,7 @@ func checkSource(file string, src []byte) (found []string, err error) {
 			return true
 		}
 		name := findName(call.Fun, react)
-		if name == "CreateElement" {
-			mistakes = append(mistakes, checkElement(call, react)...)
-		}
+		mistakes = append(mistakes, checkElement(call, react, tag)...)
 		if isHook(call.Fun, name) {
 			if text := checkHook(call, stack, react); text != "" {
 				mistakes = append(mistakes, mistake{call.Pos(), types.ExprString(call.Fun) + " " + text})
@@ -104,15 +111,15 @@ func checkSource(file string, src []byte) (found []string, err error) {
 	return found, nil
 }
 
-func findReact(f *ast.File) string {
+func findImport(f *ast.File, name string) string {
 	for _, i := range f.Imports {
-		if readString(i.Path) != reactPath {
+		if readString(i.Path) != name {
 			continue
 		}
 		if i.Name != nil {
 			return i.Name.Name
 		}
-		return "react"
+		return path.Base(name)
 	}
 	return ""
 }

@@ -27,6 +27,13 @@ When values are compared with the previous ones, numbers and strings are compare
 
 `NewRuntime`, `Link` and `Runtime` are for `browser`. Apps do not use them.
 
+## tag
+
+There is one function per HTML tag, such as `tag.Div` and `tag.Button`, that calls `CreateElement`.
+
+- If the first argument is `react.Props`, it becomes the props, and everything else becomes children. When there are no props, leave out `Props{}`, as in `tag.Div("x")`
+- Use `react.CreateElement` for your own components, SVG and custom elements
+
 ## browser
 
 - `Render`: renders into the element with the given `id`. It does not return, so call it at the end of `main`
@@ -40,7 +47,7 @@ When values are compared with the previous ones, numbers and strings are compare
     goreact vet [package...]
 
 - `dev` builds every time the page is reloaded. If the build fails, the page shows the error
-- `vet` checks how Hooks are called, missing `Deps`, and mistakes in the props and nesting written in `CreateElement`, and fails if it finds any. `dev` prints the same results in the terminal on every build
+- `vet` checks how Hooks are called, missing `Deps`, and mistakes in the props and nesting written with `CreateElement` or `tag`, and fails if it finds any. `dev` prints the same results in the terminal on every build
 - Add `//nolint:goreact` to a line to make `vet` accept something written on purpose
 - `dev` uses the development build of React, which reports wrong prop names and missing `key`s in the browser console. This makes it slower, so measure speed with the output of `build`
 - Files in `public/` inside the package are served too

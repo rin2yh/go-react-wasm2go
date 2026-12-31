@@ -40,7 +40,7 @@ Tests run inside a real browser (Chromium).
 
     go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium
     go -C dev/e2e build -o ../bin/ ./cmd/...
-    GOOS=js GOARCH=wasm go test -exec "$PWD/dev/bin/gotest" ./react ./browser   # Go components
+    GOOS=js GOARCH=wasm go test -exec "$PWD/dev/bin/gotest" ./react ./tag ./browser   # Go components
     go -C dev/e2e test -v -run Start .                                 # Follow the README steps as an external project
     go test ./examples/fullstack/...                                   # API and validation of the example with a server
     go -C dev/e2e test -v -run Fullstack .                             # Operate the example with a server in the browser
@@ -77,6 +77,7 @@ For React's own tests, see [compatibility](conformance.md). For benchmarks, see 
 For users:
 
 - `react`: write components in Go
+- `tag`: one function per HTML tag. A layer that only calls `react.CreateElement`
 - `browser`: show them in the browser
 - `cmd/goreact`: builds apps, runs a development server and checks for mistakes. `react.json` is generated from the development build of React
 - `examples/todo`: a TODO app written in Go

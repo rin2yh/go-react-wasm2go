@@ -29,6 +29,7 @@ File names are "creation time (Japan time)-name.md". Create the time with `TZ=As
 | 2026-12-30 | [Cancel reads and let writes run to completion](20261230162614-fullstack.md) |
 | 2026-12-30 | [Unwind the browser's stack during deep recursion](20261230174104-deep-recursion.md) |
 | 2026-12-30 | [Create elements with a single CreateElement, as in React](20261230184548-create-element.md) |
+| 2026-12-30 | [Add a tag package with one function per HTML tag](20261230204004-tag.md) |
 | 2026-12-30 | [Use the development build of React in goreact dev](20261230214612-react-development.md) |
 | 2026-12-30 | [Find mistakes with goreact vet](20261230231932-goreact-vet.md) |
 | 2026-12-31 | [Leave the generated code out of CodeQL](20261231080519-codeql.md) |

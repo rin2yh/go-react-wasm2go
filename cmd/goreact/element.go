@@ -35,19 +35,51 @@ type props struct {
 	open   bool
 }
 
-func checkElement(call *ast.CallExpr, react string) (found []mistake) {
-	if len(call.Args) < 2 {
-		return nil
+type element struct {
+	tag      string
+	props    props
+	children []ast.Expr
+}
+
+func readElement(call *ast.CallExpr, react, tag string) (e element, ok bool) {
+	if findName(call.Fun, react) == "CreateElement" && len(call.Args) > 1 {
+		return element{readString(call.Args[0]), readProps(call.Args[1]), call.Args[2:]}, true
 	}
-	tag := readString(call.Args[0])
-	if tag == "" || strings.Contains(tag, "-") {
+	name := findName(call.Fun, tag)
+	if name == "" {
+		return element{}, false
+	}
+	e = element{tag: strings.ToLower(name), children: call.Args}
+	if len(call.Args) > 0 && !isNode(call.Args[0], react, tag) {
+		e.props, e.children = readProps(call.Args[0]), call.Args[1:]
+	}
+	return e, true
+}
+
+func isNode(e ast.Expr, react, tag string) bool {
+	switch x := e.(type) {
+	case *ast.BasicLit:
+		return true
+	case *ast.CompositeLit:
+		_, ok := x.Type.(*ast.ArrayType)
+		return ok
+	case *ast.CallExpr:
+		_, ok := readElement(findElement(x), react, tag)
+		return ok
+	}
+	return false
+}
+
+func checkElement(call *ast.CallExpr, react, tagName string) (found []mistake) {
+	e, ok := readElement(call, react, tagName)
+	tag, p := e.tag, e.props
+	if !ok || tag == "" || strings.Contains(tag, "-") {
 		return nil
 	}
 	report := func(at ast.Node, format string, args ...any) {
 		found = append(found, mistake{at.Pos(), fmt.Sprintf(format, args...)})
 	}
 	r := readRules()
-	p := readProps(call.Args[1])
 	if p.values["is"] == nil {
 		for name, key := range p.values {
 			if want := r.Names[strings.ToLower(name)]; want != "" && want != name {
@@ -67,7 +99,7 @@ func checkElement(call *ast.CallExpr, react string) (found []mistake) {
 		}
 	}
 	found = append(found, checkInput(tag, p)...)
-	for _, child := range call.Args[2:] {
+	for _, child := range e.children {
 		if slices.Contains(r.Empty, tag) {
 			report(child, "<%s> cannot have children", tag)
 			continue
@@ -76,9 +108,10 @@ func checkElement(call *ast.CallExpr, react string) (found []mistake) {
 		if lit, ok := child.(*ast.BasicLit); ok && lit.Value != `""` {
 			name, shown = "#text", "text"
 		}
-		if c := findElement(child); c != nil && len(c.Args) > 0 && findName(c.Fun, react) == "CreateElement" {
-			name = readString(c.Args[0])
-			shown = "<" + name + ">"
+		if c := findElement(child); c != nil {
+			if inner, ok := readElement(c, react, tagName); ok {
+				name, shown = inner.tag, "<"+inner.tag+">"
+			}
 		}
 		if slices.Contains(strings.Fields(r.Nesting[tag]), name) {
 			report(child, "%s cannot be a child of <%s>", shown, tag)

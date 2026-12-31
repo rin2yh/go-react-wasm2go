@@ -64,4 +64,25 @@ func Test_checkElement(t *testing.T) {
 			wantSuffix(t, `var x = react.CreateElement("`+c.tag+`", nil, `+c.child+")", c.want)
 		}
 	})
+	t.Run("tag", func(t *testing.T) {
+		for _, c := range []struct{ src, want string }{
+			{`tag.Label(react.Props{"for": "a"}, "b")`, "invalid prop for on <label>. Did you mean htmlFor?"},
+			{`tag.Label(Props{"for": "a"})`, "invalid prop for on <label>. Did you mean htmlFor?"},
+			{`tag.Input(react.Props{"value": v})`, "value without onChange makes <input> read-only. Add onChange or use defaultValue"},
+			{`tag.P(tag.Div())`, "<div> cannot be a child of <p>"},
+			{`tag.P(react.Props{}, tag.Div().Key(1))`, "<div> cannot be a child of <p>"},
+			{`tag.P(react.CreateElement("div", nil))`, "<div> cannot be a child of <p>"},
+			{`react.CreateElement("p", nil, tag.Div())`, "<div> cannot be a child of <p>"},
+			{`tag.Table("a")`, "text cannot be a child of <table>"},
+			{`tag.Br("a")`, "<br> cannot have children"},
+			{`tag.Br([]react.Node{x})`, "<br> cannot have children"},
+			{`tag.Br(p, x)`, "<br> cannot have children"},
+			{`tag.Br()`, ""},
+			{`tag.Br(p)`, ""},
+			{`tag.Input(f())`, ""},
+			{`tag.Ul(tag.Li("a"))`, ""},
+		} {
+			wantSuffix(t, "import \""+tagPath+"\"\nvar x = "+c.src, c.want)
+		}
+	})
 }
