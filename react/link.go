@@ -1,6 +1,6 @@
 package react
 
-// Link is for package browser. Apps do not use it.
+// Link is for packages browser and server. Apps do not use it.
 type Link interface {
 	Enter()
 	Leave()

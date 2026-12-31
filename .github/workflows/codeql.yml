@@ -23,7 +23,7 @@ jobs:
         with: { languages: "${{ matrix.language }}", build-mode: none }
       - uses: github/codeql-action/analyze@v4.39.7
         with: { category: "/language:${{ matrix.language }}" }
-  # Build only packages that do not import internal/engine or internal/enginedev. See docs/adr/20261231080519-codeql.md
+  # Build only packages that do not import internal/engine, internal/enginedev or internal/engineserver. See docs/adr/20261231080519-codeql.md
   go:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
