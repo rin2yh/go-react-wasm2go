@@ -20,16 +20,11 @@ const messages = "/api/messages"
 type gate struct {
 	next  http.Handler
 	mu    sync.Mutex
-	holds map[string]chan heldRequest
-}
-
-type heldRequest struct {
-	canceled <-chan struct{}
-	release  chan http.Handler
+	holds map[string]chan (<-chan struct{})
 }
 
 func newGate(addr string) *gate {
-	return &gate{next: httputil.NewSingleHostReverseProxy(&url.URL{Scheme: "http", Host: addr}), holds: map[string]chan heldRequest{}}
+	return &gate{next: httputil.NewSingleHostReverseProxy(&url.URL{Scheme: "http", Host: addr}), holds: map[string]chan (<-chan struct{}){}}
 }
 
 func (g *gate) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -39,37 +34,21 @@ func (g *gate) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	delete(g.holds, key)
 	g.mu.Unlock()
 	if ok {
-		h := heldRequest{r.Context().Done(), make(chan http.Handler, 1)}
-		held <- h
-		select {
-		case <-h.canceled:
-			return
-		case next := <-h.release:
-			next.ServeHTTP(w, r)
-			return
-		}
+		held <- r.Context().Done()
+		<-r.Context().Done()
+		return
 	}
 	g.next.ServeHTTP(w, r)
 }
 
-func (g *gate) hold(key string, act func()) heldRequest {
-	held := make(chan heldRequest, 1)
+func (g *gate) hold(key string, act func()) <-chan struct{} {
+	held := make(chan (<-chan struct{}), 1)
 	g.mu.Lock()
 	g.holds[key] = held
 	g.mu.Unlock()
 	act()
 	return receive(held, key+" did not arrive")
 }
-
-func (h heldRequest) waitCanceled() { receive(h.canceled, "the request was not canceled") }
-
-func hang(w http.ResponseWriter, r *http.Request) {
-	w.WriteHeader(http.StatusOK)
-	w.(http.Flusher).Flush()
-	<-r.Context().Done()
-}
-
-func fail(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusInternalServerError) }
 
 func receive[T any](c <-chan T, problem string) T {
 	select {
