@@ -1,0 +1,45 @@
+# Changelog
+
+## [v0.1.0](https://github.com/rin2yh/goreact/commits/v0.1.0) - 2026-12-31
+
+- React本体のテストで互換性を確認し、描画を高速化 by @rin2yh in https://github.com/rin2yh/goreact/pull/1
+- コンポーネントをGoで書き、本物のReactに呼ばせる by @rin2yh in https://github.com/rin2yh/goreact/pull/4
+- QuickJSとの橋渡しをGoで書き、bridge.cをなくす by @rin2yh in https://github.com/rin2yh/goreact/pull/5
+- 自作のDOMをやめ、本物のDOMを使う by @rin2yh in https://github.com/rin2yh/goreact/pull/7
+- 公開の準備: ライセンスとCIの見直し by @rin2yh in https://github.com/rin2yh/goreact/pull/13
+- 変換をgoccy/wasm2goに替える by @rin2yh in https://github.com/rin2yh/goreact/pull/14
+- 仮想スクロールのベンチマークを加える by @rin2yh in https://github.com/rin2yh/goreact/pull/15
+- jsdomを使うReactのテストを、本物のiframeで動かす by @rin2yh in https://github.com/rin2yh/goreact/pull/17
+- リポジトリ名の変更に合わせて、モジュール名とリンクを直す by @rin2yh in https://github.com/rin2yh/goreact/pull/22
+- PorfforでReactをGoにする by @rin2yh in https://github.com/rin2yh/goreact/pull/20
+- QuickJSをやめ、Goに変換したReactに置き換える by @rin2yh in https://github.com/rin2yh/goreact/pull/23
+- Goのモジュールを一番上に移す by @rin2yh in https://github.com/rin2yh/goreact/pull/24
+- READMEだけで試せるようにする by @rin2yh in https://github.com/rin2yh/goreact/pull/25
+- PythonをGoに置き換える by @rin2yh in https://github.com/rin2yh/goreact/pull/26
+- gomuでテストの抜けを調べる by @rin2yh in https://github.com/rin2yh/goreact/pull/27
+- gomuで見つけたテストの抜けを埋める by @rin2yh in https://github.com/rin2yh/goreact/pull/28
+- ディレクトリを整理し、変換用のものをdev/convert/に集める by @rin2yh in https://github.com/rin2yh/goreact/pull/29
+- 公開から7日たった依存だけを使う by @rin2yh in https://github.com/rin2yh/goreact/pull/33
+- go-rinlintを入れる by @rin2yh in https://github.com/rin2yh/goreact/pull/31
+- React本体のテストのうち、こちらで直せる4件を直す by @rin2yh in https://github.com/rin2yh/goreact/pull/34
+- JSにもコメントを書かず、oxlintで調べる by @rin2yh in https://github.com/rin2yh/goreact/pull/35
+- サーバーと画面をGoだけで書いた例を加える by @rin2yh in https://github.com/rin2yh/goreact/pull/36
+- 深い再帰の途中でブラウザのスタックを巻き戻し、上限でRangeErrorにする by @rin2yh in https://github.com/rin2yh/goreact/pull/37
+- H、C、C0、Pを、Reactと同じCreateElementとPropsにする by @rin2yh in https://github.com/rin2yh/goreact/pull/39
+- tagprでリリースする by @rin2yh in https://github.com/rin2yh/goreact/pull/40
+- GitHub Actionsの固定をactions.lockに移す by @rin2yh in https://github.com/rin2yh/goreact/pull/41
+- goreact devで、Reactの開発版を使う by @rin2yh in https://github.com/rin2yh/goreact/pull/45
+- Write documents, messages and comments in English by @rin2yh in https://github.com/rin2yh/goreact/pull/47
+- Add instructions for AI agents by @rin2yh in https://github.com/rin2yh/goreact/pull/48
+- ci: run CodeQL without the generated code by @rin2yh in https://github.com/rin2yh/goreact/pull/50
+- Fix the code scanning alerts by @rin2yh in https://github.com/rin2yh/goreact/pull/49
+- Add goreact vet to find mistakes in Hooks and props by @rin2yh in https://github.com/rin2yh/goreact/pull/46
+- ci: shorten CI by splitting jobs and caching Go builds by @rin2yh in https://github.com/rin2yh/goreact/pull/51
+- Add a tag package with one function per HTML tag by @rin2yh in https://github.com/rin2yh/goreact/pull/43
+- Wait for the render in the goroutine test by @rin2yh in https://github.com/rin2yh/goreact/pull/52
+- Add goreact fmt to make line breaks in elements consistent by @rin2yh in https://github.com/rin2yh/goreact/pull/44
+- Rename the project to goreact by @rin2yh in https://github.com/rin2yh/goreact/pull/54
+- Generate the props of each tag from React's types by @rin2yh in https://github.com/rin2yh/goreact/pull/53
+- Use the tag structs in the benchmark by @rin2yh in https://github.com/rin2yh/goreact/pull/56
+- Break lines in elements by their structure in goreact fmt by @rin2yh in https://github.com/rin2yh/goreact/pull/55
+- Arrange the README like React's and add a guide for React users by @rin2yh in https://github.com/rin2yh/goreact/pull/57
