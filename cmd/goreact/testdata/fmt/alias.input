@@ -1,0 +1,5 @@
+package p
+
+import h "github.com/rin2yh/goreact/tag"
+
+var x = h.Div(h.B("a"))
