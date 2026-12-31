@@ -58,9 +58,9 @@ How deep can calls go? Measured in Chromium (2026-12-30). The left value is a de
 
 ## How to run
 
-The `conformance` job in [`ci.yml`](../.github/workflows/ci.yml) shows every step, from the React checkout to the run. The top of `dev/conformance/build.sh` explains how to build only some of the tests and how to build the version converted to Go, and `dev/bin/conformance -h` lists the options for running them.
+The `conformance` job in [`ci.yml`](../.github/workflows/ci.yml) shows every step, from the React checkout to the run. For other ways to build and run them, see the top of `dev/conformance/build.sh` and `dev/bin/conformance -h`.
 
-A single Go wasm would be too large, so for that version `split.mjs` divides the tests into 4 groups of similar size.
+A single Go wasm would be too large, so for that version `split.mjs` divides the tests into groups of similar size.
 
 ## Checking with apps
 
