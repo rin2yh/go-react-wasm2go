@@ -20,6 +20,10 @@ Write in English and fill in the headings of `.github/pull_request_template.md`.
 
 Say what changed and why in one or two sentences. Leave out lists of files and details that the diff shows. If there is an issue or an ADR, link to it instead of repeating it.
 
+### Design decisions
+
+List the decisions that a reviewer could question, one line each: what you chose, and why over the alternative. If an ADR records the decision, link to it and leave the reasons there. Leave out choices that only follow an existing decision or convention. If there are none, remove this section.
+
 ### Verification
 
 Leave out what CI already checks, such as `dev/lint.sh`, builds and tests. `.github/workflows/ci.yml` shows what it runs.
