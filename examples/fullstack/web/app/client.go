@@ -10,7 +10,7 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/rin2yh/go-react-wasm2go/examples/fullstack/message"
+	"github.com/rin2yh/goreact/examples/fullstack/message"
 )
 
 const timeout = 10 * time.Second

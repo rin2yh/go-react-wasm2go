@@ -45,6 +45,7 @@ Tests run inside a real browser (Chromium).
     go -C dev/e2e build -o ../bin/ ./cmd/...
     GOOS=js GOARCH=wasm go test -exec "$PWD/dev/bin/gotest" ./react ./tag ./browser   # Go components
     go -C dev/e2e test -v -run Start .                                 # Follow the README steps as an external project
+    go test ./cmd/goreact                                              # goreact fmt
     go test ./examples/fullstack/...                                   # API and validation of the example with a server
     go -C dev/e2e test -v -run Fullstack .                             # Operate the example with a server in the browser
     dev/e2e/test.sh                                                    # Compare with plain React under the same operations, and check for memory leaks

@@ -1,4 +1,4 @@
-module github.com/rin2yh/go-react-wasm2go
+module github.com/rin2yh/goreact
 
 go 1.27
 

@@ -2,7 +2,7 @@
 
 package main
 
-import "github.com/rin2yh/go-react-wasm2go/react"
+import "github.com/rin2yh/goreact/react"
 
 const (
 	rowHeight  = 20

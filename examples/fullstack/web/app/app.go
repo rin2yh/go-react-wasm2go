@@ -5,9 +5,9 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/rin2yh/go-react-wasm2go/examples/fullstack/message"
-	"github.com/rin2yh/go-react-wasm2go/react"
-	"github.com/rin2yh/go-react-wasm2go/tag"
+	"github.com/rin2yh/goreact/examples/fullstack/message"
+	"github.com/rin2yh/goreact/react"
+	"github.com/rin2yh/goreact/tag"
 )
 
 type (
@@ -58,7 +58,8 @@ func listPage() Node {
 		tag.Input(Props{"id": "q", "type": "search", "aria-label": "Search", "placeholder": "Search by name or message", "value": q, "onChange": func(e *react.Event) { setQ.Set(e.Value()) }}),
 		tag.Ul(Props{"id": "messages", "aria-busy": loading}, items),
 		tag.P(Props{"id": "status", "role": "status"}, status),
-		problem)
+		problem,
+	)
 }
 
 type sending struct {
@@ -100,13 +101,16 @@ func writePage() Node {
 		field("text", "Message", tag.Textarea, draft.Text, s.busy, s.problems.Text, func(v string) { setDraft.Update(func(d message.Draft) message.Draft { d.Text = v; return d }) }),
 		tag.Button(Props{"id": "send", "disabled": s.busy}, "Post"),
 		tag.P(Props{"id": "sent", "role": "status"}, s.sent),
-		alert("send-error", s.failure))
+		alert("send-error", s.failure),
+	)
 }
 
 func field(id, label string, control func(...Node) *react.Element, value string, busy bool, problem string, set func(string)) Node {
-	return tag.Label(label,
+	return tag.Label(
+		label,
 		control(Props{"id": id, "value": value, "readOnly": busy, "aria-invalid": problem != "", "aria-describedby": id + "-problem", "onChange": func(e *react.Event) { set(e.Value()) }}),
-		tag.Span(Props{"id": id + "-problem", "className": "problem"}, problem))
+		tag.Span(Props{"id": id + "-problem", "className": "problem"}, problem),
+	)
 }
 
 func explain(err error) string {
