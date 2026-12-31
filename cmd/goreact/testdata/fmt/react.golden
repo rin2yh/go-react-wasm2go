@@ -1,0 +1,28 @@
+package p
+
+import (
+	"github.com/rin2yh/goreact/react"
+	"github.com/rin2yh/goreact/tag"
+)
+
+var createElement = react.CreateElement("g",
+	Props{},
+	"a",
+)
+
+var fragment = react.Fragment(
+	tag.B("a"),
+	"b",
+)
+
+var provider = context.Provider(value,
+	tag.B("a"),
+)
+
+var providerWithMap = context.Provider(map[string]any{"a": 1, "b": 2, "c": 3},
+	tag.B("a"),
+)
+
+var errorBoundary = react.ErrorBoundary(fallback,
+	tag.B("a"),
+)

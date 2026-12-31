@@ -1,0 +1,36 @@
+package p
+
+import (
+	"github.com/rin2yh/goreact/react"
+	"github.com/rin2yh/goreact/tag"
+)
+
+var afterProps = tag.Div(Props{},
+	"a", "b")
+
+var afterPropsOfTag = tag.Div(tag.DivProps{},
+	"a",
+)
+
+var afterFirstChild = tag.Div("a",
+	"b")
+
+var insideChild = tag.Ul(tag.Li("a",
+	"b").Key(1))
+
+var beforeOnlyProps = tag.Div(
+	Props{},
+)
+
+var betweenProps = tag.B(tag.BProps{ID: "a",
+	Role: "b"})
+
+var insideHandler = tag.Button(Props{"onClick": func(*react.Event) {
+	inc()
+}}, "+1")
+
+var spreadSlice = tag.Ul(Props{},
+	items...)
+
+var comments = tag.Div("a", // 1
+	"b" /* 2 */, "c")

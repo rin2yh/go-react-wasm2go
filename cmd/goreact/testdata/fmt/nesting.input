@@ -1,0 +1,21 @@
+package p
+
+import (
+	"github.com/rin2yh/goreact/react"
+	"github.com/rin2yh/goreact/tag"
+)
+
+var onlyText = tag.Div(Props{}, "a", b)
+
+var noArguments = tag.Br()
+
+var longLine = tag.P("The line is long, but nothing is nested, so it stays on one line however long the text in it becomes")
+
+var divInDiv = tag.Div(tag.Div(tag.Button(tag.ButtonProps{ID: "inc", OnClick: inc}, "+1")))
+
+var propsAtEveryLevel = tag.Div(tag.DivProps{ClassName: "card"}, tag.Div(tag.DivProps{ClassName: "actions"}, tag.Button("+1"), tag.Button("-1")))
+
+var childWithKey = tag.Ul(tag.Li("a").Key(1))
+
+var otherFunction = f(tag.B("a"),
+	b)

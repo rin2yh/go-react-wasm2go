@@ -1,0 +1,57 @@
+package p
+
+import (
+	"github.com/rin2yh/goreact/react"
+	"github.com/rin2yh/goreact/tag"
+)
+
+var one = tag.P(tag.PProps{ClassName: "note"}, "a")
+
+var two = tag.P(tag.PProps{ID: "sent", Role: "status"}, "a")
+
+var three = tag.Button(
+	tag.ButtonProps{
+		ID:      "inc",
+		Type:    "button",
+		OnClick: inc,
+	},
+	"+1",
+)
+
+var threeWithoutChildren = tag.Input(tag.InputProps{
+	ID:    "q",
+	Type:  "search",
+	Value: q,
+})
+
+var threeInMap = tag.Input(map[string]any{
+	"id":    "q",
+	"type":  "search",
+	"value": q,
+})
+
+var threeOutsideElement = tag.HTMLAttributes{
+	ID:    "q",
+	Role:  "search",
+	Title: "Search",
+}
+
+var mapThatIsNotProps = map[string]any{"a": 1, "b": 2, "c": 3}
+
+var oneWithFunction = tag.Button(tag.ButtonProps{OnClick: func(*react.Event) { inc() }}, "+1")
+
+var twoWithFunction = tag.Button(
+	tag.ButtonProps{
+		ID:      "inc",
+		OnClick: func(*react.Event) { inc() },
+	},
+	"+1",
+)
+
+var insideParent = tag.Form(
+	tag.Input(tag.InputProps{
+		ID:    "q",
+		Type:  "search",
+		Value: q,
+	}),
+)

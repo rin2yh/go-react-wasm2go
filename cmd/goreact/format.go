@@ -123,10 +123,8 @@ func (f *formatter) editCall(call *ast.CallExpr) {
 		text := gap
 		switch broken := strings.Contains(gap, "\n"); {
 		case i < head || !split:
-			if broken && (i == 0 || i == len(call.Args)) {
+			if broken {
 				text = ""
-			} else if broken {
-				text = ", "
 			}
 		case !broken && i == 0:
 			text = "\n"
