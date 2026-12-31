@@ -6,8 +6,6 @@ import (
 	"fmt"
 	"io"
 	"net"
-	"strconv"
-	"strings"
 	"time"
 
 	"github.com/mxschmitt/playwright-go"
@@ -22,9 +20,17 @@ type ime struct {
 }
 
 func newIme(p playwright.Page) ime {
-	if web.Engine() == "firefox" {
+	switch engine := p.Context().Browser().BrowserType().Name(); engine {
+	case "chromium":
+		return newChromiumIme(p)
+	case "firefox":
 		return newFirefoxIme()
+	default:
+		panic("cannot compose text in " + engine)
 	}
+}
+
+func newChromiumIme(p playwright.Page) ime {
 	cdp := web.Must(p.Context().NewCDPSession(p))
 	return ime{
 		compose: func(text string) {
@@ -52,7 +58,7 @@ func newFirefoxIme() ime {
 	c := web.Must(net.Dial("tcp", "127.0.0.1:2828"))
 	web.Do(c.SetDeadline(time.Now().Add(time.Minute)))
 	m := &marionette{conn: c, in: bufio.NewReader(c)}
-	web.Must(m.read())
+	m.read()
 	m.send("WebDriver:NewSession", map[string]any{})
 	m.send("Marionette:SetContext", map[string]any{"value": "chrome"})
 	run := func(text string, done bool) {
@@ -74,25 +80,19 @@ type marionette struct {
 	id   int
 }
 
-func (m *marionette) read() ([]byte, error) {
-	size, err := m.in.ReadString(':')
-	if err != nil {
-		return nil, err
-	}
-	n, err := strconv.Atoi(strings.TrimSuffix(size, ":"))
-	if err != nil {
-		return nil, err
-	}
+func (m *marionette) read() []byte {
+	var n int
+	web.Must(fmt.Fscanf(m.in, "%d:", &n))
 	b := make([]byte, n)
-	_, err = io.ReadFull(m.in, b)
-	return b, err
+	web.Must(io.ReadFull(m.in, b))
+	return b
 }
 
 func (m *marionette) send(name string, params map[string]any) {
 	m.id++
 	b := web.Must(json.Marshal([]any{0, m.id, name, params}))
 	web.Must(fmt.Fprintf(m.conn, "%d:%s", len(b), b))
-	reply := decode(string(web.Must(m.read()))).([]any)
+	reply := decode(string(m.read())).([]any)
 	if reply[2] != nil {
 		panic(fmt.Sprintf("%s: %v", name, reply[2]))
 	}

@@ -3,6 +3,8 @@ import { createPortal } from "react-dom";
 
 const Theme = createContext("");
 
+const createHandlers = (names, f) => Object.fromEntries(names.map((n) => ["on" + n, (e) => f(e, n)]));
+
 function Portal() {
   const [open, setOpen] = useState(false);
   const [clicks, setClicks] = useState(0);
@@ -25,7 +27,7 @@ const HANDLERS = ["Click", "DoubleClick", "ContextMenu", "MouseDown", "MouseUp",
 function Events() {
   const [seen, setSeen] = useState({});
   const note = (name, e) => setSeen((s) => (s[name] ? s : { ...s, [name]: detail(e) }));
-  const props = Object.fromEntries(HANDLERS.map((n) => ["on" + n, (e) => note(n, e)]));
+  const props = createHandlers(HANDLERS, (e, n) => note(n, e));
   return (
     <section>
       <div id="pad" tabIndex={0} draggable {...props} style={{ width: 120, height: 60, transition: "opacity 20ms" }}>pad</div>
@@ -113,7 +115,7 @@ function Ime() {
   const props = (k) => ({
     id: `ime-${k}`, value: text[k],
     onChange: (e) => { const v = e.target.value; record(e); setText((s) => ({ ...s, [k]: k === "upper" ? v.toUpperCase() : v })); },
-    ...Object.fromEntries(["CompositionStart", "CompositionUpdate", "CompositionEnd", "BeforeInput"].map((n) => ["on" + n, record])),
+    ...createHandlers(["CompositionStart", "CompositionUpdate", "CompositionEnd", "BeforeInput"], record),
   });
   const record = (e) => { const entry = [e.type, e.data ?? null, e.nativeEvent.isComposing ?? null, e.target.value]; setLog((l) => [...l, entry]); };
   return <section><input {...props("plain")} /><input {...props("upper")} /><textarea {...props("area")} /><pre id="ime-log">{JSON.stringify(log)}</pre></section>;
@@ -132,12 +134,12 @@ function Media({ tag: Tag }) {
     setSeen((s) => (s[e.type] ? s : { ...s, [e.type]: got }));
   };
   const actions = {
-    mute: () => setMuted(true), quiet: () => { media.current.volume = 0.5; }, slow: () => { media.current.playbackRate = 0.5; }, seek: () => { media.current.currentTime = 1; },
+    mute: () => setMuted(true), quiet: () => { media.current.volume = 0.5; }, slow: () => { media.current.playbackRate = 0.5; }, seek: () => { media.current.currentTime = 1; }, tail: () => { media.current.currentTime = 1.9; },
     play: () => media.current.play(), pause: () => media.current.pause(), break: () => setSrc("data:audio/wav;base64,AAAA"),
   };
   return (
     <section>
-      <Tag ref={media} src={src} muted={muted} preload="auto" {...Object.fromEntries(MEDIA.map((n) => ["on" + n, record]))} />
+      <Tag ref={media} src={src} muted={muted} preload="auto" {...createHandlers(MEDIA, record)} />
       {Object.keys(actions).map((k) => <button key={k} id={`${Tag}-${k}`} onClick={actions[k]}>{k}</button>)}
       <pre id={`${Tag}-seen`}>{JSON.stringify(seen)}</pre>
     </section>

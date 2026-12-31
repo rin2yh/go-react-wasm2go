@@ -51,17 +51,22 @@ func Serve(h http.Handler) (int, error) {
 	return l.Addr().(*net.TCPAddr).Port, nil
 }
 
-func Engine() string {
-	return cmp.Or(os.Getenv("ENGINE"), "chromium")
-}
-
 func Launch(args ...string) (playwright.Browser, error) {
+	engine := cmp.Or(os.Getenv("ENGINE"), "chromium")
+	if engine != "chromium" && len(args) > 0 {
+		return nil, fmt.Errorf("ENGINE=%s cannot take the Chromium flags %v", engine, args)
+	}
 	pw, err := playwright.Run()
 	if err != nil {
-		return nil, fmt.Errorf("%w\nrun this first: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium", err)
+		return nil, fmt.Errorf("%w\nrun this first: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps %s", err, engine)
 	}
-	switch engine := Engine(); engine {
+	switch engine {
 	case "chromium":
+		o := playwright.BrowserTypeLaunchOptions{Args: args}
+		if path := os.Getenv("CHROMIUM"); path != "" {
+			o.ExecutablePath = &path
+		}
+		return pw.Chromium.Launch(o)
 	case "firefox":
 		return pw.Firefox.Launch(playwright.BrowserTypeLaunchOptions{Args: []string{"--marionette", "-remote-allow-system-access"}})
 	case "webkit":
@@ -69,11 +74,6 @@ func Launch(args ...string) (playwright.Browser, error) {
 	default:
 		return nil, fmt.Errorf("unknown ENGINE %q: use chromium, firefox or webkit", engine)
 	}
-	o := playwright.BrowserTypeLaunchOptions{Args: args}
-	if path := os.Getenv("CHROMIUM"); path != "" {
-		o.ExecutablePath = &path
-	}
-	return pw.Chromium.Launch(o)
 }
 
 func Must[T any](v T, err error) T {

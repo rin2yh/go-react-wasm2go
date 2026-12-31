@@ -17,17 +17,18 @@ type scenario func(p playwright.Page, out func(...any))
 var scenarios = []struct {
 	name string
 	run  scenario
+	skip map[string]string
 }{
-	{"portal", operatePortal},
-	{"title", operateTitle},
-	{"events", operateEvents},
-	{"form", operateForm},
-	{"list", operateList},
-	{"layout", operateLayout},
-	{"bridge", operateBridge},
-	{"deep", operateDeep},
-	{"ime", operateIme},
-	{"media", operateMedia},
+	{name: "portal", run: operatePortal},
+	{name: "title", run: operateTitle},
+	{name: "events", run: operateEvents},
+	{name: "form", run: operateForm},
+	{name: "list", run: operateList},
+	{name: "layout", run: operateLayout},
+	{name: "bridge", run: operateBridge},
+	{name: "deep", run: operateDeep},
+	{name: "ime", run: operateIme, skip: map[string]string{"webkit": "Playwright cannot compose text in WebKit"}},
+	{name: "media", run: operateMedia},
 }
 
 func operate(browser playwright.Browser, url, ready string, s scenario) (got []any, errs []string) {
@@ -211,6 +212,7 @@ func operateMedia(p playwright.Page, out func(...any)) {
 			{"seek", "seeked"},
 			{"play", "playing"},
 			{"pause", "pause"},
+			{"tail", "seeked"},
 			{"play", "ended"},
 			{"break", "error"},
 		} {
