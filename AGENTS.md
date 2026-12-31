@@ -17,4 +17,4 @@ Write everything in this repository in English: documents, messages, test names,
 - Write one test per function
 - Run `dev/lint.sh` and the tests for what you changed before pushing
 - Before opening a pull request, run the code-review skill once and fix what it finds, then run the simplify skill once
-- In the Verification section of a pull request, leave out what CI already checks, such as lint and tests. Write only what you checked by other means and what remains unchecked
+- When creating or updating a pull request, write its body with the [pr-body skill](.claude/skills/pr-body/SKILL.md)
