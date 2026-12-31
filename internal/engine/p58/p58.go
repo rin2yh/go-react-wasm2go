@@ -235,6 +235,7 @@ func InitElemSeg_58_0(m *base.Module) {
 	m.T0[302] = Fn2046
 	m.T0[303] = Fn2047
 	m.T0[304] = Fn2048
+	m.T0[305] = Fn2049
 	m.T0[306] = Fn2050
 	m.T0[307] = Fn2051
 	m.T0[308] = Fn2052
@@ -263,9 +264,9 @@ func InitElemSeg_58_0(m *base.Module) {
 	m.T0[474] = Fn2218
 	m.T0[515] = Fn2259
 	m.T0[519] = Fn2263
-	m.T0[520] = Fn2264
 }
 func InitElemSeg_58_1(m *base.Module) {
+	m.T0[520] = Fn2264
 	m.T0[622] = Fn2366
 	m.T0[623] = Fn2367
 	m.T0[689] = Fn2433

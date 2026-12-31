@@ -163,7 +163,7 @@ b:
 	*(*int64)(unsafe.Add(a, uint32(b))) = jz
 	jA = *(*int64)(unsafe.Add(a, uint32(l4)+8))
 	*(*int64)(unsafe.Add(a, uint32(b)+8)) = jA
-	Fn1103(m, l0, l1, b+32, b+16, b)
+	Fn1105(m, l0, l1, b+32, b+16, b)
 	a = m.M
 	eB = m.ExcPending
 	if eB != 0 {
@@ -1589,7 +1589,7 @@ P:
 	*(*int64)(unsafe.Add(a, uint32(b)+1568)) = gV
 	*(*int64)(unsafe.Add(a, uint32(b)+1576)) = gU
 	*(*int64)(unsafe.Add(a, uint32(b)+1552)) = bA
-	Fn1098(m, b+2944, l1, b+1600, b+1584, b+1568, b+1552)
+	Fn1101(m, b+2944, l1, b+1600, b+1584, b+1568, b+1552)
 	a = m.M
 	dG = m.ExcPending
 	if dG != 0 {
@@ -1694,7 +1694,7 @@ aK:
 	*(*int64)(unsafe.Add(a, uint32(b)+1360)) = hi
 	hj = *(*int64)(unsafe.Add(a, uint32(l4)+8))
 	*(*int64)(unsafe.Add(a, uint32(b)+1368)) = hj
-	Fn1103(m, b+2784, l1, b+1392, b+1376, b+1360)
+	Fn1105(m, b+2784, l1, b+1392, b+1376, b+1360)
 	a = m.M
 	dO = m.ExcPending
 	if dO != 0 {
@@ -2026,7 +2026,7 @@ be:
 	*(*int64)(unsafe.Add(a, uint32(b)+944)) = ie
 	*(*int64)(unsafe.Add(a, uint32(b)+952)) = id
 	*(*int64)(unsafe.Add(a, uint32(b)+928)) = bN
-	Fn1098(m, b+2784, l1, b+976, b+960, b+944, b+928)
+	Fn1101(m, b+2784, l1, b+976, b+960, b+944, b+928)
 	a = m.M
 	d3 = m.ExcPending
 	if d3 != 0 {
@@ -6578,7 +6578,7 @@ j:
 	*(*int64)(unsafe.Add(b, uint32(a))) = ep
 	eq = *(*int64)(unsafe.Add(b, uint32(l3)+8))
 	*(*int64)(unsafe.Add(b, uint32(a)+8)) = eq
-	Fn758(m, a+3456, l1, a)
+	Fn756(m, a+3456, l1, a)
 	b = m.M
 	b7 = m.ExcPending
 	if b7 != 0 {
@@ -6798,7 +6798,7 @@ w:
 	*(*int64)(unsafe.Add(b, uint32(a)+832)) = cL
 	cM = *(*int64)(unsafe.Add(b, uint32(l3)+8))
 	*(*int64)(unsafe.Add(b, uint32(a)+840)) = cM
-	Fn758(m, a+3456, l1, a+832)
+	Fn756(m, a+3456, l1, a+832)
 	b = m.M
 	bs = m.ExcPending
 	if bs != 0 {
@@ -9725,7 +9725,7 @@ az:
 	goto e
 	goto e
 }
-func Fn1163(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32, l5 int32, l6 int32, l7 int32) {
+func Fn1166(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32, l5 int32, l6 int32, l7 int32) {
 	a := m.M
 	var r, cc, b, aY, k, g, l, W, X, Y, Z, aa, at, cd, ce, aZ int32
 	var Q, ab, au, ac, av, cf, aw, ax, a0, a1, cg, ch, a2, ay, az, R int32
@@ -10072,7 +10072,7 @@ c:
 	*(*int64)(unsafe.Add(a, uint32(b)+816)) = ej
 	ek = *(*int64)(unsafe.Add(a, uint32(b)+1640))
 	*(*int64)(unsafe.Add(a, uint32(b)+824)) = ek
-	Fn1155(m, b+1512, cJ, b+864, b+848, b+832, b+816)
+	Fn1158(m, b+1512, cJ, b+864, b+848, b+832, b+816)
 	a = m.M
 	cK = m.ExcPending
 	if cK != 0 {

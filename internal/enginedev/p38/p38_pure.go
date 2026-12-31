@@ -379,7 +379,7 @@ W:
 	*(*int64)(unsafe.Add(a, uint32(b)+1600)) = fb
 	fc = *(*int64)(unsafe.Add(a, uint32(l3)+8))
 	*(*int64)(unsafe.Add(a, uint32(b)+1608)) = fc
-	Fn696(m, b+4560, b+1616, b+1600)
+	Fn700(m, b+4560, b+1616, b+1600)
 	a = m.M
 	df = m.ExcPending
 	if df != 0 {
@@ -491,7 +491,7 @@ af:
 	*(*int64)(unsafe.Add(a, uint32(b)+1232)) = ga
 	gb = *(*int64)(unsafe.Add(a, uint32(b)+2376))
 	*(*int64)(unsafe.Add(a, uint32(b)+1240)) = gb
-	Fn1211(m, b+2480, l1, b+1264, b+1248, b+1232)
+	Fn1216(m, b+2480, l1, b+1264, b+1248, b+1232)
 	a = m.M
 	dt = m.ExcPending
 	if dt != 0 {
@@ -1830,7 +1830,7 @@ g:
 	*(*int64)(unsafe.Add(a, uint32(b)+720)) = g5
 	g6 = *(*int64)(unsafe.Add(a, uint32(b)+2488))
 	*(*int64)(unsafe.Add(a, uint32(b)+728)) = g6
-	Fn1212(m, b+2320, l1, b+720)
+	Fn1093(m, b+2320, l1, b+720)
 	a = m.M
 	dO = m.ExcPending
 	if dO != 0 {

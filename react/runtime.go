@@ -29,7 +29,8 @@ const (
 	fnErrorBoundary
 	fnVersion
 	fnHydrate
-	fnRenderToString
+	fnStart
+	fnPump
 )
 
 // Runtime is for packages browser and server. Apps do not use it.
@@ -127,18 +128,35 @@ func (rt *Runtime) Hydrate(id string, n Node) error {
 	return rt.attempt(fnHydrate, id, n)
 }
 
-func (rt *Runtime) RenderToString(n Node) (html string, err error) {
-	defer func() {
-		switch r := recover().(type) {
-		case nil:
-		case jsError:
-			err = copyError(r)
-		default:
-			panic(r)
-		}
-	}()
-	html, _ = rt.call(fnRenderToString, n).(string)
-	return html, nil
+func (rt *Runtime) Start(n Node) (stream *Object, err error) {
+	defer rt.catch(&err)
+	stream, _ = rt.call(fnStart, n).(*Object)
+	return stream, nil
+}
+
+func (rt *Runtime) Pump(stream *Object) (html []byte, done bool, ran int, err error) {
+	defer rt.catch(&err)
+	a, _ := rt.call(fnPump, stream).([]any)
+	text, _ := a[0].(string)
+	for _, r := range text {
+		html = append(html, byte(r))
+	}
+	done, _ = a[1].(bool)
+	n, _ := a[2].(float64)
+	if a[3] != nil {
+		err = copyError(jsError{a[3]})
+	}
+	return html, done, int(n), err
+}
+
+func (rt *Runtime) catch(err *error) {
+	switch r := recover().(type) {
+	case nil:
+	case jsError:
+		*err = copyError(r)
+	default:
+		panic(r)
+	}
 }
 
 func copyError(e jsError) error {
