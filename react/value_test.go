@@ -121,7 +121,7 @@ func Test_writer_writeNode(t *testing.T) {
 
 func Test_writer_writeArg(t *testing.T) {
 	f := newFake()
-	ref := &NodeRef{}
+	ref := &NodeRef{f.rt}
 	for _, c := range []struct {
 		v    any
 		want string
@@ -138,7 +138,7 @@ func Test_writer_writeArg(t *testing.T) {
 	} {
 		want(t, f.written(func(w *writer) { w.writeArg(c.v) }), c.want)
 	}
-	want(t, ref.rt, f.rt)
+	panics(t, "react: a NodeRef must come from UseNodeRef in the same render", func() { f.rt.writer().writeArg(&NodeRef{}) })
 	panics(t, "react: an event is valid only inside its handler", func() { f.written(func(w *writer) { w.writeArg(f.held(-1)) }) })
 	want(t, f.written(func(w *writer) { w.writeArg(f.held(0)) }), "held0")
 }

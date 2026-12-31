@@ -21,12 +21,14 @@ var (
 )
 
 func RenderToString(n react.Node) (html string, err error) {
+	slots <- struct{}{}
+	defer func() { <-slots }()
 	h := take()
 	defer func() {
 		if r := recover(); r != nil {
 			h.close()
-			h = nil
 			html, err = "", fmt.Errorf("server: the render stopped: %v", r)
+			return
 		}
 		put(h)
 	}()
@@ -35,34 +37,22 @@ func RenderToString(n react.Node) (html string, err error) {
 }
 
 func take() *host {
-	slots <- struct{}{}
 	mu.Lock()
 	n := len(idle)
-	if n > 0 {
-		h := idle[n-1]
-		idle = idle[:n-1]
+	if n == 0 {
 		mu.Unlock()
-		return h
+		return open()
 	}
+	h := idle[n-1]
+	idle = idle[:n-1]
 	mu.Unlock()
-	opened := false
-	defer func() {
-		if !opened {
-			<-slots
-		}
-	}()
-	h := open()
-	opened = true
 	return h
 }
 
 func put(h *host) {
 	mu.Lock()
-	if h != nil {
-		idle = append(idle, h)
-	}
+	idle = append(idle, h)
 	mu.Unlock()
-	<-slots
 }
 
 func Handler(page string, node func(*http.Request) react.Node) http.Handler {

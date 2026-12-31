@@ -19,7 +19,7 @@ Rules that the names and types alone do not tell you. For examples, see [`react/
 | `UseEffect` | Runs after the screen is updated. The returned function is the cleanup. Return nil if there is none |
 | `UseCallback` | Returns the same function until `Deps` change |
 | `Ref` | Changing it does not trigger a render |
-| `NodeRef` | Pass it as the `ref` prop. `Node` returns the DOM element while it is on the screen, and nil otherwise |
+| `NodeRef` | Get one from `UseNodeRef`, and pass it as the `ref` prop. `Node` returns the DOM element while it is on the screen, and nil otherwise |
 | `Event` | Valid only inside the handler |
 | `Object` | A reference to a JS value. It is released when Go no longer refers to it |
 | `Object.Get` | Follows properties. Returns nil if one along the way is undefined. Numbers become `float64`, objects `*Object`, and arrays `[]any` |

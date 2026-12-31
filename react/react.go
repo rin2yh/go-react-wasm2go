@@ -212,9 +212,6 @@ type NodeRef struct{ rt *Runtime }
 func UseNodeRef(c *Ctx) *NodeRef { return useRef(c, func() *NodeRef { return &NodeRef{c.rt} }) }
 
 func (r *NodeRef) Node() *Object {
-	if r.rt == nil {
-		return nil
-	}
 	o, _ := property(r.rt, boxed{r}, []string{"current"}).(*Object)
 	return o
 }

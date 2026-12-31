@@ -127,25 +127,20 @@ func BenchmarkRenderToString(b *testing.B) {
 
 func Test_take(t *testing.T) {
 	a := take()
-	if a == nil || len(slots) != 1 {
-		t.Errorf("took %p with %d slots in use", a, len(slots))
+	put(a)
+	if b := take(); b != a {
+		t.Errorf("took %p, want the one put back, %p", b, a)
 	}
 	put(a)
-	b := take()
-	if b != a || len(slots) != 1 {
-		t.Errorf("took %p with %d slots in use, want %p again", b, len(slots), a)
-	}
-	put(b)
 }
 
 func Test_put(t *testing.T) {
 	h := take()
 	before := len(idle)
-	put(nil)
-	if len(idle) != before || len(slots) != 0 {
-		t.Errorf("%d idle and %d slots in use after putting back nothing", len(idle), len(slots))
+	put(h)
+	if len(idle) != before+1 || idle[before] != h {
+		t.Errorf("%d idle after putting one back to %d", len(idle), before)
 	}
-	h.close()
 }
 
 func TestHandler(t *testing.T) {

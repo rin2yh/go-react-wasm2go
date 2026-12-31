@@ -171,8 +171,8 @@ func (w *writer) writeArg(v any) {
 		}
 		w.writeSlot(tagHeld, 0, float64(v.v))
 	case *NodeRef:
-		if v.rt == nil {
-			v.rt = w.rt
+		if v.rt != w.rt {
+			panic("react: a NodeRef must come from UseNodeRef in the same render")
 		}
 		w.writeBox(v)
 	case Deps:

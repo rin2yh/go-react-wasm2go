@@ -154,16 +154,15 @@ func checkDeps(call *ast.CallExpr, name string, stack []ast.Node, react string) 
 		return nil
 	}
 	var known []string
-	for _, e := range deps.Elts {
+	for _, e := range slices.Concat(call.Args[:1], deps.Elts) {
 		for _, u := range collectUses(e, react) {
 			known = append(known, u.path)
 		}
 	}
 	owner := findOwner(stack)
-	ctx, _ := call.Args[0].(*ast.Ident)
 	for _, u := range collectUses(f.Body, react) {
 		at := u.root.Obj.Pos()
-		if owner == nil || ctx != nil && u.root.Obj == ctx.Obj || at < owner.Pos() || at > owner.End() || at >= f.Pos() && at < f.End() || isStable(u.root, react) {
+		if owner == nil || at < owner.Pos() || at > owner.End() || at >= f.Pos() && at < f.End() || isStable(u.root, react) {
 			continue
 		}
 		if slices.ContainsFunc(known, func(k string) bool { return u.path == k || strings.HasPrefix(u.path, k+".") }) {
