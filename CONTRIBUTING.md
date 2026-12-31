@@ -14,7 +14,7 @@ Open a [feature request](https://github.com/rin2yh/goreact/issues/new?template=f
 
 1. Follow [Changing this repository](docs/development.md) to set up the tools. Changing only `react`, `tag`, `browser` or `cmd/goreact` does not need the conversion tools
 2. Add a test for what you changed
-3. Run `dev/lint.sh` and the tests for what you changed
+3. Run the tests for what you changed. The linters run on every commit once you enable the [git hook](docs/development.md#linters)
 4. Update the documents if the usage changes, and add an ADR if you change a design decision
 
 By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).
