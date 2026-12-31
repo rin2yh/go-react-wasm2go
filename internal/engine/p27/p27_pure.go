@@ -1,8 +1,8 @@
 package p27
 
 import (
-	base "github.com/rin2yh/go-react-wasm2go/internal/engine/base"
-	_ "github.com/rin2yh/go-react-wasm2go/internal/engine/p26"
+	base "github.com/rin2yh/goreact/internal/engine/base"
+	_ "github.com/rin2yh/goreact/internal/engine/p26"
 	"math"
 	"unsafe"
 )

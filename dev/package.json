@@ -1,5 +1,5 @@
 {
-  "name": "go-react-wasm2go",
+  "name": "goreact",
   "version": "1.0.0",
   "dependencies": {
     "esbuild": "^0.28.2",

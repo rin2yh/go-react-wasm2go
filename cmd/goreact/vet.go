@@ -18,8 +18,8 @@ import (
 )
 
 const (
-	reactPath = "github.com/rin2yh/go-react-wasm2go/react"
-	tagPath   = "github.com/rin2yh/go-react-wasm2go/tag"
+	reactPath = "github.com/rin2yh/goreact/react"
+	tagPath   = "github.com/rin2yh/goreact/tag"
 )
 
 type mistake struct {

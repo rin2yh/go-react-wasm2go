@@ -47,7 +47,7 @@ func Test_checkPackages(t *testing.T) {
 	}
 	t.Chdir(t.TempDir())
 	for name, text := range map[string]string{
-		"go.mod":    "module a\ngo 1.27\nrequire github.com/rin2yh/go-react-wasm2go v0.0.0\nreplace github.com/rin2yh/go-react-wasm2go => " + root,
+		"go.mod":    "module a\ngo 1.27\nrequire github.com/rin2yh/goreact v0.0.0\nreplace github.com/rin2yh/goreact => " + root,
 		"a/main.go": "package main\n" + plain + `var x = react.CreateElement("a", react.Props{"class": "a"})` + "\nfunc main() {}",
 		"b/main.go": "package main\n" + plain + `var x = react.CreateElement("b", react.Props{"class": "a"})` + "\nfunc main() {}",
 		"c/main.go": "package main\nimport \"" + tagPath + "\"\nimport _ \"" + reactPath + "\"\nvar x = tag.Table(1)\nfunc main() {}",

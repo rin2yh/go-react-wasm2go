@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/rin2yh/go-react-wasm2go/dev/e2e/web"
+	"github.com/rin2yh/goreact/dev/e2e/web"
 )
 
 func TestE2ECompare(t *testing.T) {

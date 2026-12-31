@@ -12,7 +12,7 @@ Most of the 92 tests that failed in the QuickJS version also fail with plain Rea
 
 ## The 30 tests that pass only in the QuickJS version
 
-All of them need changes in Porffor itself ([#21](https://github.com/rin2yh/go-react-wasm2go/issues/21)).
+All of them need changes in Porffor itself ([#21](https://github.com/rin2yh/goreact/issues/21)).
 
 | Tests | Reason |
 |---:|---|

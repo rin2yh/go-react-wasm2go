@@ -1,8 +1,8 @@
 package p25
 
 import (
-	base "github.com/rin2yh/go-react-wasm2go/internal/engine/base"
-	_ "github.com/rin2yh/go-react-wasm2go/internal/engine/p24"
+	base "github.com/rin2yh/goreact/internal/engine/base"
+	_ "github.com/rin2yh/goreact/internal/engine/p24"
 )
 
 var _consts = [29]uintptr{33776100, 33778504, 33761413, 33761008, 33844848, 33844852, 33778528, 33778124, 33778176, 33761412, 33575600, 4168, 4160, 33778512, 33778532, 33778536, 33778452, 33778448, 33778472, 33778456, 33778464, 4472, 4464, 4456, 4448, 33777920, 33761464, 33777096, 33777104}

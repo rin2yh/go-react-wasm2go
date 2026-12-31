@@ -6,4 +6,4 @@ Until 2026-12-30, a JS engine (QuickJS-NG) was converted to Go, and React ran on
 - [Compatibility](conformance.md): results of React's own tests, and why some of them fail
 - Design decisions: the [ADRs](../adr/README.md) before the switch to "Porffor" on 2026-12-30
 
-The code is in the last commit before the removal, [bcce76e](https://github.com/rin2yh/go-react-wasm2go/tree/bcce76ecf8910015f65cd0751b920be67c02e53d/wasm2go-spa). Commands and file names in the records are from that time.
+The code is in the last commit before the removal, [bcce76e](https://github.com/rin2yh/goreact/tree/bcce76ecf8910015f65cd0751b920be67c02e53d/wasm2go-spa). Commands and file names in the records are from that time.

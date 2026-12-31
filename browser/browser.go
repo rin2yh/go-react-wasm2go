@@ -14,8 +14,8 @@ import (
 	"unicode/utf8"
 	"unsafe"
 
-	"github.com/rin2yh/go-react-wasm2go/internal/guest"
-	"github.com/rin2yh/go-react-wasm2go/react"
+	"github.com/rin2yh/goreact/internal/guest"
+	"github.com/rin2yh/goreact/react"
 )
 
 const (

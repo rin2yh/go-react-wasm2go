@@ -1,6 +1,6 @@
 package tag
 
-import "github.com/rin2yh/go-react-wasm2go/react"
+import "github.com/rin2yh/goreact/react"
 
 func define(name string) func(args ...react.Node) *react.Element {
 	return func(args ...react.Node) *react.Element {

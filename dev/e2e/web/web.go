@@ -23,7 +23,7 @@ func Root() (string, error) {
 			return dir, nil
 		}
 		if dir == filepath.Dir(dir) {
-			return "", fmt.Errorf("%s is not inside the go-react-wasm2go repository", start)
+			return "", fmt.Errorf("%s is not inside the goreact repository", start)
 		}
 	}
 }

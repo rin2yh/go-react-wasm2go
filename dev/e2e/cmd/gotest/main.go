@@ -8,7 +8,7 @@ import (
 
 	"github.com/mxschmitt/playwright-go"
 
-	"github.com/rin2yh/go-react-wasm2go/dev/e2e/web"
+	"github.com/rin2yh/goreact/dev/e2e/web"
 )
 
 const page = "<!DOCTYPE html><meta charset=utf-8><body><script src=wasm_exec.js></script>"
