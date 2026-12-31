@@ -17,15 +17,15 @@ type scenario func(p playwright.Page, out func(...any))
 var scenarios = []struct {
 	name string
 	run  scenario
+	skip map[string]string
 }{
-	{"portal", operatePortal},
-	{"title", operateTitle},
-	{"events", operateEvents},
-	{"form", operateForm},
-	{"list", operateList},
-	{"layout", operateLayout},
-	{"bridge", operateBridge},
-	{"deep", operateDeep},
+	{name: "events", run: operateEvents},
+	{name: "form", run: operateForm},
+	{name: "layout", run: operateLayout},
+	{name: "bridge", run: operateBridge},
+	{name: "deep", run: operateDeep},
+	{name: "ime", run: operateIme, skip: map[string]string{"webkit": "Playwright cannot compose text in WebKit"}},
+	{name: "media", run: operateMedia},
 }
 
 func operate(browser playwright.Browser, url, ready string, s scenario) (got []any, errs []string) {
@@ -69,7 +69,6 @@ func click(p playwright.Page, selectors ...string) {
 }
 
 func text(p playwright.Page, s string) string  { return web.Must(p.InnerText(s)) }
-func html(p playwright.Page, s string) string  { return web.Must(p.InnerHTML(s)) }
 func value(p playwright.Page, s string) string { return web.Must(p.InputValue(s)) }
 func press(p playwright.Page, key string)      { web.Do(p.Keyboard().Press(key)) }
 
@@ -85,22 +84,6 @@ func reportEntries(v any, out func(...any)) {
 	}
 }
 
-func operatePortal(p playwright.Page, out func(...any)) {
-	click(p, "#open")
-	out(html(p, "#modal"))
-	out(eval(p, "document.getElementById('modal').parentNode.nodeName"))
-	click(p, "#modal p")
-	out(text(p, "#bubbled"))
-	click(p, "#close")
-	out(web.Must(p.Locator("#modal").Count()), text(p, "#bubbled"))
-}
-
-func operateTitle(p playwright.Page, out func(...any)) {
-	out(web.Must(p.Title()))
-	click(p, "#title")
-	out(web.Must(p.Title()))
-}
-
 func operateEvents(p playwright.Page, out func(...any)) {
 	pad, mouse := p.Locator("#pad"), p.Mouse()
 	web.Do(pad.Hover())
@@ -113,7 +96,7 @@ func operateEvents(p playwright.Page, out func(...any)) {
 	web.Do(mouse.Wheel(0, 3))
 	web.Do(pad.Focus())
 	press(p, "a")
-	web.Do(p.Click("#key", playwright.PageClickOptions{Force: playwright.Bool(true)}))
+	web.Do(p.Click("#seen", playwright.PageClickOptions{Force: playwright.Bool(true)}))
 	eval(p, "document.getElementById('pad').blur()")
 	eval(p, `() => {
 	  const pad = document.getElementById('pad'), data = new DataTransfer(); data.setData('text/plain', 'clip');
@@ -146,25 +129,64 @@ func operateForm(p playwright.Page, out func(...any)) {
 	out(text(p, "#sent"))
 }
 
-func operateList(p playwright.Page, out func(...any)) {
-	click(p, "#reverse")
-	out(html(p, "#list"))
-	click(p, "#remove")
-	out(html(p, "#list"))
-	click(p, "#focus")
-	out(eval(p, "document.activeElement.id"))
-	press(p, "z")
-	out(text(p, "#key"), value(p, "#focused"))
-	eval(p, "document.activeElement.blur()")
-	press(p, "Escape")
-	out(text(p, "#key"))
-}
+const tooDeep = "RangeError: Maximum call stack size exceeded"
+
+var nativeTooDeep = strings.NewReplacer("InternalError: too much recursion", tooDeep, tooDeep+".", tooDeep)
 
 func operateDeep(p playwright.Page, out func(...any)) {
 	for range 3 {
 		click(p, "#deep")
 	}
-	out(decode(text(p, "#deepest")))
+	out(decode(nativeTooDeep.Replace(text(p, "#deepest"))))
+}
+
+func operateIme(p playwright.Page, out func(...any)) {
+	m := newIme(p)
+	defer m.close()
+	step := func(input func(string), texts ...string) {
+		for _, s := range texts {
+			input(s)
+			p.WaitForTimeout(50)
+			out(s, eval(p, "[document.activeElement.value, document.activeElement.selectionStart]"))
+		}
+	}
+	for _, id := range []string{"#ime-plain", "#ime-upper", "#ime-area"} {
+		web.Do(p.Focus(id))
+		step(m.compose, "ｎ", "に", "にｈ", "にほ", "にほん", "日本")
+		step(m.commit, "日本")
+		step(m.compose, "ｇ", "ご", "語")
+		step(m.commit, "語")
+		press(p, "ArrowLeft")
+		step(m.compose, "ｋ", "か", "")
+		step(m.compose, "ｎ", "の")
+		step(m.commit, "の")
+		press(p, "a")
+	}
+	out(decode(text(p, "#ime-log")))
+}
+
+func operateMedia(p playwright.Page, out func(...any)) {
+	for _, tag := range []string{"audio", "video"} {
+		wait := func(event string) {
+			web.Must(p.WaitForFunction("([id, event]) => event in JSON.parse(document.getElementById(id).textContent)", []any{tag + "-seen", event}))
+		}
+		wait("canplaythrough")
+		for _, step := range []struct{ action, event string }{
+			{"mute", "volumechange"},
+			{"quiet", "volumechange"},
+			{"slow", "ratechange"},
+			{"seek", "seeked"},
+			{"play", "playing"},
+			{"pause", "pause"},
+			{"tail", "seeked"},
+			{"play", "ended"},
+			{"break", "error"},
+		} {
+			click(p, "#"+tag+"-"+step.action)
+			wait(step.event)
+		}
+		reportEntries(decode(text(p, "#"+tag+"-seen")), out)
+	}
 }
 
 func operateLayout(p playwright.Page, out func(...any)) {

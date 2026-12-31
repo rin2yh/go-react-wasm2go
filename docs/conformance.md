@@ -76,17 +76,31 @@ A single Go wasm would be too large, so the tests are split into 4 groups. `spli
 
 ## Checking with apps
 
-The same app runs on plain React and on the converted version. The same operations are performed in Chromium, and the results must match (`dev/e2e/test.sh`).
+The same app runs on plain React and on the converted version. The same operations are performed in Chromium, Firefox and WebKit (the engine of Safari), and the results must match (`dev/e2e/test.sh`).
 
-| Scenario | What it covers |
+Each scenario is a story: one small component in `dev/e2e/stories/`, shown alone on the page, plus the operations in `dev/e2e/compare.go`. Behavior that React's own tests already cover, such as portals and reordering, has no story ([ADR](adr/20261231142734-stories.md)).
+
+| Story | What it covers |
 |---|---|
-| portal | A portal to `document.body`, and how clicks inside it propagate |
-| title | `<title>` inside a component |
 | events | Mouse, pointer, touch, wheel, scroll, keys, focus, clipboard, drag, animation, loading |
 | form | Controlled inputs, checkboxes, radios, selects, and `FormData` for each submit button |
-| list | Reordering, removal, SVG, focus through `ref`, listeners on `window` |
 | layout | Values such as `getBoundingClientRect`, `offsetWidth`, `scrollHeight` and `getComputedStyle` |
 | bridge | Passing functions, errors, cyclic objects, values shared with a `<script>`, and iframes |
+| ime | Japanese IME composition in controlled inputs: converting, committing, composing in the middle of text and cancelling. One input changes the text while it is being composed |
+| media | Loading, volume, speed, seeking, playing, pausing, ending and errors of `<audio>` and `<video>`, both with a WAV file |
 | todo | The TODO app written in JSX compared with the same app written in Go |
 
-Input during Japanese IME composition matched plain React in Chromium (checked by hand). Not checked: the playback state of video and audio, and browsers other than Chromium.
+Results (2026-12-31). "By hand" means that `test.sh` does not run it.
+
+| | Chromium 159 | Firefox 157 | WebKit 27.2 |
+|---|---|---|---|
+| ime | Matched | Matched | Matched by hand, in WebKitGTK 2.52.6 |
+| All other scenarios | Matched | Matched | Matched |
+
+- An input that changes the text during composition breaks the composition in plain React too, for example by repeating characters. The converted version gives the same result
+- Recursion that is too deep throws an `InternalError` in Firefox with plain React. The converted version throws a `RangeError` in every browser. The comparison treats them as equal
+- WebKit here is the Linux build of the engine
+- On a real iPhone, `media` and a shorter `ime` (converting and committing a word, then inserting a character in the middle, in one input) matched by hand. They ran in the browser view inside the Claude app, which uses the WebKit of iOS. Its user agent says iOS 18.7. The volume stays at 1 there in both versions, because iOS does not let a page change it
+- Safari itself on macOS and iOS, Android phones, and video with a picture are not checked
+
+The reasons for the methods are in the [ADR](adr/20261231132642-other-browsers.md).

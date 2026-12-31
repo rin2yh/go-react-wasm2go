@@ -102,7 +102,7 @@ Things to know before using it:
 
 - **Size**: the wasm sent to the browser is about 6.6 MB gzipped
 - **Speed**: slower than plain React. Creating a list of 1,000 rows takes about 0.6 seconds. If you render only the visible part, every operation finishes within 50 ms ([measurements](docs/performance.md))
-- **Tested browsers**: Chromium only ([#10](https://github.com/rin2yh/goreact/issues/10))
+- **Tested browsers**: Chromium, Firefox and the Linux build of WebKit. On an iPhone, only Japanese input and media events were checked, in a browser view inside an app. Safari itself and Android phones are not tested ([results](docs/conformance.md#checking-with-apps))
 - **CSP**: it does not run on pages that forbid `unsafe-eval`
 
 ## Contributing
