@@ -145,16 +145,16 @@ func hasReturn(body *ast.BlockStmt, before ast.Node) (found bool) {
 }
 
 func checkDeps(call *ast.CallExpr, name string, stack []ast.Node, react string) (found []mistake) {
-	if !slices.Contains([]string{"UseEffect", "UseLayoutEffect", "UseMemo", "UseCallback"}, name) || len(call.Args) != 2 {
+	if !slices.Contains([]string{"UseEffect", "UseLayoutEffect", "UseMemo", "UseCallback"}, name) || len(call.Args) != 3 {
 		return nil
 	}
-	f, ok := call.Args[0].(*ast.FuncLit)
-	deps, listed := call.Args[1].(*ast.CompositeLit)
+	f, ok := call.Args[1].(*ast.FuncLit)
+	deps, listed := call.Args[2].(*ast.CompositeLit)
 	if !ok || !listed {
 		return nil
 	}
 	var known []string
-	for _, e := range deps.Elts {
+	for _, e := range slices.Concat(call.Args[:1], deps.Elts) {
 		for _, u := range collectUses(e, react) {
 			known = append(known, u.path)
 		}

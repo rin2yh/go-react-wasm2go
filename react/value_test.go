@@ -11,11 +11,11 @@ type (
 	name  string
 	flag  bool
 	count int8
-	page  func() Node
-	view  func(int) Node
+	page  func(*Ctx) Node
+	view  func(*Ctx, int) Node
 )
 
-func row(n int) Node { return n }
+func row(c *Ctx, n int) Node { return n }
 
 func Test_writer_writeNode(t *testing.T) {
 	t.Run("values and elements", func(t *testing.T) {
@@ -83,7 +83,7 @@ func Test_writer_writeNode(t *testing.T) {
 		want(t, f.took(), `1 ["row" true fn4]`)
 		want(t, write(CreateElement(memo, 7)), `<undefined held4 {"f":box5 "p":box3}>`)
 		f.replies = [][]any{{false, f.held(6)}}
-		want(t, write(CreateElement(Memo(func(int) Node { return nil }), 7))[:16], "<undefined held6")
+		want(t, write(CreateElement(Memo(func(*Ctx, int) Node { return nil }), 7))[:16], "<undefined held6")
 		f.took()
 
 		f.replies = [][]any{{false, f.held(5)}}
@@ -94,14 +94,14 @@ func Test_writer_writeNode(t *testing.T) {
 		want(t, f.took(), "")
 
 		f.replies = [][]any{{false, f.held(7)}}
-		plain := func() Node { return "x" }
+		plain := func(c *Ctx) Node { return "x" }
 		want(t, write(CreateElement(plain, Props{}))[:16], "<undefined held7")
 		want(t, write(CreateElement(plain, Props{"key": "k"}))[:10], `<"k" held7`)
 		want(t, write(CreateElement(plain, map[string]any{"key": "k"}))[:10], `<"k" held7`)
 		want(t, write(CreateElement(page(plain), Props{}))[:16], "<undefined held7")
 
 		f.replies = [][]any{{false, f.held(8)}}
-		want(t, write(CreateElement(func(p Props) Node { return nil }, Props{"key": "k"}))[:10], `<"k" held8`)
+		want(t, write(CreateElement(func(c *Ctx, p Props) Node { return nil }, Props{"key": "k"}))[:10], `<"k" held8`)
 
 		f.replies = nil
 		want(t, write(CreateElement(view(row), 7)), write(CreateElement(row, 7)))
@@ -121,7 +121,7 @@ func Test_writer_writeNode(t *testing.T) {
 
 func Test_writer_writeArg(t *testing.T) {
 	f := newFake()
-	ref := &NodeRef{}
+	ref := &NodeRef{f.rt}
 	for _, c := range []struct {
 		v    any
 		want string
@@ -138,6 +138,7 @@ func Test_writer_writeArg(t *testing.T) {
 	} {
 		want(t, f.written(func(w *writer) { w.writeArg(c.v) }), c.want)
 	}
+	panics(t, "react: a NodeRef must come from UseNodeRef in the same render", func() { f.rt.writer().writeArg(&NodeRef{}) })
 	panics(t, "react: an event is valid only inside its handler", func() { f.written(func(w *writer) { w.writeArg(f.held(-1)) }) })
 	want(t, f.written(func(w *writer) { w.writeArg(f.held(0)) }), "held0")
 }
@@ -233,13 +234,13 @@ type (
 	nested struct{ H [2]hidden }
 	real   struct{ F float64 }
 	deep   struct{ R [1]real }
-	comp   struct{ f func() Node }
+	comp   struct{ f func(*Ctx) Node }
 )
 
 func Test_ident(t *testing.T) {
 	s, m, p := []int{1, 2, 3}, map[string]int{}, &flat{}
 	f := func() {}
-	node := func() Node { return nil }
+	node := func(c *Ctx) Node { return nil }
 	capture := func(i int) func() int { return func() int { return i } }
 	one := capture(1)
 	hid := func() hidden { return hidden{a: s, s: s} }
@@ -296,7 +297,7 @@ func Test_ident(t *testing.T) {
 		{[1]any{s}, [1]any{s[:1]}, false},
 		{comp{node}, comp{node}, true},
 		{component0{node}, component0{node}, true},
-		{component0{node}, component[int]{func(int) Node { return nil }}, false},
+		{component0{node}, component[int]{func(*Ctx, int) Node { return nil }}, false},
 	} {
 		if got := ident(c.a) == ident(c.b); got != c.want {
 			t.Errorf("%d: %#v and %#v: got %v", i, c.a, c.b, got)

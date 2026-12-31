@@ -25,12 +25,12 @@ type Element struct {
 // Key sets the key that identifies e when elements are reordered, and returns e.
 func (e *Element) Key(k any) *Element { e.key = k; return e }
 
-// CreateElement creates an element from the name of a tag or from a component, which is a Go function. Each function is a separate component.
+// CreateElement creates an element from the name of a tag or from a component, which is a Go function that takes a [*Ctx], and then its props if it has any. Each function is a separate component.
 //
 // Pass [Props] to tags and to components that take no props, and a value of the matching type to components that take props. When there are none, write Props{} instead of nil. The type is inferred from the value, so pass one of the right type: 1.0 for float64, react.Node("x") for Node, []string(nil) for an empty slice.
 //
 // Only tags accept children. It panics if a component is given any.
-func CreateElement[E string | ~func() Node | ~func(T) Node, T any](typ E, props T, children ...Node) *Element {
+func CreateElement[E string | ~func(*Ctx) Node | ~func(*Ctx, T) Node, T any](typ E, props T, children ...Node) *Element {
 	attrs, plain := any(props).(Props)
 	if m, ok := any(props).(map[string]any); ok {
 		attrs, plain = m, true
@@ -47,7 +47,7 @@ func CreateElement[E string | ~func() Node | ~func(T) Node, T any](typ E, props 
 	if len(children) > 0 {
 		panic("react: cannot pass children to a component. Pass them in a field of its props")
 	}
-	if f, ok := convert[func(T) Node](typ); ok {
+	if f, ok := convert[func(*Ctx, T) Node](typ); ok {
 		return use(f, component[T]{f}, props).Key(attrs["key"])
 	}
 	for k := range attrs {
@@ -56,7 +56,7 @@ func CreateElement[E string | ~func() Node | ~func(T) Node, T any](typ E, props 
 	if !plain {
 		panic("react: a component without props accepts only key")
 	}
-	f, _ := convert[func() Node](typ)
+	f, _ := convert[func(*Ctx) Node](typ)
 	return use(f, component0{f}, nil).Key(attrs["key"])
 }
 
@@ -91,21 +91,26 @@ func ErrorBoundary(fallback func(error) Node, children ...Node) *Element {
 	}}
 }
 
+// Ctx is the render in progress. A component receives it as its first argument, and passes it to every hook, including its own hooks.
+//
+// Use it only until the component returns. Do not keep it, or use it in an effect, a handler or a goroutine.
+type Ctx struct{ rt *Runtime }
+
 type renderer interface {
-	render(props any) Node
+	render(c *Ctx, props any) Node
 	ident() any
 }
 
-type component[T any] struct{ f func(T) Node }
+type component[T any] struct{ f func(*Ctx, T) Node }
 
-func (c component[T]) render(p any) Node { v, _ := p.(T); return c.f(v) }
+func (c component[T]) render(x *Ctx, p any) Node { v, _ := p.(T); return c.f(x, v) }
 func (c component[T]) ident() any {
 	return funcID{reflect.TypeFor[component[T]](), closure(reflect.ValueOf(c.f))}
 }
 
-type component0 struct{ f func() Node }
+type component0 struct{ f func(*Ctx) Node }
 
-func (c component0) render(any) Node { return c.f() }
+func (c component0) render(x *Ctx, _ any) Node { return c.f(x) }
 func (c component0) ident() any {
 	return funcID{reflect.TypeFor[component0](), closure(reflect.ValueOf(c.f))}
 }
@@ -124,8 +129,8 @@ func use(f any, c renderer, props any) *Element {
 var memos sync.Map
 
 // Memo returns a component that is rendered again only when its props change. Store the result in a package variable.
-func Memo[T any](f func(T) Node) func(T) Node {
-	m := func(p T) Node { return f(p) }
+func Memo[T any](f func(*Ctx, T) Node) func(*Ctx, T) Node {
+	m := func(c *Ctx, p T) Node { return f(c, p) }
 	memos.Store(closure(reflect.ValueOf(m)), f)
 	return m
 }
@@ -142,7 +147,7 @@ func (rt *Runtime) component(f any) *Object {
 	if t == nil {
 		name := runtime.FuncForPC(r.Pointer()).Name()
 		name = name[strings.LastIndexByte(name, '.')+1:]
-		t = rt.call(fnComponent, name, memo, jsFunc(func(a []any) any { return unbox(a[0]).(renderer).render(unbox(a[1])) })).(*Object)
+		t = rt.call(fnComponent, name, memo, jsFunc(func(a []any) any { return unbox(a[0]).(renderer).render(&rt.ctx, unbox(a[1])) })).(*Object)
 		rt.types[k] = t
 	}
 	return t
@@ -164,8 +169,8 @@ func (rt *Runtime) invoke(set *Object, x any) {
 }
 
 // UseState returns a state and the [Setter] that changes it. The state is init in the first render.
-func UseState[T any](init T) (T, Setter[T]) {
-	rt := current()
+func UseState[T any](c *Ctx, init T) (T, Setter[T]) {
+	rt := c.rt
 	r := rt.call(fnUseState, box{init}, jsFunc(func(a []any) any {
 		set := a[0].(*Object)
 		return box{Setter[T]{
@@ -179,8 +184,8 @@ func UseState[T any](init T) (T, Setter[T]) {
 }
 
 // UseReducer returns a state and a function that changes it to what reducer returns. The function follows the same rules as a [Setter].
-func UseReducer[S, A any](reducer func(S, A) S, init S) (S, func(A)) {
-	rt := current()
+func UseReducer[S, A any](c *Ctx, reducer func(S, A) S, init S) (S, func(A)) {
+	rt := c.rt
 	r := rt.call(fnUseReducer, box{init}, jsFunc(func(a []any) any {
 		set := a[0].(*Object)
 		return box{func(v A) { rt.invoke(set, box{v}) }}
@@ -189,17 +194,17 @@ func UseReducer[S, A any](reducer func(S, A) S, init S) (S, func(A)) {
 }
 
 // UseMemo returns the result of f, and calls f again only when deps change.
-func UseMemo[T any](f func() T, deps Deps) T {
-	rt := current()
-	return as[T](rt.call(fnUseMemo, jsFunc(func([]any) any { return box{f()} }), deps))
+func UseMemo[T any](c *Ctx, f func() T, deps Deps) T {
+	return as[T](c.rt.call(fnUseMemo, jsFunc(func([]any) any { return box{f()} }), deps))
 }
 
 // UseCallback returns the same function until deps change.
-func UseCallback[F any](f F, deps Deps) F { return UseMemo(func() F { return f }, deps) }
+func UseCallback[F any](c *Ctx, f F, deps Deps) F {
+	return UseMemo(c, func() F { return f }, deps)
+}
 
-func scheduleEffect(fn int, f func() func(), deps Deps) {
-	rt := current()
-	rt.call(fn, jsFunc(func([]any) any {
+func scheduleEffect(c *Ctx, fn int, f func() func(), deps Deps) {
+	c.rt.call(fn, jsFunc(func([]any) any {
 		if c := f(); c != nil {
 			return jsFunc(func([]any) any { c(); return nil })
 		}
@@ -208,34 +213,37 @@ func scheduleEffect(fn int, f func() func(), deps Deps) {
 }
 
 // UseEffect runs f after the screen is updated, when deps change. The function that f returns is the cleanup. Return nil if there is none.
-func UseEffect(f func() func(), deps Deps) { scheduleEffect(fnUseEffect, f, deps) }
+func UseEffect(c *Ctx, f func() func(), deps Deps) { scheduleEffect(c, fnUseEffect, f, deps) }
 
 // UseLayoutEffect is [UseEffect] that runs before the browser paints the screen.
-func UseLayoutEffect(f func() func(), deps Deps) { scheduleEffect(fnUseLayoutEffect, f, deps) }
+func UseLayoutEffect(c *Ctx, f func() func(), deps Deps) {
+	scheduleEffect(c, fnUseLayoutEffect, f, deps)
+}
 
 // UseID returns an ID that is unique on the page, for attributes such as id and htmlFor.
-func UseID() string { return current().call(fnUseID).(string) }
+func UseID(c *Ctx) string { return c.rt.call(fnUseID).(string) }
 
 // Ref holds a value between renders. Changing it does not trigger a render.
 type Ref[T any] struct{ Current T }
 
 // UseRef returns the same [Ref] in every render. It holds init at first.
-func UseRef[T any](init T) *Ref[T] { return useRef(func() *Ref[T] { return &Ref[T]{init} }) }
-
-func useRef[T any](make func() *T) *T {
-	rt := current()
-	return as[*T](rt.call(fnUseRef, jsFunc(func([]any) any { return box{make()} })))
+func UseRef[T any](c *Ctx, init T) *Ref[T] {
+	return useRef(c, func() *Ref[T] { return &Ref[T]{init} })
 }
 
-// NodeRef refers to a DOM element. Pass it as the ref prop.
-type NodeRef struct{ _ byte }
+func useRef[T any](c *Ctx, make func() *T) *T {
+	return as[*T](c.rt.call(fnUseRef, jsFunc(func([]any) any { return box{make()} })))
+}
+
+// NodeRef refers to a DOM element. Get one from [UseNodeRef], and pass it as the ref prop.
+type NodeRef struct{ rt *Runtime }
 
 // UseNodeRef returns the same [NodeRef] in every render.
-func UseNodeRef() *NodeRef { return useRef(func() *NodeRef { return &NodeRef{} }) }
+func UseNodeRef(c *Ctx) *NodeRef { return useRef(c, func() *NodeRef { return &NodeRef{c.rt} }) }
 
 // Node returns the DOM element while it is on the screen, and nil otherwise.
 func (r *NodeRef) Node() *Object {
-	o, _ := property(current(), boxed{r}, []string{"current"}).(*Object)
+	o, _ := property(r.rt, boxed{r}, []string{"current"}).(*Object)
 	return o
 }
 
@@ -273,14 +281,13 @@ func (c *Context[T]) Provider(v T, children ...Node) *Element {
 	}}
 }
 
-// UseContext returns the value of the nearest provider of c above the component.
-func UseContext[T any](c *Context[T]) T {
-	rt := current()
-	return as[T](rt.call(fnUseContext, c.object(rt)))
+// UseContext returns the value of the nearest provider of from above the component.
+func UseContext[T any](c *Ctx, from *Context[T]) T {
+	return as[T](c.rt.call(fnUseContext, from.object(c.rt)))
 }
 
-// Version returns the version of React. Call it while rendering.
-func Version() string { return current().call(fnVersion).(string) }
+// Version returns the version of React.
+func Version(c *Ctx) string { return c.rt.call(fnVersion).(string) }
 
 // Event is an event passed to a handler. It is valid only inside the handler.
 type Event struct{ *Object }
