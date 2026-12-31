@@ -205,8 +205,7 @@ func TestUseState(t *testing.T) {
 			wg.Go(func() { set.Update(func(n int) int { return n + 1 }) })
 		}
 		wg.Wait()
-		page.Settle()
-		page.Want(t, p.Text("out"), "100")
+		p.WaitUntil(func() bool { return p.Text("out") == "100" })
 	})
 }
 
