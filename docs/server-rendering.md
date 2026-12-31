@@ -36,4 +36,4 @@ Things to know:
 - Input made before the wasm starts is not passed to the components
 - Importing `server` adds about 28 MB to the server's binary
 
-The rules are in [API rules](api.md#server), and the reasons in the [decision record](adr/20261231140239-server-rendering.md).
+The rules are in the [documentation of `server`](https://pkg.go.dev/github.com/rin2yh/goreact/server), and the reasons in the [decision record](adr/20261231140239-server-rendering.md).
