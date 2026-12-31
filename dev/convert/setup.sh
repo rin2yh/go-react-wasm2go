@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install the tools used for the conversion. Requires Go 1.27 and Node.js
+# dev/convert/setup.sh                    Install the tools used for the conversion. Requires Go 1.27 and Node.js
 set -eu
 cd "$(dirname "$0")/.."
 [ node_modules/.package-lock.json -nt package-lock.json ] || npm ci

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Check the style with go-rinlint and oxlint. Requires Go 1.27, Node.js and git
+# dev/lint.sh                             Check the style with go-rinlint and oxlint. Requires Go 1.27, Node.js and git. The first run builds golangci-lint, which takes one to two minutes
 set -eu
 cd "$(dirname "$0")"
 lint=$PWD/bin/golangci-lint-custom

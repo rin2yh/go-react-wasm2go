@@ -96,12 +96,14 @@ const (
 	conformanceMemory = 1416 << 20
 )
 
+// Run runs converted JS. Apps do not use it.
 func Run() {
 	debug.SetGCPercent(10)
 	open(appMemory, func() {})
 	select {}
 }
 
+// RunConformance runs React's own tests. Apps do not use it.
 func RunConformance() {
 	now := sys.Global().Get("performance")
 	debug.SetGCPercent(10)

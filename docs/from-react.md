@@ -1,6 +1,6 @@
 # Coming from React
 
-How to write in Go what you write in JSX. The behavior is that of React, because the real React runs it. For the details of each name, see the [API rules](api.md).
+How to write in Go what you write in JSX. The behavior is that of React, because the real React runs it. For the details of each name, see the documentation of [`react`](https://pkg.go.dev/github.com/rin2yh/goreact/react) and [`tag`](https://pkg.go.dev/github.com/rin2yh/goreact/tag).
 
 ## Components and props
 

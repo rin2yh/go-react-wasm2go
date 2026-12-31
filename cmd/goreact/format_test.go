@@ -35,7 +35,7 @@ func Test_formatSource(t *testing.T) {
 			}
 			want, err := os.ReadFile(name + ".golden")
 			if err != nil || !bytes.Equal(got, want) {
-				t.Fatalf("got\n%s\nwant\n%s\n%v", got, want, err)
+				t.Fatalf("got\n%s\nwant\n%s\n%v\nTo accept the new output, run with -update", got, want, err)
 			}
 			if again, err := formatSource(input, got); err != nil || !bytes.Equal(again, got) {
 				t.Errorf("formatting again changes it to\n%s\n%v", again, err)
