@@ -41,5 +41,5 @@ The values of the QuickJS version are in the [records](quickjs/performance.md).
 
     git clone --depth 1 --branch v19.3.1 https://github.com/react/react ../react
     dev/bench/build.sh ../react
-    dev/bin/bench                   # For setup, see "Working on the code" in CONTRIBUTING.md
+    dev/bin/bench                   # Built, like the browser setup, as in the test-go job of ci.yml
     dev/bin/bench rows rows-go      # Filter. -go is written in Go. window renders only the visible part

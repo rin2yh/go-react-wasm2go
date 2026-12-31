@@ -18,9 +18,11 @@ Enable the hook that runs the linters once in each clone. Disable a linter for a
 
     git config core.hooksPath .githooks
 
-The commands are not listed here, because they change. Look at the files that use them:
+`internal/engine` and `internal/enginedev` are generated. Change `dev/convert/` and rebuild them instead of editing them.
 
-- **Tests**: the `test-go`, `e2e-apps` and `e2e-compare` jobs in [`ci.yml`](.github/workflows/ci.yml), including how to install the browsers
+To find the commands, look at the files that use them:
+
+- **Tests**: [`ci.yml`](.github/workflows/ci.yml), which also installs the browsers. `test-go` covers the packages and the `goreact` command, `e2e-apps` the steps in the README and the full-stack example, and `e2e-compare` the comparison with plain React
 - **Everything else**: the scripts in `dev/`, which explain themselves at the top. To list them:
 
       git grep -hE '^# +dev/' dev
