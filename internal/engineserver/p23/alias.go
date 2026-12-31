@@ -6,10 +6,10 @@ import (
 )
 //go:linkname Fn23 github.com/rin2yh/goreact/internal/engineserver/p39.Fn23
 func Fn23(*base.Module, int32, int32)
-//go:linkname Fn97 github.com/rin2yh/goreact/internal/engineserver/p34.Fn97
-func Fn97(*base.Module, int32, int32)
-//go:linkname Fn156 github.com/rin2yh/goreact/internal/engineserver/p34.Fn156
-func Fn156(*base.Module, int32, int32, int32)
+//go:linkname Fn96 github.com/rin2yh/goreact/internal/engineserver/p34.Fn96
+func Fn96(*base.Module, int32, int32)
+//go:linkname Fn157 github.com/rin2yh/goreact/internal/engineserver/p34.Fn157
+func Fn157(*base.Module, int32, int32, int32)
 //go:linkname Fn225 github.com/rin2yh/goreact/internal/engineserver/p17.Fn225
 func Fn225(*base.Module, int32, int32, int32, int32)
 //go:linkname Fn248 github.com/rin2yh/goreact/internal/engineserver/p27.Fn248

@@ -6316,7 +6316,7 @@ ap:
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[532]))) = vQ
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[533]))) = vP
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[534]))) = vQ
-	Fn362(m, b+13648, c, b+7024)
+	Fn363(m, b+13648, c, b+7024)
 	a = m.M
 	NQ = m.ExcPending
 	if NQ != 0 {

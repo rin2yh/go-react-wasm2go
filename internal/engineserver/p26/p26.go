@@ -11,10 +11,10 @@ func InitElemSeg_26_0(m *base.Module) {
 	m.T0[599] = Fn1120
 	m.T0[601] = Fn737
 	m.T0[618] = Fn750
-	m.T0[674] = Fn79
-	m.T0[727] = Fn86
-	m.T0[729] = Fn88
-	m.T0[791] = Fn101
-	m.T0[836] = Fn58
+	m.T0[674] = Fn77
+	m.T0[727] = Fn83
+	m.T0[729] = Fn85
+	m.T0[791] = Fn100
+	m.T0[836] = Fn57
 	m.T0[871] = Fn306
 }

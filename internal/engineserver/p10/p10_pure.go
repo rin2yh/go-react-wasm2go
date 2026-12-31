@@ -4556,7 +4556,7 @@ ag:
 	*(*int64)(unsafe.Add(a, uint32(b)+2360)) = nA
 	nB = *(*int64)(unsafe.Add(a, uint32(l5)))
 	*(*int64)(unsafe.Add(a, uint32(b)+2352)) = nB
-	Fn335(m, b+4400, l2, b+2352)
+	Fn334(m, b+4400, l2, b+2352)
 	a = m.M
 	hp = m.ExcPending
 	if hp != 0 {

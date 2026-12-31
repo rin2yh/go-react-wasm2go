@@ -11,8 +11,8 @@ func InitElemSeg_23_0(m *base.Module) {
 	m.T0[6] = Fn1257
 	m.T0[625] = Fn755
 	m.T0[637] = Fn1153
-	m.T0[718] = Fn356
+	m.T0[718] = Fn357
 	m.T0[736] = Fn232
-	m.T0[762] = Fn155
-	m.T0[784] = Fn99
+	m.T0[762] = Fn156
+	m.T0[784] = Fn98
 }
