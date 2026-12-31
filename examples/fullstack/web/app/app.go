@@ -10,10 +10,7 @@ import (
 	"github.com/rin2yh/goreact/tag"
 )
 
-type (
-	Node  = react.Node
-	Props = react.Props
-)
+type Node = react.Node
 
 type result struct {
 	done     bool
@@ -96,8 +93,7 @@ func writePage() Node {
 			setSending.Set(next)
 		}()
 	}
-	return tag.Form(
-		tag.FormProps{OnSubmit: submit},
+	return tag.Form(tag.FormProps{OnSubmit: submit},
 		field("name", "Name", false, draft.Name, s.busy, s.problems.Name, func(v string) { setDraft.Update(func(d message.Draft) message.Draft { d.Name = v; return d }) }),
 		field("text", "Message", true, draft.Text, s.busy, s.problems.Text, func(v string) { setDraft.Update(func(d message.Draft) message.Draft { d.Text = v; return d }) }),
 		tag.Button(tag.ButtonProps{ID: "send", Disabled: s.busy}, "Post"),
@@ -108,9 +104,11 @@ func writePage() Node {
 
 func field(id, label string, multiline bool, value string, busy bool, problem string, set func(string)) Node {
 	common := tag.HTMLAttributes{ID: id, AriaInvalid: problem != "", AriaDescribedby: id + "-problem", OnChange: func(e *react.Event) { set(e.Value()) }}
-	control := tag.Input(tag.InputProps{HTMLAttributes: common, Value: value, ReadOnly: busy})
+	var control Node
 	if multiline {
 		control = tag.Textarea(tag.TextareaProps{HTMLAttributes: common, Value: value, ReadOnly: busy})
+	} else {
+		control = tag.Input(tag.InputProps{HTMLAttributes: common, Value: value, ReadOnly: busy})
 	}
 	return tag.Label(
 		label,
@@ -145,5 +143,5 @@ func App() Node {
 		}
 		nav[i] = tag.Button(tag.ButtonProps{Key: p.id, Type: "button", ID: "nav-" + p.id, AriaCurrent: current, OnClick: func(*react.Event) { setPage.Set(i) }}, p.label)
 	}
-	return react.Fragment(tag.Nav(nav), react.CreateElement(pages[page].page, Props{}))
+	return react.Fragment(tag.Nav(nav), react.CreateElement(pages[page].page, react.Props{}))
 }

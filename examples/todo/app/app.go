@@ -9,10 +9,7 @@ import (
 	"github.com/rin2yh/goreact/tag"
 )
 
-type (
-	Node  = react.Node
-	Props = react.Props
-)
+type Node = react.Node
 
 type Todo struct {
 	ID   int
@@ -92,10 +89,8 @@ func todoPage() Node {
 		if t.Done {
 			class = "done"
 		}
-		items = append(items, tag.Li(
-			tag.LiProps{Key: t.ID},
-			tag.Label(
-				tag.LabelProps{ClassName: class},
+		items = append(items, tag.Li(tag.LiProps{Key: t.ID},
+			tag.Label(tag.LabelProps{ClassName: class},
 				tag.Input(tag.InputProps{Type: "checkbox", Checked: t.Done, OnChange: func(*react.Event) { s.dispatch(toggle{t.ID}) }}),
 				t.Text,
 			),
@@ -109,8 +104,7 @@ func todoPage() Node {
 		}
 	}
 	return tag.Section(
-		tag.Form(
-			tag.FormProps{OnSubmit: submit},
+		tag.Form(tag.FormProps{OnSubmit: submit},
 			tag.Input(tag.InputProps{ID: "todo-text", Ref: input, AriaLabel: "New TODO", Placeholder: "What needs to be done?", Value: text, OnChange: func(e *react.Event) { setText.Set(e.Value()) }}),
 			tag.Button(tag.ButtonProps{ID: "todo-add", Disabled: strings.TrimSpace(text) == ""}, "Add"),
 		),
@@ -125,8 +119,7 @@ func counterPage() Node {
 	by := func(d int) func(*react.Event) {
 		return func(*react.Event) { setN.Update(func(v int) int { return v + d }) }
 	}
-	return tag.Section(
-		tag.SectionProps{ClassName: "big"},
+	return tag.Section(tag.SectionProps{ClassName: "big"},
 		tag.Output(tag.OutputProps{ID: "count"}, n),
 		tag.Div(
 			tag.Button(tag.ButtonProps{Type: "button", ID: "dec", OnClick: by(-1)}, "−1"),
@@ -160,8 +153,7 @@ func timerPage() Node {
 	if on {
 		label = "Stop"
 	}
-	return tag.Section(
-		tag.SectionProps{ClassName: "big"},
+	return tag.Section(tag.SectionProps{ClassName: "big"},
 		tag.Output(tag.OutputProps{ID: "sec"}, fmt.Sprintf("%d s", sec)),
 		tag.Div(tag.Button(tag.ButtonProps{Type: "button", ID: "timer", OnClick: func(*react.Event) { setOn.Set(!on) }}, label)),
 	)
@@ -189,7 +181,7 @@ func App() Node {
 	}
 	return todosContext.Provider(store{todos, dispatch},
 		tag.Nav(nav),
-		react.CreateElement(pages[page].page, Props{}),
+		react.CreateElement(pages[page].page, react.Props{}),
 		tag.P(tag.PProps{ClassName: "note"}, "React ", react.Version()),
 	)
 }

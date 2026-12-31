@@ -14,6 +14,8 @@ func Test_formatSource(t *testing.T) {
 		{"closing parenthesis on its own line", "var x = tag.Div(Props{},\n\ta, b)\n", "var x = tag.Div(Props{},\n\ta,\n\tb,\n)\n"},
 		{"breaks from the first child", "var x = tag.Div(a,\n\tb)\n", "var x = tag.Div(\n\ta,\n\tb,\n)\n"},
 		{"splits the parent when a child spans lines", "var x = tag.Ul(tag.Li(a,\n\tb).Key(1))\n", "var x = tag.Ul(\n\ttag.Li(\n\t\ta,\n\t\tb,\n\t).Key(1),\n)\n"},
+		{"struct of a tag stays on the line of the tag", "var x = tag.Div(\n\ttag.DivProps{},\n\ta,\n)\n", "var x = tag.Div(tag.DivProps{},\n\ta,\n)\n"},
+		{"shared struct stays on the line of the tag", "var x = tag.Div(tag.HTMLAttributes{},\n\ta)\n", "var x = tag.Div(tag.HTMLAttributes{},\n\ta,\n)\n"},
 		{"props stay on the line of the tag", "var x = tag.Div(\n\treact.Props{},\n\ta,\n)\n", "var x = tag.Div(react.Props{},\n\ta,\n)\n"},
 		{"only props go back to one line", "var x = tag.Div(\n\tmap[string]any{},\n)\n", "var x = tag.Div(map[string]any{})\n"},
 		{"no arguments", "var x = tag.Br()\n", "var x = tag.Br()\n"},

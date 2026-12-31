@@ -211,11 +211,6 @@ type HTMLAttributes struct {
 
 func (p HTMLAttributes) props() react.Props {
 	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *HTMLAttributes) fill(m react.Props) {
 	maps.Copy(m, p.Attrs)
 	if p.Key != nil {
 		m["key"] = p.Key
@@ -805,6 +800,7 @@ func (p *HTMLAttributes) fill(m react.Props) {
 	if p.Vocab != "" {
 		m["vocab"] = p.Vocab
 	}
+	return m
 }
 
 type (
@@ -889,13 +885,7 @@ type AProps struct {
 }
 
 func (p AProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *AProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Download != nil {
 		m["download"] = p.Download
 	}
@@ -920,6 +910,7 @@ func (p *AProps) fill(m react.Props) {
 	if p.Type != "" {
 		m["type"] = p.Type
 	}
+	return m
 }
 
 type AreaProps struct {
@@ -937,13 +928,7 @@ type AreaProps struct {
 }
 
 func (p AreaProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *AreaProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Alt != nil {
 		m["alt"] = p.Alt
 	}
@@ -971,6 +956,7 @@ func (p *AreaProps) fill(m react.Props) {
 	if p.Target != "" {
 		m["target"] = p.Target
 	}
+	return m
 }
 
 type AudioProps struct {
@@ -989,13 +975,7 @@ type AudioProps struct {
 }
 
 func (p AudioProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *AudioProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.AutoPlay {
 		m["autoPlay"] = p.AutoPlay
 	}
@@ -1026,6 +1006,7 @@ func (p *AudioProps) fill(m react.Props) {
 	if p.Src != "" {
 		m["src"] = p.Src
 	}
+	return m
 }
 
 type BaseProps struct {
@@ -1036,19 +1017,14 @@ type BaseProps struct {
 }
 
 func (p BaseProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *BaseProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Href != "" {
 		m["href"] = p.Href
 	}
 	if p.Target != "" {
 		m["target"] = p.Target
 	}
+	return m
 }
 
 type BlockquoteProps struct {
@@ -1058,16 +1034,11 @@ type BlockquoteProps struct {
 }
 
 func (p BlockquoteProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *BlockquoteProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Cite != "" {
 		m["cite"] = p.Cite
 	}
+	return m
 }
 
 type ButtonProps struct {
@@ -1086,13 +1057,7 @@ type ButtonProps struct {
 }
 
 func (p ButtonProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *ButtonProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Disabled {
 		m["disabled"] = p.Disabled
 	}
@@ -1123,6 +1088,7 @@ func (p *ButtonProps) fill(m react.Props) {
 	if p.Value != nil {
 		m["value"] = p.Value
 	}
+	return m
 }
 
 type CanvasProps struct {
@@ -1133,19 +1099,14 @@ type CanvasProps struct {
 }
 
 func (p CanvasProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *CanvasProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Height != nil {
 		m["height"] = p.Height
 	}
 	if p.Width != nil {
 		m["width"] = p.Width
 	}
+	return m
 }
 
 type ColProps struct {
@@ -1156,19 +1117,14 @@ type ColProps struct {
 }
 
 func (p ColProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *ColProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Span != nil {
 		m["span"] = p.Span
 	}
 	if p.Width != nil {
 		m["width"] = p.Width
 	}
+	return m
 }
 
 type ColgroupProps struct {
@@ -1178,16 +1134,11 @@ type ColgroupProps struct {
 }
 
 func (p ColgroupProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *ColgroupProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Span != nil {
 		m["span"] = p.Span
 	}
+	return m
 }
 
 type DataProps struct {
@@ -1197,16 +1148,11 @@ type DataProps struct {
 }
 
 func (p DataProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *DataProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Value != nil {
 		m["value"] = p.Value
 	}
+	return m
 }
 
 type DelProps struct {
@@ -1217,19 +1163,14 @@ type DelProps struct {
 }
 
 func (p DelProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *DelProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Cite != "" {
 		m["cite"] = p.Cite
 	}
 	if p.DateTime != "" {
 		m["dateTime"] = p.DateTime
 	}
+	return m
 }
 
 type DetailsProps struct {
@@ -1240,19 +1181,14 @@ type DetailsProps struct {
 }
 
 func (p DetailsProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *DetailsProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Name != "" {
 		m["name"] = p.Name
 	}
 	if p.Open {
 		m["open"] = p.Open
 	}
+	return m
 }
 
 type DialogProps struct {
@@ -1265,13 +1201,7 @@ type DialogProps struct {
 }
 
 func (p DialogProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *DialogProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Closedby != "" {
 		m["closedby"] = p.Closedby
 	}
@@ -1284,6 +1214,7 @@ func (p *DialogProps) fill(m react.Props) {
 	if p.Open {
 		m["open"] = p.Open
 	}
+	return m
 }
 
 type EmbedProps struct {
@@ -1296,13 +1227,7 @@ type EmbedProps struct {
 }
 
 func (p EmbedProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *EmbedProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Height != nil {
 		m["height"] = p.Height
 	}
@@ -1315,6 +1240,7 @@ func (p *EmbedProps) fill(m react.Props) {
 	if p.Width != nil {
 		m["width"] = p.Width
 	}
+	return m
 }
 
 type FieldsetProps struct {
@@ -1326,13 +1252,7 @@ type FieldsetProps struct {
 }
 
 func (p FieldsetProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *FieldsetProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Disabled {
 		m["disabled"] = p.Disabled
 	}
@@ -1342,6 +1262,7 @@ func (p *FieldsetProps) fill(m react.Props) {
 	if p.Name != "" {
 		m["name"] = p.Name
 	}
+	return m
 }
 
 type FormProps struct {
@@ -1358,13 +1279,7 @@ type FormProps struct {
 }
 
 func (p FormProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *FormProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.AcceptCharset != "" {
 		m["acceptCharset"] = p.AcceptCharset
 	}
@@ -1389,6 +1304,7 @@ func (p *FormProps) fill(m react.Props) {
 	if p.Target != "" {
 		m["target"] = p.Target
 	}
+	return m
 }
 
 type HtmlProps struct {
@@ -1398,16 +1314,11 @@ type HtmlProps struct {
 }
 
 func (p HtmlProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *HtmlProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Manifest != "" {
 		m["manifest"] = p.Manifest
 	}
+	return m
 }
 
 type IframeProps struct {
@@ -1432,13 +1343,7 @@ type IframeProps struct {
 }
 
 func (p IframeProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *IframeProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Allow != "" {
 		m["allow"] = p.Allow
 	}
@@ -1487,6 +1392,7 @@ func (p *IframeProps) fill(m react.Props) {
 	if p.Width != nil {
 		m["width"] = p.Width
 	}
+	return m
 }
 
 type ImgProps struct {
@@ -1507,13 +1413,7 @@ type ImgProps struct {
 }
 
 func (p ImgProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *ImgProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Alt != nil {
 		m["alt"] = p.Alt
 	}
@@ -1550,6 +1450,7 @@ func (p *ImgProps) fill(m react.Props) {
 	if p.Width != nil {
 		m["width"] = p.Width
 	}
+	return m
 }
 
 type InputProps struct {
@@ -1589,13 +1490,7 @@ type InputProps struct {
 }
 
 func (p InputProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *InputProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Accept != "" {
 		m["accept"] = p.Accept
 	}
@@ -1689,6 +1584,7 @@ func (p *InputProps) fill(m react.Props) {
 	if p.Width != nil {
 		m["width"] = p.Width
 	}
+	return m
 }
 
 type InsProps struct {
@@ -1699,19 +1595,14 @@ type InsProps struct {
 }
 
 func (p InsProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *InsProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Cite != "" {
 		m["cite"] = p.Cite
 	}
 	if p.DateTime != "" {
 		m["dateTime"] = p.DateTime
 	}
+	return m
 }
 
 type LabelProps struct {
@@ -1722,19 +1613,14 @@ type LabelProps struct {
 }
 
 func (p LabelProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *LabelProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Form != "" {
 		m["form"] = p.Form
 	}
 	if p.HtmlFor != "" {
 		m["htmlFor"] = p.HtmlFor
 	}
+	return m
 }
 
 type LiProps struct {
@@ -1744,16 +1630,11 @@ type LiProps struct {
 }
 
 func (p LiProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *LiProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Value != nil {
 		m["value"] = p.Value
 	}
+	return m
 }
 
 type LinkProps struct {
@@ -1777,13 +1658,7 @@ type LinkProps struct {
 }
 
 func (p LinkProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *LinkProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.As != "" {
 		m["as"] = p.As
 	}
@@ -1829,6 +1704,7 @@ func (p *LinkProps) fill(m react.Props) {
 	if p.Type != "" {
 		m["type"] = p.Type
 	}
+	return m
 }
 
 type MapProps struct {
@@ -1838,16 +1714,11 @@ type MapProps struct {
 }
 
 func (p MapProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *MapProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Name != "" {
 		m["name"] = p.Name
 	}
+	return m
 }
 
 type MenuProps struct {
@@ -1857,16 +1728,11 @@ type MenuProps struct {
 }
 
 func (p MenuProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *MenuProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Type != "" {
 		m["type"] = p.Type
 	}
+	return m
 }
 
 type MetaProps struct {
@@ -1879,13 +1745,7 @@ type MetaProps struct {
 }
 
 func (p MetaProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *MetaProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.CharSet != "" {
 		m["charSet"] = p.CharSet
 	}
@@ -1898,6 +1758,7 @@ func (p *MetaProps) fill(m react.Props) {
 	if p.Name != "" {
 		m["name"] = p.Name
 	}
+	return m
 }
 
 type MeterProps struct {
@@ -1913,13 +1774,7 @@ type MeterProps struct {
 }
 
 func (p MeterProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *MeterProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Form != "" {
 		m["form"] = p.Form
 	}
@@ -1941,6 +1796,7 @@ func (p *MeterProps) fill(m react.Props) {
 	if p.Value != nil {
 		m["value"] = p.Value
 	}
+	return m
 }
 
 type ObjectProps struct {
@@ -1958,13 +1814,7 @@ type ObjectProps struct {
 }
 
 func (p ObjectProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *ObjectProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.ClassID != "" {
 		m["classID"] = p.ClassID
 	}
@@ -1992,6 +1842,7 @@ func (p *ObjectProps) fill(m react.Props) {
 	if p.Wmode != "" {
 		m["wmode"] = p.Wmode
 	}
+	return m
 }
 
 type OlProps struct {
@@ -2003,13 +1854,7 @@ type OlProps struct {
 }
 
 func (p OlProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *OlProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Reversed {
 		m["reversed"] = p.Reversed
 	}
@@ -2019,6 +1864,7 @@ func (p *OlProps) fill(m react.Props) {
 	if p.Type != "" {
 		m["type"] = p.Type
 	}
+	return m
 }
 
 type OptgroupProps struct {
@@ -2029,19 +1875,14 @@ type OptgroupProps struct {
 }
 
 func (p OptgroupProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *OptgroupProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Disabled {
 		m["disabled"] = p.Disabled
 	}
 	if p.Label != "" {
 		m["label"] = p.Label
 	}
+	return m
 }
 
 type OptionProps struct {
@@ -2054,13 +1895,7 @@ type OptionProps struct {
 }
 
 func (p OptionProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *OptionProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Disabled {
 		m["disabled"] = p.Disabled
 	}
@@ -2073,6 +1908,7 @@ func (p *OptionProps) fill(m react.Props) {
 	if p.Value != nil {
 		m["value"] = p.Value
 	}
+	return m
 }
 
 type OutputProps struct {
@@ -2084,13 +1920,7 @@ type OutputProps struct {
 }
 
 func (p OutputProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *OutputProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Form != "" {
 		m["form"] = p.Form
 	}
@@ -2100,6 +1930,7 @@ func (p *OutputProps) fill(m react.Props) {
 	if p.Name != "" {
 		m["name"] = p.Name
 	}
+	return m
 }
 
 type ProgressProps struct {
@@ -2110,19 +1941,14 @@ type ProgressProps struct {
 }
 
 func (p ProgressProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *ProgressProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Max != nil {
 		m["max"] = p.Max
 	}
 	if p.Value != nil {
 		m["value"] = p.Value
 	}
+	return m
 }
 
 type QProps struct {
@@ -2132,16 +1958,11 @@ type QProps struct {
 }
 
 func (p QProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *QProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Cite != "" {
 		m["cite"] = p.Cite
 	}
+	return m
 }
 
 type ScriptProps struct {
@@ -2161,13 +1982,7 @@ type ScriptProps struct {
 }
 
 func (p ScriptProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *ScriptProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Async {
 		m["async"] = p.Async
 	}
@@ -2201,6 +2016,7 @@ func (p *ScriptProps) fill(m react.Props) {
 	if p.Type != "" {
 		m["type"] = p.Type
 	}
+	return m
 }
 
 type SelectProps struct {
@@ -2217,13 +2033,7 @@ type SelectProps struct {
 }
 
 func (p SelectProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *SelectProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.AutoComplete != "" {
 		m["autoComplete"] = p.AutoComplete
 	}
@@ -2248,6 +2058,7 @@ func (p *SelectProps) fill(m react.Props) {
 	if p.Value != nil {
 		m["value"] = p.Value
 	}
+	return m
 }
 
 type SlotProps struct {
@@ -2257,16 +2068,11 @@ type SlotProps struct {
 }
 
 func (p SlotProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *SlotProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Name != "" {
 		m["name"] = p.Name
 	}
+	return m
 }
 
 type SourceProps struct {
@@ -2282,13 +2088,7 @@ type SourceProps struct {
 }
 
 func (p SourceProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *SourceProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Height != nil {
 		m["height"] = p.Height
 	}
@@ -2310,6 +2110,7 @@ func (p *SourceProps) fill(m react.Props) {
 	if p.Width != nil {
 		m["width"] = p.Width
 	}
+	return m
 }
 
 type StyleProps struct {
@@ -2324,13 +2125,7 @@ type StyleProps struct {
 }
 
 func (p StyleProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *StyleProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Blocking != "" {
 		m["blocking"] = p.Blocking
 	}
@@ -2349,6 +2144,7 @@ func (p *StyleProps) fill(m react.Props) {
 	if p.Type != "" {
 		m["type"] = p.Type
 	}
+	return m
 }
 
 type TableProps struct {
@@ -2366,13 +2162,7 @@ type TableProps struct {
 }
 
 func (p TableProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *TableProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Align != "" {
 		m["align"] = p.Align
 	}
@@ -2400,6 +2190,7 @@ func (p *TableProps) fill(m react.Props) {
 	if p.Width != nil {
 		m["width"] = p.Width
 	}
+	return m
 }
 
 type TdProps struct {
@@ -2417,13 +2208,7 @@ type TdProps struct {
 }
 
 func (p TdProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *TdProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Abbr != "" {
 		m["abbr"] = p.Abbr
 	}
@@ -2451,6 +2236,7 @@ func (p *TdProps) fill(m react.Props) {
 	if p.Width != nil {
 		m["width"] = p.Width
 	}
+	return m
 }
 
 type TextareaProps struct {
@@ -2473,13 +2259,7 @@ type TextareaProps struct {
 }
 
 func (p TextareaProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *TextareaProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.AutoComplete != "" {
 		m["autoComplete"] = p.AutoComplete
 	}
@@ -2522,6 +2302,7 @@ func (p *TextareaProps) fill(m react.Props) {
 	if p.Wrap != "" {
 		m["wrap"] = p.Wrap
 	}
+	return m
 }
 
 type ThProps struct {
@@ -2536,13 +2317,7 @@ type ThProps struct {
 }
 
 func (p ThProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *ThProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Abbr != "" {
 		m["abbr"] = p.Abbr
 	}
@@ -2561,6 +2336,7 @@ func (p *ThProps) fill(m react.Props) {
 	if p.Scope != "" {
 		m["scope"] = p.Scope
 	}
+	return m
 }
 
 type TimeProps struct {
@@ -2570,16 +2346,11 @@ type TimeProps struct {
 }
 
 func (p TimeProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *TimeProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.DateTime != "" {
 		m["dateTime"] = p.DateTime
 	}
+	return m
 }
 
 type TrackProps struct {
@@ -2593,13 +2364,7 @@ type TrackProps struct {
 }
 
 func (p TrackProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *TrackProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.Default {
 		m["default"] = p.Default
 	}
@@ -2615,6 +2380,7 @@ func (p *TrackProps) fill(m react.Props) {
 	if p.SrcLang != "" {
 		m["srcLang"] = p.SrcLang
 	}
+	return m
 }
 
 type VideoProps struct {
@@ -2639,13 +2405,7 @@ type VideoProps struct {
 }
 
 func (p VideoProps) props() react.Props {
-	m := react.Props{}
-	p.fill(m)
-	return m
-}
-
-func (p *VideoProps) fill(m react.Props) {
-	p.HTMLAttributes.fill(m)
+	m := p.HTMLAttributes.props()
 	if p.AutoPlay {
 		m["autoPlay"] = p.AutoPlay
 	}
@@ -2694,4 +2454,5 @@ func (p *VideoProps) fill(m react.Props) {
 	if p.Width != nil {
 		m["width"] = p.Width
 	}
+	return m
 }

@@ -91,6 +91,8 @@ func Test_checkElement(t *testing.T) {
 			{`tag.Div(&tag.ButtonProps{})`, "ButtonProps passed to <div>. Use DivProps"},
 			{`tag.Input(&tag.InputProps{Value: v})`, "value without onChange makes <input> read-only. Add onChange or use defaultValue"},
 			{`tag.Img(tag.ImgProps{Attrs: react.Props{"src": ""}})`, "empty string passed to src on <img>. Pass nil instead"},
+			{`tag.Input(tag.InputProps{Type: "", Value: v})`, "value without onChange makes <input> read-only. Add onChange or use defaultValue"},
+			{`tag.Div(tag.DivProps{Is: "", Attrs: react.Props{"onclick": f}})`, "invalid prop onclick on <div>. Did you mean onClick?"},
 			{`tag.Img(tag.ImgProps{Src: ""})`, ""},
 			{`tag.Link(tag.LinkProps{Href: ""})`, ""},
 			{`tag.Input(tag.InputProps{Checked: c, DefaultChecked: false, OnChange: f})`, ""},
