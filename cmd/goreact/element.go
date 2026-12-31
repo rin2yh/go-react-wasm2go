@@ -29,6 +29,16 @@ var readRules = sync.OnceValue(func() (r rules) {
 	return r
 })
 
+//go:embed fields.json
+var fieldsJSON []byte
+
+var readFields = sync.OnceValue(func() (f map[string][2]string) {
+	if err := json.Unmarshal(fieldsJSON, &f); err != nil {
+		panic(err)
+	}
+	return f
+})
+
 var hyphen = regexp.MustCompile(`-(.)`)
 
 type props struct {
@@ -146,15 +156,11 @@ func readTyped(e ast.Expr, tag string) props {
 	if u, ok := e.(*ast.UnaryExpr); ok && u.Op == token.AND {
 		e = u.X
 	}
-	lit, ok := e.(*ast.CompositeLit)
-	if !ok || lit.Type == nil {
+	lit, _ := e.(*ast.CompositeLit)
+	if lit == nil || findName(lit.Type, tag) == "" {
 		return readProps(e)
 	}
-	name := findName(lit.Type, tag)
-	if name == "" {
-		return readProps(e)
-	}
-	p := props{values: map[string]*ast.KeyValueExpr{}, name: name}
+	p := props{values: map[string]*ast.KeyValueExpr{}, name: findName(lit.Type, tag)}
 	for _, e := range lit.Elts {
 		kv, ok := e.(*ast.KeyValueExpr)
 		if !ok {
@@ -174,15 +180,13 @@ func readTyped(e ast.Expr, tag string) props {
 				}
 			}
 		default:
-			name := strings.ToLower(field.Name)
-			name = cmp.Or(readRules().Names[name], name)
+			known := readFields()[field.Name]
 			id, _ := kv.Value.(*ast.Ident)
 			text, _ := kv.Value.(*ast.BasicLit)
-			zero := id != nil && id.Name == "false" || text != nil && text.Value == `""`
-			if zero && slices.Contains([]string{"src", "href", "defaultChecked"}, name) {
+			if known[1] == "bool" && id != nil && id.Name == "false" || known[1] == "string" && text != nil && text.Value == `""` {
 				continue
 			}
-			p.values[name] = kv
+			p.values[cmp.Or(known[0], field.Name)] = kv
 		}
 	}
 	return p

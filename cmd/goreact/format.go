@@ -158,7 +158,7 @@ func isProps(arg ast.Expr) bool {
 	case *ast.Ident:
 		return t.Name == "Props"
 	case *ast.SelectorExpr:
-		return t.Sel.Name == "Props"
+		return strings.HasSuffix(t.Sel.Name, "Props") || t.Sel.Name == "HTMLAttributes"
 	case *ast.MapType:
 		return true
 	}

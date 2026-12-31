@@ -1,9 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import Module from "node:module";
+import { tags as list } from "./tags.mjs";
 process.env.NODE_ENV = "development";
 const here = import.meta.dirname, modules = path.join(here, "../node_modules"), file = path.join(modules, "react-dom/cjs/react-dom-client.development.js"), mark = "exports.createRoot = ";
-const tags = "a abbr address area article aside audio b base bdi bdo blockquote body br button canvas caption cite code col colgroup data datalist dd del details dfn dialog div dl dt em embed fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 head header hgroup hr html i iframe img input ins kbd label legend li link main map mark menu meta meter nav noscript object ol optgroup option output p picture pre progress q rp rt ruby s samp script search section select slot small source span strong style sub summary sup svg table tbody td template textarea tfoot th thead time title tr track u ul var video wbr".split(" ");
+const tags = [...list.map(({ tag }) => tag), "svg"].sort();
 const source = fs.readFileSync(file, "utf8").split(mark);
 if (source.length !== 2) throw new Error(`expected exactly one ${mark} in ${file}`);
 const module = new Module(file);
