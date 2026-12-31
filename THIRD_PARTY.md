@@ -1,6 +1,6 @@
 # Third-party software
 
-`internal/engine/`, `internal/enginedev/`, `cmd/goreact/react.json`, `cmd/goreact/fields.json` and `tag/types.go` are generated from the following software. All of it is under the MIT License.
+`internal/engine/`, `internal/enginedev/`, `internal/engineserver/`, `cmd/goreact/react.json`, `cmd/goreact/fields.json` and `tag/types.go` are generated from the following software. All of it is under the MIT License.
 
 | Source | Copyright notice |
 |---|---|

@@ -71,6 +71,24 @@ go run ./examples/fullstack
 
 You can structure your own app the same way.
 
+## Render on the server
+
+The wasm takes a moment to download and start. [`examples/ssr`](examples/ssr) sends the HTML of the first render from the server, so the page is readable before that, and the browser takes over the same elements.
+
+```bash
+go run ./examples/ssr
+```
+
+On the server, [`server.Handler`](docs/api.md#server) renders the same Go components that the browser passes to `browser.Hydrate`.
+
+```go
+mux.Handle("/{$}", server.Handler(page, func(*http.Request) react.Node {
+	return react.CreateElement(app.Page, react.Props{})
+}))
+```
+
+`page` is the `index.html` of the UI, with `<!--goreact-->` inside the element to render into.
+
 | Path | Role |
 |---|---|
 | [`message/`](examples/fullstack/message/message.go) | Types and validation shared by the server and the UI |
@@ -97,7 +115,8 @@ Using `net/http` in the UI adds about 2.1 MB (gzipped) to the wasm sent to the b
 | Works | Not yet |
 |---|---|
 | state, reducer, effect, memo, ref, context, `UseID` | Portals, Suspense, `use`, transitions, `useSyncExternalStore` ([#9](https://github.com/rin2yh/goreact/issues/9)) |
-| Events, controlled inputs, error boundaries | Server rendering and hydration ([#6](https://github.com/rin2yh/goreact/issues/6)) |
+| Events, controlled inputs, error boundaries | Streaming from the server |
+| Rendering on the server and taking over in the browser | |
 | Updates from goroutines | Using React components written in JS from Go |
 
 Things to know before using it:

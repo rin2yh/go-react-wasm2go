@@ -25,7 +25,7 @@ Rules that the names and types alone do not tell you. For examples, see [`react/
 
 When values are compared with the previous ones, numbers and strings are compared by content, pointers, slices, maps and functions by what they point to, and structs field by field.
 
-`NewRuntime`, `Link` and `Runtime` are for `browser`. Apps do not use them.
+`NewRuntime`, `Link` and `Runtime` are for `browser` and `server`. Apps do not use them.
 
 ## tag
 
@@ -44,6 +44,18 @@ There is one function per HTML tag, such as `tag.Div` and `tag.Button`, that cal
 
 - `Render`: renders into the element with the given `id`. It does not return, so call it at the end of `main`
 - `Mount`: renders and returns. However many times it is called on one page, the same React is used
+- `Hydrate`: takes over the HTML that `server` rendered into the element, keeping its elements. Pass the same node as on the server. It does not return. When the element is empty, it renders as `Render` does
+- `MountHydrated`: the same as `Hydrate`, but returns
+- Input made before the wasm starts is not passed to the components
+
+## server
+
+For programs that run outside the browser. Importing it adds about 28 MB to the binary.
+
+- `RenderToString`: returns the HTML of the first render. Hooks return their first values, and effects do not run. A panic in a component becomes the error, and `react.ErrorBoundary` does not catch it
+- It can be called from any goroutine, and renders one node at a time. Do not call it from inside a component
+- `Handler`: answers with `page`, with the HTML in place of `server.Slot` (`<!--goreact-->`). Put the slot directly inside the element that `browser.Hydrate` takes over, with no spaces around it. It panics if the page has no slot. When rendering fails, it logs the error and answers 500
+- A node may depend on the request, but must render the same in the browser. Pass what both sides need as props
 - `Run`, `RunConformance`: run converted JS. Apps do not use them
 
 ## cmd/goreact

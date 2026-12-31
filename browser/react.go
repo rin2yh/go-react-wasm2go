@@ -27,6 +27,16 @@ func (l link) LetGo(held uint32)          { guest.LetGo(l.m, int32(held)) }
 var shared *host
 
 func Mount(id string, n react.Node) {
+	start()
+	apply(func() error { return shared.react.Render(id, n) })
+}
+
+func MountHydrated(id string, n react.Node) {
+	start()
+	apply(func() error { return shared.react.Hydrate(id, n) })
+}
+
+func start() {
 	if shared == nil {
 		debug.SetGCPercent(10)
 		shared = open(appMemory, func() {})
@@ -38,7 +48,6 @@ func Mount(id string, n react.Node) {
 			}
 		}()
 	}
-	apply(func() error { return shared.react.Render(id, n) })
 }
 
 func apply(f func() error) {
@@ -52,5 +61,10 @@ func apply(f func() error) {
 
 func Render(id string, n react.Node) {
 	Mount(id, n)
+	select {}
+}
+
+func Hydrate(id string, n react.Node) {
+	MountHydrated(id, n)
 	select {}
 }

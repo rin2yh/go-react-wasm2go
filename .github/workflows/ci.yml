@@ -42,9 +42,9 @@ jobs:
       - uses: actions/setup-node@v7.2.0
         with: { node-version: 22 }
       - run: dev/convert/setup.sh
-      - run: rm -r internal/engine internal/enginedev && dev/convert/build.sh engine && dev/convert/build.sh enginedev
+      - run: rm -r internal/engine internal/enginedev internal/engineserver && dev/convert/build.sh engine && dev/convert/build.sh enginedev && dev/convert/build.sh server
       - name: Committed generated code matches the source
-        run: git add -N internal/engine internal/enginedev && git diff --exit-code --stat -- internal/engine internal/enginedev cmd/goreact/react.json cmd/goreact/fields.json tag/types.go
+        run: git add -N internal/engine internal/enginedev internal/engineserver && git diff --exit-code --stat -- internal/engine internal/enginedev internal/engineserver cmd/goreact/react.json cmd/goreact/fields.json tag/types.go
   # The files in cache-dependency-path make the key of the Go build cache. Keep the lists different, or the jobs share one cache and only the first to finish saves what it compiled
   test-go:
     runs-on: ubuntu-24.04
@@ -60,8 +60,9 @@ jobs:
             dev/e2e/go.sum
             internal/engine/**
             internal/enginedev/**
+            internal/engineserver/**
       - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium && go -C dev/e2e build -o ../bin/ ./cmd/...
-      - run: go vet ./cmd/goreact ./dev/convert/porffor ./examples/fullstack/... && go test ./cmd/goreact ./examples/fullstack/... && go -C dev/e2e vet ./... && GOOS=js GOARCH=wasm go vet ./react ./tag ./browser ./examples/... ./dev/... && GOOS=js GOARCH=wasm go test -count=1 -exec "$PWD/dev/bin/gotest" ./react ./tag ./browser
+      - run: go vet ./cmd/goreact ./dev/convert/porffor ./react ./server ./examples/fullstack/... ./examples/ssr/... && go test ./cmd/goreact ./react ./examples/fullstack/... && go test -race ./server && go -C dev/e2e vet ./... && GOOS=js GOARCH=wasm go vet ./react ./tag ./browser ./examples/... ./dev/... && GOOS=js GOARCH=wasm go test -count=1 -exec "$PWD/dev/bin/gotest" ./react ./tag ./browser
       - name: Go tests pass with the development build of React
         run: GOOS=js GOARCH=wasm go test -count=1 -short -tags goreact_dev -exec "$PWD/dev/bin/gotest" ./react ./tag ./browser
   # Build apps as a user does, and operate them in the browser
@@ -79,8 +80,9 @@ jobs:
             dev/e2e/go.sum
             internal/engine/**
             internal/enginedev/**
+            internal/engineserver/**
       - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium
-      - run: go -C dev/e2e test -count=1 -v -run 'Start|Fullstack' .
+      - run: go -C dev/e2e test -count=1 -v -run 'Start|Fullstack|SSR' .
   # Compare with plain React
   e2e-compare:
     runs-on: ubuntu-24.04

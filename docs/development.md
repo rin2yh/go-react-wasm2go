@@ -13,6 +13,7 @@ You need Go 1.27 and Node.js. You can also write an app in JSX and convert it to
     dev/convert/setup.sh                      # Install the conversion tools (first time only)
     dev/convert/build.sh engine               # Rebuild internal/engine after changing dev/convert/. About 1 minute
     dev/convert/build.sh enginedev            # Rebuild internal/enginedev (the development build of React) and cmd/goreact/react.json, then what types rebuilds. Do this together with engine
+    dev/convert/build.sh server               # Rebuild internal/engineserver (react-dom/server). Do this together with engine
     dev/convert/build.sh types                # Rebuild tag/types.go and cmd/goreact/fields.json from @types/react. A few seconds
     dev/convert/build.sh input.jsx output.wasm    # Build an app written in JSX. About 1 minute
 
@@ -45,6 +46,8 @@ Tests run inside a real browser (Chromium).
     go -C dev/e2e build -o ../bin/ ./cmd/...
     GOOS=js GOARCH=wasm go test -exec "$PWD/dev/bin/gotest" ./react ./tag ./browser   # Go components
     go -C dev/e2e test -v -run Start .                                 # Follow the README steps as an external project
+    go test ./react ./server                                           # The parts that run outside the browser, and server rendering
+    go -C dev/e2e test -v -run SSR .                                   # Render the example on the server and take it over in the browser
     go test ./cmd/goreact                                              # goreact fmt
     go test ./cmd/goreact -run formatSource -update                    # Rewrite the expected output of goreact fmt in cmd/goreact/testdata/fmt
     go test ./examples/fullstack/...                                   # API and validation of the example with a server
@@ -84,14 +87,17 @@ For users:
 - `react`: write components in Go
 - `tag`: one function per HTML tag. A layer that only calls `react.CreateElement`. `types.go` holds the props of each tag (generated)
 - `browser`: show them in the browser
+- `server`: render them to HTML on the server. `host.go` stands in for the browser
 - `cmd/goreact`: builds apps, runs a development server and checks for mistakes. `react.json` is generated from the development build of React, and `fields.json` from `@types/react`
 - `examples/todo`: a TODO app written in Go
 - `examples/fullstack`: a message board with the server and the UI written in Go
+- `examples/ssr`: the TODO app rendered on the server and taken over in the browser
 
 Internal Go code (`internal/`):
 
 - `internal/engine`: the converted React (generated)
 - `internal/enginedev`: the converted development build of React (generated)
+- `internal/engineserver`: the converted `react-dom/server` (generated)
 - `internal/guest`: selects which of the two to use
 - `internal/page`: helpers for operating the page, used by the tests of `react` and `browser`
 
@@ -101,7 +107,7 @@ For people changing this repository (`dev/`):
 - `dev/e2e`: tests and tools that run a browser. They use Playwright, so they are a separate Go module to keep the library's dependencies small
   - `build.mjs`: builds the pages and the JS for plain React. `test.sh` builds the wasm of the Go version. Pages with `-raw` run the wasm directly, before it is converted to Go
   - `App.jsx`: the app that the operation tests (`compare_test.go`) run on both plain React and the Go version. `bridge.jsx` checks how values are passed to and from the browser (`operateBridge` in `compare.go`)
-  - `leak.jsx`: the test that nothing is left behind after use (`leak_test.go`). It removes elements while deliberately leaving their listeners attached. It also checks that information about elements on the screen is kept, and that listeners on images that are not on the screen still run
+  - `leak.jsx`: the test that nothing is left behind after use (`leak_test.go`). It removes elements while deliberately leaving their listeners attached. It also checks that information about elements on the screen is kept, that listeners on images that are not on the screen still run, and that Suspense boundaries taken over with `hydrateRoot` are released
   - `todo.jsx`: the same app as `examples/todo`, written in JSX
 - `dev/conformance`: React's own tests
 - `dev/bench`: benchmarks

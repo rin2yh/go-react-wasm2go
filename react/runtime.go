@@ -28,6 +28,8 @@ const (
 	fnFragment
 	fnErrorBoundary
 	fnVersion
+	fnHydrate
+	fnRenderToString
 )
 
 type Runtime struct {
@@ -115,14 +117,45 @@ func (rt *Runtime) Apply() (err error) {
 
 func (rt *Runtime) Report(err error) { rt.call(fnReport, err.Error()) }
 
-func (rt *Runtime) Render(id string, n Node) (err error) {
+func (rt *Runtime) Render(id string, n Node) error {
+	_, err := rt.attempt(fnRender, id, n)
+	return err
+}
+
+func (rt *Runtime) Hydrate(id string, n Node) error {
+	_, err := rt.attempt(fnHydrate, id, n)
+	return err
+}
+
+func (rt *Runtime) RenderToString(n Node) (string, error) {
+	v, err := rt.attempt(fnRenderToString, n)
+	html, _ := v.(string)
+	return html, copyError(err)
+}
+
+func copyError(err error) error {
+	e, ok := err.(jsError)
+	if !ok {
+		return err
+	}
+	o, ok := e.v.(*Object)
+	if !ok {
+		return errors.New(e.Error())
+	}
+	defer o.free()
+	if cause, ok := o.Get("go").(error); ok {
+		return cause
+	}
+	return errors.New(e.Error())
+}
+
+func (rt *Runtime) attempt(fn int, args ...any) (v any, err error) {
 	defer func() {
 		if r := recover(); r != nil {
 			err = wrapPanic(r)
 		}
 	}()
-	rt.call(fnRender, id, n)
-	return nil
+	return rt.call(fn, args...), nil
 }
 
 func (rt *Runtime) Execute(id uint32) {

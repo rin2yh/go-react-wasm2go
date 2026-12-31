@@ -120,3 +120,48 @@ func TestMount(t *testing.T) {
 		page.Want(t, got, "react: cannot render struct {}")
 	})
 }
+
+func TestMountHydrated(t *testing.T) {
+	counter := func() react.Node {
+		n, set := react.UseState(0)
+		id := react.UseID()
+		return react.Fragment(
+			react.CreateElement("button", react.Props{"id": "count", "onClick": func() { set.Set(n + 1) }}, n),
+			react.CreateElement("output", react.Props{"id": "id"}, id))
+	}
+	tests := []struct {
+		name, html, id string
+		kept           bool
+	}{
+		{"takes over the elements from the server", `<button id="count">0</button><output id="id">_R_0_</output>`, "_R_0_", true},
+		{"renders into an empty element", "", "_r_0_", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var problems []string
+			report := js.FuncOf(func(_ js.Value, a []js.Value) any {
+				problems = append(problems, a[0].Get("error").Get("message").String())
+				a[0].Call("preventDefault")
+				return nil
+			})
+			defer report.Release()
+			js.Global().Call("addEventListener", "error", report)
+			defer js.Global().Call("removeEventListener", "error", report)
+			var served js.Value
+			p := page.Mount(t, func(id string, n react.Node) {
+				root := js.Global().Get("document").Call("getElementById", id)
+				root.Set("innerHTML", tt.html)
+				served = root.Get("firstChild")
+				browser.MountHydrated(id, n)
+			}, react.CreateElement(counter, react.Props{}))
+			page.Want(t, p.ID("count").Equal(served), tt.kept)
+			page.Want(t, p.Text("id"), tt.id)
+			p.Click("count")
+			page.Want(t, p.Text("count"), "1")
+			browser.MountHydrated(p.Root.Get("id").String(), "next")
+			page.Settle()
+			page.Want(t, p.Root.Get("textContent").String(), "next")
+			page.Want(t, strings.Join(problems, "\n"), "")
+		})
+	}
+}

@@ -161,3 +161,39 @@ func TestRuntime_release(t *testing.T) {
 	f.rt.release()
 	want(t, f.took(), "")
 }
+
+func TestRuntime_Hydrate(t *testing.T) {
+	f := newFake()
+	want(t, f.rt.Hydrate("root", CreateElement("p", Props{})), nil)
+	want(t, f.took(), `18 ["root" <undefined "p" {}>]`)
+	f.replies = [][]any{{true, "failed"}}
+	want(t, f.rt.Hydrate("root", nil).Error(), "failed")
+}
+
+func TestRuntime_RenderToString(t *testing.T) {
+	f := newFake()
+	f.replies = [][]any{{false, "<p></p>"}}
+	html, err := f.rt.RenderToString(CreateElement("p", Props{}))
+	want(t, html, "<p></p>")
+	want(t, err, nil)
+	want(t, f.took(), `19 [<undefined "p" {}>]`)
+	f.replies = [][]any{{true, "failed"}}
+	html, err = f.rt.RenderToString(nil)
+	want(t, html, "")
+	want(t, err.Error(), "failed")
+}
+
+func Test_copyError(t *testing.T) {
+	f := newFake()
+	want(t, copyError(nil), nil)
+	boom := errors.New("boom")
+	want(t, copyError(boom), boom)
+	want(t, copyError(jsError{"text"}).Error(), "text")
+	cause := &PanicError{Value: boom}
+	f.replies = [][]any{{false, box{cause}}}
+	want(t, copyError(jsError{f.held(4)}), error(cause))
+	want(t, f.took(), "12 [held4 [\"go\"]]\nletgo 4")
+	f.replies = [][]any{{false, nil}, {false, "message"}}
+	want(t, copyError(jsError{f.held(5)}).Error(), "message")
+	want(t, f.took(), "12 [held5 [\"go\"]]\n12 [held5 [\"message\"]]\nletgo 5")
+}

@@ -13,6 +13,6 @@ Write everything in this repository in English: documents, messages, test names,
 
 - Do not write comments in Go or JS. Write decisions in an ADR, and usage in [docs/api.md](docs/api.md)
 - When adding an ADR, add a row to [docs/adr/README.md](docs/adr/README.md) too
-- Do not edit `internal/engine` or `internal/enginedev` by hand. Change `dev/convert/` and rebuild both
+- Do not edit `internal/engine`, `internal/enginedev` or `internal/engineserver` by hand. Change `dev/convert/` and rebuild all three
 - Write one test per function
 - Run `dev/lint.sh` and the tests for what you changed before pushing
