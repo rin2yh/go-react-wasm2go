@@ -32,7 +32,7 @@ Keep the components in a package without `syscall/js`, so that both sides can im
 Things to know:
 
 - Hooks return their first values on the server, and effects do not run. Data that the first render needs must be passed as props on both sides
-- The server renders one page at a time, about 0.4 ms for the page of the example
+- The server renders as many pages side by side as there are CPUs, about 0.4 ms each for the page of the example
 - Input made before the wasm starts is not passed to the components
 - Importing `server` adds about 28 MB to the server's binary
 

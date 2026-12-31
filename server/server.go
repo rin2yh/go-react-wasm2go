@@ -5,6 +5,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"runtime"
 	"strings"
 	"sync"
 
@@ -14,25 +15,44 @@ import (
 const Slot = "<!--goreact-->"
 
 var (
-	rendering sync.Mutex
-	shared    *host
+	slots = make(chan struct{}, runtime.GOMAXPROCS(0))
+	mu    sync.Mutex
+	idle  []*host
 )
 
 func RenderToString(n react.Node) (html string, err error) {
-	rendering.Lock()
-	defer rendering.Unlock()
-	if shared == nil {
-		shared = open()
-	}
+	h := take()
 	defer func() {
 		if r := recover(); r != nil {
-			shared.close()
-			shared = nil
+			h.close()
+			h = nil
 			html, err = "", fmt.Errorf("server: the render stopped: %v", r)
 		}
+		put(h)
 	}()
-	shared.react.Enter(func() { html, err = shared.react.RenderToString(n) })
+	h.react.Enter(func() { html, err = h.react.RenderToString(n) })
 	return html, err
+}
+
+func take() *host {
+	slots <- struct{}{}
+	mu.Lock()
+	defer mu.Unlock()
+	if n := len(idle); n > 0 {
+		h := idle[n-1]
+		idle = idle[:n-1]
+		return h
+	}
+	return open()
+}
+
+func put(h *host) {
+	mu.Lock()
+	if h != nil {
+		idle = append(idle, h)
+	}
+	mu.Unlock()
+	<-slots
 }
 
 func Handler(page string, node func(*http.Request) react.Node) http.Handler {

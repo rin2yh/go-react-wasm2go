@@ -21,7 +21,7 @@ type Element struct {
 
 func (e *Element) Key(k any) *Element { e.key = k; return e }
 
-func CreateElement[E string | ~func() Node | ~func(T) Node, T any](typ E, props T, children ...Node) *Element {
+func CreateElement[E string | ~func(*Ctx) Node | ~func(*Ctx, T) Node, T any](typ E, props T, children ...Node) *Element {
 	attrs, plain := any(props).(Props)
 	if m, ok := any(props).(map[string]any); ok {
 		attrs, plain = m, true
@@ -38,7 +38,7 @@ func CreateElement[E string | ~func() Node | ~func(T) Node, T any](typ E, props 
 	if len(children) > 0 {
 		panic("react: cannot pass children to a component. Pass them in a field of its props")
 	}
-	if f, ok := convert[func(T) Node](typ); ok {
+	if f, ok := convert[func(*Ctx, T) Node](typ); ok {
 		return use(f, component[T]{f}, props).Key(attrs["key"])
 	}
 	for k := range attrs {
@@ -47,7 +47,7 @@ func CreateElement[E string | ~func() Node | ~func(T) Node, T any](typ E, props 
 	if !plain {
 		panic("react: a component without props accepts only key")
 	}
-	f, _ := convert[func() Node](typ)
+	f, _ := convert[func(*Ctx) Node](typ)
 	return use(f, component0{f}, nil).Key(attrs["key"])
 }
 
@@ -80,21 +80,23 @@ func ErrorBoundary(fallback func(error) Node, children ...Node) *Element {
 	}}
 }
 
+type Ctx struct{ rt *Runtime }
+
 type renderer interface {
-	render(props any) Node
+	render(c *Ctx, props any) Node
 	ident() any
 }
 
-type component[T any] struct{ f func(T) Node }
+type component[T any] struct{ f func(*Ctx, T) Node }
 
-func (c component[T]) render(p any) Node { v, _ := p.(T); return c.f(v) }
+func (c component[T]) render(x *Ctx, p any) Node { v, _ := p.(T); return c.f(x, v) }
 func (c component[T]) ident() any {
 	return funcID{reflect.TypeFor[component[T]](), closure(reflect.ValueOf(c.f))}
 }
 
-type component0 struct{ f func() Node }
+type component0 struct{ f func(*Ctx) Node }
 
-func (c component0) render(any) Node { return c.f() }
+func (c component0) render(x *Ctx, _ any) Node { return c.f(x) }
 func (c component0) ident() any {
 	return funcID{reflect.TypeFor[component0](), closure(reflect.ValueOf(c.f))}
 }
@@ -112,8 +114,8 @@ func use(f any, c renderer, props any) *Element {
 
 var memos sync.Map
 
-func Memo[T any](f func(T) Node) func(T) Node {
-	m := func(p T) Node { return f(p) }
+func Memo[T any](f func(*Ctx, T) Node) func(*Ctx, T) Node {
+	m := func(c *Ctx, p T) Node { return f(c, p) }
 	memos.Store(closure(reflect.ValueOf(m)), f)
 	return m
 }
@@ -130,7 +132,7 @@ func (rt *Runtime) component(f any) *Object {
 	if t == nil {
 		name := runtime.FuncForPC(r.Pointer()).Name()
 		name = name[strings.LastIndexByte(name, '.')+1:]
-		t = rt.call(fnComponent, name, memo, jsFunc(func(a []any) any { return unbox(a[0]).(renderer).render(unbox(a[1])) })).(*Object)
+		t = rt.call(fnComponent, name, memo, jsFunc(func(a []any) any { return unbox(a[0]).(renderer).render(&rt.ctx, unbox(a[1])) })).(*Object)
 		rt.types[k] = t
 	}
 	return t
@@ -147,8 +149,8 @@ func (rt *Runtime) invoke(set *Object, x any) {
 	rt.Post(func() { rt.call(fnInvoke, set, x) })
 }
 
-func UseState[T any](init T) (T, Setter[T]) {
-	rt := current()
+func UseState[T any](c *Ctx, init T) (T, Setter[T]) {
+	rt := c.rt
 	r := rt.call(fnUseState, box{init}, jsFunc(func(a []any) any {
 		set := a[0].(*Object)
 		return box{Setter[T]{
@@ -161,8 +163,8 @@ func UseState[T any](init T) (T, Setter[T]) {
 	return as[T](r[0]), as[Setter[T]](r[1])
 }
 
-func UseReducer[S, A any](reducer func(S, A) S, init S) (S, func(A)) {
-	rt := current()
+func UseReducer[S, A any](c *Ctx, reducer func(S, A) S, init S) (S, func(A)) {
+	rt := c.rt
 	r := rt.call(fnUseReducer, box{init}, jsFunc(func(a []any) any {
 		set := a[0].(*Object)
 		return box{func(v A) { rt.invoke(set, box{v}) }}
@@ -170,16 +172,16 @@ func UseReducer[S, A any](reducer func(S, A) S, init S) (S, func(A)) {
 	return as[S](r[0]), as[func(A)](r[1])
 }
 
-func UseMemo[T any](f func() T, deps Deps) T {
-	rt := current()
-	return as[T](rt.call(fnUseMemo, jsFunc(func([]any) any { return box{f()} }), deps))
+func UseMemo[T any](c *Ctx, f func() T, deps Deps) T {
+	return as[T](c.rt.call(fnUseMemo, jsFunc(func([]any) any { return box{f()} }), deps))
 }
 
-func UseCallback[F any](f F, deps Deps) F { return UseMemo(func() F { return f }, deps) }
+func UseCallback[F any](c *Ctx, f F, deps Deps) F {
+	return UseMemo(c, func() F { return f }, deps)
+}
 
-func scheduleEffect(fn int, f func() func(), deps Deps) {
-	rt := current()
-	rt.call(fn, jsFunc(func([]any) any {
+func scheduleEffect(c *Ctx, fn int, f func() func(), deps Deps) {
+	c.rt.call(fn, jsFunc(func([]any) any {
 		if c := f(); c != nil {
 			return jsFunc(func([]any) any { c(); return nil })
 		}
@@ -187,27 +189,30 @@ func scheduleEffect(fn int, f func() func(), deps Deps) {
 	}), deps)
 }
 
-func UseEffect(f func() func(), deps Deps) { scheduleEffect(fnUseEffect, f, deps) }
+func UseEffect(c *Ctx, f func() func(), deps Deps) { scheduleEffect(c, fnUseEffect, f, deps) }
 
-func UseLayoutEffect(f func() func(), deps Deps) { scheduleEffect(fnUseLayoutEffect, f, deps) }
+func UseLayoutEffect(c *Ctx, f func() func(), deps Deps) {
+	scheduleEffect(c, fnUseLayoutEffect, f, deps)
+}
 
-func UseID() string { return current().call(fnUseID).(string) }
+func UseID(c *Ctx) string { return c.rt.call(fnUseID).(string) }
 
 type Ref[T any] struct{ Current T }
 
-func UseRef[T any](init T) *Ref[T] { return useRef(func() *Ref[T] { return &Ref[T]{init} }) }
-
-func useRef[T any](make func() *T) *T {
-	rt := current()
-	return as[*T](rt.call(fnUseRef, jsFunc(func([]any) any { return box{make()} })))
+func UseRef[T any](c *Ctx, init T) *Ref[T] {
+	return useRef(c, func() *Ref[T] { return &Ref[T]{init} })
 }
 
-type NodeRef struct{ _ byte }
+func useRef[T any](c *Ctx, make func() *T) *T {
+	return as[*T](c.rt.call(fnUseRef, jsFunc(func([]any) any { return box{make()} })))
+}
 
-func UseNodeRef() *NodeRef { return useRef(func() *NodeRef { return &NodeRef{} }) }
+type NodeRef struct{ rt *Runtime }
+
+func UseNodeRef(c *Ctx) *NodeRef { return useRef(c, func() *NodeRef { return &NodeRef{c.rt} }) }
 
 func (r *NodeRef) Node() *Object {
-	o, _ := property(current(), boxed{r}, []string{"current"}).(*Object)
+	o, _ := property(r.rt, boxed{r}, []string{"current"}).(*Object)
 	return o
 }
 
@@ -241,12 +246,11 @@ func (c *Context[T]) Provider(v T, children ...Node) *Element {
 	}}
 }
 
-func UseContext[T any](c *Context[T]) T {
-	rt := current()
-	return as[T](rt.call(fnUseContext, c.object(rt)))
+func UseContext[T any](c *Ctx, from *Context[T]) T {
+	return as[T](c.rt.call(fnUseContext, from.object(c.rt)))
 }
 
-func Version() string { return current().call(fnVersion).(string) }
+func Version(c *Ctx) string { return c.rt.call(fnVersion).(string) }
 
 type Event struct{ *Object }
 

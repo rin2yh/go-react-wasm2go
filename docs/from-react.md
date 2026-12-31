@@ -15,15 +15,16 @@ function Greeting({ name }) {
 ```go
 type GreetingProps struct{ Name string }
 
-func Greeting(p GreetingProps) react.Node {
+func Greeting(c *react.Ctx, p GreetingProps) react.Node {
 	return tag.P(tag.PProps{ClassName: "hello"}, "Hello, ", p.Name)
 }
 
 react.CreateElement(Greeting, GreetingProps{Name: "Gopher"})
 ```
 
-- Create your own components with `react.CreateElement`, and HTML elements with `tag`. Calling `Greeting(...)` directly makes it part of the caller, as in React
-- A component takes one value of any type as its props, or nothing. For one that takes nothing, pass `react.Props{}`
+- Create your own components with `react.CreateElement`, and HTML elements with `tag`. Calling `Greeting(c, ...)` directly makes it part of the caller, as in React
+- A component takes a `*react.Ctx`, and then one value of any type as its props, or nothing. For one that takes nothing, pass `react.Props{}`
+- Every hook takes the `*react.Ctx` of the component as its first argument. A custom hook takes it too, and passes it on: `func useToggle(c *react.Ctx) (bool, func())`
 - `children` can be passed only to HTML elements. To let a component take them, add a field of type `react.Node` to its props
 
 ## State and events
@@ -34,7 +35,7 @@ return <input value={text} onChange={(e) => setText(e.target.value)} />;
 ```
 
 ```go
-text, setText := react.UseState("")
+text, setText := react.UseState(c, "")
 return tag.Input(tag.InputProps{
 	Value:    text,
 	OnChange: func(e *react.Event) { setText.Set(e.Value()) },
@@ -80,7 +81,7 @@ useEffect(() => {
 ```
 
 ```go
-react.UseEffect(func() func() {
+react.UseEffect(c, func() func() {
 	ctx, cancel := context.WithCancel(context.Background())
 	go tick(ctx)
 	return cancel

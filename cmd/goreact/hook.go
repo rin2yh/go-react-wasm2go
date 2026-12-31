@@ -145,11 +145,11 @@ func hasReturn(body *ast.BlockStmt, before ast.Node) (found bool) {
 }
 
 func checkDeps(call *ast.CallExpr, name string, stack []ast.Node, react string) (found []mistake) {
-	if !slices.Contains([]string{"UseEffect", "UseLayoutEffect", "UseMemo", "UseCallback"}, name) || len(call.Args) != 2 {
+	if !slices.Contains([]string{"UseEffect", "UseLayoutEffect", "UseMemo", "UseCallback"}, name) || len(call.Args) != 3 {
 		return nil
 	}
-	f, ok := call.Args[0].(*ast.FuncLit)
-	deps, listed := call.Args[1].(*ast.CompositeLit)
+	f, ok := call.Args[1].(*ast.FuncLit)
+	deps, listed := call.Args[2].(*ast.CompositeLit)
 	if !ok || !listed {
 		return nil
 	}
@@ -160,9 +160,10 @@ func checkDeps(call *ast.CallExpr, name string, stack []ast.Node, react string) 
 		}
 	}
 	owner := findOwner(stack)
+	ctx, _ := call.Args[0].(*ast.Ident)
 	for _, u := range collectUses(f.Body, react) {
 		at := u.root.Obj.Pos()
-		if owner == nil || at < owner.Pos() || at > owner.End() || at >= f.Pos() && at < f.End() || isStable(u.root, react) {
+		if owner == nil || ctx != nil && u.root.Obj == ctx.Obj || at < owner.Pos() || at > owner.End() || at >= f.Pos() && at < f.End() || isStable(u.root, react) {
 			continue
 		}
 		if slices.ContainsFunc(known, func(k string) bool { return u.path == k || strings.HasPrefix(u.path, k+".") }) {

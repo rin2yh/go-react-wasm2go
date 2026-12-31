@@ -20,7 +20,7 @@ type rowProps struct {
 	pick func(int)
 }
 
-var row = react.Memo(func(p rowProps) react.Node { return line(p, tag.LiProps{}) })
+var row = react.Memo(func(_ *react.Ctx, p rowProps) react.Node { return line(p, tag.LiProps{}) })
 
 func line(p rowProps, li tag.LiProps) react.Node {
 	if p.on {
@@ -45,11 +45,11 @@ func bump(rows []item) []item {
 	return next
 }
 
-func App() react.Node {
-	n, setN := react.UseState(0)
-	rows, setRows := react.UseState[[]item](nil)
-	sel, pick := react.UseState(0)
-	key, setKey := react.UseState(0)
+func App(c *react.Ctx) react.Node {
+	n, setN := react.UseState(c, 0)
+	rows, setRows := react.UseState[[]item](c, nil)
+	sel, pick := react.UseState(c, 0)
+	key, setKey := react.UseState(c, 0)
 	list := make([]react.Node, len(rows))
 	for i, r := range rows {
 		list[i] = react.CreateElement(row, rowProps{r, r.id == sel, pick.Set}).Key(r.id)

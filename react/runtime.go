@@ -33,6 +33,7 @@ const (
 )
 
 type Runtime struct {
+	ctx   Ctx
 	link  Link
 	types map[uintptr]*Object
 	fixed map[int]*Object
@@ -51,25 +52,16 @@ type Runtime struct {
 type boxEntry struct{ v, key any }
 
 func NewRuntime(link Link) *Runtime {
-	return &Runtime{link: link, types: map[uintptr]*Object{}, fixed: map[int]*Object{}, ids: map[any]uint32{}, wake: make(chan struct{}, 1)}
+	rt := &Runtime{link: link, types: map[uintptr]*Object{}, fixed: map[int]*Object{}, ids: map[any]uint32{}, wake: make(chan struct{}, 1)}
+	rt.ctx.rt = rt
+	return rt
 }
 
-var cur *Runtime
-
 func (rt *Runtime) Enter(f func()) {
-	defer func(prev *Runtime) { cur = prev }(cur)
-	cur = rt
 	rt.link.Enter()
 	defer rt.link.Leave()
 	rt.release()
 	f()
-}
-
-func current() *Runtime {
-	if cur == nil {
-		panic("react: hook called outside a component")
-	}
-	return cur
 }
 
 func (rt *Runtime) Post(f func()) {
@@ -160,8 +152,6 @@ func (rt *Runtime) attempt(fn int, args ...any) (err error) {
 }
 
 func (rt *Runtime) Execute(id uint32) {
-	defer func(prev *Runtime) { cur = prev }(cur)
-	cur = rt
 	args := rt.received().value().([]any)
 	w := rt.writer()
 	func() {

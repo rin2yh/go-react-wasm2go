@@ -9,23 +9,23 @@ import (
 
 func ExampleCreateElement() {
 	type props struct{ Name string }
-	greeting := func(p props) react.Node {
+	greeting := func(c *react.Ctx, p props) react.Node {
 		return react.CreateElement("p", react.Props{}, "Hello, ", p.Name)
 	}
 	_ = react.CreateElement(greeting, props{Name: "Gopher"})
 }
 
 func ExampleUseState() {
-	counter := func() react.Node {
-		n, setN := react.UseState(0)
+	counter := func(c *react.Ctx) react.Node {
+		n, setN := react.UseState(c, 0)
 		return react.CreateElement("button", react.Props{"onClick": func() { setN.Set(n + 1) }}, "count: ", n)
 	}
 	_ = react.CreateElement(counter, react.Props{})
 }
 
 func ExampleEvent_Value() {
-	form := func() react.Node {
-		name, setName := react.UseState("")
+	form := func(c *react.Ctx) react.Node {
+		name, setName := react.UseState(c, "")
 		return react.CreateElement("label", react.Props{}, "Name",
 			react.CreateElement("input", react.Props{
 				"value":    name,
@@ -36,9 +36,9 @@ func ExampleEvent_Value() {
 }
 
 func ExampleUseEffect() {
-	clock := func() react.Node {
-		now, setNow := react.UseState(time.Now())
-		react.UseEffect(func() func() {
+	clock := func(c *react.Ctx) react.Node {
+		now, setNow := react.UseState(c, time.Now())
+		react.UseEffect(c, func() func() {
 			t, done := time.NewTicker(time.Second), make(chan struct{})
 			go func() {
 				for {
@@ -58,7 +58,7 @@ func ExampleUseEffect() {
 }
 
 func ExampleElement_Key() {
-	list := func(names []string) react.Node {
+	list := func(c *react.Ctx, names []string) react.Node {
 		items := make([]react.Node, len(names))
 		for i, n := range names {
 			items[i] = react.CreateElement("li", react.Props{}, n).Key(n)
@@ -69,7 +69,7 @@ func ExampleElement_Key() {
 }
 
 func ExampleErrorBoundary() {
-	broken := func() react.Node { panic("broken") }
+	broken := func(c *react.Ctx) react.Node { panic("broken") }
 	_ = react.ErrorBoundary(func(err error) react.Node {
 		return react.CreateElement("p", react.Props{}, fmt.Sprint("Cannot display: ", err))
 	}, react.CreateElement(broken, react.Props{}))

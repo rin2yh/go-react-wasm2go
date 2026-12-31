@@ -8,6 +8,7 @@ Rules that the names and types alone do not tell you. For examples, see [`react/
 |---|---|
 | `Node` | A value that can be rendered: nil, a string, a number, an `*Element`, or a slice of these |
 | `CreateElement` | Creates an element from a tag or from a component, which is a Go function. Pass `Props` to tags and to components that take no props, and a value of the matching type to components that take props. When there are none, write `Props{}` instead of `nil`. The type is inferred from the value, so pass one of the right type: `1.0` for `float64`, `react.Node("x")` for `Node`, `[]string(nil)` for an empty slice. Only tags accept `children`. Each function is a separate component |
+| `Ctx` | The render in progress. A component receives it as its first argument and passes it to every hook. Use it only until the component returns: do not keep it in a variable or use it in an effect, a handler or a goroutine |
 | `Props` | Props of an HTML element. The names are the same as in React (`className`, `onClick` and so on). For a component that takes no props, only `key` is allowed |
 | `Element.Key` | Sets the key that identifies an element when elements are reordered |
 | `Memo`, `CreateContext` | Store the result in a package variable |
@@ -55,7 +56,7 @@ There is one function per HTML tag, such as `tag.Div` and `tag.Button`, that cal
 For programs that run outside the browser. Importing it adds about 28 MB to the binary.
 
 - `RenderToString`: returns the HTML of the first render. Hooks return their first values, and effects do not run. A panic in a component becomes the error, and `react.ErrorBoundary` does not catch it
-- It can be called from any goroutine, and renders one node at a time. Do not call it from inside a component
+- It can be called from any goroutine. Up to `GOMAXPROCS` renders run side by side, and the rest wait. Do not call it from inside a component
 - A tree nested several thousand levels deep, or a page too large for the memory of the converted React, becomes the error too. The next render starts again
 - `Handler`: answers with `page`, with the HTML in place of `server.Slot` (`<!--goreact-->`). Put the slot directly inside the element that `browser.Hydrate` takes over, with no spaces around it. It panics if the page has no slot. When rendering fails, it logs the error and answers 500
 - A node may depend on the request, but must render the same in the browser. Pass what both sides need as props

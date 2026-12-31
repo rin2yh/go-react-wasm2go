@@ -20,9 +20,9 @@ func ExampleRender() {
 }
 
 func ExampleValueOf() {
-	browser.Render("root", react.CreateElement(func() react.Node {
-		ref := react.UseNodeRef()
-		react.UseEffect(func() func() {
+	browser.Render("root", react.CreateElement(func(c *react.Ctx) react.Node {
+		ref := react.UseNodeRef(c)
+		react.UseEffect(c, func() func() {
 			ctx := browser.ValueOf(ref.Node()).Call("getContext", "2d")
 			ctx.Call("fillRect", 10, 10, 100, 50)
 			return nil
@@ -31,7 +31,7 @@ func ExampleValueOf() {
 	}, react.Props{}))
 }
 
-func render(t *testing.T, f func() react.Node) *page.Page {
+func render(t *testing.T, f func(*react.Ctx) react.Node) *page.Page {
 	t.Helper()
 	return page.Mount(t, browser.Mount, react.CreateElement(f, react.Props{}))
 }
@@ -39,9 +39,9 @@ func render(t *testing.T, f func() react.Node) *page.Page {
 func TestMount(t *testing.T) {
 	t.Run("reads layout results", func(t *testing.T) {
 		var width any
-		render(t, func() react.Node {
-			ref := react.UseNodeRef()
-			react.UseLayoutEffect(func() func() {
+		render(t, func(c *react.Ctx) react.Node {
+			ref := react.UseNodeRef(c)
+			react.UseLayoutEffect(c, func() func() {
 				width = ref.Node().Call("getBoundingClientRect").(*react.Object).Get("width")
 				return nil
 			}, react.Deps{})
@@ -51,10 +51,10 @@ func TestMount(t *testing.T) {
 	})
 	t.Run("an event occurs during rendering", func(t *testing.T) {
 		var log []string
-		p := render(t, func() react.Node {
-			n, set := react.UseState(0)
-			in := react.UseNodeRef()
-			react.UseLayoutEffect(func() func() {
+		p := render(t, func(c *react.Ctx) react.Node {
+			n, set := react.UseState(c, 0)
+			in := react.UseNodeRef(c)
+			react.UseLayoutEffect(c, func() func() {
 				if n == 1 {
 					in.Focus()
 				}
@@ -79,10 +79,10 @@ func TestMount(t *testing.T) {
 		})
 		console.Set("error", record)
 		defer func() { console.Set("error", original); record.Release() }()
-		render(t, func() react.Node {
+		render(t, func(c *react.Ctx) react.Node {
 			items := []react.Node{react.CreateElement("li", react.Props{}, "1").Key(1), react.CreateElement("li", react.Props{}, "2").Key(2)}
 			return react.Fragment(
-				react.CreateElement("input", react.Props{"ref": react.UseNodeRef()}),
+				react.CreateElement("input", react.Props{"ref": react.UseNodeRef(c)}),
 				react.CreateElement("ul", react.Props{}, items),
 				react.ErrorBoundary(func(error) react.Node { return nil }, "a", react.CreateElement("b", react.Props{}, "b", 1)))
 		})
@@ -98,14 +98,14 @@ func TestMount(t *testing.T) {
 		page.Want(t, p.Text("sec"), sec)
 	})
 	t.Run("DOM exceptions reach ErrorBoundary", func(t *testing.T) {
-		p := render(t, func() react.Node {
+		p := render(t, func(c *react.Ctx) react.Node {
 			return react.ErrorBoundary(func(err error) react.Node { return react.CreateElement("p", react.Props{"id": "err"}, err.Error()) }, react.CreateElement("a b", react.Props{}))
 		})
 		page.Want(t, strings.Contains(p.Text("err"), "createElement"), true)
 	})
 	t.Run("JS exceptions become panics", func(t *testing.T) {
 		var got any
-		p := render(t, func() react.Node {
+		p := render(t, func(c *react.Ctx) react.Node {
 			return page.Button("go", func(e *react.Event) {
 				defer func() { got = recover() }()
 				e.Get("target").(*react.Object).Call("querySelector", "!!")
@@ -135,9 +135,9 @@ func TestMount(t *testing.T) {
 }
 
 func TestMountHydrated(t *testing.T) {
-	counter := func() react.Node {
-		n, set := react.UseState(0)
-		id := react.UseID()
+	counter := func(c *react.Ctx) react.Node {
+		n, set := react.UseState(c, 0)
+		id := react.UseID(c)
 		return react.Fragment(
 			react.CreateElement("button", react.Props{"id": "count", "onClick": func() { set.Set(n + 1) }}, n),
 			react.CreateElement("output", react.Props{"id": "id"}, id))
@@ -182,9 +182,9 @@ func TestMountHydrated(t *testing.T) {
 func TestValueOf(t *testing.T) {
 	t.Run("the element of a ref is the real DOM element", func(t *testing.T) {
 		var got js.Value
-		p := render(t, func() react.Node {
-			ref := react.UseNodeRef()
-			react.UseLayoutEffect(func() func() {
+		p := render(t, func(c *react.Ctx) react.Node {
+			ref := react.UseNodeRef(c)
+			react.UseLayoutEffect(c, func() func() {
 				got = browser.ValueOf(ref.Node())
 				return nil
 			}, react.Deps{})
@@ -193,9 +193,9 @@ func TestValueOf(t *testing.T) {
 		page.Want(t, got.Equal(p.ID("c")), true)
 	})
 	t.Run("draws on a canvas", func(t *testing.T) {
-		p := render(t, func() react.Node {
-			ref := react.UseNodeRef()
-			react.UseLayoutEffect(func() func() {
+		p := render(t, func(c *react.Ctx) react.Node {
+			ref := react.UseNodeRef(c)
+			react.UseLayoutEffect(c, func() func() {
 				ctx := browser.ValueOf(ref.Node()).Call("getContext", "2d")
 				ctx.Set("fillStyle", "#ff0000")
 				ctx.Call("fillRect", 0, 0, 2, 2)
@@ -208,7 +208,7 @@ func TestValueOf(t *testing.T) {
 	})
 	t.Run("the target of an event", func(t *testing.T) {
 		var same bool
-		p := render(t, func() react.Node {
+		p := render(t, func(c *react.Ctx) react.Node {
 			return page.Button("b", func(e *react.Event) { same = browser.ValueOf(e.Get("target").(*react.Object)).Equal(js.Global().Get("document").Call("getElementById", "b")) })
 		})
 		p.Click("b")
@@ -218,7 +218,7 @@ func TestValueOf(t *testing.T) {
 		bare := js.Global().Get("Object").Call("create", nil)
 		js.Global().Set("bare", bare)
 		var same bool
-		p := render(t, func() react.Node {
+		p := render(t, func(c *react.Ctx) react.Node {
 			return page.Button("b", func(e *react.Event) { same = browser.ValueOf(e.Get("view", "bare").(*react.Object)).Equal(bare) })
 		})
 		p.Click("b")
@@ -226,7 +226,7 @@ func TestValueOf(t *testing.T) {
 	})
 	t.Run("undefined for an object that exists only inside React", func(t *testing.T) {
 		var got js.Value
-		p := render(t, func() react.Node {
+		p := render(t, func(c *react.Ctx) react.Node {
 			return page.Button("b", func(e *react.Event) { got = browser.ValueOf(e.Object) })
 		})
 		p.Click("b")
@@ -234,8 +234,8 @@ func TestValueOf(t *testing.T) {
 	})
 	t.Run("null while the element is not on the screen", func(t *testing.T) {
 		var got js.Value
-		render(t, func() react.Node {
-			got = browser.ValueOf(react.UseNodeRef().Node())
+		render(t, func(c *react.Ctx) react.Node {
+			got = browser.ValueOf(react.UseNodeRef(c).Node())
 			return "x"
 		})
 		page.Want(t, got.IsNull(), true)
