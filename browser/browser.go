@@ -70,6 +70,7 @@ type host struct {
 	forgot int
 	alive  func()
 	react  *react.Runtime
+	caught *sys.Value
 }
 
 //go:embed weak.js
@@ -320,7 +321,11 @@ func (h *host) Op(_ *guest.Module, op, n int32) { //nolint:funcname // the name 
 func (h *host) do(op int32, a []any) sys.Value {
 	switch op {
 	case opGet:
-		return a[0].(sys.Value).Get(a[1].(string))
+		v := a[0].(sys.Value)
+		if h.caught != nil {
+			*h.caught, h.caught = v, nil
+		}
+		return v.Get(a[1].(string))
 	case opSet:
 		a[0].(sys.Value).Set(a[1].(string), a[2])
 	case opHas:
