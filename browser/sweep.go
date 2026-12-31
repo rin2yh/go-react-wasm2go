@@ -4,22 +4,18 @@ package browser
 
 import (
 	"encoding/binary"
-	"math"
 	"runtime"
 	sys "syscall/js"
+
+	"github.com/rin2yh/goreact/internal/wire"
 )
 
 const treeDead = ^uint32(2)
 
 func (h *host) list(i int) []byte {
-	at := func(i int) uint32 { return uint32(math.Float64frombits(binary.LittleEndian.Uint64(h.slot(i)[8:]))) }
-	return h.m.Memory[at(i*2):][:at(i*2+1)*4]
-}
-
-func visit(b []byte, f func(i, n int)) {
-	for i := 0; i < len(b); i += 4 {
-		f(i/4, int(int32(binary.LittleEndian.Uint32(b[i:]))))
-	}
+	_, _, at := wire.Read(h.slot(i * 2))
+	_, _, n := wire.Read(h.slot(i*2 + 1))
+	return h.m.Memory[uint32(at):][:uint32(n)*4]
 }
 
 func (h *host) forget(i int) {
@@ -45,22 +41,23 @@ func (h *host) restore(group sys.Value) {
 }
 
 func (h *host) sweep(op int32) {
-	if op == opFree {
-		h.release(int(math.Float64frombits(binary.LittleEndian.Uint64(h.slot(0)[8:]))))
+	if op == wire.OpFree {
+		_, _, i := wire.Read(h.slot(0))
+		h.release(int(i))
 		return
 	}
 	a := h.list(0)
 	switch op {
-	case opGone:
-		visit(a, func(_, n int) { h.react.Forget(uint32(n)) })
-	case opRelease:
-		visit(a, func(_, n int) { h.release(n) })
-	case opCopies:
-		visit(a, func(_, n int) {
+	case wire.OpGone:
+		wire.Visit(a, func(_, n int) { h.react.Forget(uint32(n)) })
+	case wire.OpRelease:
+		wire.Visit(a, func(_, n int) { h.release(n) })
+	case wire.OpCopies:
+		wire.Visit(a, func(_, n int) {
 			h.weak.copy.Invoke(h.values[n], n)
 			h.forget(n)
 		})
-	case opTrees:
+	case wire.OpTrees:
 		r := h.weak.restore.Invoke()
 		live, dead := r.Get("live"), r.Get("dead")
 		live.Set("left", 0)
@@ -70,7 +67,7 @@ func (h *host) sweep(op int32) {
 			h.free = append(h.free, n)
 			binary.LittleEndian.PutUint32(a[n*4:], treeDead)
 		}
-		visit(a, func(i, n int) {
+		wire.Visit(a, func(i, n int) {
 			switch {
 			case n == -2 && i < len(h.values):
 				h.release(i)
@@ -79,18 +76,18 @@ func (h *host) sweep(op int32) {
 			}
 		})
 		h.weak.roots.Call("clear")
-	case opWeaken:
+	case wire.OpWeaken:
 		var ids, objects, owners []any
-		visit(a, func(_, n int) { ids, objects = append(ids, n), append(objects, h.values[n]) })
-		visit(h.list(2), func(_, n int) { owners = append(owners, h.values[n]) })
+		wire.Visit(a, func(_, n int) { ids, objects = append(ids, n), append(objects, h.values[n]) })
+		wire.Visit(h.list(2), func(_, n int) { owners = append(owners, h.values[n]) })
 		numbers := func(i ...int) (l []any) {
 			for _, i := range i {
-				visit(h.list(i), func(_, n int) { l = append(l, n) })
+				wire.Visit(h.list(i), func(_, n int) { l = append(l, n) })
 			}
 			return l
 		}
 		h.weakly = h.weak.weaken.Invoke(ids, objects, numbers(1), numbers(2), owners, numbers(4), numbers(3, 5), numbers(6)).Int()
-		visit(a, func(_, n int) { h.forget(n) })
+		wire.Visit(a, func(_, n int) { h.forget(n) })
 	}
 	if h.forgot > 500+len(h.ids)/2 {
 		h.forgot = 0

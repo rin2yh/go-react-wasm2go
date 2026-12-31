@@ -7,6 +7,7 @@ import (
 	sys "syscall/js"
 
 	"github.com/rin2yh/goreact/internal/guest"
+	"github.com/rin2yh/goreact/internal/wire"
 	"github.com/rin2yh/goreact/react"
 )
 
@@ -42,7 +43,7 @@ func MountHydrated(id string, n react.Node) {
 func start() {
 	if shared == nil {
 		debug.SetGCPercent(10)
-		shared = open(appMemory, func() {})
+		shared = open(wire.Memory, func() {})
 		rt := react.NewRuntime(link{shared})
 		shared.react = rt
 		go func() {
