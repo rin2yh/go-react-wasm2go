@@ -22,15 +22,15 @@ func Fn180(*base.Module, int32, int32, int32)
 func Fn181(*base.Module, int32, int32, int32)
 //go:linkname Fn187 github.com/rin2yh/goreact/internal/engine/p52.Fn187
 func Fn187(*base.Module, int32, int32, int32)
-//go:linkname Fn264 github.com/rin2yh/goreact/internal/engine/p50.Fn264
-func Fn264(*base.Module, int32, int32, int32)
 //go:linkname Fn295 github.com/rin2yh/goreact/internal/engine/p10.Fn295
 func Fn295(*base.Module, int32, int32, int32, int32, int32)
-//go:linkname Fn344 github.com/rin2yh/goreact/internal/engine/p32.Fn344
-func Fn344(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn343 github.com/rin2yh/goreact/internal/engine/p32.Fn343
+func Fn343(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn507 github.com/rin2yh/goreact/internal/engine/p50.Fn507
+func Fn507(*base.Module, int32, int32, int32)
 //go:linkname Fn667 github.com/rin2yh/goreact/internal/engine/p56.Fn667
 func Fn667(*base.Module, int32, int32, int32)
-//go:linkname Fn764 github.com/rin2yh/goreact/internal/engine/p33.Fn764
+//go:linkname Fn764 github.com/rin2yh/goreact/internal/engine/p40.Fn764
 func Fn764(*base.Module, int32, int32, int32, int32, int32)
 //go:linkname Fn824 github.com/rin2yh/goreact/internal/engine/p52.Fn824
 func Fn824(*base.Module, int32, int32, int32)
@@ -160,9 +160,9 @@ func Fn2538(*base.Module, int32, int32)
 func Fn2540(*base.Module, int32, int32) int32
 //go:linkname Fn2609 github.com/rin2yh/goreact/internal/engine/p56.Fn2609
 func Fn2609(*base.Module, int32, int32) int32
-//go:linkname Fn2615 github.com/rin2yh/goreact/internal/engine/p53.Fn2615
+//go:linkname Fn2615 github.com/rin2yh/goreact/internal/engine/p43.Fn2615
 func Fn2615(*base.Module, int32, int32, int32)
-//go:linkname Fn2618 github.com/rin2yh/goreact/internal/engine/p44.Fn2618
+//go:linkname Fn2618 github.com/rin2yh/goreact/internal/engine/p56.Fn2618
 func Fn2618(*base.Module, int32) int32
 //go:linkname Fn2630 github.com/rin2yh/goreact/internal/engine/p56.Fn2630
 func Fn2630(*base.Module, int32, int32, int32) int32

@@ -40,14 +40,14 @@ func Fn606(*base.Module, int32, int32, int32)
 func Fn607(*base.Module, int32, int32, int32, int32, int32)
 //go:linkname Fn612 github.com/rin2yh/goreact/internal/enginedev/p74.Fn612
 func Fn612(*base.Module, int32, int32, int32)
-//go:linkname Fn674 github.com/rin2yh/goreact/internal/enginedev/p83.Fn674
-func Fn674(*base.Module, int32, int32, int32)
-//go:linkname Fn1033 github.com/rin2yh/goreact/internal/enginedev/p57.Fn1033
-func Fn1033(*base.Module, int32, int32, int32)
-//go:linkname Fn1103 github.com/rin2yh/goreact/internal/enginedev/p52.Fn1103
-func Fn1103(*base.Module, int32, int32, int32, int32, int32, int32)
-//go:linkname Fn1156 github.com/rin2yh/goreact/internal/enginedev/p44.Fn1156
-func Fn1156(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn822 github.com/rin2yh/goreact/internal/enginedev/p83.Fn822
+func Fn822(*base.Module, int32, int32, int32)
+//go:linkname Fn1036 github.com/rin2yh/goreact/internal/enginedev/p57.Fn1036
+func Fn1036(*base.Module, int32, int32, int32)
+//go:linkname Fn1098 github.com/rin2yh/goreact/internal/enginedev/p52.Fn1098
+func Fn1098(*base.Module, int32, int32, int32, int32, int32, int32)
+//go:linkname Fn1158 github.com/rin2yh/goreact/internal/enginedev/p44.Fn1158
+func Fn1158(*base.Module, int32, int32, int32, int32)
 //go:linkname Fn1424 github.com/rin2yh/goreact/internal/enginedev/p85.Fn1424
 func Fn1424(*base.Module, int32, int32) int32
 //go:linkname Fn1427 github.com/rin2yh/goreact/internal/enginedev/p87.Fn1427
@@ -196,7 +196,7 @@ func Fn3635(*base.Module, int32, int32, int32, int32, int32, int32)
 func Fn3676(*base.Module, int32, int32) int32
 //go:linkname Fn3677 github.com/rin2yh/goreact/internal/enginedev/p94.Fn3677
 func Fn3677(*base.Module, int32, int64)
-//go:linkname Fn3682 github.com/rin2yh/goreact/internal/enginedev/p86.Fn3682
+//go:linkname Fn3682 github.com/rin2yh/goreact/internal/enginedev/p93.Fn3682
 func Fn3682(*base.Module, int32) int32
 //go:linkname Fn3685 github.com/rin2yh/goreact/internal/enginedev/p94.Fn3685
 func Fn3685(*base.Module, float64) int32

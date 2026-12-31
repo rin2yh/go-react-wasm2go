@@ -186,9 +186,7 @@ func TestRuntime_RenderToString(t *testing.T) {
 
 func Test_copyError(t *testing.T) {
 	f := newFake()
-	want(t, copyError(nil), nil)
 	boom := errors.New("boom")
-	want(t, copyError(boom), boom)
 	want(t, copyError(jsError{"text"}).Error(), "text")
 	cause := &PanicError{Value: boom}
 	f.replies = [][]any{{false, box{cause}}}

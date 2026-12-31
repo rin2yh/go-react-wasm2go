@@ -8811,7 +8811,7 @@ R:
 	*(*int64)(unsafe.Add(a, uint32(b)+928)) = p1
 	p2 = *(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[63])))
 	*(*int64)(unsafe.Add(a, uint32(b)+920)) = p2
-	Fn543(m, b+3600, l2, b+920)
+	Fn545(m, b+3600, l2, b+920)
 	a = m.M
 	iY = m.ExcPending
 	if iY != 0 {
@@ -9526,7 +9526,7 @@ M:
 	*(*int64)(unsafe.Add(a, uint32(b)+1248)) = qR
 	qS = *(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[63])))
 	*(*int64)(unsafe.Add(a, uint32(b)+1240)) = qS
-	Fn543(m, b+3392, l2, b+1240)
+	Fn545(m, b+3392, l2, b+1240)
 	a = m.M
 	jh = m.ExcPending
 	if jh != 0 {

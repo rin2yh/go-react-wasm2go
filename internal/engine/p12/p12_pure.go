@@ -8170,7 +8170,7 @@ cJ:
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[126]))) = sd
 	se = *(*int64)(unsafe.Add(a, uint32(l10)+8))
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[125]))) = se
-	Fn645(m, b+13184, l2, b+4560, b+4544, b+4528)
+	Fn643(m, b+13184, l2, b+4560, b+4544, b+4528)
 	a = m.M
 	kX = m.ExcPending
 	if kX != 0 {

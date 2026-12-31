@@ -16,7 +16,7 @@ func Fn1007(*base.Module, int32, int32)
 func Fn1008(*base.Module)
 //go:linkname Fn1009 github.com/rin2yh/goreact/internal/engine/p57.Fn1009
 func Fn1009(*base.Module)
-//go:linkname Fn1010 github.com/rin2yh/goreact/internal/engine/p58.Fn1010
+//go:linkname Fn1010 github.com/rin2yh/goreact/internal/engine/p57.Fn1010
 func Fn1010(*base.Module, int32, int32) int32
 //go:linkname Fn1011 github.com/rin2yh/goreact/internal/engine/p56.Fn1011
 func Fn1011(*base.Module)

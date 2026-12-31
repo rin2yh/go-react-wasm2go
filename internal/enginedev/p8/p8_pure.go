@@ -1000,7 +1000,7 @@ i:
 	*(*int64)(unsafe.Add(a, uint32(b)+2920)) = jF
 	t8 = *(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[120])))
 	*(*int64)(unsafe.Add(a, uint32(b)+2912)) = t8
-	Fn900(m, b+5152, l1, b+2912)
+	Fn1212(m, b+5152, l1, b+2912)
 	a = m.M
 	pZ = m.ExcPending
 	if pZ != 0 {
@@ -2098,7 +2098,7 @@ cC:
 	*(*int64)(unsafe.Add(a, uint32(b)+1464)) = xp
 	xq = *(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[105])))
 	*(*int64)(unsafe.Add(a, uint32(b)+1456)) = xq
-	Fn1099(m, b+3832, l1, b+1520, b+1504, b+1488, b+1472, b+1456)
+	Fn1093(m, b+3832, l1, b+1520, b+1504, b+1488, b+1472, b+1456)
 	a = m.M
 	rL = m.ExcPending
 	if rL != 0 {
@@ -2164,7 +2164,7 @@ cE:
 	*(*int64)(unsafe.Add(a, uint32(b)+704)) = y3
 	y4 = *(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[108])))
 	*(*int64)(unsafe.Add(a, uint32(b)+712)) = y4
-	Fn783(m, b+3304, l1, b+720, b+704)
+	Fn1140(m, b+3304, l1, b+720, b+704)
 	a = m.M
 	sO = m.ExcPending
 	if sO != 0 {
@@ -5003,7 +5003,7 @@ dr:
 	*(*float64)(unsafe.Add(a, uint32(b)+uint32(_consts[38]))) = d
 	*(*int64)(unsafe.Add(a, uint32(b)+2440)) = kK
 	*(*int64)(unsafe.Add(a, uint32(b)+2432)) = kL
-	Fn3808(m, b+4728, b+2432, 87288, 1686608)
+	Fn3808(m, b+4728, b+2432, 87288, 1686392)
 	a = m.M
 	qX = m.ExcPending
 	if qX != 0 {
@@ -5055,7 +5055,7 @@ dr:
 	*(*int64)(unsafe.Add(a, uint32(b)+2424)) = vR
 	vS = *(*int64)(unsafe.Add(a, _consts[212]))
 	*(*int64)(unsafe.Add(a, uint32(b)+2416)) = vS
-	Fn3808(m, b+4696, b+2416, 84800, 1686680)
+	Fn3808(m, b+4696, b+2416, 84800, 1686464)
 	a = m.M
 	qY = m.ExcPending
 	if qY != 0 {
@@ -8985,7 +8985,7 @@ f6:
 	*(*float64)(unsafe.Add(a, uint32(b)+uint32(_consts[38]))) = d
 	*(*int64)(unsafe.Add(a, uint32(b)+1320)) = m0
 	*(*int64)(unsafe.Add(a, uint32(b)+1312)) = m1
-	Fn3808(m, b+3520, b+1312, 87288, 1687400)
+	Fn3808(m, b+3520, b+1312, 87288, 1687184)
 	a = m.M
 	sd = m.ExcPending
 	if sd != 0 {
@@ -9039,7 +9039,7 @@ f6:
 	*(*int64)(unsafe.Add(a, uint32(b)+1304)) = x7
 	x8 = *(*int64)(unsafe.Add(a, _consts[212]))
 	*(*int64)(unsafe.Add(a, uint32(b)+1296)) = x8
-	Fn3808(m, b+3504, b+1296, 84800, 1687472)
+	Fn3808(m, b+3504, b+1296, 84800, 1687256)
 	a = m.M
 	se = m.ExcPending
 	if se != 0 {

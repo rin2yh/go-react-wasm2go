@@ -68,12 +68,12 @@ func open() *host {
 	h := &host{}
 	global := h.add(false)
 	for _, class := range []string{"Object", "EventTarget"} {
-		prototype := h.add(false)
-		prototype.fields["addEventListener"], prototype.fields["removeEventListener"] = h.add(true), h.add(true)
 		constructor := h.add(true)
-		constructor.fields["prototype"] = prototype
+		constructor.fields["prototype"] = h.add(false)
 		global.fields[class] = constructor
 	}
+	target := global.fields["EventTarget"].(*object).fields["prototype"].(*object)
+	target.fields["addEventListener"], target.fields["removeEventListener"] = h.add(true), h.add(true)
 	global.fields["Function"] = h.add(true)
 	console := h.add(false)
 	for _, level := range []string{"error", "warn", "info", "log", "debug"} {
@@ -238,11 +238,13 @@ func visit(b []byte, f func(i, n int)) {
 	}
 }
 
-func (h *host) release(i int) {
-	if i > 0 && i < len(h.values) && h.values[i] != nil {
-		h.values[i] = nil
-		h.free = append(h.free, i)
+func (h *host) release(i int) bool {
+	if i <= 0 || i >= len(h.values) || h.values[i] == nil {
+		return false
 	}
+	h.values[i] = nil
+	h.free = append(h.free, i)
+	return true
 }
 
 func (h *host) sweep(op int32) {
@@ -270,8 +272,7 @@ func (h *host) sweep(op int32) {
 
 func (h *host) drop() {
 	for _, n := range h.gone {
-		if n < len(h.values) && h.values[n] != nil {
-			h.release(n)
+		if h.release(n) {
 			engine.Drop(h.m, 0, int32(n))
 		}
 	}

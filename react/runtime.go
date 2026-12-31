@@ -118,13 +118,11 @@ func (rt *Runtime) Apply() (err error) {
 func (rt *Runtime) Report(err error) { rt.call(fnReport, err.Error()) }
 
 func (rt *Runtime) Render(id string, n Node) error {
-	_, err := rt.attempt(fnRender, id, n)
-	return err
+	return rt.attempt(fnRender, id, n)
 }
 
 func (rt *Runtime) Hydrate(id string, n Node) error {
-	_, err := rt.attempt(fnHydrate, id, n)
-	return err
+	return rt.attempt(fnHydrate, id, n)
 }
 
 func (rt *Runtime) RenderToString(n Node) (html string, err error) {
@@ -141,29 +139,24 @@ func (rt *Runtime) RenderToString(n Node) (html string, err error) {
 	return html, nil
 }
 
-func copyError(err error) error {
-	e, ok := err.(jsError)
-	if !ok {
-		return err
-	}
-	o, ok := e.v.(*Object)
-	if !ok {
-		return errors.New(e.Error())
-	}
-	defer o.free()
-	if cause, ok := o.Get("go").(error); ok {
-		return cause
+func copyError(e jsError) error {
+	if o, ok := e.v.(*Object); ok {
+		defer o.free()
+		if cause, ok := o.Get("go").(error); ok {
+			return cause
+		}
 	}
 	return errors.New(e.Error())
 }
 
-func (rt *Runtime) attempt(fn int, args ...any) (v any, err error) {
+func (rt *Runtime) attempt(fn int, args ...any) (err error) {
 	defer func() {
 		if r := recover(); r != nil {
 			err = wrapPanic(r)
 		}
 	}()
-	return rt.call(fn, args...), nil
+	rt.call(fn, args...)
+	return nil
 }
 
 func (rt *Runtime) Execute(id uint32) {

@@ -40,14 +40,14 @@ func Fn744(*base.Module, int32, int32, int32)
 func Fn751(*base.Module, int32, int32, int32, int32, int32, int32, int32)
 //go:linkname Fn752 github.com/rin2yh/goreact/internal/enginedev/p67.Fn752
 func Fn752(*base.Module, int32, int32, int32, int32)
-//go:linkname Fn777 github.com/rin2yh/goreact/internal/enginedev/p52.Fn777
-func Fn777(*base.Module, int32, int32, int32, int32)
-//go:linkname Fn906 github.com/rin2yh/goreact/internal/enginedev/p56.Fn906
-func Fn906(*base.Module, int32, int32)
-//go:linkname Fn1096 github.com/rin2yh/goreact/internal/enginedev/p55.Fn1096
-func Fn1096(*base.Module, int32, int32)
-//go:linkname Fn1278 github.com/rin2yh/goreact/internal/enginedev/p60.Fn1278
-func Fn1278(*base.Module, int32, int32, int32, int32, int32, int32)
+//go:linkname Fn781 github.com/rin2yh/goreact/internal/enginedev/p52.Fn781
+func Fn781(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn908 github.com/rin2yh/goreact/internal/enginedev/p56.Fn908
+func Fn908(*base.Module, int32, int32)
+//go:linkname Fn1214 github.com/rin2yh/goreact/internal/enginedev/p60.Fn1214
+func Fn1214(*base.Module, int32, int32, int32, int32, int32, int32)
+//go:linkname Fn1281 github.com/rin2yh/goreact/internal/enginedev/p55.Fn1281
+func Fn1281(*base.Module, int32, int32)
 //go:linkname Fn1320 github.com/rin2yh/goreact/internal/enginedev/p49.Fn1320
 func Fn1320(*base.Module, int32, int32, int32, int32, int32)
 //go:linkname Fn1428 github.com/rin2yh/goreact/internal/enginedev/p91.Fn1428
@@ -128,7 +128,7 @@ func Fn3635(*base.Module, int32, int32, int32, int32, int32, int32)
 func Fn3676(*base.Module, int32, int32) int32
 //go:linkname Fn3677 github.com/rin2yh/goreact/internal/enginedev/p94.Fn3677
 func Fn3677(*base.Module, int32, int64)
-//go:linkname Fn3682 github.com/rin2yh/goreact/internal/enginedev/p86.Fn3682
+//go:linkname Fn3682 github.com/rin2yh/goreact/internal/enginedev/p93.Fn3682
 func Fn3682(*base.Module, int32) int32
 //go:linkname Fn3696 github.com/rin2yh/goreact/internal/enginedev/p94.Fn3696
 func Fn3696(*base.Module, int32, int32)

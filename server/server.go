@@ -2,6 +2,7 @@ package server
 
 import (
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"strings"
@@ -47,6 +48,8 @@ func Handler(page string, node func(*http.Request) react.Node) http.Handler {
 			return
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Write([]byte(before + html + after))
+		for _, part := range []string{before, html, after} {
+			io.WriteString(w, part)
+		}
 	})
 }

@@ -6,20 +6,20 @@ import (
 )
 //go:linkname Fn21 github.com/rin2yh/goreact/internal/enginedev/p94.Fn21
 func Fn21(*base.Module, int32, int32)
-//go:linkname Fn632 github.com/rin2yh/goreact/internal/enginedev/p45.Fn632
-func Fn632(*base.Module, int32, int32, int32, int32, float64, int32, int32, int32)
-//go:linkname Fn635 github.com/rin2yh/goreact/internal/enginedev/p54.Fn635
-func Fn635(*base.Module, int32, int32, int32, int32, int32, int32)
-//go:linkname Fn645 github.com/rin2yh/goreact/internal/enginedev/p82.Fn645
-func Fn645(*base.Module, int32, int32, int32, int32)
-//go:linkname Fn646 github.com/rin2yh/goreact/internal/enginedev/p57.Fn646
-func Fn646(*base.Module, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32)
-//go:linkname Fn767 github.com/rin2yh/goreact/internal/enginedev/p69.Fn767
-func Fn767(*base.Module, int32, int32)
-//go:linkname Fn768 github.com/rin2yh/goreact/internal/enginedev/p56.Fn768
-func Fn768(*base.Module, int32, int32)
-//go:linkname Fn770 github.com/rin2yh/goreact/internal/enginedev/p60.Fn770
-func Fn770(*base.Module, int32, int32, int32)
+//go:linkname Fn636 github.com/rin2yh/goreact/internal/enginedev/p45.Fn636
+func Fn636(*base.Module, int32, int32, int32, int32, float64, int32, int32, int32)
+//go:linkname Fn642 github.com/rin2yh/goreact/internal/enginedev/p54.Fn642
+func Fn642(*base.Module, int32, int32, int32, int32, int32, int32)
+//go:linkname Fn652 github.com/rin2yh/goreact/internal/enginedev/p82.Fn652
+func Fn652(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn653 github.com/rin2yh/goreact/internal/enginedev/p57.Fn653
+func Fn653(*base.Module, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32, int32)
+//go:linkname Fn771 github.com/rin2yh/goreact/internal/enginedev/p69.Fn771
+func Fn771(*base.Module, int32, int32)
+//go:linkname Fn772 github.com/rin2yh/goreact/internal/enginedev/p56.Fn772
+func Fn772(*base.Module, int32, int32)
+//go:linkname Fn774 github.com/rin2yh/goreact/internal/enginedev/p60.Fn774
+func Fn774(*base.Module, int32, int32, int32)
 //go:linkname Fn1322 github.com/rin2yh/goreact/internal/enginedev/p22.Fn1322
 func Fn1322(*base.Module, int32, int32, int32, int32, int32)
 //go:linkname Fn1424 github.com/rin2yh/goreact/internal/enginedev/p85.Fn1424
@@ -74,7 +74,7 @@ func Fn2476(*base.Module, int32, int32, int32)
 func Fn2482(*base.Module, int32, int32, int32)
 //go:linkname Fn2485 github.com/rin2yh/goreact/internal/enginedev/p77.Fn2485
 func Fn2485(*base.Module, int32, int32, int32, int32)
-//go:linkname Fn2487 github.com/rin2yh/goreact/internal/enginedev/p84.Fn2487
+//go:linkname Fn2487 github.com/rin2yh/goreact/internal/enginedev/p76.Fn2487
 func Fn2487(*base.Module, int32, int32, int32, int32)
 //go:linkname Fn2497 github.com/rin2yh/goreact/internal/enginedev/p84.Fn2497
 func Fn2497(*base.Module, int32, int32, int32)
@@ -84,7 +84,7 @@ func Fn2498(*base.Module, int32, int32, int32)
 func Fn3676(*base.Module, int32, int32) int32
 //go:linkname Fn3677 github.com/rin2yh/goreact/internal/enginedev/p94.Fn3677
 func Fn3677(*base.Module, int32, int64)
-//go:linkname Fn3682 github.com/rin2yh/goreact/internal/enginedev/p86.Fn3682
+//go:linkname Fn3682 github.com/rin2yh/goreact/internal/enginedev/p93.Fn3682
 func Fn3682(*base.Module, int32) int32
 //go:linkname Fn3685 github.com/rin2yh/goreact/internal/enginedev/p94.Fn3685
 func Fn3685(*base.Module, float64) int32
