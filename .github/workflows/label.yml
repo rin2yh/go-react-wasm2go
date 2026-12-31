@@ -1,0 +1,38 @@
+name: label
+# Runs on main's version of this file with a token that can write, so never check out or run the pull request's code here
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+permissions: {}
+jobs:
+  # Label the pull requests that change only documents or CI. .github/release.yml leaves them out of the release notes
+  label:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PULL: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}
+          ISSUE: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}
+        run: |
+          files=$(gh api --paginate "$PULL/files" --jq '.[] | .filename, (.previous_filename // empty)')
+          ci='^(\.github/|\.tagpr$)'
+          documents='^(docs/|LICENSE$)|\.md$'
+          label=
+          if ! grep -qvE "$ci|$documents" <<< "$files"; then
+            label=documentation
+            if grep -qE "$ci" <<< "$files"; then label=ci; fi
+          fi
+          current=$(gh api "$ISSUE/labels" --jq '.[].name')
+          for name in documentation ci; do
+            if [ "$name" = "$label" ]; then
+              gh api "$ISSUE/labels" -f "labels[]=$name" --silent
+            elif grep -qx "$name" <<< "$current"; then
+              gh api -X DELETE "$ISSUE/labels/$name" --silent
+            fi
+          done
