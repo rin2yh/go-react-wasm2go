@@ -143,6 +143,9 @@ func readProps(e ast.Expr) props {
 }
 
 func readTyped(e ast.Expr, tag string) props {
+	if u, ok := e.(*ast.UnaryExpr); ok && u.Op == token.AND {
+		e = u.X
+	}
 	lit, ok := e.(*ast.CompositeLit)
 	if !ok || lit.Type == nil {
 		return readProps(e)
@@ -172,7 +175,14 @@ func readTyped(e ast.Expr, tag string) props {
 			}
 		default:
 			name := strings.ToLower(field.Name)
-			p.values[cmp.Or(readRules().Names[name], name)] = kv
+			name = cmp.Or(readRules().Names[name], name)
+			id, _ := kv.Value.(*ast.Ident)
+			text, _ := kv.Value.(*ast.BasicLit)
+			zero := id != nil && id.Name == "false" || text != nil && text.Value == `""`
+			if zero && slices.Contains([]string{"src", "href", "defaultChecked"}, name) {
+				continue
+			}
+			p.values[name] = kv
 		}
 	}
 	return p
