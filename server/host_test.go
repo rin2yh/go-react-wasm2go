@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/rin2yh/goreact/internal/engineserver"
+	"github.com/rin2yh/goreact/internal/wire"
 )
 
 func Test_open(t *testing.T) {
@@ -54,13 +55,13 @@ func Test_host_read(t *testing.T) {
 		x    float64
 		want any
 	}{
-		{"undefined", tagUndefined, 0, undefined{}},
-		{"null", tagNull, 0, nil},
-		{"true", tagBool, 1, true},
-		{"number", tagNumber, 1.5, 1.5},
-		{"object", tagObject, float64(h.id(o)), o},
-		{"function", tagFunction, float64(h.id(o)), o},
-		{"released object", tagObject, 1e6, undefined{}},
+		{"undefined", wire.TagUndefined, 0, undefined{}},
+		{"null", wire.TagNull, 0, nil},
+		{"true", wire.TagBool, 1, true},
+		{"number", wire.TagNumber, 1.5, 1.5},
+		{"object", wire.TagObject, float64(h.id(o)), o},
+		{"function", wire.TagFunction, float64(h.id(o)), o},
+		{"released object", wire.TagObject, 1e6, undefined{}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -73,9 +74,9 @@ func Test_host_read(t *testing.T) {
 	t.Run("strings", func(t *testing.T) {
 		p := uint32(engine.Alloc(h.m, 8))
 		copy(h.m.Memory[p:], []byte{'a', 0xe9, 0x42, 0x30, 0x3d, 0xd8, 0x00, 0xde})
-		h.put(0, tagLatin1, float64(p))
+		h.put(0, wire.TagLatin1, float64(p))
 		binary.LittleEndian.PutUint32(h.slot(0)[4:], 2)
-		h.put(1, tagUTF16, float64(p+2))
+		h.put(1, wire.TagUTF16, float64(p+2))
 		binary.LittleEndian.PutUint32(h.slot(1)[4:], 3)
 		if a, b := h.read(0), h.read(1); a != "aé" || b != "あ😀" {
 			t.Errorf("got %q %q", a, b)
@@ -92,14 +93,14 @@ func Test_host_write(t *testing.T) {
 		tag  uint32
 		x    float64
 	}{
-		{"undefined", undefined{}, tagUndefined, 0},
-		{"null", nil, tagNull, 0},
-		{"true", true, tagBool, 1},
-		{"false", false, tagBool, 0},
-		{"number", 2.5, tagNumber, 2.5},
-		{"object", o, tagObject, float64(h.id(o))},
-		{"function", f, tagFunction, float64(h.id(f))},
-		{"string, which the converted React never asks for", "s", tagUndefined, 0},
+		{"undefined", undefined{}, wire.TagUndefined, 0},
+		{"null", nil, wire.TagNull, 0},
+		{"true", true, wire.TagBool, 1},
+		{"false", false, wire.TagBool, 0},
+		{"number", 2.5, wire.TagNumber, 2.5},
+		{"object", o, wire.TagObject, float64(h.id(o))},
+		{"function", f, wire.TagFunction, float64(h.id(f))},
+		{"string, which the converted React never asks for", "s", wire.TagUndefined, 0},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -127,17 +128,17 @@ func Test_host_do(t *testing.T) {
 		args []any
 		want any
 	}{
-		{"get", opGet, []any{o, "a"}, 1.0},
-		{"get a missing field", opGet, []any{o, "b"}, undefined{}},
-		{"get from something that is not an object", opGet, []any{undefined{}, "a"}, undefined{}},
-		{"has", opHas, []any{o, "a"}, true},
-		{"has not", opHas, []any{o, "b"}, false},
-		{"set", opSet, []any{o, "b", "x"}, undefined{}},
-		{"get what was set", opGet, []any{o, "b"}, "x"},
-		{"delete", opDelete, []any{o, "b"}, undefined{}},
-		{"get what was deleted", opGet, []any{o, "b"}, undefined{}},
-		{"call returns null", opCall, []any{o, nil}, nil},
-		{"get with no arguments", opGet, nil, undefined{}},
+		{"get", wire.OpGet, []any{o, "a"}, 1.0},
+		{"get a missing field", wire.OpGet, []any{o, "b"}, undefined{}},
+		{"get from something that is not an object", wire.OpGet, []any{undefined{}, "a"}, undefined{}},
+		{"has", wire.OpHas, []any{o, "a"}, true},
+		{"has not", wire.OpHas, []any{o, "b"}, false},
+		{"set", wire.OpSet, []any{o, "b", "x"}, undefined{}},
+		{"get what was set", wire.OpGet, []any{o, "b"}, "x"},
+		{"delete", wire.OpDelete, []any{o, "b"}, undefined{}},
+		{"get what was deleted", wire.OpGet, []any{o, "b"}, undefined{}},
+		{"call returns null", wire.OpCall, []any{o, nil}, nil},
+		{"get with no arguments", wire.OpGet, nil, undefined{}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -146,9 +147,9 @@ func Test_host_do(t *testing.T) {
 			}
 		})
 	}
-	for _, op := range []int32{opObject, opArray, opError, opNew} {
+	for _, op := range []int32{wire.OpObject, wire.OpArray, wire.OpError, wire.OpNew} {
 		made, _ := h.do(op, nil).(*object)
-		if made == nil || made == o || made.function != (op == opNew) {
+		if made == nil || made == o || made.function != (op == wire.OpNew) {
 			t.Errorf("op %d made %v", op, made)
 		}
 	}
@@ -161,18 +162,18 @@ func Test_host_sweep(t *testing.T) {
 		for i, n := range numbers {
 			binary.LittleEndian.PutUint32(h.m.Memory[p+uint32(i)*4:], uint32(n))
 		}
-		h.put(0, tagNumber, float64(p))
-		h.put(1, tagNumber, float64(len(numbers)))
+		h.put(0, wire.TagNumber, float64(p))
+		h.put(1, wire.TagNumber, float64(len(numbers)))
 		return h.m.Memory[p:][:len(numbers)*4]
 	}
 	at := func(o *object) int32 { return int32(h.id(o)) }
 	a, b, c, d := h.add(false), h.add(false), h.add(false), h.add(false)
-	h.put(0, tagObject, float64(at(a)))
-	h.sweep(opFree)
+	h.put(0, wire.TagObject, float64(at(a)))
+	h.sweep(wire.OpFree)
 	list(at(b))
-	h.sweep(opRelease)
+	h.sweep(wire.OpRelease)
 	list(at(c))
-	h.sweep(opCopies)
+	h.sweep(wire.OpCopies)
 	if got := []bool{slices.Contains(h.values, a), slices.Contains(h.values, b), slices.Contains(h.values, c)}; !slices.Equal(got, []bool{false, false, true}) {
 		t.Errorf("a, b and c are held: %v", got)
 	}
@@ -184,7 +185,7 @@ func Test_host_sweep(t *testing.T) {
 	trees[at(d)] = -2
 	trees[1] = -4
 	got := list(trees...)
-	h.sweep(opTrees)
+	h.sweep(wire.OpTrees)
 	if slices.Contains(h.values, d) || int32(binary.LittleEndian.Uint32(got)) != -1 || int32(binary.LittleEndian.Uint32(got[4:])) != -4 {
 		t.Errorf("trees became % x", got)
 	}
