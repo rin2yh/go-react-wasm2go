@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	_ "embed"
 	"encoding/json"
 	"fmt"
@@ -31,6 +32,7 @@ var readRules = sync.OnceValue(func() (r rules) {
 var hyphen = regexp.MustCompile(`-(.)`)
 
 type props struct {
+	name   string
 	values map[string]*ast.KeyValueExpr
 	open   bool
 }
@@ -51,7 +53,7 @@ func readElement(call *ast.CallExpr, react, tag string) (e element, ok bool) {
 	}
 	e = element{tag: strings.ToLower(name), children: call.Args}
 	if len(call.Args) > 0 && !isNode(call.Args[0], react, tag) {
-		e.props, e.children = readProps(call.Args[0]), call.Args[1:]
+		e.props, e.children = readTyped(call.Args[0], tag), call.Args[1:]
 	}
 	return e, true
 }
@@ -78,6 +80,9 @@ func checkElement(call *ast.CallExpr, react, tagName string) (found []mistake) {
 	}
 	report := func(at ast.Node, format string, args ...any) {
 		found = append(found, mistake{at.Pos(), fmt.Sprintf(format, args...)})
+	}
+	if p.name != "" && p.name != "HTMLAttributes" && !strings.EqualFold(p.name, tag+"Props") {
+		report(call, "%s passed to <%s>. Use %sProps", p.name, tag, strings.ToUpper(tag[:1])+tag[1:])
 	}
 	r := readRules()
 	if p.values["is"] == nil {
@@ -132,6 +137,42 @@ func readProps(e ast.Expr) props {
 			p.values[readString(kv.Key)] = kv
 		} else {
 			p.open = true
+		}
+	}
+	return p
+}
+
+func readTyped(e ast.Expr, tag string) props {
+	lit, ok := e.(*ast.CompositeLit)
+	if !ok || lit.Type == nil {
+		return readProps(e)
+	}
+	name := findName(lit.Type, tag)
+	if name == "" {
+		return readProps(e)
+	}
+	p := props{values: map[string]*ast.KeyValueExpr{}, name: name}
+	for _, e := range lit.Elts {
+		kv, ok := e.(*ast.KeyValueExpr)
+		if !ok {
+			p.open = true
+			continue
+		}
+		field, ok := kv.Key.(*ast.Ident)
+		switch {
+		case !ok || field.Name == "HTMLAttributes":
+			p.open = true
+		case field.Name == "Attrs":
+			attrs := readProps(kv.Value)
+			p.open = p.open || attrs.open
+			for name, value := range attrs.values {
+				if p.values[name] == nil {
+					p.values[name] = value
+				}
+			}
+		default:
+			name := strings.ToLower(field.Name)
+			p.values[cmp.Or(readRules().Names[name], name)] = kv
 		}
 	}
 	return p
