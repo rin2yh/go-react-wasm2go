@@ -1,5 +1,6 @@
 #!/bin/sh
-# Operate the same app on plain React and the Go version and compare them, and check that nothing is left behind after use. Run dev/convert/setup.sh and install Chromium, Firefox and WebKit first (docs/development.md)
+# dev/e2e/test.sh                         Operate the same app on plain React and the Go version and compare them, and check that nothing is left behind after use
+# Run dev/convert/setup.sh and install Chromium, Firefox and WebKit first, as the e2e-compare job in .github/workflows/ci.yml does. CHROMIUM=path uses another Chromium
 set -eu
 cd "$(dirname "$0")/.."; D=e2e/dist
 node e2e/build.mjs

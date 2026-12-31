@@ -10,11 +10,26 @@ Open a [bug report](https://github.com/rin2yh/goreact/issues/new?template=bug_re
 
 Open a [feature request](https://github.com/rin2yh/goreact/issues/new?template=feature_request.yml) before a large change, such as a new API. The public API follows React: a feature keeps the name and the behavior it has in React, and calls React's own implementation instead of a new one in Go. Past decisions and their reasons are in the [ADRs](docs/adr/README.md).
 
+## Working on the code
+
+You need Go 1.27, and Node.js for the linters and the conversion. Changing only `react`, `tag`, `browser` or `cmd/goreact` does not need the conversion tools.
+
+Enable the hook that runs the linters once in each clone. Disable a linter for a line only when there is no way to comply, and give the reason.
+
+    git config core.hooksPath .githooks
+
+The commands are not listed here, because they change. Look at the files that use them:
+
+- **Tests**: the `test-go`, `e2e-apps` and `e2e-compare` jobs in [`ci.yml`](.github/workflows/ci.yml), including how to install the browsers
+- **Everything else**: the scripts in `dev/`, which explain themselves at the top. To list them:
+
+      git grep -hE '^# +dev/' dev
+
+[How the conversion works](docs/porffor.md) describes how React becomes Go.
+
 ## Sending a pull request
 
-1. Follow [Changing this repository](docs/development.md) to set up the tools. Changing only `react`, `tag`, `browser` or `cmd/goreact` does not need the conversion tools
-2. Add a test for what you changed
-3. Run the tests for what you changed. The linters run on every commit once you enable the [git hook](docs/development.md#linters)
-4. Update the documents if the usage changes, and add an ADR if you change a design decision
+1. Add a test for what you changed, and run the tests that cover it
+2. Update the documents if the usage changes, and add an ADR if you change a design decision
 
 By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).

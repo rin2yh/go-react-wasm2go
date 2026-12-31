@@ -6,6 +6,5 @@ Write everything in this repository in English: documents, messages, test names,
 
 ## While working
 
-- Run `git config core.hooksPath .githooks` once in a new clone. The hook runs the linters on every commit
-- Read [docs/development.md](docs/development.md) for how to convert and test, and for the directory layout
+- Read [Working on the code](CONTRIBUTING.md#working-on-the-code) for the setup, and for where to find the commands
 - When usage changes, update the doc comments of `react`, `tag` and `browser`, or [docs/api.md](docs/api.md) for the `goreact` command
