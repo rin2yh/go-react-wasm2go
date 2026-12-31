@@ -41,9 +41,9 @@ For this to work, enable "Allow GitHub Actions to create and approve pull reques
 
 ## Tests
 
-Tests run inside a real browser (Chromium).
+Tests run inside a real browser (Chromium). The comparison with plain React also runs in Firefox and WebKit.
 
-    go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium
+    go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium firefox webkit
     go -C dev/e2e build -o ../bin/ ./cmd/...
     GOOS=js GOARCH=wasm go test -exec "$PWD/dev/bin/gotest" ./react ./tag ./browser   # Go components
     go -C dev/e2e test -v -run Start .                                 # Follow the README steps as an external project
@@ -53,7 +53,9 @@ Tests run inside a real browser (Chromium).
     go -C dev/e2e test -v -run Fullstack .                             # Operate the example with a server in the browser
     dev/e2e/test.sh                                                    # Compare with plain React under the same operations, and check for memory leaks
 
-Set the environment variable `CHROMIUM` to an executable to use your own Chromium.
+Set the environment variable `CHROMIUM` to an executable to use your own Chromium. Set `ENGINE` to `firefox` or `webkit` to run a comparison in another browser, after `dev/e2e/test.sh` has built the pages.
+
+    ENGINE=firefox go -C dev/e2e test -count=1 -v -run Compare .
 
 [gomu](https://github.com/sivchari/gomu) deliberately breaks the code of `react` and `browser` to see whether the tests notice. It runs the browser for each change, so each one takes a few seconds. For pull requests, CI checks only the changed lines and posts the result in a comment and in the job summary.
 
@@ -103,6 +105,7 @@ For people changing this repository (`dev/`):
 - `dev/e2e`: tests and tools that run a browser. They use Playwright, so they are a separate Go module to keep the library's dependencies small
   - `build.mjs`: builds the pages and the JS for plain React. `test.sh` builds the wasm of the Go version. Pages with `-raw` run the wasm directly, before it is converted to Go
   - `App.jsx`: the app that the operation tests (`compare_test.go`) run on both plain React and the Go version. `bridge.jsx` checks how values are passed to and from the browser (`operateBridge` in `compare.go`)
+  - `ime.go`: composes text as an IME does, in Chromium and Firefox
   - `leak.jsx`: the test that nothing is left behind after use (`leak_test.go`). It removes elements while deliberately leaving their listeners attached. It also checks that information about elements on the screen is kept, and that listeners on images that are not on the screen still run
   - `todo.jsx`: the same app as `examples/todo`, written in JSX
 - `dev/conformance`: React's own tests
