@@ -7732,7 +7732,7 @@ cp:
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[104]))) = uB
 	uC = *(*int64)(unsafe.Add(a, uint32(l10)+8))
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[103]))) = uC
-	Fn1002(m, b+16224, l2, b+5392, b+5376, b+5360)
+	Fn998(m, b+16224, l2, b+5392, b+5376, b+5360)
 	a = m.M
 	mE = m.ExcPending
 	if mE != 0 {

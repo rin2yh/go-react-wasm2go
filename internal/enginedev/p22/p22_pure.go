@@ -219,7 +219,7 @@ aL:
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[39]))) = ug
 	uh = *(*int64)(unsafe.Add(a, uint32(l4)))
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[40]))) = uh
-	Fn753(m, b+9552, l1, b+7296, b+7280)
+	Fn751(m, b+9552, l1, b+7296, b+7280)
 	a = m.M
 	lj = m.ExcPending
 	if lj != 0 {
@@ -257,7 +257,7 @@ b:
 	*(*int64)(unsafe.Add(a, uint32(b)+840)) = Hp
 	Hq = *(*int64)(unsafe.Add(a, uint32(l3)))
 	*(*int64)(unsafe.Add(a, uint32(b)+832)) = Hq
-	Fn737(m, b+7440, b+832)
+	Fn735(m, b+7440, b+832)
 	a = m.M
 	sL = m.ExcPending
 	if sL != 0 {
@@ -8373,7 +8373,7 @@ ai:
 	*(*int64)(unsafe.Add(a, uint32(b)+1760)) = k1
 	k2 = *(*int64)(unsafe.Add(a, uint32(j)))
 	*(*int64)(unsafe.Add(a, uint32(b)+1752)) = k2
-	Fn784(m, b+2976, ag, b+1752)
+	Fn781(m, b+2976, ag, b+1752)
 	a = m.M
 	hK = m.ExcPending
 	if hK != 0 {

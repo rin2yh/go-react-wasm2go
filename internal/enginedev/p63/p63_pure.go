@@ -3298,7 +3298,7 @@ ah:
 	goto o
 	goto o
 }
-func Fn648(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32, l5 int32) {
+func Fn643(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32, l5 int32) {
 	a := m.M
 	var bj, b, bk, bl, bm, bn, f, bo, I, J, K, bp, L, N, O, P int32
 	var bq, Q, R, s, br, bs, bt, S, T, U, V, W, bu, bv, bw, X int32
@@ -3346,7 +3346,7 @@ c:
 	*(*int64)(unsafe.Add(a, uint32(b)+576)) = bO
 	bP = *(*int64)(unsafe.Add(a, uint32(l3)+8))
 	*(*int64)(unsafe.Add(a, uint32(b)+584)) = bP
-	Fn635(m, b+864, l1, b+592, b+576)
+	Fn631(m, b+864, l1, b+592, b+576)
 	a = m.M
 	bm = m.ExcPending
 	if bm != 0 {
@@ -3997,7 +3997,7 @@ e:
 	*(*int64)(unsafe.Add(a, uint32(b))) = c2
 	c3 = *(*int64)(unsafe.Add(a, uint32(l3)+8))
 	*(*int64)(unsafe.Add(a, uint32(b)+8)) = c3
-	Fn637(m, b+800, l1, b+32, b+16, b)
+	Fn633(m, b+800, l1, b+32, b+16, b)
 	a = m.M
 	bK = m.ExcPending
 	if bK != 0 {
@@ -4174,7 +4174,7 @@ aC:
 	bh = base.F64_add(H, bg)
 	goto aD
 }
-func Fn712(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32, l5 int32) {
+func Fn710(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32, l5 int32) {
 	a := m.M
 	var aF, b, aG, aH, i, d, aI, aJ, B, aK, C, D, E, aL, F, G int32
 	var H, aM, aN, aO, aP, aQ, aR, aS, I, J, aT, aU, aV, aW, aX, aY int32
@@ -4952,7 +4952,7 @@ t:
 	*(*int64)(unsafe.Add(a, uint32(l0))) = al
 	goto u
 }
-func Fn722(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32, l5 int32, l6 int32, l7 int32) {
+func Fn721(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32, l5 int32, l6 int32, l7 int32) {
 	a := m.M
 	var ao, b, ap, aq, ar, c, k, q, r, d, s, as, at, t, au, l int32
 	var i, u, av, aw, ax, v, j, ay, w, az, aA, aB, x, aC, aD, y int32
@@ -5592,7 +5592,7 @@ r:
 	*(*uint16)(unsafe.Add(a, uint32(f)+6)) = uint16(F)
 	goto s
 }
-func Fn900(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32) {
+func Fn899(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32) {
 	a := m.M
 	var j, at, b, E, l, n, s, t, u, F, au, av, aw, ax, i, o int32
 	var p, q, ay, v, w, az, aA, G, H, aB, aC, I, x, y, k, J int32

@@ -6018,7 +6018,7 @@ i:
 	*(*int64)(unsafe.Add(a, uint32(b)+976)) = m2
 	m3 = *(*int64)(unsafe.Add(a, uint32(b)+2888))
 	*(*int64)(unsafe.Add(a, uint32(b)+984)) = m3
-	Fn200(m, b+5056, l1, b+992, b+976)
+	Fn201(m, b+5056, l1, b+992, b+976)
 	a = m.M
 	hT = m.ExcPending
 	if hT != 0 {

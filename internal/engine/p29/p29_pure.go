@@ -4697,7 +4697,7 @@ aT:
 	J = base.B2i32(base.I32_trunc_sat_f64_u(gO) == base.I32_trunc_sat_f64_u(gP))
 	goto h
 }
-func Fn316(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32) {
+func Fn318(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32) {
 	a := m.M
 	var cw, b, cx, cy, f, ab, ac, P, w, cz, cA, cB, cC, e, cD, ad int32
 	var cE, ae, cF, c, cG, af, cH, ag, ah, cI, cJ, cK, cL, cM, cN, cO int32
@@ -4953,7 +4953,7 @@ b:
 	db = *(*int32)(unsafe.Add(a, uint32(c)))
 	*(*int64)(unsafe.Add(a, uint32(b)+880)) = bx
 	*(*int64)(unsafe.Add(a, uint32(b)+888)) = bw
-	Fn317(m, b+3984, db, b+880)
+	Fn319(m, b+3984, db, b+880)
 	a = m.M
 	dc = m.ExcPending
 	if dc != 0 {
@@ -5532,7 +5532,7 @@ ag:
 	dT = *(*int32)(unsafe.Add(a, uint32(c)))
 	*(*int64)(unsafe.Add(a, uint32(b)+32)) = b7
 	*(*int64)(unsafe.Add(a, uint32(b)+40)) = b6
-	Fn317(m, b+3984, dT, b+32)
+	Fn319(m, b+3984, dT, b+32)
 	a = m.M
 	dU = m.ExcPending
 	if dU != 0 {
@@ -7206,7 +7206,7 @@ aF:
 	*(*int64)(unsafe.Add(a, uint32(b)+344)) = eB
 	eC = *(*int64)(unsafe.Add(a, uint32(l7)))
 	*(*int64)(unsafe.Add(a, uint32(b)+336)) = eC
-	Fn318(m, b+1856, cq, b+336)
+	Fn320(m, b+1856, cq, b+336)
 	a = m.M
 	cr = m.ExcPending
 	if cr != 0 {
@@ -7826,7 +7826,7 @@ O:
 	*(*int64)(unsafe.Add(a, uint32(l0))) = gK
 	goto b
 }
-func Fn452(m *base.Module, l0 int32, l1 int32) {
+func Fn451(m *base.Module, l0 int32, l1 int32) {
 	b := m.M
 	var bb, a, bc, bd, i, c, W, C, be, bf, D, X, j, Y, E, bg int32
 	var bh, bi, Z, bj, bk, bl, bm, F, bn, aa, s, bo, bp, G, ab, k int32
@@ -8989,7 +8989,7 @@ aS:
 	*(*int64)(unsafe.Add(b, uint32(a))) = d0
 	d1 = *(*int64)(unsafe.Add(b, uint32(a)+1416))
 	*(*int64)(unsafe.Add(b, uint32(a)+8)) = d1
-	Fn453(m, a+3568, l1, a+32, a+16, a)
+	Fn452(m, a+3568, l1, a+32, a+16, a)
 	b = m.M
 	b1 = m.ExcPending
 	if b1 != 0 {
@@ -10320,7 +10320,7 @@ f:
 	*(*int64)(unsafe.Add(a, uint32(b)+1392)) = eb
 	goto T
 }
-func Fn641(m *base.Module, l0 int32, l1 int32, l2 int32) {
+func Fn639(m *base.Module, l0 int32, l1 int32, l2 int32) {
 	a := m.M
 	var ab, b, ac, ad, ae, c, af, ag, ah, ai, aj, ak, al, am, an, ao int32
 	var ap, aq, ar, as, at, au, av, aw, ax, ay, az, aA, aB int32
@@ -10906,7 +10906,7 @@ A:
 	goto b
 	goto b
 }
-func Fn647(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32, l5 int32, l6 int32) {
+func Fn645(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32, l5 int32, l6 int32) {
 	a := m.M
 	var c2, b, c3, c4, aq, c, g, c5, q, R, c6, ar, as, at, au, c7 int32
 	var av, c8, aw, ax, c9, da, db, ay, h, dc, r, S, dd, az, aA, aB int32

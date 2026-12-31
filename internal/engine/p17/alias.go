@@ -28,20 +28,20 @@ func Fn92(*base.Module, int32, int32)
 func Fn93(*base.Module, int32, int32)
 //go:linkname Fn98 github.com/rin2yh/goreact/internal/engine/p50.Fn98
 func Fn98(*base.Module, int32, int32, int32, int32)
-//go:linkname Fn99 github.com/rin2yh/goreact/internal/engine/p22.Fn99
+//go:linkname Fn99 github.com/rin2yh/goreact/internal/engine/p33.Fn99
 func Fn99(*base.Module, int32, int32, int32, int32)
-//go:linkname Fn253 github.com/rin2yh/goreact/internal/engine/p42.Fn253
-func Fn253(*base.Module, int32, int32, int32, int32)
-//go:linkname Fn254 github.com/rin2yh/goreact/internal/engine/p37.Fn254
-func Fn254(*base.Module, int32, int32, int32)
-//go:linkname Fn255 github.com/rin2yh/goreact/internal/engine/p47.Fn255
-func Fn255(*base.Module, int32, int32, int32)
-//go:linkname Fn257 github.com/rin2yh/goreact/internal/engine/p26.Fn257
-func Fn257(*base.Module, int32, int32, int32, int32, int32, int32)
-//go:linkname Fn452 github.com/rin2yh/goreact/internal/engine/p29.Fn452
-func Fn452(*base.Module, int32, int32)
-//go:linkname Fn548 github.com/rin2yh/goreact/internal/engine/p31.Fn548
-func Fn548(*base.Module, int32, int32, int32)
+//go:linkname Fn255 github.com/rin2yh/goreact/internal/engine/p42.Fn255
+func Fn255(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn256 github.com/rin2yh/goreact/internal/engine/p37.Fn256
+func Fn256(*base.Module, int32, int32, int32)
+//go:linkname Fn257 github.com/rin2yh/goreact/internal/engine/p47.Fn257
+func Fn257(*base.Module, int32, int32, int32)
+//go:linkname Fn259 github.com/rin2yh/goreact/internal/engine/p26.Fn259
+func Fn259(*base.Module, int32, int32, int32, int32, int32, int32)
+//go:linkname Fn451 github.com/rin2yh/goreact/internal/engine/p29.Fn451
+func Fn451(*base.Module, int32, int32)
+//go:linkname Fn545 github.com/rin2yh/goreact/internal/engine/p31.Fn545
+func Fn545(*base.Module, int32, int32, int32)
 //go:linkname Fn831 github.com/rin2yh/goreact/internal/engine/p35.Fn831
 func Fn831(*base.Module, int32, int32, int32, int32, int32)
 //go:linkname Fn933 github.com/rin2yh/goreact/internal/engine/p52.Fn933
