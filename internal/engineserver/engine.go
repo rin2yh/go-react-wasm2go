@@ -66,7 +66,7 @@ func NewWithWASIReserve(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Import
 	InitElemSeg_38_1(m)
 	InitElemSeg_39_0(m)
 	InitElemSeg_39_1(m)
-	m.DataEnd = 33739668
+	m.DataEnd = 33739748
 	initData_0(m)
 	return m
 }
@@ -148,7 +148,7 @@ func NewWithMemory(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Imports, ho
 	InitElemSeg_38_1(m)
 	InitElemSeg_39_0(m)
 	InitElemSeg_39_1(m)
-	m.DataEnd = 33739668
+	m.DataEnd = 33739748
 	return m
 }
 func NewFromSnapshot(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Imports, host base.HostImports, memory []byte, memSize uint64, globals []uint64) *base.Module {
@@ -211,12 +211,12 @@ func NewFromSnapshot(wasi_snapshot_preview1 base.Wasi_snapshot_preview1Imports, 
 	InitElemSeg_38_1(m)
 	InitElemSeg_39_0(m)
 	InitElemSeg_39_1(m)
-	m.DataEnd = 33739668
+	m.DataEnd = 33739748
 	base.RestoreGlobals(m, globals)
 	return m
 }
 func initData_0(m *base.Module) {
-	copy(m.Memory[33554432:], wasm2goData_data_bin[0:185236])
+	copy(m.Memory[33554432:], wasm2goData_data_bin[0:185316])
 }
 // InstallDataSegments copies the module's active data segments into
 // memory, as New does into the memory it allocates. NewWithMemory takes

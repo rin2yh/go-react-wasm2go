@@ -1,13 +1,13 @@
-const tasks = [];
+let tasks = [], due = [], timers = 0;
 const define = (name, value) => { Object.defineProperty(globalThis, name, { value, writable: true, configurable: true }); };
 
-define("setTimeout", (f, _ms, ...a) => tasks.push(() => f(...a)));
-define("clearTimeout", (id) => { tasks[id - 1] = undefined; });
+define("setTimeout", (f, _ms, ...a) => { tasks.push({ id: ++timers, run: () => f(...a) }); return timers; });
+define("clearTimeout", (id) => { for (const t of [...due, ...tasks]) if (t.id === id) t.run = undefined; });
 define("MessageChannel", class {
   constructor() {
     const port1 = { onmessage: null };
     this.port1 = port1;
-    this.port2 = { postMessage: (data) => { tasks.push(() => port1.onmessage?.({ data })); } };
+    this.port2 = { postMessage: (data) => { tasks.push({ id: 0, run: () => port1.onmessage?.({ data }) }); } };
   }
 });
 define("TextEncoder", class {
@@ -43,8 +43,11 @@ define("AbortController", class {
 });
 
 export const runTasks = () => {
-  const n = tasks.length;
-  for (let i = 0; i < n; i++) tasks[i]?.();
-  tasks.splice(0, n);
-  return n;
+  let failed = false, error;
+  due = tasks; tasks = [];
+  for (const t of due) {
+    try { t.run?.(); } catch (e) { if (!failed) { failed = true; error = e; } }
+  }
+  if (failed) throw error;
+  return due.length;
 };
