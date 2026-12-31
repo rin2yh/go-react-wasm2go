@@ -31,7 +31,7 @@ A server handles requests in many goroutines. Hooks take the render as an argume
 
 - A list of 100 components that each call two hooks renders in about 2.8 ms on one core, and in about 1.1 ms per render at full load on four (8 runs each)
 - Each additional converted React reserves 224 MB of address space and used about 4 MB of memory in the measurement
-- `useId` gives the same ids on the server and in the browser, and the elements from the server are kept (`TestMountHydrated` in `browser`, `TestE2ESSR`)
+- `useId` gives the same ids on the server and in the browser, and the elements from the server are kept (`TestMountHydrated` in `browser`, on the HTML that the test of `server` checks, in `internal/served`). `TestE2ESSR` checks only that the example shows the page before the wasm starts and responds after
 - The browser's wasm grows by about 2 KB (gzipped). A server that imports `server` grows by about 28 MB, and the repository by 28 MB of generated code
 - Effects do not run on the server, and `react.ErrorBoundary` does not catch there. Data that the first render needs must be passed as props on both sides
 - Input made before the wasm starts is not replayed. The browser keeps what was typed, but the component does not see it until the next change
