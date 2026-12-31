@@ -28,9 +28,9 @@ var (
 	idle   = flag.Duration("idle", 3*time.Second, "fail a waiting test if nothing happens for this long")
 	limit  = flag.Duration("limit", 5*time.Minute, "limit for a single test")
 	plain  = flag.Bool("plain", false, "run on the browser's JS engine without conversion, to tell differences between the browser and jsdom")
-	expect = flag.String("expect", "", "exit with 1 if a test in this list fails")
+	expect = flag.String("expect", "", "exit with 1 if a test in this list, such as dev/conformance/passing.txt, fails")
 	inGo   = flag.Bool("go", false, "run the version converted to Go instead of the wasm before it")
-	write  = flag.String("write", "", "write the list of tests that passed")
+	write  = flag.String("write", "", "write the list of tests that passed to this file. Use dev/conformance/passing.txt when more tests pass")
 	dump   = flag.String("json", "", "write all results as JSON")
 )
 

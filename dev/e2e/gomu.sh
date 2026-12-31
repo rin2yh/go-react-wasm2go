@@ -1,5 +1,7 @@
 #!/bin/bash
-# gomu: change the code on purpose to see whether the tests notice. Arguments are passed to gomu run.
+# Change the code of react, tag and browser on purpose to see whether the tests notice. Each change takes a few seconds. Arguments are passed to gomu run
+# dev/e2e/gomu.sh --changed-lines         Only the lines changed from main
+# dev/e2e/gomu.sh --incremental=false --shard 1/4   The first of four parts of the whole. Then dev/bin/gomu survivors lists what the tests did not notice
 set -eu
 cd "$(dirname "$0")/../.."
 # Tests that run in a browser need a version later than v0.3.0

@@ -12,6 +12,7 @@ import (
 	"github.com/rin2yh/goreact/react"
 )
 
+// Slot is where [Handler] puts the HTML in a page. Write it directly inside the element that Hydrate of package browser takes over, with no spaces around it.
 const Slot = "<!--goreact-->"
 
 var (
@@ -20,6 +21,11 @@ var (
 	idle  []*host
 )
 
+// RenderToString returns the HTML of the first render of n. Hooks return their first values, and effects do not run. A node may depend on the request, but must render the same in the browser, so pass what both sides need as props.
+//
+// A panic in a component becomes the error, and react.ErrorBoundary does not catch it. So does a tree nested several thousand levels deep, or a page too large for the memory of the converted React. The next render starts again.
+//
+// It can be called from any goroutine. Up to GOMAXPROCS renders run side by side, and the rest wait. Do not call it from inside a component.
 func RenderToString(n react.Node) (html string, err error) {
 	slots <- struct{}{}
 	defer func() { <-slots }()
@@ -55,6 +61,7 @@ func put(h *host) {
 	mu.Unlock()
 }
 
+// Handler answers with page, with the HTML of the node in place of [Slot]. It panics if the page has no slot. When rendering fails, it logs the error and answers 500.
 func Handler(page string, node func(*http.Request) react.Node) http.Handler {
 	before, after, ok := strings.Cut(page, Slot)
 	if !ok {

@@ -1,5 +1,7 @@
 #!/bin/sh
 # dev/bench/build.sh [React checkout]   Build the benchmark pages. With a checkout, include React's own scripts/bench too
+# Run dev/convert/setup.sh first. ci.yml shows how to clone React (conformance, without yarn install), and how to build dev/bin and install the browser (test-go)
+# dev/bin/bench [name...]               Measure. The names, such as rows and rows-go, are in dev/e2e/cmd/bench/main.go. -go is written in Go, and the others in JSX
 set -eu
 [ $# -eq 0 ] || set -- "$(realpath "$1")"
 cd "$(dirname "$0")/.."; D=bench/dist
