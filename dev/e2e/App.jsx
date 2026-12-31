@@ -107,4 +107,41 @@ function Deep() {
   return <section><button id="deep" onClick={run}>deep</button><pre id="deepest">{JSON.stringify(seen)}</pre></section>;
 }
 
-export default () => <Theme value="themed"><Portal /><Title /><Events /><Form /><List /><Layout /><Deep /></Theme>;
+function Ime() {
+  const [text, setText] = useState({ plain: "", upper: "", area: "" });
+  const [log, setLog] = useState([]);
+  const props = (k) => ({
+    id: `ime-${k}`, value: text[k],
+    onChange: (e) => { const v = e.target.value; record(e); setText((s) => ({ ...s, [k]: k === "upper" ? v.toUpperCase() : v })); },
+    ...Object.fromEntries(["CompositionStart", "CompositionUpdate", "CompositionEnd", "BeforeInput"].map((n) => ["on" + n, record])),
+  });
+  const record = (e) => { const entry = [e.type, e.data ?? null, e.nativeEvent.isComposing ?? null, e.target.value]; setLog((l) => [...l, entry]); };
+  return <section><input {...props("plain")} /><input {...props("upper")} /><textarea {...props("area")} /><pre id="ime-log">{JSON.stringify(log)}</pre></section>;
+}
+
+const SOUND = "data:audio/wav;base64,UklGRsQPAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YaAPAACA" + "gICA".repeat(1333);
+const MEDIA = ["LoadStart", "DurationChange", "LoadedMetadata", "LoadedData", "CanPlay", "CanPlayThrough", "VolumeChange", "RateChange", "Seeking", "Seeked", "TimeUpdate", "Play", "Playing", "Pause", "Ended", "Emptied", "Error"];
+function Media({ tag: Tag }) {
+  const media = useRef(null);
+  const [seen, setSeen] = useState({});
+  const [muted, setMuted] = useState(false);
+  const [src, setSrc] = useState(SOUND);
+  const record = (e) => {
+    const m = e.currentTarget, at = ["seeking", "seeked", "ended"].includes(e.type) ? m.currentTime : null;
+    const got = [m.nodeName, m.paused, m.ended, m.muted, m.volume, m.playbackRate, e.type === "loadstart" ? null : m.duration || null, m.error?.code ?? null, at];
+    setSeen((s) => (s[e.type] ? s : { ...s, [e.type]: got }));
+  };
+  const actions = {
+    mute: () => setMuted(true), quiet: () => { media.current.volume = 0.5; }, slow: () => { media.current.playbackRate = 0.5; }, seek: () => { media.current.currentTime = 0.25; },
+    play: () => media.current.play(), pause: () => media.current.pause(), break: () => setSrc("data:audio/wav;base64,AAAA"),
+  };
+  return (
+    <section>
+      <Tag ref={media} src={src} muted={muted} preload="auto" {...Object.fromEntries(MEDIA.map((n) => ["on" + n, record]))} />
+      {Object.keys(actions).map((k) => <button key={k} id={`${Tag}-${k}`} onClick={actions[k]}>{k}</button>)}
+      <pre id={`${Tag}-seen`}>{JSON.stringify(seen)}</pre>
+    </section>
+  );
+}
+
+export default () => <Theme value="themed"><Portal /><Title /><Events /><Form /><List /><Layout /><Deep /><Ime /><Media tag="audio" /><Media tag="video" /></Theme>;

@@ -1,6 +1,7 @@
 package web
 
 import (
+	"cmp"
 	"fmt"
 	"net"
 	"net/http"
@@ -50,10 +51,23 @@ func Serve(h http.Handler) (int, error) {
 	return l.Addr().(*net.TCPAddr).Port, nil
 }
 
+func Engine() string {
+	return cmp.Or(os.Getenv("ENGINE"), "chromium")
+}
+
 func Launch(args ...string) (playwright.Browser, error) {
 	pw, err := playwright.Run()
 	if err != nil {
 		return nil, fmt.Errorf("%w\nrun this first: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium", err)
+	}
+	switch engine := Engine(); engine {
+	case "chromium":
+	case "firefox":
+		return pw.Firefox.Launch(playwright.BrowserTypeLaunchOptions{Args: []string{"--marionette", "-remote-allow-system-access"}})
+	case "webkit":
+		return pw.WebKit.Launch()
+	default:
+		return nil, fmt.Errorf("unknown ENGINE %q: use chromium, firefox or webkit", engine)
 	}
 	o := playwright.BrowserTypeLaunchOptions{Args: args}
 	if path := os.Getenv("CHROMIUM"); path != "" {

@@ -26,6 +26,8 @@ var scenarios = []struct {
 	{"layout", operateLayout},
 	{"bridge", operateBridge},
 	{"deep", operateDeep},
+	{"ime", operateIme},
+	{"media", operateMedia},
 }
 
 func operate(browser playwright.Browser, url, ready string, s scenario) (got []any, errs []string) {
@@ -160,11 +162,63 @@ func operateList(p playwright.Page, out func(...any)) {
 	out(text(p, "#key"))
 }
 
+const tooDeep = "RangeError: Maximum call stack size exceeded"
+
+var nativeTooDeep = strings.NewReplacer("InternalError: too much recursion", tooDeep, tooDeep+".", tooDeep)
+
 func operateDeep(p playwright.Page, out func(...any)) {
 	for range 3 {
 		click(p, "#deep")
 	}
-	out(decode(text(p, "#deepest")))
+	out(decode(nativeTooDeep.Replace(text(p, "#deepest"))))
+}
+
+func operateIme(p playwright.Page, out func(...any)) {
+	m := newIme(p)
+	defer m.close()
+	step := func(input func(string), texts ...string) {
+		for _, s := range texts {
+			input(s)
+			p.WaitForTimeout(50)
+			out(s, eval(p, "[document.activeElement.value, document.activeElement.selectionStart]"))
+		}
+	}
+	for _, id := range []string{"#ime-plain", "#ime-upper", "#ime-area"} {
+		web.Do(p.Focus(id))
+		step(m.compose, "ｎ", "に", "にｈ", "にほ", "にほん", "日本")
+		step(m.commit, "日本")
+		step(m.compose, "ｇ", "ご", "語")
+		step(m.commit, "語")
+		press(p, "ArrowLeft")
+		step(m.compose, "ｋ", "か", "")
+		step(m.compose, "ｎ", "の")
+		step(m.commit, "の")
+		press(p, "a")
+	}
+	out(decode(text(p, "#ime-log")))
+}
+
+func operateMedia(p playwright.Page, out func(...any)) {
+	for _, tag := range []string{"audio", "video"} {
+		wait := func(event string) {
+			web.Must(p.WaitForFunction("([id, event]) => event in JSON.parse(document.getElementById(id).textContent)", []any{tag + "-seen", event}))
+		}
+		wait("canplaythrough")
+		for _, step := range []struct{ action, event string }{
+			{"mute", "volumechange"},
+			{"quiet", "volumechange"},
+			{"slow", "ratechange"},
+			{"seek", "seeked"},
+			{"play", "playing"},
+			{"pause", "pause"},
+			{"play", "ended"},
+			{"break", "error"},
+		} {
+			click(p, "#"+tag+"-"+step.action)
+			wait(step.event)
+		}
+		reportEntries(decode(text(p, "#"+tag+"-seen")), out)
+	}
 }
 
 func operateLayout(p playwright.Page, out func(...any)) {

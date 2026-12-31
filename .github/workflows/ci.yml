@@ -99,7 +99,7 @@ jobs:
             internal/engine/**
       - uses: actions/setup-node@v7.2.0
         with: { node-version: 22 }
-      - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium
+      - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium firefox webkit
       - run: dev/convert/setup.sh
       - run: dev/e2e/test.sh
   # Keep the style consistent with go-rinlint and oxlint

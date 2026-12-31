@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/rin2yh/goreact/dev/e2e/web"
@@ -16,6 +17,9 @@ func TestE2ECompare(t *testing.T) {
 	defer browser.Close()
 	compare := func(name string, s scenario, plain, converted, ready string) {
 		t.Run(name, func(t *testing.T) {
+			if web.Engine() == "webkit" && strings.HasSuffix(name, "/ime") {
+				t.Skip("Playwright cannot compose text in WebKit")
+			}
 			var got [2][]any
 			for i, file := range []string{plain, converted} {
 				var errs []string
