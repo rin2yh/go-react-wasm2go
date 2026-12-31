@@ -7,11 +7,10 @@ description: Create or update a pull request in this repository, including the r
 
 ## Before opening
 
-1. Run the check skill
-2. Run the code-review skill once and fix what it finds
-3. Run the simplify skill once
+1. Run the code-review skill once and fix what it finds
+2. Run the simplify skill once
 
-Do these once, before opening. For later pushes, run only the check skill.
+Do not repeat them for later pushes.
 
 ## Body
 
