@@ -5,7 +5,7 @@ description: Update or add a dependency, tool or GitHub Action in this repositor
 
 # Update dependencies
 
-Use only versions that were released at least 7 days ago. Dependabot and npm (`dev/.npmrc`) wait on their own. For everything else, check the release date yourself.
+Use only versions that were released at least 7 days ago. Dependabot waits on its own, and so does npm 11.10 or later (`dev/.npmrc`). An older npm ignores the setting, so check `npm --version` first. For everything else, check the release date yourself.
 
 ## Tools pinned in files
 
