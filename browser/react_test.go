@@ -12,6 +12,7 @@ import (
 	"github.com/rin2yh/goreact/examples/todo/app"
 	"github.com/rin2yh/goreact/internal/page"
 	"github.com/rin2yh/goreact/react"
+	"github.com/rin2yh/goreact/tag"
 )
 
 func ExampleRender() {
@@ -26,7 +27,7 @@ func ExampleValueOf() {
 			ctx.Call("fillRect", 10, 10, 100, 50)
 			return nil
 		}, react.Deps{})
-		return react.CreateElement("canvas", react.Props{"ref": ref})
+		return tag.Canvas(tag.CanvasProps{Ref: ref})
 	}, react.Props{}))
 }
 
@@ -155,7 +156,7 @@ func TestValueOf(t *testing.T) {
 				ctx.Call("fillRect", 0, 0, 2, 2)
 				return nil
 			}, react.Deps{})
-			return react.CreateElement("canvas", react.Props{"id": "c", "ref": ref, "width": 2, "height": 2})
+			return tag.Canvas(tag.CanvasProps{ID: "c", Ref: ref, Width: 2, Height: 2})
 		})
 		px := p.ID("c").Call("getContext", "2d").Call("getImageData", 0, 0, 1, 1).Get("data")
 		page.Want(t, [4]int{px.Index(0).Int(), px.Index(1).Int(), px.Index(2).Int(), px.Index(3).Int()}, [4]int{255, 0, 0, 255})
