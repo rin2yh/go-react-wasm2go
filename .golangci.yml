@@ -37,6 +37,7 @@ linters:
     paths:
       - ^internal/engine/
       - ^internal/enginedev/
+      - ^internal/engineserver/
 issues:
   max-issues-per-linter: 0
   max-same-issues: 0
