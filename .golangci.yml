@@ -22,6 +22,9 @@ linters:
         type: module
       nocomment:
         type: module
+        settings:
+          # Allow doc comments on the public API. See docs/adr/20261231161320-doc-comments.md
+          exported: true
       onelinetestdata:
         type: module
       onetest:

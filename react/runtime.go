@@ -32,6 +32,7 @@ const (
 	fnRenderToString
 )
 
+// Runtime is for packages browser and server. Apps do not use it.
 type Runtime struct {
 	link  Link
 	types map[uintptr]*Object
@@ -50,6 +51,7 @@ type Runtime struct {
 
 type boxEntry struct{ v, key any }
 
+// NewRuntime is for packages browser and server. Apps do not use it.
 func NewRuntime(link Link) *Runtime {
 	return &Runtime{link: link, types: map[uintptr]*Object{}, fixed: map[int]*Object{}, ids: map[any]uint32{}, wake: make(chan struct{}, 1)}
 }
@@ -211,6 +213,7 @@ func (rt *Runtime) call(fn int, args ...any) any {
 	return v
 }
 
+// PanicError is the error that wraps the value of a panic, with the stack at that point.
 type PanicError struct {
 	Value any
 	Stack []byte
@@ -242,6 +245,7 @@ func (w *writer) writeThrown(p any) {
 	}
 }
 
+// Object is a reference to a JS value. It is released when Go no longer refers to it.
 type Object struct {
 	rt      *Runtime
 	v       int64
@@ -276,8 +280,10 @@ func (o *Object) free() {
 	o.v = -1
 }
 
+// Get follows the properties in path. It returns nil if one along the way is undefined. Numbers become float64, objects [*Object], and arrays []any.
 func (o *Object) Get(path ...string) any { return property(o.rt, o, path) } //nolint:funcname // same name as Value.Get in syscall/js
 
+// Call calls the method name with args, and converts the result as [Object.Get] does.
 func (o *Object) Call(name string, args ...any) any {
 	return unbox(o.rt.call(fnCall, o, name, callArgs(args)))
 }
