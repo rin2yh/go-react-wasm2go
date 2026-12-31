@@ -10,16 +10,13 @@ import (
 
 func TestRuntime_Enter(t *testing.T) {
 	a, b := newFake(), newFake()
-	panics(t, "react: hook called outside a component", func() { UseID() })
 	a.rt.unref(3)
 	a.rt.unref(4)
 	a.rt.Enter(func() {
 		want(t, a.took(), "enter\nletgo 3\nletgo 4")
-		want(t, current(), a.rt)
-		b.rt.Enter(func() { want(t, current(), b.rt) })
-		want(t, current(), a.rt)
+		b.rt.Enter(func() { want(t, b.took(), "enter") })
+		want(t, b.took(), "leave")
 	})
-	want(t, cur, nil)
 	want(t, a.took(), "leave")
 	a.rt.Enter(func() {})
 	want(t, a.took(), "enter\nleave")
@@ -88,12 +85,10 @@ func TestRuntime_Execute(t *testing.T) {
 	}
 	flushed := false
 	want(t, called(func(a []any) any {
-		want(t, current(), f.rt)
 		f.rt.Post(func() { flushed = true })
 		return a[1]
 	}, "a", "b"), `false "b"`)
 	want(t, flushed, true)
-	want(t, cur, nil)
 
 	boom := errors.New("boom")
 	want(t, called(func([]any) any { panic(boom) }), `true error("boom" box2)`)

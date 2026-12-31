@@ -13,14 +13,14 @@ const (
 	extraRows  = 5
 )
 
-var fixedRow = react.Memo(func(p rowProps) react.Node { return line(p, tag.LiProps{Style: react.Props{"height": rowHeight}}) })
+var fixedRow = react.Memo(func(_ *react.Ctx, p rowProps) react.Node { return line(p, tag.LiProps{Style: react.Props{"height": rowHeight}}) })
 
-func Window() react.Node {
-	n, setN := react.UseState(0)
-	rows, setRows := react.UseState[[]item](nil)
-	sel, pick := react.UseState(0)
-	key, setKey := react.UseState(0)
-	top, setTop := react.UseState(0)
+func Window(c *react.Ctx) react.Node {
+	n, setN := react.UseState(c, 0)
+	rows, setRows := react.UseState[[]item](c, nil)
+	sel, pick := react.UseState(c, 0)
+	key, setKey := react.UseState(c, 0)
+	top, setTop := react.UseState(c, 0)
 	from := min(max(0, top-extraRows), len(rows))
 	to := min(len(rows), top+viewHeight/rowHeight+extraRows)
 	list := make([]react.Node, 0, to-from)

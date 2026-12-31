@@ -19,9 +19,9 @@ type result struct {
 	err      error
 }
 
-func useMessages(q string) (r result, loading bool) {
-	r, setResult := react.UseState(result{})
-	react.UseEffect(func() func() {
+func useMessages(c *react.Ctx, q string) (r result, loading bool) {
+	r, setResult := react.UseState(c, result{})
+	react.UseEffect(c, func() func() {
 		ctx, cancel := context.WithTimeout(context.Background(), timeout)
 		go func() {
 			messages, err := list(ctx, q)
@@ -35,9 +35,9 @@ func useMessages(q string) (r result, loading bool) {
 	return r, !r.done || r.q != q
 }
 
-func listPage() Node {
-	q, setQ := react.UseState("")
-	r, loading := useMessages(q)
+func listPage(c *react.Ctx) Node {
+	q, setQ := react.UseState(c, "")
+	r, loading := useMessages(c, q)
 	items := make([]Node, len(r.messages))
 	for i, m := range r.messages {
 		items[i] = tag.Li(
@@ -77,9 +77,9 @@ type sending struct {
 	failure  string
 }
 
-func writePage() Node {
-	draft, setDraft := react.UseState(message.Draft{})
-	s, setSending := react.UseState(sending{})
+func writePage(c *react.Ctx) Node {
+	draft, setDraft := react.UseState(c, message.Draft{})
+	s, setSending := react.UseState(c, sending{})
 	edit := func(set func(*message.Draft, string)) func(*react.Event) {
 		return func(e *react.Event) {
 			v := e.Value()
@@ -192,11 +192,11 @@ func alert(id, text string) Node {
 
 var pages = []struct {
 	id, label string
-	page      func() Node
+	page      func(*react.Ctx) Node
 }{{"list", "Read", listPage}, {"write", "Write", writePage}}
 
-func App() Node {
-	page, setPage := react.UseState(0)
+func App(c *react.Ctx) Node {
+	page, setPage := react.UseState(c, 0)
 	nav := make([]Node, len(pages))
 	for i, p := range pages {
 		var current any
