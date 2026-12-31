@@ -9,6 +9,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/rin2yh/goreact/internal/served"
 	"github.com/rin2yh/goreact/react"
 	"github.com/rin2yh/goreact/tag"
 )
@@ -50,6 +51,7 @@ func TestRenderToString(t *testing.T) {
 		{"a page larger than one chunk of the stream", tag.P(strings.Repeat("日本語", 2000)), "<p>" + strings.Repeat("日本語", 2000) + "</p>", nil},
 		{"hooks return their first values and effects do not run", react.CreateElement(hooks, react.Props{}), `<output id="_R_0_">1<!-- -->2<!-- -->3<!-- -->4<!-- -->light</output>`, nil},
 		{"each component gets its own id and reads the context above it", react.Fragment(react.CreateElement(hooks, react.Props{}), theme.Provider("dark", react.CreateElement(hooks, react.Props{}))), `<output id="_R_1_">1<!-- -->2<!-- -->3<!-- -->4<!-- -->light</output><output id="_R_2_">1<!-- -->2<!-- -->3<!-- -->4<!-- -->dark</output>`, nil},
+		{"the page that the tests of browser take over", react.CreateElement(served.Counter, react.Props{}), served.HTML, nil},
 		{"nothing", nil, "", nil},
 		{"a list", []react.Node{1, "a"}, "1<!-- -->a", nil},
 		{"a panic becomes the error", react.CreateElement(fail, react.Props{}), "", boom},

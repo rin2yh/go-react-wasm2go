@@ -11,6 +11,7 @@ import (
 	"github.com/rin2yh/goreact/browser"
 	"github.com/rin2yh/goreact/examples/todo/app"
 	"github.com/rin2yh/goreact/internal/page"
+	"github.com/rin2yh/goreact/internal/served"
 	"github.com/rin2yh/goreact/react"
 	"github.com/rin2yh/goreact/tag"
 )
@@ -135,18 +136,11 @@ func TestMount(t *testing.T) {
 }
 
 func TestMountHydrated(t *testing.T) {
-	counter := func(c *react.Ctx) react.Node {
-		n, set := react.UseState(c, 0)
-		id := react.UseID(c)
-		return react.Fragment(
-			react.CreateElement("button", react.Props{"id": "count", "onClick": func() { set.Set(n + 1) }}, n),
-			react.CreateElement("output", react.Props{"id": "id"}, id))
-	}
 	tests := []struct {
 		name, html, id string
 		kept           bool
 	}{
-		{"takes over the elements from the server", `<button id="count">0</button><output id="id">_R_0_</output>`, "_R_0_", true},
+		{"takes over the elements from the server", served.HTML, "_R_0_", true},
 		{"renders into an empty element", "", "_r_0_", false},
 	}
 	for _, tt := range tests {
@@ -160,14 +154,14 @@ func TestMountHydrated(t *testing.T) {
 			defer report.Release()
 			js.Global().Call("addEventListener", "error", report)
 			defer js.Global().Call("removeEventListener", "error", report)
-			var served js.Value
+			var first js.Value
 			p := page.Mount(t, func(id string, n react.Node) {
 				root := js.Global().Get("document").Call("getElementById", id)
 				root.Set("innerHTML", tt.html)
-				served = root.Get("firstChild")
+				first = root.Get("firstChild")
 				browser.MountHydrated(id, n)
-			}, react.CreateElement(counter, react.Props{}))
-			page.Want(t, p.ID("count").Equal(served), tt.kept)
+			}, react.CreateElement(served.Counter, react.Props{}))
+			page.Want(t, p.ID("count").Equal(first), tt.kept)
 			page.Want(t, p.Text("id"), tt.id)
 			p.Click("count")
 			page.Want(t, p.Text("count"), "1")
