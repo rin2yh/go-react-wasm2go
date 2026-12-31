@@ -2073,7 +2073,7 @@ aa:
 	*(*int64)(unsafe.Add(a, uint32(b)+3768)) = B1
 	*(*int64)(unsafe.Add(a, uint32(b)+3752)) = mz
 	*(*int64)(unsafe.Add(a, uint32(b)+3760)) = my
-	Fn1115(m, b+6896, l1, b+3768, b+3752)
+	Fn1117(m, b+6896, l1, b+3768, b+3752)
 	a = m.M
 	q8 = m.ExcPending
 	if q8 != 0 {
@@ -2712,7 +2712,7 @@ bL:
 	*(*int64)(unsafe.Add(a, uint32(b)+3440)) = A5
 	A8 = *(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[46])))
 	*(*int64)(unsafe.Add(a, uint32(b)+3416)) = A8
-	Fn707(m, b+6736, l1, b+3448, b+3432, b+3416)
+	Fn1008(m, b+6736, l1, b+3448, b+3432, b+3416)
 	a = m.M
 	qN = m.ExcPending
 	if qN != 0 {
@@ -10620,7 +10620,7 @@ cU:
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[534]))) = yg
 	yh = *(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[46])))
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[535]))) = yh
-	Fn1218(m, b+7408, l1, b+4744)
+	Fn783(m, b+7408, l1, b+4744)
 	a = m.M
 	pQ = m.ExcPending
 	if pQ != 0 {
@@ -20023,7 +20023,7 @@ aI:
 	*(*int64)(unsafe.Add(a, uint32(b)+168)) = GU
 	*(*int64)(unsafe.Add(a, uint32(b)+152)) = nT
 	*(*int64)(unsafe.Add(a, uint32(b)+160)) = nS
-	Fn1137(m, b+6288, b+168, b+152)
+	Fn819(m, b+6288, b+168, b+152)
 	a = m.M
 	tq = m.ExcPending
 	if tq != 0 {

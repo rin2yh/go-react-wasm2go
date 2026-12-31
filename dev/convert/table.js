@@ -41,7 +41,8 @@ export const table = [
   /* 16 errorBoundary   */ () => ErrorBoundary,
   /* 17 version         */ () => R.version,
   /* 18 hydrate         */ undefined,
-  /* 19 renderToString  */ undefined,
+  /* 19 start           */ undefined,
+  /* 20 pump            */ undefined,
 ];
 /* oxlint-enable rinlint/nocomment */
 globalThis.__table = table;

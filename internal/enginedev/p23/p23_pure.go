@@ -6782,7 +6782,7 @@ a7:
 	*(*int64)(unsafe.Add(a, uint32(l0))) = F4
 	goto a9
 }
-func Fn1002(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32) {
+func Fn998(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32) {
 	a := m.M
 	var kG, b, kH, kI, bU, dN, dO, kJ, kK, kL, dP, kM, kN, dQ, kO, kP int32
 	var kQ, dR, kR, dS, u, at, dT, aY, kS, kT, kU, kV, kW, kX, aZ, kY int32
