@@ -1,6 +1,6 @@
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { Suspense, createContext, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 
 const Theme = createContext("");
 const known = new WeakMap();
@@ -50,4 +50,20 @@ document.addEventListener("roots", () => {
   document.body.append(box);
   root.render(<Field i={0} />);
   setTimeout(() => { root.unmount(); box.remove(); }, 0);
+});
+
+const pending = Array.from({ length: 20 }, (_, i) => `<!--$~--><template id="B:${i}"></template><p>wait</p><!--/$-->`).join("");
+let retries = 0;
+document.addEventListener("roots", () => {
+  const box = document.createElement("section");
+  box.innerHTML = pending;
+  document.body.append(box);
+  const root = hydrateRoot(box, Array.from({ length: 20 }, (_, i) => <Suspense key={i} fallback={<p>wait</p>}><Field i={i} /></Suspense>));
+  const leave = () => {
+    if (typeof box.firstChild._reactRetry !== "function") { setTimeout(leave, 5); return; }
+    document.body.dataset.retries = ++retries;
+    root.unmount();
+    box.remove();
+  };
+  setTimeout(leave, 0);
 });

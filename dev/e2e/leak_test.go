@@ -39,8 +39,9 @@ func leak(t *testing.T, name string) {
 	for _, c := range []struct{ expr, want string }{
 		{"document.title", "kept 1 true true"},
 		{"document.body.dataset.loaded", "1IMG"},
+		{"document.body.dataset.retries", "270"},
 	} {
-		if got := web.Must(p.Evaluate(c.expr)); got != c.want {
+		if got := fmt.Sprint(web.Must(p.Evaluate(c.expr))); got != c.want {
 			t.Errorf("%s = %q", c.expr, got)
 		}
 	}
