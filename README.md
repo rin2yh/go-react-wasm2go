@@ -77,6 +77,12 @@ If your editor cannot find `browser`, set the environment variables `GOOS=js GOA
   go run github.com/rin2yh/goreact/cmd/goreact dev github.com/rin2yh/goreact/examples/todo
   ```
 
+- [Bookshop](examples/shop), which uses Suspense, transitions, a portal and a store shared by two roots. Run it from any project that uses goreact:
+
+  ```bash
+  go run github.com/rin2yh/goreact/cmd/goreact dev github.com/rin2yh/goreact/examples/shop
+  ```
+
 - [Message board](examples/fullstack), with the server written in Go too. Run it inside this repository:
 
   ```bash
