@@ -41,7 +41,7 @@ var (
 )
 
 func useCart(c *react.Ctx) []string {
-	return react.UseSyncExternalStore(c, subscribe, contents, contents)
+	return react.UseSyncExternalStore(c, subscribe, contents, nil)
 }
 
 func CartButton(c *react.Ctx) react.Node {
