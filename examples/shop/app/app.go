@@ -41,13 +41,13 @@ var (
 )
 
 func useCart(c *react.Ctx) []string {
-	return react.UseSyncExternalStore(c, subscribe, contents, nil)
+	return c.UseSyncExternalStore(subscribe, contents, nil)
 }
 
 func CartButton(c *react.Ctx) react.Node {
 	titles := useCart(c)
-	open, setOpen := react.UseState(c, false)
-	button := react.UseNodeRef(c)
+	open, setOpen := c.UseState(false)
+	button := c.UseNodeRef()
 	var shown react.Node
 	if open {
 		shown = react.CreatePortal(react.CreateElement(dialog, dialogProps{
@@ -77,9 +77,9 @@ type dialogProps struct {
 }
 
 func dialog(c *react.Ctx, p dialogProps) react.Node {
-	heading := react.UseID(c)
-	button := react.UseNodeRef(c)
-	react.UseEffect(c, func() func() { button.Focus(); return nil }, react.Deps{})
+	heading := c.UseID()
+	button := c.UseNodeRef()
+	c.UseEffect(func() func() { button.Focus(); return nil }, react.Deps{})
 	var items []react.Node
 	for i, title := range p.titles {
 		items = append(items, tag.Li(tag.LiProps{Key: i}, title))
@@ -112,11 +112,11 @@ func dialog(c *react.Ctx, p dialogProps) react.Node {
 }
 
 func Shop(c *react.Ctx) react.Node {
-	text, setText := react.UseState(c, "")
-	query := react.UseDeferredValue(c, text)
-	selected, setSelected := react.UseState(c, books[0])
-	pending, start := react.UseTransition(c)
-	choose := react.UseCallback(c, func(b book) { start(func() { setSelected.Set(b) }) }, react.Deps{})
+	text, setText := c.UseState("")
+	query := c.UseDeferredValue(text)
+	selected, setSelected := c.UseState(books[0])
+	pending, start := c.UseTransition()
+	choose := c.UseCallback(func(b book) { start(func() { setSelected.Set(b) }) }, react.Deps{})
 	return react.Fragment(
 		tag.Section(
 			tag.Label(
@@ -173,7 +173,7 @@ var list = react.Memo(func(c *react.Ctx, p listProps) react.Node {
 })
 
 func details(c *react.Ctx, b book) react.Node {
-	about := react.Use(c, load(b))
+	about := c.Use(load(b))
 	inCart := 0
 	for _, title := range useCart(c) {
 		if title == b.title {
