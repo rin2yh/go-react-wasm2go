@@ -43,6 +43,8 @@ func (p *Page) ID(s string) js.Value {
 	return v
 }
 
+func (p *Page) Has(s string) bool { return !p.Root.Call("querySelector", "#"+s).IsNull() }
+
 func (p *Page) Text(s string) string {
 	p.t.Helper()
 	return p.ID(s).Get("textContent").String()

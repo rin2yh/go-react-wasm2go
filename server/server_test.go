@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/rin2yh/goreact/internal/served"
 	"github.com/rin2yh/goreact/react"
@@ -23,7 +24,12 @@ func hooks(c *react.Ctx) react.Node {
 	sum, _ := react.UseReducer(c, func(s, a int) int { return s + a }, 4)
 	react.UseEffect(c, func() func() { panic("an effect ran on the server") }, nil)
 	react.UseLayoutEffect(c, func() func() { panic("an effect ran on the server") }, nil)
-	return tag.Output(react.Props{"id": react.UseID(c)}, n, next, ref.Current, sum, react.UseContext(c, theme))
+	_, start := react.UseTransition(c)
+	if start == nil {
+		panic("no function to start a transition")
+	}
+	stored := react.UseSyncExternalStore(c, func(func()) func() { panic("a store was subscribed to on the server") }, func() int { panic("the value of the browser was read on the server") }, func() int { return sum })
+	return tag.Output(react.Props{"id": react.UseID(c)}, n, next, ref.Current, react.UseDeferredValue(c, stored), react.UseContext(c, theme))
 }
 
 func numbered(c *react.Ctx, i int) react.Node {
@@ -66,6 +72,53 @@ func TestRenderToString(t *testing.T) {
 			}
 		})
 	}
+	t.Run("a promise that a failed render left does not reach the next render", func(t *testing.T) {
+		release := make(chan struct{})
+		defer close(release)
+		never := react.NewPromise(func() (string, error) { <-release; return "", nil })
+		read := func(c *react.Ctx) react.Node { return react.Use(c, never) }
+		if _, err := RenderToString(react.Fragment(react.Suspense("wait", react.CreateElement(read, react.Props{})), react.CreateElement(fail, react.Props{}))); !errors.Is(err, boom) {
+			t.Errorf("got %v, want %v", err, boom)
+		}
+		for _, h := range idle {
+			if h.react.Waits() {
+				t.Error("a React that waits for the promise is used again")
+			}
+		}
+	})
+	t.Run("a portal does not work on the server", func(t *testing.T) {
+		if got, err := RenderToString(react.CreatePortal("x", "dialogs")); got != "" || err == nil || !strings.Contains(err.Error(), "react.dev/errors/257") {
+			t.Errorf("got %q, %v", got, err)
+		}
+	})
+	t.Run("waits for the promises inside Suspense", func(t *testing.T) {
+		long := strings.Repeat("x", 20000)
+		tests := []struct {
+			name string
+			give func() (string, error)
+			want string
+			err  error
+		}{
+			{"a value", func() (string, error) { time.Sleep(20 * time.Millisecond); return "late", nil }, "<!--$--><p>late</p><!--/$-->", nil},
+			{"a value longer than a chunk is not sent after its fallback", func() (string, error) { time.Sleep(20 * time.Millisecond); return long, nil }, "<!--$--><p>" + long + "</p><!--/$-->", nil},
+			{"an error", func() (string, error) { time.Sleep(20 * time.Millisecond); return "", boom }, "", boom},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				from := react.NewPromise(tt.give)
+				var wg sync.WaitGroup
+				for range 4 {
+					wg.Go(func() {
+						got, err := RenderToString(react.Suspense("wait", react.CreateElement(func(c *react.Ctx) react.Node { return tag.P(react.Use(c, from)) }, react.Props{})))
+						if got != tt.want || !errors.Is(err, tt.err) {
+							t.Errorf("got %.100q, %v, want %.100q, %v", got, err, tt.want, tt.err)
+						}
+					})
+				}
+				wg.Wait()
+			})
+		}
+	})
 	t.Run("starts again after the converted React stops", func(t *testing.T) {
 		var deep react.Node = "x"
 		for range 4000 {

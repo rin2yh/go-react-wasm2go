@@ -276,7 +276,7 @@ func isStable(id *ast.Ident, react string) bool {
 		return ok && l.Obj == id.Obj
 	})
 	switch findName(call.Fun, react) {
-	case "UseState", "UseReducer":
+	case "UseState", "UseReducer", "UseTransition":
 		return at == 1
 	case "UseRef", "UseNodeRef":
 		return at == 0

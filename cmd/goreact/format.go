@@ -187,7 +187,7 @@ func (f *formatter) countHead(call *ast.CallExpr) (head int, ok bool) {
 	case pkg != nil && pkg.Name == f.tag:
 		return 0, true
 	case pkg != nil && pkg.Name == f.react:
-		head, ok = map[string]int{"CreateElement": 1, "ErrorBoundary": 1, "Fragment": 0}[fun.Sel.Name]
+		head, ok = map[string]int{"CreateElement": 1, "ErrorBoundary": 1, "Suspense": 1, "Fragment": 0}[fun.Sel.Name]
 	default:
 		head, ok = 1, fun.Sel.Name == "Provider" && slices.ContainsFunc(call.Args, func(a ast.Expr) bool { return f.findElement(a) != nil })
 	}

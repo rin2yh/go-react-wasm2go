@@ -93,10 +93,11 @@ If your editor cannot find `browser`, set the environment variables `GOOS=js GOA
 
 | Works | Not yet |
 |---|---|
-| state, reducer, effect, memo, ref, context, `UseID` | Portals, Suspense, `use`, transitions, `useSyncExternalStore` ([#9](https://github.com/rin2yh/goreact/issues/9)) |
-| Events, controlled inputs, error boundaries | Streaming from the server |
+| state, reducer, effect, memo, ref, context, `UseID`, external stores | Streaming from the server |
+| Events, controlled inputs, error boundaries, portals | Using React components written in JS from Go |
+| Suspense, `Use`, transitions, deferred values | `useActionState`, `useOptimistic` |
 | Rendering on the server and taking over in the browser | |
-| Updates from goroutines | Using React components written in JS from Go |
+| Updates from goroutines, several roots on one page | |
 
 Things to know before using it:
 

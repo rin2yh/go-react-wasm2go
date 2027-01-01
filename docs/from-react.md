@@ -91,6 +91,45 @@ react.UseEffect(c, func() func() {
 - `react.Deps{}` is `[]`, and `nil` is leaving out the second argument
 - Goroutines take the place of timers and promises. A `Setter` can be called from any goroutine
 
+## Waiting for data
+
+```jsx
+function Article({ promise }) {
+  return <p>{use(promise)}</p>;
+}
+
+const [promise, setPromise] = useState(first);
+const [pending, startTransition] = useTransition();
+return (
+  <>
+    <button disabled={pending} onClick={() => startTransition(() => setPromise(fetchArticle()))}>Next</button>
+    <Suspense fallback={<p>Loading</p>}><Article promise={promise} /></Suspense>
+  </>
+);
+```
+
+```go
+type ArticleProps struct{ Promise *react.Promise[string] }
+
+func Article(c *react.Ctx, p ArticleProps) react.Node {
+	return tag.P(react.Use(c, p.Promise))
+}
+
+promise, setPromise := react.UseState(c, first)
+pending, start := react.UseTransition(c)
+next := func(*react.Event) {
+	start(func() { setPromise.Set(react.NewPromise(fetchArticle)) })
+}
+return react.Fragment(
+	tag.Button(tag.ButtonProps{Disabled: pending, OnClick: next}, "Next"),
+	react.Suspense(tag.P("Loading"), react.CreateElement(Article, ArticleProps{promise})),
+)
+```
+
+- `fetchArticle` is a `func() (string, error)`. It runs in a goroutine, so it can block. The error reaches `react.ErrorBoundary`
+- As in React, do not create the promise in the component that reads it. Each attempt to render would start again
+- The function passed to `start` only changes states, and cannot wait as an `async` one does in React
+
 ## Names
 
 | React | goreact |
@@ -103,6 +142,12 @@ react.UseEffect(c, func() func() {
 | `useRef` for a value | `react.UseRef` |
 | `useRef` for a DOM element | `react.UseNodeRef`, passed as `Ref` in the props of a tag |
 | `useId` | `react.UseID` |
+| `useTransition`, `useDeferredValue` | `react.UseTransition`, `react.UseDeferredValue` |
+| `useSyncExternalStore` | `react.UseSyncExternalStore`, with `nil` to leave out the last argument |
+| `<Suspense fallback={f}>...</Suspense>` | `react.Suspense(f, ...)` |
+| `use(promise)`, `use(Theme)` | `react.Use(c, promise)`, `react.Use(c, Theme)` |
+| `new Promise(...)` | `react.NewPromise(f)` |
+| `createPortal(x, document.getElementById("dialogs"))` | `react.CreatePortal(x, "dialogs")` |
 | `createContext`, `useContext` | `react.CreateContext`, `react.UseContext` |
 | `<Theme value={v}>...</Theme>` | `Theme.Provider(v, ...)` |
 | A class with `getDerivedStateFromError` | `react.ErrorBoundary(fallback, ...)` |

@@ -5,6 +5,8 @@ package react_test
 import (
 	"errors"
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 	"sync"
 	"syscall/js"
@@ -207,6 +209,206 @@ func TestUseState(t *testing.T) {
 		wg.Wait()
 		p.WaitUntil(func() bool { return p.Text("out") == "100" })
 	})
+}
+
+func TestSuspense(t *testing.T) {
+	release := make(chan string)
+	first := react.NewPromise(func() (string, error) { return "first", nil })
+	p := render(t, func(c *react.Ctx) react.Node {
+		from, set := react.UseState(c, first)
+		return react.CreateElement("div", react.Props{}, page.Button("next", func() {
+			set.Set(react.NewPromise(func() (string, error) { return <-release, nil }))
+		}), react.Suspense(react.CreateElement("i", react.Props{"id": "wait"}, "wait"), react.CreateElement(read, readProps{from})))
+	})
+	p.WaitUntil(func() bool { return strings.HasSuffix(p.Root.Get("textContent").String(), "first") })
+	p.Click("next")
+	p.WaitUntil(func() bool { return p.Has("wait") })
+	page.Want(t, p.ID("out").Get("style").Get("display").String(), "none")
+	release <- "second"
+	p.WaitUntil(func() bool { return !p.Has("wait") })
+	page.Want(t, p.Text("out"), "second")
+}
+
+func TestCreatePortal(t *testing.T) {
+	body := js.Global().Get("document").Get("body")
+	t.Run("into an element found by its id", func(t *testing.T) {
+		target := js.Global().Get("document").Call("createElement", "div")
+		target.Set("id", "dialogs")
+		body.Call("append", target)
+		defer target.Call("remove")
+		clicks := 0
+		p := render(t, func(c *react.Ctx) react.Node {
+			on, set := react.UseState(c, true)
+			var dialog react.Node
+			if on {
+				dialog = react.CreatePortal(theme.Provider("inner", react.CreateElement(func(c *react.Ctx) react.Node {
+					return page.Button("close", func() { set.Set(false) })
+				}, react.Props{}), react.UseContext(c, theme)), "dialogs")
+			}
+			return react.CreateElement("div", react.Props{"id": "app", "onClick": func() { clicks++ }}, "app", dialog)
+		})
+		page.Want(t, p.Text("app"), "app")
+		page.Want(t, target.Get("textContent").String(), "default")
+		target.Get("firstChild").Call("click")
+		page.Settle()
+		page.Want(t, clicks, 1)
+		page.Want(t, target.Get("childNodes").Length(), 0)
+	})
+	t.Run("into the element of a ref", func(t *testing.T) {
+		p := render(t, func(c *react.Ctx) react.Node {
+			ref := react.UseNodeRef(c)
+			at, set := react.UseState[*react.Object](c, nil)
+			react.UseLayoutEffect(c, func() func() { set.Set(ref.Node()); return nil }, react.Deps{})
+			var inside react.Node
+			if at != nil {
+				inside = react.CreatePortal("inside", at)
+			}
+			return react.Fragment(react.CreateElement("b", react.Props{"id": "at", "ref": ref}), inside)
+		})
+		p.WaitUntil(func() bool { return p.Text("at") == "inside" })
+	})
+	t.Run("an element that is not there", func(t *testing.T) {
+		tests := []struct {
+			name   string
+			portal *react.Element
+		}{
+			{"id", react.CreatePortal("x", "nowhere")},
+			{"element", react.CreatePortal[*react.Object]("x", nil)},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				p := render(t, func(*react.Ctx) react.Node {
+					return react.ErrorBoundary(func(err error) react.Node { return err.Error() }, tt.portal)
+				})
+				got := p.Root.Get("textContent").String()
+				page.Want(t, strings.Contains(got, "react.dev/errors/299") || strings.Contains(got, "Target container is not a DOM element"), true)
+			})
+		}
+	})
+}
+
+func TestUseTransition(t *testing.T) {
+	t.Run("keeps the screen until the next one is ready", func(t *testing.T) {
+		release := make(chan string)
+		first := react.NewPromise(func() (string, error) { return "first", nil })
+		p := render(t, func(c *react.Ctx) react.Node {
+			pending, start := react.UseTransition(c)
+			from, set := react.UseState(c, first)
+			n, setN := react.UseState(c, 0)
+			return react.CreateElement("div", react.Props{}, react.CreateElement("i", react.Props{"id": "state"}, fmt.Sprintf("%t%d", pending, n)),
+				page.Button("urgent", func() { setN.Set(n + 1) }),
+				page.Button("next", func() {
+					start(func() { set.Set(react.NewPromise(func() (string, error) { return <-release, nil })) })
+				}),
+				react.Suspense(react.CreateElement("i", react.Props{"id": "wait"}), react.CreateElement(read, readProps{from})))
+		})
+		p.WaitUntil(func() bool { return p.Has("out") })
+		page.Want(t, p.Text("state"), "false0")
+		p.Click("next")
+		p.WaitUntil(func() bool { return p.Text("state") == "true0" })
+		p.Click("urgent")
+		page.Want(t, p.Text("state"), "true1")
+		page.Want(t, p.Text("out"), "first")
+		page.Want(t, p.Has("wait"), false)
+		release <- "second"
+		p.WaitUntil(func() bool { return p.Text("state") == "false1" })
+		page.Want(t, p.Text("out"), "second")
+	})
+	t.Run("a start kept by a component that left still runs", func(t *testing.T) {
+		var start func(func())
+		child := func(c *react.Ctx) react.Node { _, start = react.UseTransition(c); return "child" }
+		var set react.Setter[int]
+		p := render(t, func(c *react.Ctx) react.Node {
+			n, s := react.UseState(c, 0)
+			set = s
+			var inside react.Node
+			if n == 0 {
+				inside = react.CreateElement(child, react.Props{})
+			}
+			return react.CreateElement("output", react.Props{"id": "out"}, n, inside)
+		})
+		set.Set(1)
+		p.WaitUntil(func() bool { return p.Text("out") == "1" })
+		go start(func() { set.Set(2) })
+		p.WaitUntil(func() bool { return p.Text("out") == "2" })
+	})
+}
+
+func TestUseDeferredValue(t *testing.T) {
+	var log []string
+	p := render(t, func(c *react.Ctx) react.Node {
+		u, set := react.UseState(c, user{"a", []string{"x"}})
+		old := react.UseDeferredValue(c, u)
+		log = append(log, u.Name+old.Name)
+		return react.CreateElement("div", react.Props{}, react.CreateElement("output", react.Props{"id": "out"}, old.Name), page.Button("go", func() { set.Set(user{"b", nil}) }))
+	})
+	p.Click("go")
+	p.WaitUntil(func() bool { return p.Text("out") == "b" })
+	page.Want(t, strings.Join(log, ","), "aa,ba,bb")
+}
+
+type store struct {
+	mu        sync.Mutex
+	value     user
+	listeners map[int]func()
+	added     int
+}
+
+func (s *store) subscribe(onChange func()) func() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.added++
+	id := s.added
+	s.listeners[id] = onChange
+	return func() {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		delete(s.listeners, id)
+	}
+}
+
+func (s *store) get() user {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.value
+}
+
+func (s *store) set(v user) {
+	s.mu.Lock()
+	s.value = v
+	listeners := slices.Collect(maps.Values(s.listeners))
+	s.mu.Unlock()
+	for _, f := range listeners {
+		f()
+	}
+}
+
+func TestUseSyncExternalStore(t *testing.T) {
+	s := &store{value: user{"a", []string{"x"}}, listeners: map[int]func(){}}
+	subscribe := s.subscribe
+	renders := 0
+	child := func(c *react.Ctx) react.Node {
+		renders++
+		return react.CreateElement("output", react.Props{"id": "out"}, react.UseSyncExternalStore(c, subscribe, s.get, nil).Name)
+	}
+	p := render(t, func(c *react.Ctx) react.Node {
+		on, set := react.UseState(c, true)
+		var inside react.Node
+		if on {
+			inside = react.CreateElement(child, react.Props{})
+		}
+		return react.CreateElement("div", react.Props{}, inside, page.Button("hide", func() { set.Set(false) }))
+	})
+	page.Want(t, p.Text("out"), "a")
+	s.set(s.get())
+	page.Settle()
+	page.Want(t, renders, 1)
+	go s.set(user{"b", nil})
+	p.WaitUntil(func() bool { return p.Text("out") == "b" })
+	page.Want(t, renders, 2)
+	page.Want(t, s.added, 1)
+	p.Click("hide")
+	page.Want(t, len(s.listeners), 0)
 }
 
 func TestUseReducer(t *testing.T) {

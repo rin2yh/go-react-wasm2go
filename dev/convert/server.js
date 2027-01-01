@@ -1,4 +1,5 @@
 import { runTasks } from "./web.js";
+import { createPortal } from "react-dom";
 import { renderToReadableStream } from "../node_modules/react-dom/cjs/react-dom-server.browser.production.js";
 import { table } from "./table.js";
 
@@ -8,10 +9,13 @@ const binary = (bytes) => {
   return s;
 };
 
+const Portal = ({ children }) => createPortal(children, { nodeType: 1 });
+table[21] = () => Portal;
+
 table[19] = (el) => {
   const r = { chunks: [], done: false, error: undefined, ready: false, flowing: false, stream: undefined };
   const fail = (e) => { r.error = e; r.done = true; };
-  renderToReadableStream(el, { onError: (e) => { r.error ??= e; } }).then((stream) => {
+  renderToReadableStream(el, { progressiveChunkSize: Infinity, onError: (e) => { r.error ??= e; } }).then((stream) => {
     r.stream = stream;
     stream.allReady.then(() => { r.ready = true; }, fail);
   }, fail);

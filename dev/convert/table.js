@@ -43,6 +43,16 @@ export const table = [
   /* 18 hydrate         */ undefined,
   /* 19 start           */ undefined,
   /* 20 pump            */ undefined,
+  /* 21 portal          */ undefined,
+  /* 22 suspense        */ () => R.Suspense,
+  /* 23 use             */ R.use,
+  /* 24 promise         */ (run) => new Promise(run),
+  /* 25 apply           */ (f, x) => { f(x); },
+  /* 26 useTransition   */ (make) => stateful(R.useTransition(), make),
+  /* 27 startTransition */ (start, f) => { (start.deref() ?? R.startTransition)(f); },
+  /* 28 useDeferred     */ R.useDeferredValue,
+  /* 29 useStore        */ (key, subscribe, get, getServer) => R.useSyncExternalStore(R.useCallback(subscribe, [key]), get, getServer),
+  /* 30 settled         */ (x, failed) => Object.assign(Promise.resolve(), failed ? { status: "rejected", reason: x } : { status: "fulfilled", value: x }),
 ];
 /* oxlint-enable rinlint/nocomment */
 globalThis.__table = table;

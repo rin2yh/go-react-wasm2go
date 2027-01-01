@@ -22,8 +22,9 @@ func Test_open(t *testing.T) {
 
 func Test_host_close(t *testing.T) {
 	h := open()
+	h.react.Enter(func() { h.react.Start("x") })
 	h.close()
-	if h.m != nil || h.values != nil {
+	if h.m != nil || h.values != nil || h.react.Boxes() != 0 {
 		t.Error("the converted React is still held")
 	}
 }

@@ -24,6 +24,8 @@ var (
 
 // RenderToString returns the HTML of the first render of n. Hooks return their first values, and effects do not run. A node may depend on the request, but must render the same in the browser, so pass what both sides need as props.
 //
+// It waits for the promises that components read with react.Use, and the HTML has their values and no fallbacks. A render keeps its place while it waits, so give the work in a promise a timeout.
+//
 // A panic in a component becomes the error, and react.ErrorBoundary does not catch it. So does a tree nested several thousand levels deep, or a page too large for the memory of the converted React. The next render starts again.
 //
 // It can be called from any goroutine. Up to GOMAXPROCS renders run side by side, and the rest wait. Do not call it from inside a component.
@@ -37,6 +39,10 @@ func RenderToString(n react.Node) (html string, err error) {
 			html, err = "", fmt.Errorf("server: the render stopped: %v", r)
 			return
 		}
+		if h.react.Waits() {
+			h.close()
+			return
+		}
 		put(h)
 	}()
 	var stream *react.Object
@@ -48,7 +54,11 @@ func RenderToString(n react.Node) (html string, err error) {
 		h.react.Enter(func() { part, done, ran, err = h.react.Pump(stream) })
 		out = append(out, part...)
 		if err == nil && !done && ran == 0 {
-			err = errors.New("server: the render waits for something that never comes")
+			if !h.react.Waits() {
+				return "", errors.New("server: the render waits for something that never comes")
+			}
+			<-h.react.Wake()
+			h.react.Enter(func() { err = h.react.Apply() })
 		}
 	}
 	if err != nil {

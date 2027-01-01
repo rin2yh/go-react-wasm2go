@@ -45,7 +45,15 @@ func TestE2ECompare(t *testing.T) {
 			compare(t, s.run, "#root > *", s.name, "app-plain", "app-raw", "app-go")
 		})
 	}
-	t.Run("todo", func(t *testing.T) { compare(t, operateTodo, "#todo-text", "", "todo-jsx", "todo-go") })
+	for _, app := range []struct {
+		name, ready, plain, converted string
+		run                           scenario
+	}{
+		{"todo", "#todo-text", "todo-jsx", "todo-go", operateTodo},
+		{"features", "#wait", "features-plain", "features-go", operateFeatures},
+	} {
+		t.Run(app.name, func(t *testing.T) { compare(t, app.run, app.ready, "", app.plain, app.converted) })
+	}
 }
 
 func at(l []any, i int) any {

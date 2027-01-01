@@ -16,4 +16,6 @@ var provider = context.Provider(value, tag.B("a"))
 
 var providerWithMap = context.Provider(map[string]any{"a": 1, "b": 2, "c": 3}, tag.B("a"))
 
+var suspense = react.Suspense(wait, tag.B("a"))
+
 var errorBoundary = react.ErrorBoundary(fallback, tag.B("a"))
