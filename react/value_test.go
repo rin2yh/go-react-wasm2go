@@ -111,6 +111,11 @@ func Test_writer_writeNode(t *testing.T) {
 		want(t, write(CreateElement(Component(declared), Props{}))[:16], "<undefined held9")
 		want(t, f.took(), `1 ["declared" false fn13]`)
 		panics(t, "react: undeclared is not a component. Create it with react.Component", func() { write(CreateElement(undeclared, Props{})) })
+		const shape = ". Pass func(*react.Ctx) react.Node, or one that also takes props"
+		panics(t, "react: cannot make a component from string"+shape, func() { Component("x") })
+		panics(t, "react: cannot make a component from func() interface {}"+shape, func() { Component(func() Node { return nil }) })
+		panics(t, "react: cannot make a component from func(*react.Ctx)"+shape, func() { Component(func(*Ctx) {}) })
+		panics(t, "react: cannot make a component from func(*react.Ctx) (interface {}, error)"+shape, func() { Component(func(*Ctx) (Node, error) { return nil, nil }) })
 
 		f.replies = [][]any{{false, f.held(8)}}
 		want(t, write(CreateElement(Component(func(c *Ctx, p Props) Node { return nil }), Props{"key": "k"}))[:10], `<"k" held8`)
