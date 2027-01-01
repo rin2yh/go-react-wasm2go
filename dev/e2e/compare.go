@@ -208,10 +208,46 @@ func operateBridge(p playwright.Page, out func(...any)) {
 	}`))
 }
 
-func operateTodo(p playwright.Page, out func(...any)) {
-	screen := func() any {
-		return eval(p, "() => { const f = (n) => n.nodeType === 3 ? n.data : `<${n.nodeName} ${[...n.attributes].map((a) => a.name + '=' + a.value).sort().join(' ')}>${[...n.childNodes].map(f).join('')}</>`; return f(document.getElementById('root')); }")
+func read(p playwright.Page, selector string) any {
+	return web.Must(p.Evaluate("(selector) => { const f = (n) => n.nodeType === 3 ? n.data : `<${n.nodeName} ${[...n.attributes].map((a) => a.name + '=' + a.value).sort().join(' ')}>${[...n.childNodes].map(f).join('')}</>`; return f(document.querySelector(selector)); }", selector))
+}
+
+func operateFeatures(p playwright.Page, out func(...any)) {
+	show := func(selector, want string) {
+		web.Must(p.WaitForFunction("([selector, want]) => { const e = document.querySelector(selector); return e && e.checkVisibility() && e.textContent === want; }", []any{selector, want}))
+		out(selector, read(p, "main"), eval(p, "document.activeElement.id"))
 	}
+	show("#wait", "wait")
+	click(p, "#arrive")
+	show("#page", "home 日本語")
+	click(p, "#dark")
+	show("#page", "home 日本語dark")
+	click(p, "#move")
+	show("#pending", "true")
+	click(p, "#dark")
+	show("#page", "home 日本語")
+	click(p, "#arrive")
+	show("#page", "news 日本語")
+	click(p, "#reload")
+	show("#wait", "wait")
+	click(p, "#arrive")
+	show("#page", "again 日本語")
+	for _, root := range []string{"#root", "#second"} {
+		click(p, root+" #open")
+		show(root+" #clicks", "1")
+		web.Do(p.Locator("#name").PressSequentially("ab"))
+		click(p, "#close")
+		show(root+" #clicks", "2")
+	}
+	web.Do(p.Locator("#search").PressSequentially("検索 a"))
+	show("#query", "検索 a")
+	click(p, "#root #add", "#second #add")
+	show("#root #add", "2")
+	show("#second #add", "2")
+}
+
+func operateTodo(p playwright.Page, out func(...any)) {
+	screen := func() any { return read(p, "#root") }
 	out(screen())
 	web.Do(p.Locator("#todo-text").PressSequentially("牛乳 & milk"))
 	out(screen(), value(p, "#todo-text"))

@@ -175,6 +175,8 @@ func (w *writer) writeArg(v any) {
 			panic("react: a NodeRef must come from UseNodeRef in the same render")
 		}
 		w.writeBox(v)
+	case failure:
+		w.writeError(v.error)
 	case Deps:
 		if v == nil {
 			w.writeSlot(tagUndefined, 0, 0)
@@ -323,6 +325,7 @@ type (
 	jsFunc   func(args []any) any
 	box      struct{ v any }
 	callArgs []any
+	failure  struct{ error }
 	funcID   struct {
 		t reflect.Type
 		p unsafe.Pointer

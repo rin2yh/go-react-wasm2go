@@ -62,7 +62,7 @@ func Test_checkDeps(t *testing.T) {
 		{"field", "react.UseLayoutEffect(c, func() func() { f(s.a); return nil }, react.Deps{s.b})", []string{"a.go:4:64: UseLayoutEffect" + missing + "s.a"}},
 		{"method", "react.UseMemo(c, func() int { return s.a.sum(q) }, react.Deps{q})", []string{"a.go:4:52: UseMemo" + missing + "s.a"}},
 		{"computed value", "react.UseMemo(c, func() int { return q }, react.Deps{q / 2})", nil},
-		{"stable values", "_, set := react.UseState(c, 0)\n_, dispatch := react.UseReducer(c, r, 0)\nref := react.UseRef(c, 0)\nnode := react.UseNodeRef(c)\nreact.UseEffect(c, func() func() { set.Set(ref.Current); dispatch(1); node.Focus(); return nil }, react.Deps{})", nil},
+		{"stable values", "_, set := react.UseState(c, 0)\n_, dispatch := react.UseReducer(c, r, 0)\nref := react.UseRef(c, 0)\nnode := react.UseNodeRef(c)\n_, start := react.UseTransition(c)\nreact.UseEffect(c, func() func() { set.Set(ref.Current); dispatch(1); node.Focus(); start(f); return nil }, react.Deps{})", nil},
 		{"state", "n, _ := react.UseState(c, 0)\nreact.UseEffect(c, func() func() { f(n); return nil }, react.Deps{})", []string{"a.go:5:56: UseEffect" + missing + "n"}},
 		{"inner variable", "react.UseEffect(c, func() func() { n := 1; f(n); return func() { f(n) } }, react.Deps{})", nil},
 		{"package variable", "react.UseEffect(c, func() func() { f(global); return nil }, react.Deps{})", nil},

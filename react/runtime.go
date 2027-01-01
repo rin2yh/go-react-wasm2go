@@ -31,6 +31,16 @@ const (
 	fnHydrate
 	fnStart
 	fnPump
+	fnPortal
+	fnSuspense
+	fnUse
+	fnPromise
+	fnSettle
+	fnUseTransition
+	fnStartTransition
+	fnUseDeferredValue
+	fnUseSyncExternalStore
+	fnFulfilled
 )
 
 // Runtime is for packages browser and server. Apps do not use it.
@@ -44,6 +54,7 @@ type Runtime struct {
 	ids     map[any]uint32
 	unused  []uint32
 	writers []*writer
+	waits   int
 
 	mu    sync.Mutex
 	posts []func()
@@ -109,6 +120,8 @@ func (rt *Runtime) Apply() (err error) {
 	rt.Flush()
 	return nil
 }
+
+func (rt *Runtime) Waits() bool { return rt.waits > 0 }
 
 func (rt *Runtime) Report(err error) { rt.call(fnReport, err.Error()) }
 
@@ -245,12 +258,16 @@ func (w *writer) writeThrown(p any) {
 	case jsError:
 		w.writeArg(e.v)
 	case *PanicError:
-		w.writeSlot(tagError, 0, 0)
-		w.writeString(e.Error())
-		w.writeBox(e)
+		w.writeError(e)
 	default:
 		w.writeThrown(&PanicError{p, debug.Stack()})
 	}
+}
+
+func (w *writer) writeError(err error) {
+	w.writeSlot(tagError, 0, 0)
+	w.writeString(err.Error())
+	w.writeBox(err)
 }
 
 // Object is a reference to a JS value. It is released when Go no longer refers to it.

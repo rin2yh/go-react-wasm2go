@@ -118,6 +118,32 @@ func TestMount(t *testing.T) {
 			t.Fatalf("got %T %v", got, got)
 		}
 	})
+	t.Run("roots side by side keep their own states, and share contexts and stores", func(t *testing.T) {
+		name := react.CreateContext("none")
+		value, listeners := "old", []func(){}
+		subscribe := func(onChange func()) func() { listeners = append(listeners, onChange); return nil }
+		root := func(c *react.Ctx) react.Node {
+			n, set := react.UseState(c, 0)
+			shared := react.UseSyncExternalStore(c, subscribe, func() string { return value }, nil)
+			return react.CreateElement("div", react.Props{}, react.CreateElement("output", react.Props{"id": "out"}, react.UseContext(c, name), " ", n, " ", shared), page.Button("inc", func() { set.Set(n + 1) }))
+		}
+		a := page.Mount(t, browser.Mount, name.Provider("a", react.CreateElement(root, react.Props{})))
+		b := page.Mount(t, browser.Mount, name.Provider("b", react.CreateElement(root, react.Props{})))
+		a.Click("inc")
+		a.Click("inc")
+		b.Click("inc")
+		page.Want(t, a.Text("out"), "a 2 old")
+		page.Want(t, b.Text("out"), "b 1 old")
+		value = "new"
+		for _, f := range listeners {
+			f()
+		}
+		b.WaitUntil(func() bool { return a.Text("out") == "a 2 new" && b.Text("out") == "b 1 new" })
+		browser.Mount(a.Root.Get("id").String(), "replaced")
+		page.Settle()
+		page.Want(t, a.Root.Get("textContent").String(), "replaced")
+		page.Want(t, b.Text("out"), "b 1 new")
+	})
 	t.Run("values that cannot be rendered become page errors", func(t *testing.T) {
 		var got string
 		f := js.FuncOf(func(_ js.Value, a []js.Value) any {

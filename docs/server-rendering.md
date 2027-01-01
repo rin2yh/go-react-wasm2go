@@ -32,6 +32,8 @@ Keep the components in a package without `syscall/js`, so that both sides can im
 Things to know:
 
 - Hooks return their first values on the server, and effects do not run. Data that the first render needs must be passed as props on both sides
+- `Suspense` waits on the server until its promises are ready, and the page is sent after that. Such a render keeps its place among those running side by side, so give slow requests a timeout
+- Portals do not work on the server
 - The server renders as many pages side by side as there are CPUs, about 0.4 ms each for the page of the example
 - Input made before the wasm starts is not passed to the components
 - Importing `server` adds about 28 MB to the server's binary

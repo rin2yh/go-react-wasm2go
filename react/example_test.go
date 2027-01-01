@@ -74,3 +74,27 @@ func ExampleErrorBoundary() {
 		return react.CreateElement("p", react.Props{}, fmt.Sprint("Cannot display: ", err))
 	}, react.CreateElement(broken, react.Props{}))
 }
+
+func ExampleSuspense() {
+	type props struct{ Text *react.Promise[string] }
+	article := func(c *react.Ctx, p props) react.Node {
+		return react.CreateElement("p", react.Props{}, react.Use(c, p.Text))
+	}
+	text := react.NewPromise(func() (string, error) {
+		time.Sleep(time.Second)
+		return "Hello", nil
+	})
+	_ = react.Suspense("Loading", react.CreateElement(article, props{text}))
+}
+
+func ExampleCreatePortal() {
+	dialog := func(c *react.Ctx) react.Node {
+		open, setOpen := react.UseState(c, false)
+		var box react.Node
+		if open {
+			box = react.CreatePortal(react.CreateElement("div", react.Props{"role": "dialog"}, "Hello"), "dialogs")
+		}
+		return react.Fragment(react.CreateElement("button", react.Props{"onClick": func() { setOpen.Set(true) }}, "Open"), box)
+	}
+	_ = react.CreateElement(dialog, react.Props{})
+}

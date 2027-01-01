@@ -91,6 +91,34 @@ func ErrorBoundary(fallback func(error) Node, children ...Node) *Element {
 	}}
 }
 
+// Suspense renders children, and fallback in their place while any of them waits for a [Promise] in [Use].
+func Suspense(fallback Node, children ...Node) *Element {
+	return &Element{fixed: len(children) > 1, write: func(w *writer) {
+		w.writeArg(w.rt.static(fnSuspense))
+		w.writeObject(2)
+		w.writeString("fallback")
+		w.writeNode(fallback)
+		w.writeChildren(children)
+	}}
+}
+
+// CreatePortal renders children into another element of the page, such as one for dialogs. Events still reach the components above the portal.
+//
+// The container is the id of an element, as in Render of package browser, or the element itself, such as the one of a [NodeRef]. It must be on the page when the portal is rendered. Portals do not work on the server, so render them after an effect or an event there.
+func CreatePortal[C string | *Object](children Node, container C) *Element {
+	return &Element{write: func(w *writer) {
+		w.writeArg(w.rt.static(fnPortal))
+		w.writeObject(2)
+		w.writeString("at")
+		if o, ok := any(container).(*Object); ok && o == nil {
+			w.writeNode(nil)
+		} else {
+			w.writeArg(container)
+		}
+		w.writeChildren([]Node{children})
+	}}
+}
+
 // Ctx is the render in progress. A component receives it as its first argument, and passes it to every hook, including its own hooks.
 //
 // Use it only until the component returns. Do not keep it, or use it in an effect, a handler or a goroutine.
@@ -285,6 +313,45 @@ func (c *Context[T]) Provider(v T, children ...Node) *Element {
 func UseContext[T any](c *Ctx, from *Context[T]) T {
 	return as[T](c.rt.call(fnUseContext, from.object(c.rt)))
 }
+
+// UseTransition returns whether a transition is in progress, and a function that starts one. The states that f changes are rendered in the background. Until the result is ready, the screen stays as it is and keeps responding, without going back to the fallback of a [Suspense] already shown.
+//
+// Start follows the same rules as a [Setter], so f runs after start returns. Do not wait inside f. Change a state to a new [Promise] instead, or call start from a goroutine once the data is there.
+func UseTransition(c *Ctx) (pending bool, start func(f func())) {
+	rt := c.rt
+	r := rt.call(fnUseTransition, jsFunc(func(a []any) any {
+		begin := a[0].(*Object)
+		return box{func(f func()) {
+			rt.Post(func() { rt.call(fnStartTransition, begin, jsFunc(func([]any) any { f(); return undefined })) })
+		}}
+	})).([]any)
+	return r[0].(bool), as[func(func())](r[1])
+}
+
+// UseDeferredValue returns v, or the value of the previous render while the screen for v is rendered in the background.
+func UseDeferredValue[T any](c *Ctx, v T) T { return as[T](c.rt.call(fnUseDeferredValue, box{v})) }
+
+// UseSyncExternalStore returns the value of a store outside React, and renders again when it changes.
+//
+// Subscribe registers onChange with the store, and returns the function that removes it. OnChange can be called from any goroutine. Passing a different function subscribes again, so pass one declared outside the component or wrapped in [UseCallback]. GetSnapshot must return an equal value until the store changes.
+//
+// GetServerSnapshot returns the value for rendering on the server and for taking over its HTML. Pass nil if the component is not rendered there.
+func UseSyncExternalStore[T any](c *Ctx, subscribe func(onChange func()) func(), getSnapshot, getServerSnapshot func() T) T {
+	rt := c.rt
+	var server any = undefined
+	if getServerSnapshot != nil {
+		server = jsFunc(func([]any) any { return box{getServerSnapshot()} })
+	}
+	return as[T](rt.call(fnUseSyncExternalStore, box{subscribe}, jsFunc(func(a []any) any {
+		changed := a[0].(*Object)
+		if stop := subscribe(func() { rt.Post(func() { rt.call(fnSettle, changed) }) }); stop != nil {
+			return jsFunc(func([]any) any { stop(); return nil })
+		}
+		return undefined
+	}), jsFunc(func([]any) any { return box{getSnapshot()} }), server))
+}
+
+func (c *Context[T]) read(rt *Runtime) T { return as[T](rt.call(fnUse, c.object(rt))) }
 
 // Version returns the version of React.
 func Version(c *Ctx) string { return c.rt.call(fnVersion).(string) }
