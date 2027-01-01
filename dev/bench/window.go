@@ -13,9 +13,9 @@ const (
 	extraRows  = 5
 )
 
-var fixedRow = react.Memo(func(_ *react.Ctx, p rowProps) react.Node { return line(p, tag.LiProps{Style: react.Props{"height": rowHeight}}) })
+var fixedRow = react.Component(func(_ *react.Ctx, p rowProps) react.Node { return line(p, tag.LiProps{Style: react.Props{"height": rowHeight}}) }, react.Memo())
 
-func Window(c *react.Ctx) react.Node {
+var Window = react.Component(func(c *react.Ctx) react.Node {
 	n, setN := c.UseState(0)
 	rows, setRows := c.UseState[[]item](nil)
 	sel, pick := c.UseState(0)
@@ -42,4 +42,4 @@ func Window(c *react.Ctx) react.Node {
 			tag.Ul(tag.UlProps{Key: key, Style: react.Props{"boxSizing": "border-box", "margin": 0, "height": len(rows) * rowHeight, "paddingTop": from * rowHeight}}, list),
 		),
 	)
-}
+})

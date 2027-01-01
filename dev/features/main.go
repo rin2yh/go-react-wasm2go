@@ -50,20 +50,20 @@ type pageProps struct {
 	dark bool
 }
 
-func page(c *react.Ctx, p pageProps) react.Node {
+var page = react.Component(func(c *react.Ctx, p pageProps) react.Node {
 	text := c.Use(p.from)
 	var mode react.Node
 	if p.dark {
 		mode = tag.B(c.Use(theme))
 	}
 	return tag.Article(react.Props{"id": "page"}, text, mode)
-}
+})
 
 func button(id string, click func()) react.Node {
 	return tag.Button(tag.ButtonProps{ID: id, OnClick: func(*react.Event) { click() }}, id)
 }
 
-func tabs(c *react.Ctx, first *react.Promise[string]) react.Node {
+var tabs = react.Component(func(c *react.Ctx, first *react.Promise[string]) react.Node {
 	from, setFrom := c.UseState(first)
 	pending, start := c.UseTransition()
 	dark, setDark := c.UseState(false)
@@ -78,9 +78,9 @@ func tabs(c *react.Ctx, first *react.Promise[string]) react.Node {
 			react.CreateElement(page, pageProps{from, dark}),
 		),
 	)
-}
+})
 
-func dialog(c *react.Ctx) react.Node {
+var dialog = react.Component(func(c *react.Ctx) react.Node {
 	open, setOpen := c.UseState(false)
 	clicks, setClicks := c.UseState(0)
 	input := c.UseNodeRef()
@@ -111,9 +111,9 @@ func dialog(c *react.Ctx) react.Node {
 		tag.Output(tag.OutputProps{ID: "clicks"}, clicks),
 		form,
 	)
-}
+})
 
-func search(c *react.Ctx) react.Node {
+var search = react.Component(func(c *react.Ctx) react.Node {
 	text, setText := c.UseState("")
 	query := c.UseDeferredValue(text)
 	return tag.Section(
@@ -124,12 +124,12 @@ func search(c *react.Ctx) react.Node {
 		}),
 		tag.Output(tag.OutputProps{ID: "query"}, query),
 	)
-}
+})
 
-func counter(c *react.Ctx) react.Node {
+var counter = react.Component(func(c *react.Ctx) react.Node {
 	n := c.UseSyncExternalStore(subscribe, current, nil)
 	return tag.Button(tag.ButtonProps{ID: "add", OnClick: add}, n)
-}
+})
 
 func main() {
 	browser.Mount("second", react.Fragment(

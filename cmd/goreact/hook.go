@@ -112,7 +112,7 @@ func isComponent(f *ast.FuncLit, stack []ast.Node, react string) bool {
 		return false
 	}
 	if len(stack) > 0 {
-		if call, ok := stack[len(stack)-1].(*ast.CallExpr); ok && call.Args[0] == f && slices.Contains([]string{"Memo", "CreateElement"}, findName(call.Fun, react)) {
+		if call, ok := stack[len(stack)-1].(*ast.CallExpr); ok && call.Args[0] == f && findName(call.Fun, react) == "Component" {
 			return true
 		}
 	}
@@ -308,6 +308,54 @@ func isStable(id *ast.Ident, react string) bool {
 		return at == 1
 	case "UseRef", "UseNodeRef":
 		return at == 0
+	}
+	return false
+}
+
+func checkComponent(call *ast.CallExpr, react string) []mistake {
+	if len(call.Args) == 0 {
+		return nil
+	}
+	lit, literal := call.Args[0].(*ast.FuncLit)
+	switch findName(call.Fun, react) {
+	case "Component":
+		if literal && !isRenderer(lit.Type, react) {
+			return []mistake{{lit.Pos(), "Component takes func(*react.Ctx) react.Node, or one that also takes props"}}
+		}
+	case "CreateElement":
+		if literal {
+			return []mistake{{lit.Pos(), "CreateElement is given a function that is not a component. Create it with react.Component"}}
+		}
+		if id, ok := call.Args[0].(*ast.Ident); ok && id.Obj != nil && id.Obj.Kind == ast.Fun {
+			return []mistake{{id.Pos(), id.Name + " is not a component. Create it with react.Component"}}
+		}
+	}
+	return nil
+}
+
+func isRenderer(f *ast.FuncType, react string) bool {
+	if f.Results == nil || len(f.Results.List) != 1 || len(f.Results.List[0].Names) > 1 || !isNodeType(f.Results.List[0].Type) {
+		return false
+	}
+	n := 0
+	for _, p := range f.Params.List {
+		n += max(len(p.Names), 1)
+	}
+	if n < 1 || n > 2 {
+		return false
+	}
+	p, ok := f.Params.List[0].Type.(*ast.StarExpr)
+	return ok && findName(p.X, react) == "Ctx" && len(f.Params.List[0].Names) <= 1
+}
+
+func isNodeType(t ast.Expr) bool {
+	switch t := t.(type) {
+	case *ast.Ident:
+		return t.Name == "Node" || t.Name == "any"
+	case *ast.SelectorExpr:
+		return t.Sel.Name == "Node"
+	case *ast.InterfaceType:
+		return len(t.Methods.List) == 0
 	}
 	return false
 }

@@ -58,7 +58,7 @@ var todosContext = react.CreateContext(store{})
 
 var filters = []struct{ key, label string }{{"all", "All"}, {"open", "Open"}, {"done", "Done"}}
 
-func todoPage(c *react.Ctx) Node {
+var todoPage = react.Component(func(c *react.Ctx) Node {
 	s := c.UseContext(todosContext)
 	text, setText := c.UseState("")
 	filter, setFilter := c.UseState("all")
@@ -142,9 +142,9 @@ func todoPage(c *react.Ctx) Node {
 		tag.Ul(items),
 		tag.P(tag.PProps{ClassName: "note"}, left, " left"),
 	)
-}
+})
 
-func counterPage(c *react.Ctx) Node {
+var counterPage = react.Component(func(c *react.Ctx) Node {
 	n, setN := c.UseState(0)
 	by := func(d int) func(*react.Event) {
 		return func(*react.Event) { setN.Update(func(v int) int { return v + d }) }
@@ -171,9 +171,9 @@ func counterPage(c *react.Ctx) Node {
 			),
 		),
 	)
-}
+})
 
-func timerPage(c *react.Ctx) Node {
+var timerPage = react.Component(func(c *react.Ctx) Node {
 	sec, setSec := c.UseState(0)
 	on, setOn := c.UseState(true)
 	c.UseEffect(func() func() {
@@ -212,14 +212,14 @@ func timerPage(c *react.Ctx) Node {
 			),
 		),
 	)
-}
+})
 
 var pages = []struct {
 	key, label string
 	page       func(*react.Ctx) Node
 }{{"todo", "TODO", todoPage}, {"counter", "Counter", counterPage}, {"timer", "Timer", timerPage}}
 
-func App(c *react.Ctx) Node {
+var App = react.Component(func(c *react.Ctx) Node {
 	page, setPage := c.UseState(0)
 	todos, dispatch := c.UseReducer(reducer, []Todo{
 		{1, "Convert React to C", true},
@@ -248,4 +248,4 @@ func App(c *react.Ctx) Node {
 		react.CreateElement(pages[page].page, react.Props{}),
 		tag.P(tag.PProps{ClassName: "note"}, "React ", c.Version()),
 	)
-}
+})

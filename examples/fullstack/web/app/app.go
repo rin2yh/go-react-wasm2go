@@ -35,7 +35,7 @@ func useMessages(c *react.Ctx, q string) (r result, loading bool) {
 	return r, !r.done || r.q != q
 }
 
-func listPage(c *react.Ctx) Node {
+var listPage = react.Component(func(c *react.Ctx) Node {
 	q, setQ := c.UseState("")
 	r, loading := useMessages(c, q)
 	items := make([]Node, len(r.messages))
@@ -68,7 +68,7 @@ func listPage(c *react.Ctx) Node {
 		tag.P(tag.PProps{ID: "status", Role: "status"}, status),
 		problem,
 	)
-}
+})
 
 type sending struct {
 	busy     bool
@@ -77,7 +77,7 @@ type sending struct {
 	failure  string
 }
 
-func writePage(c *react.Ctx) Node {
+var writePage = react.Component(func(c *react.Ctx) Node {
 	draft, setDraft := c.UseState(message.Draft{})
 	s, setSending := c.UseState(sending{})
 	edit := func(set func(*message.Draft, string)) func(*react.Event) {
@@ -133,7 +133,7 @@ func writePage(c *react.Ctx) Node {
 		tag.P(tag.PProps{ID: "sent", Role: "status"}, s.sent),
 		alert("send-error", s.failure),
 	)
-}
+})
 
 type fieldProps struct {
 	id, label string
@@ -195,7 +195,7 @@ var pages = []struct {
 	page      func(*react.Ctx) Node
 }{{"list", "Read", listPage}, {"write", "Write", writePage}}
 
-func App(c *react.Ctx) Node {
+var App = react.Component(func(c *react.Ctx) Node {
 	page, setPage := c.UseState(0)
 	nav := make([]Node, len(pages))
 	for i, p := range pages {
@@ -218,4 +218,4 @@ func App(c *react.Ctx) Node {
 		tag.Nav(nav),
 		react.CreateElement(pages[page].page, react.Props{}),
 	)
-}
+})

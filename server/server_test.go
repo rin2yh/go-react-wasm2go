@@ -17,7 +17,7 @@ import (
 
 var theme = react.CreateContext("light")
 
-func hooks(c *react.Ctx) react.Node {
+var hooks = react.Component(func(c *react.Ctx) react.Node {
 	n, _ := c.UseState(1)
 	next := c.UseMemo(func() int { return n + 1 }, react.Deps{n})
 	ref := c.UseRef(3)
@@ -30,12 +30,12 @@ func hooks(c *react.Ctx) react.Node {
 	}
 	stored := c.UseSyncExternalStore(func(func()) func() { panic("a store was subscribed to on the server") }, func() int { panic("the value of the browser was read on the server") }, func() int { return sum })
 	return tag.Output(react.Props{"id": c.UseID()}, n, next, ref.Current, c.UseDeferredValue(stored), c.UseContext(theme))
-}
+})
 
-func numbered(c *react.Ctx, i int) react.Node {
+var numbered = react.Component(func(c *react.Ctx, i int) react.Node {
 	n, _ := c.UseState(i)
 	return tag.P(tag.PProps{ID: c.UseID()}, n)
-}
+})
 
 func ExampleRenderToString() {
 	html, err := RenderToString(tag.P(tag.PProps{ClassName: "greeting"}, "Hello"))
@@ -44,7 +44,7 @@ func ExampleRenderToString() {
 
 func TestRenderToString(t *testing.T) {
 	boom := errors.New("boom")
-	fail := func(c *react.Ctx) react.Node { panic(boom) }
+	fail := react.Component(func(c *react.Ctx) react.Node { panic(boom) })
 	tests := []struct {
 		name string
 		node react.Node
@@ -76,7 +76,7 @@ func TestRenderToString(t *testing.T) {
 		release := make(chan struct{})
 		defer close(release)
 		never := react.NewPromise(func() (string, error) { <-release; return "", nil })
-		read := func(c *react.Ctx) react.Node { return c.Use(never) }
+		read := react.Component(func(c *react.Ctx) react.Node { return c.Use(never) })
 		if _, err := RenderToString(react.Fragment(react.Suspense("wait", react.CreateElement(read, react.Props{})), react.CreateElement(fail, react.Props{}))); !errors.Is(err, boom) {
 			t.Errorf("got %v, want %v", err, boom)
 		}
@@ -109,7 +109,7 @@ func TestRenderToString(t *testing.T) {
 				var wg sync.WaitGroup
 				for range 4 {
 					wg.Go(func() {
-						got, err := RenderToString(react.Suspense("wait", react.CreateElement(func(c *react.Ctx) react.Node { return tag.P(c.Use(from)) }, react.Props{})))
+						got, err := RenderToString(react.Suspense("wait", react.CreateElement(react.Component(func(c *react.Ctx) react.Node { return tag.P(c.Use(from)) }), react.Props{})))
 						if got != tt.want || !errors.Is(err, tt.err) {
 							t.Errorf("got %.100q, %v, want %.100q, %v", got, err, tt.want, tt.err)
 						}
@@ -146,7 +146,7 @@ func TestRenderToString(t *testing.T) {
 		wg.Wait()
 	})
 	t.Run("releases the Go values of earlier renders", func(t *testing.T) {
-		row := func(*react.Ctx, int) react.Node { return react.CreateElement(hooks, react.Props{}) }
+		row := react.Component(func(*react.Ctx, int) react.Node { return react.CreateElement(hooks, react.Props{}) })
 		most := 0
 		for range 300 {
 			rows := make([]react.Node, 50)
@@ -165,13 +165,13 @@ func TestRenderToString(t *testing.T) {
 }
 
 func BenchmarkRenderToString(b *testing.B) {
-	list := func(*react.Ctx) react.Node {
+	list := react.Component(func(*react.Ctx) react.Node {
 		rows := make([]react.Node, 100)
 		for i := range rows {
 			rows[i] = react.CreateElement(numbered, i).Key(i)
 		}
 		return tag.Ul(rows)
-	}
+	})
 	b.RunParallel(func(pb *testing.PB) {
 		for pb.Next() {
 			if _, err := RenderToString(react.CreateElement(list, react.Props{})); err != nil {
@@ -210,7 +210,7 @@ func TestHandler(t *testing.T) {
 		body   string
 	}{
 		{"puts the HTML in the slot", tag.H1("Hello"), http.StatusOK, "text/html; charset=utf-8", "<body><div id=root><h1>Hello</h1></div></body>"},
-		{"hides the cause of a failure", react.CreateElement(func(c *react.Ctx) react.Node { panic("secret") }, react.Props{}), http.StatusInternalServerError, "text/plain; charset=utf-8", "Internal Server Error\n"},
+		{"hides the cause of a failure", react.CreateElement(react.Component(func(c *react.Ctx) react.Node { panic("secret") }), react.Props{}), http.StatusInternalServerError, "text/plain; charset=utf-8", "Internal Server Error\n"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

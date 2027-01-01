@@ -12,9 +12,9 @@ import (
 
 type readProps struct{ From *react.Promise[string] }
 
-func read(c *react.Ctx, p readProps) react.Node {
+var read = react.Component(func(c *react.Ctx, p readProps) react.Node {
 	return react.CreateElement("output", react.Props{"id": "out"}, c.Use(p.From))
-}
+})
 
 func TestNewPromise(t *testing.T) {
 	tests := []struct {
@@ -47,7 +47,7 @@ func TestCtx_Use(t *testing.T) {
 		fallbacks := 0
 		p := render(t, func(*react.Ctx) react.Node {
 			return react.ErrorBoundary(func(err error) react.Node { return err.Error() },
-				react.Suspense(react.CreateElement(func(*react.Ctx) react.Node { fallbacks++; return nil }, react.Props{}), react.CreateElement(read, readProps{from})))
+				react.Suspense(react.CreateElement(react.Component(func(*react.Ctx) react.Node { fallbacks++; return nil }), react.Props{}), react.CreateElement(read, readProps{from})))
 		})
 		page.Want(t, p.Root.Get("textContent").String(), "boom")
 		page.Want(t, fallbacks, 0)
@@ -67,7 +67,7 @@ func TestCtx_Use(t *testing.T) {
 		page.Settle()
 		fallbacks := 0
 		p := render(t, func(*react.Ctx) react.Node {
-			return react.Suspense(react.CreateElement(func(*react.Ctx) react.Node { fallbacks++; return nil }, react.Props{}), react.CreateElement(read, readProps{from}))
+			return react.Suspense(react.CreateElement(react.Component(func(*react.Ctx) react.Node { fallbacks++; return nil }), react.Props{}), react.CreateElement(read, readProps{from}))
 		})
 		page.Want(t, p.Text("out"), "ready")
 		page.Want(t, fallbacks, 0)

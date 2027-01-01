@@ -20,7 +20,7 @@ type rowProps struct {
 	pick func(int)
 }
 
-var row = react.Memo(func(_ *react.Ctx, p rowProps) react.Node { return line(p, tag.LiProps{}) })
+var row = react.Component(func(_ *react.Ctx, p rowProps) react.Node { return line(p, tag.LiProps{}) }, react.Memo())
 
 func line(p rowProps, li tag.LiProps) react.Node {
 	if p.on {
@@ -45,7 +45,7 @@ func bump(rows []item) []item {
 	return next
 }
 
-func App(c *react.Ctx) react.Node {
+var App = react.Component(func(c *react.Ctx) react.Node {
 	n, setN := c.UseState(0)
 	rows, setRows := c.UseState[[]item](nil)
 	sel, pick := c.UseState(0)
@@ -63,4 +63,4 @@ func App(c *react.Ctx) react.Node {
 		tag.Button(tag.ButtonProps{ID: "mount", OnClick: func(*react.Event) { setRows.Set(items()); setKey.Set(key + 1) }}, "mount"),
 		tag.Ul(tag.UlProps{Key: key}, list),
 	)
-}
+})

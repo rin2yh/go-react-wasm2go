@@ -19,7 +19,7 @@ import (
 
 func render(t *testing.T, f func(*react.Ctx) react.Node) *page.Page {
 	t.Helper()
-	return page.Mount(t, browser.Mount, react.CreateElement(f, react.Props{}))
+	return page.Mount(t, browser.Mount, react.CreateElement(react.Component(f), react.Props{}))
 }
 
 type user struct {
@@ -33,7 +33,31 @@ type rowProps struct {
 }
 
 var rowRenders int
-var row = react.Memo(func(c *react.Ctx, p rowProps) react.Node { rowRenders++; return page.Button("row", p.Click) })
+var row = react.Component(func(c *react.Ctx, p rowProps) react.Node { rowRenders++; return page.Button("row", p.Click) }, react.Memo())
+
+func TestComponent(t *testing.T) {
+	plain := func(c *react.Ctx) react.Node { return nil }
+	for _, c := range []struct {
+		name string
+		make func()
+		want string
+	}{
+		{"not a function", func() { react.Component(1) }, "react: cannot make a component from int. Pass func(*react.Ctx) react.Node, or one that also takes props"},
+		{"no Ctx", func() { react.Component(func(int) react.Node { return nil }) }, "react: cannot make a component from func(int) interface {}. Pass func(*react.Ctx) react.Node, or one that also takes props"},
+		{"too many arguments", func() { react.Component(func(*react.Ctx, int, int) react.Node { return nil }) }, "react: cannot make a component from func(*react.Ctx, int, int) interface {}. Pass func(*react.Ctx) react.Node, or one that also takes props"},
+		{"other result", func() { react.Component(func(*react.Ctx) string { return "" }) }, "react: cannot make a component from func(*react.Ctx) string. Pass func(*react.Ctx) react.Node, or one that also takes props"},
+		{"same options again", func() { react.Component(plain); react.Component(plain) }, ""},
+		{"other options", func() { react.Component(plain, react.DisplayName("other")) }, "react: other is already a component with other options"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			defer func() {
+				got, _ := recover().(string)
+				page.Want(t, got, c.want)
+			}()
+			c.make()
+		})
+	}
+}
 
 func TestMemo(t *testing.T) {
 	rowRenders = 0
@@ -60,13 +84,13 @@ var errBoom = errors.New("boom")
 
 func TestErrorBoundary(t *testing.T) {
 	var got error
-	child := func(c *react.Ctx) react.Node {
+	child := react.Component(func(c *react.Ctx) react.Node {
 		on, set := c.UseState(false)
 		if on {
 			panic(errBoom)
 		}
 		return page.Button("break", func() { set.Set(true) })
-	}
+	})
 	p := render(t, func(c *react.Ctx) react.Node {
 		n, set := c.UseState(0)
 		return react.CreateElement("div", react.Props{}, page.Button("inc", func() { set.Set(n + 1) }), react.CreateElement("output", react.Props{"id": "n"}, n),
@@ -89,7 +113,7 @@ type dispatchProps struct {
 }
 
 var dispatchRenders int
-var dispatchRow = react.Memo(func(c *react.Ctx, p dispatchProps) react.Node { dispatchRenders++; return nil })
+var dispatchRow = react.Component(func(c *react.Ctx, p dispatchProps) react.Node { dispatchRenders++; return nil }, react.Memo())
 
 func TestEvent_Value(t *testing.T) {
 	const s = "aあ😀é"
@@ -123,7 +147,7 @@ func TestEvent_PreventDefault(t *testing.T) {
 var theme = react.CreateContext("default")
 
 func TestCtx_UseContext(t *testing.T) {
-	label := func(c *react.Ctx) react.Node { return react.CreateElement("i", react.Props{}, c.UseContext(theme)) }
+	label := react.Component(func(c *react.Ctx) react.Node { return react.CreateElement("i", react.Props{}, c.UseContext(theme)) })
 	p := render(t, func(c *react.Ctx) react.Node {
 		v, set := c.UseState("outer")
 		return react.CreateElement("div", react.Props{}, page.Button("change", func() { set.Set("changed") }), react.CreateElement("output", react.Props{"id": "out"},
@@ -241,9 +265,9 @@ func TestCreatePortal(t *testing.T) {
 			on, set := c.UseState(true)
 			var dialog react.Node
 			if on {
-				dialog = react.CreatePortal(theme.Provider("inner", react.CreateElement(func(c *react.Ctx) react.Node {
+				dialog = react.CreatePortal(theme.Provider("inner", react.CreateElement(react.Component(func(c *react.Ctx) react.Node {
 					return page.Button("close", func() { set.Set(false) })
-				}, react.Props{}), c.UseContext(theme)), "dialogs")
+				}), react.Props{}), c.UseContext(theme)), "dialogs")
 			}
 			return react.CreateElement("div", react.Props{"id": "app", "onClick": func() { clicks++ }}, "app", dialog)
 		})
@@ -316,7 +340,7 @@ func TestCtx_UseTransition(t *testing.T) {
 	})
 	t.Run("a start kept by a component that left still runs", func(t *testing.T) {
 		var start func(func())
-		child := func(c *react.Ctx) react.Node { _, start = c.UseTransition(); return "child" }
+		child := react.Component(func(c *react.Ctx) react.Node { _, start = c.UseTransition(); return "child" })
 		var set react.Setter[int]
 		p := render(t, func(c *react.Ctx) react.Node {
 			n, s := c.UseState(0)
@@ -387,10 +411,10 @@ func TestCtx_UseSyncExternalStore(t *testing.T) {
 	s := &store{value: user{"a", []string{"x"}}, listeners: map[int]func(){}}
 	subscribe := s.subscribe
 	renders := 0
-	child := func(c *react.Ctx) react.Node {
+	child := react.Component(func(c *react.Ctx) react.Node {
 		renders++
 		return react.CreateElement("output", react.Props{"id": "out"}, c.UseSyncExternalStore(subscribe, s.get, nil).Name)
-	}
+	})
 	p := render(t, func(c *react.Ctx) react.Node {
 		on, set := c.UseState(true)
 		var inside react.Node
@@ -475,8 +499,8 @@ func TestCtx_Version(t *testing.T) {
 }
 
 func TestCreateElement(t *testing.T) {
-	plain := func(c *react.Ctx) react.Node { return nil }
-	typed := func(*react.Ctx, int) react.Node { return nil }
+	plain := react.Component(func(c *react.Ctx) react.Node { return nil })
+	typed := react.Component(func(*react.Ctx, int) react.Node { return nil })
 	for _, c := range []struct {
 		create func() *react.Element
 		want   string

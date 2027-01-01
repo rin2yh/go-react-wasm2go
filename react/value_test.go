@@ -15,7 +15,14 @@ type (
 	view  func(*Ctx, int) Node
 )
 
-func row(c *Ctx, n int) Node { return n }
+var (
+	row     = Component(func(c *Ctx, n int) Node { return n })
+	memoRow = Component(func(c *Ctx, n int) Node { return n }, Memo(), DisplayName("memoRow"))
+)
+
+func declared(*Ctx) Node { return nil }
+
+func undeclared(*Ctx) Node { return nil }
 
 func Test_writer_writeNode(t *testing.T) {
 	t.Run("values and elements", func(t *testing.T) {
@@ -74,16 +81,15 @@ func Test_writer_writeNode(t *testing.T) {
 
 		f.replies = [][]any{{false, f.held(3)}, {false, f.held(4)}}
 		want(t, write(CreateElement(row, 7)), `<undefined held3 {"f":box2 "p":box3}>`)
-		want(t, f.took(), `1 ["row" false fn1]`)
+		want(t, f.took(), `1 ["value_test.go:19" false fn1]`)
 		want(t, write(CreateElement(row, 7)), `<undefined held3 {"f":box2 "p":box3}>`)
 		want(t, f.took(), "")
 		want(t, f.rt.boxes[1].v.(jsFunc)([]any{boxed{f.rt.boxes[2].v}, boxed{7}}), any(7))
-		memo := Memo(row)
-		want(t, write(CreateElement(memo, 7)), `<undefined held4 {"f":box5 "p":box3}>`)
-		want(t, f.took(), `1 ["row" true fn4]`)
-		want(t, write(CreateElement(memo, 7)), `<undefined held4 {"f":box5 "p":box3}>`)
+		want(t, write(CreateElement(memoRow, 7)), `<undefined held4 {"f":box5 "p":box3}>`)
+		want(t, f.took(), `1 ["memoRow" true fn4]`)
+		want(t, write(CreateElement(memoRow, 7)), `<undefined held4 {"f":box5 "p":box3}>`)
 		f.replies = [][]any{{false, f.held(6)}}
-		want(t, write(CreateElement(Memo(func(*Ctx, int) Node { return nil }), 7))[:16], "<undefined held6")
+		want(t, write(CreateElement(Component(func(*Ctx, int) Node { return nil }, Memo()), 7))[:16], "<undefined held6")
 		f.took()
 
 		f.replies = [][]any{{false, f.held(5)}}
@@ -94,14 +100,20 @@ func Test_writer_writeNode(t *testing.T) {
 		want(t, f.took(), "")
 
 		f.replies = [][]any{{false, f.held(7)}}
-		plain := func(c *Ctx) Node { return "x" }
+		plain := Component(func(c *Ctx) Node { return "x" })
 		want(t, write(CreateElement(plain, Props{}))[:16], "<undefined held7")
 		want(t, write(CreateElement(plain, Props{"key": "k"}))[:10], `<"k" held7`)
 		want(t, write(CreateElement(plain, map[string]any{"key": "k"}))[:10], `<"k" held7`)
 		want(t, write(CreateElement(page(plain), Props{}))[:16], "<undefined held7")
 
+		f.took()
+		f.replies = [][]any{{false, f.held(9)}}
+		want(t, write(CreateElement(Component(declared), Props{}))[:16], "<undefined held9")
+		want(t, f.took(), `1 ["declared" false fn13]`)
+		panics(t, "react: undeclared is not a component. Create it with react.Component", func() { write(CreateElement(undeclared, Props{})) })
+
 		f.replies = [][]any{{false, f.held(8)}}
-		want(t, write(CreateElement(func(c *Ctx, p Props) Node { return nil }, Props{"key": "k"}))[:10], `<"k" held8`)
+		want(t, write(CreateElement(Component(func(c *Ctx, p Props) Node { return nil }), Props{"key": "k"}))[:10], `<"k" held8`)
 
 		f.replies = nil
 		want(t, write(CreateElement(view(row), 7)), write(CreateElement(row, 7)))
@@ -240,7 +252,7 @@ type (
 func Test_ident(t *testing.T) {
 	s, m, p := []int{1, 2, 3}, map[string]int{}, &flat{}
 	f := func() {}
-	node := func(c *Ctx) Node { return nil }
+	node := Component(func(c *Ctx) Node { return nil })
 	capture := func(i int) func() int { return func() int { return i } }
 	one := capture(1)
 	hid := func() hidden { return hidden{a: s, s: s} }

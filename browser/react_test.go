@@ -21,7 +21,7 @@ func ExampleRender() {
 }
 
 func ExampleValueOf() {
-	browser.Render("root", react.CreateElement(func(c *react.Ctx) react.Node {
+	browser.Render("root", react.CreateElement(react.Component(func(c *react.Ctx) react.Node {
 		ref := c.UseNodeRef()
 		c.UseEffect(func() func() {
 			ctx := browser.ValueOf(ref.Node()).Call("getContext", "2d")
@@ -29,12 +29,12 @@ func ExampleValueOf() {
 			return nil
 		}, react.Deps{})
 		return tag.Canvas(tag.CanvasProps{Ref: ref})
-	}, react.Props{}))
+	}), react.Props{}))
 }
 
 func render(t *testing.T, f func(*react.Ctx) react.Node) *page.Page {
 	t.Helper()
-	return page.Mount(t, browser.Mount, react.CreateElement(f, react.Props{}))
+	return page.Mount(t, browser.Mount, react.CreateElement(react.Component(f), react.Props{}))
 }
 
 func TestMount(t *testing.T) {
@@ -122,11 +122,11 @@ func TestMount(t *testing.T) {
 		name := react.CreateContext("none")
 		value, listeners := "old", []func(){}
 		subscribe := func(onChange func()) func() { listeners = append(listeners, onChange); return nil }
-		root := func(c *react.Ctx) react.Node {
+		root := react.Component(func(c *react.Ctx) react.Node {
 			n, set := c.UseState(0)
 			shared := c.UseSyncExternalStore(subscribe, func() string { return value }, nil)
 			return react.CreateElement("div", react.Props{}, react.CreateElement("output", react.Props{"id": "out"}, c.UseContext(name), " ", n, " ", shared), page.Button("inc", func() { set.Set(n + 1) }))
-		}
+		})
 		a := page.Mount(t, browser.Mount, name.Provider("a", react.CreateElement(root, react.Props{})))
 		b := page.Mount(t, browser.Mount, name.Provider("b", react.CreateElement(root, react.Props{})))
 		a.Click("inc")
@@ -207,9 +207,9 @@ func TestMountHydrated(t *testing.T) {
 			root.Set("innerHTML", `<!--$--><button id="late">late</button><!--/$-->`)
 			first = root.Call("querySelector", "#late")
 			browser.MountHydrated(id, n)
-		}, react.Suspense("wait", react.CreateElement(func(c *react.Ctx) react.Node {
+		}, react.Suspense("wait", react.CreateElement(react.Component(func(c *react.Ctx) react.Node {
 			return tag.Button(react.Props{"id": "late", "onClick": func() { clicks++ }}, c.Use(late))
-		}, react.Props{})))
+		}), react.Props{})))
 		page.Want(t, p.Root.Get("textContent").String(), "late")
 		release <- "late"
 		p.WaitUntil(func() bool { p.Click("late"); return clicks > 0 })

@@ -2,7 +2,9 @@ package react
 
 import (
 	"fmt"
+	"path"
 	"reflect"
+	"regexp"
 	"runtime"
 	"strings"
 	"sync"
@@ -25,7 +27,7 @@ type Element struct {
 // Key sets the key that identifies e when elements are reordered, and returns e.
 func (e *Element) Key(k any) *Element { e.key = k; return e }
 
-// CreateElement creates an element from the name of a tag or from a component, which is a Go function that takes a [*Ctx], and then its props if it has any. Each function is a separate component.
+// CreateElement creates an element from the name of a tag or from a component made with [Component]. Each function is a separate component.
 //
 // Pass [Props] to tags and to components that take no props, and a value of the matching type to components that take props. When there are none, write Props{} instead of nil. The type is inferred from the value, so pass one of the right type: 1.0 for float64, react.Node("x") for Node, []string(nil) for an empty slice.
 //
@@ -150,28 +152,66 @@ func use(f any, c renderer, props any) *Element {
 	}}
 }
 
-var memos sync.Map
+// Option changes a component created with [Component].
+type Option func(*options)
 
-// Memo returns a component that is rendered again only when its props change. Store the result in a package variable.
-func Memo[T any](f func(*Ctx, T) Node) func(*Ctx, T) Node {
-	m := func(c *Ctx, p T) Node { return f(c, p) }
-	memos.Store(closure(reflect.ValueOf(m)), f)
-	return m
+type options struct {
+	name string
+	memo bool
+}
+
+// Memo makes a component render again only when its props change.
+func Memo() Option { return func(o *options) { o.memo = true } }
+
+// DisplayName sets the name that React shows for a component in its warnings and errors. Without it, a component is named after its function, or after where a function literal is written, such as app.go:12.
+func DisplayName(name string) Option { return func(o *options) { o.name = name } }
+
+var (
+	components sync.Map
+	ctxType    = reflect.TypeFor[*Ctx]()
+	nodeType   = reflect.TypeFor[Node]()
+	unnamed    = regexp.MustCompile(`\.func\d+(\.\d+)*$`)
+)
+
+// Component makes a component from f, a function that takes a [*Ctx], and then its props if it has any. It returns f, and [CreateElement] accepts only functions that went through it. Store the result in a package variable.
+//
+// It panics if f is anything else, or if f is already a component with other options.
+func Component[F any](f F, opts ...Option) F {
+	r := reflect.ValueOf(f)
+	if t := r.Type(); t.Kind() != reflect.Func || t.NumIn() < 1 || t.NumIn() > 2 || t.In(0) != ctxType || t.NumOut() != 1 || t.Out(0) != nodeType {
+		panic(fmt.Sprintf("react: cannot make a component from %T. Pass func(*react.Ctx) react.Node, or one that also takes props", f))
+	}
+	var o options
+	for _, opt := range opts {
+		opt(&o)
+	}
+	if o.name == "" {
+		o.name = nameOf(r.Pointer())
+	}
+	if was, loaded := components.LoadOrStore(r.Pointer(), o); loaded && was != o {
+		panic(fmt.Sprintf("react: %s is already a component with other options", o.name))
+	}
+	return f
+}
+
+func nameOf(pc uintptr) string {
+	f := runtime.FuncForPC(pc)
+	if name, _, _ := strings.Cut(f.Name(), "["); !unnamed.MatchString(name) {
+		return name[strings.LastIndexByte(name, '.')+1:]
+	}
+	file, line := f.FileLine(f.Entry())
+	return fmt.Sprintf("%s:%d", path.Base(file), line)
 }
 
 func (rt *Runtime) component(f any) *Object {
-	r := reflect.ValueOf(f)
-	k := r.Pointer()
-	inner, memo := memos.Load(closure(r))
-	if memo {
-		k = uintptr(closure(r))
-		r = reflect.ValueOf(inner)
-	}
+	k := reflect.ValueOf(f).Pointer()
 	t := rt.types[k]
 	if t == nil {
-		name := runtime.FuncForPC(r.Pointer()).Name()
-		name = name[strings.LastIndexByte(name, '.')+1:]
-		t = rt.call(fnComponent, name, memo, jsFunc(func(a []any) any { return unbox(a[0]).(renderer).render(&rt.ctx, unbox(a[1])) })).(*Object)
+		o, ok := components.Load(k)
+		if !ok {
+			panic(fmt.Sprintf("react: %s is not a component. Create it with react.Component", nameOf(k)))
+		}
+		t = rt.call(fnComponent, o.(options).name, o.(options).memo, jsFunc(func(a []any) any { return unbox(a[0]).(renderer).render(&rt.ctx, unbox(a[1])) })).(*Object)
 		rt.types[k] = t
 	}
 	return t
@@ -182,7 +222,7 @@ type Deps []any
 
 // Setter changes a state. Set takes the next value, and Update computes it from the latest one.
 //
-// Both can be called from any goroutine. They stay the same between renders, so they can be passed directly to a component wrapped in [Memo]. Calls made after the component leaves the screen are ignored.
+// Both can be called from any goroutine. They stay the same between renders, so they can be passed directly to a component made with [Memo]. Calls made after the component leaves the screen are ignored.
 type Setter[T any] struct {
 	Set    func(T)
 	Update func(func(T) T)

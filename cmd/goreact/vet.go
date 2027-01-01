@@ -93,6 +93,7 @@ func checkSource(file string, src []byte) (found []string, err error) {
 			return true
 		}
 		mistakes = append(mistakes, checkElement(call, react, tag)...)
+		mistakes = append(mistakes, checkComponent(call, react)...)
 		if isHook(call.Fun, react) {
 			if text := checkHook(call, stack, react); text != "" {
 				mistakes = append(mistakes, mistake{call.Pos(), types.ExprString(call.Fun) + " " + text})

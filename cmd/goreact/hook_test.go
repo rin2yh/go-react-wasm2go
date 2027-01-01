@@ -27,8 +27,9 @@ func Test_checkHook(t *testing.T) {
 		{"range", "func page(c *react.Ctx) react.Node {\nfor range a { c.UseID() }\nreturn nil }", []string{"a.go:4:15: c.UseID" + loop}},
 		{"range operand", "func page(c *react.Ctx) react.Node {\nfor range c.UseContext(x) {}\nreturn nil }", nil},
 		{"callback", "func page(c *react.Ctx) react.Node {\nf := func() { c.UseID() }\nreturn f }", []string{"a.go:4:15: c.UseID" + callback}},
-		{"Memo", "var page = react.Memo(func(c *react.Ctx, p int) react.Node {\nc.UseID()\nreturn nil })", nil},
-		{"component passed to CreateElement", "func page(c *react.Ctx) react.Node {\nreturn react.CreateElement(func(c *react.Ctx) react.Node { return c.UseID() }, react.Props{}) }", nil},
+		{"Component", "var page = react.Component(func(c *react.Ctx, p int) react.Node {\nc.UseID()\nreturn nil })", nil},
+		{"Component with options", "var page = react.Component(func(c *react.Ctx, p int) react.Node {\nc.UseID()\nreturn nil }, react.Memo())", nil},
+		{"component passed to CreateElement", "func page(c *react.Ctx) react.Node {\nreturn react.CreateElement(react.Component(func(c *react.Ctx) react.Node { return c.UseID() }), react.Props{}) }", nil},
 		{"component in an ordinary function", "func main() {\npage := func(c *react.Ctx) react.Node { return c.UseID() }\nrun(page) }", nil},
 		{"callback returning Node", "func page(c *react.Ctx) react.Node {\nreturn c.UseMemo(func() react.Node { return c.UseID() }, react.Deps{}) }", []string{"a.go:4:45: c.UseID" + callback}},
 		{"function returning Node in a loop", "func page(c *react.Ctx) react.Node {\nfor range a { f(func() react.Node { return c.UseID() }) }\nreturn nil }", []string{"a.go:4:44: c.UseID" + callback}},
@@ -46,6 +47,35 @@ func Test_checkHook(t *testing.T) {
 		{"other names starting with use", "func load() {\nuser()\nx.UseTLS() }", nil},
 		{"Ctx under another name", "func page(x *react.Ctx) react.Node {\nif a { x.UseID() }\nreturn nil }", []string{"a.go:4:8: x.UseID" + late}},
 		{"method of another type", "func load(x *tls.Config) {\nx.UseTLS() }", nil},
+	} {
+		t.Run(c.name, func(t *testing.T) { wantFound(t, plain+c.src, c.want...) })
+	}
+}
+
+func Test_checkComponent(t *testing.T) {
+	const (
+		shape   = "Component takes func(*react.Ctx) react.Node, or one that also takes props"
+		literal = "CreateElement is given a function that is not a component. Create it with react.Component"
+	)
+	for _, c := range []struct {
+		name, src string
+		want      []string
+	}{
+		{"without props", "var page = react.Component(func(c *react.Ctx) react.Node { return nil })", nil},
+		{"with props", "var page = react.Component(func(c *react.Ctx, p int) react.Node { return nil })", nil},
+		{"aliased Node", "type Node = react.Node\nvar page = react.Component(func(*react.Ctx) Node { return nil })", nil},
+		{"function in a variable", "var page = react.Component(f)", nil},
+		{"no Ctx", "var page = react.Component(func(p int) react.Node { return nil })", []string{"a.go:3:28: " + shape}},
+		{"Ctx by value", "var page = react.Component(func(c react.Ctx) react.Node { return nil })", []string{"a.go:3:28: " + shape}},
+		{"three arguments", "var page = react.Component(func(c *react.Ctx, a, b int) react.Node { return nil })", []string{"a.go:3:28: " + shape}},
+		{"two Ctx", "var page = react.Component(func(a, b *react.Ctx) react.Node { return nil })", []string{"a.go:3:28: " + shape}},
+		{"no result", "var page = react.Component(func(c *react.Ctx) {})", []string{"a.go:3:28: " + shape}},
+		{"other result", "var page = react.Component(func(c *react.Ctx) *react.Element { return nil })", []string{"a.go:3:28: " + shape}},
+		{"no argument", "var page = react.Component()", nil},
+		{"component in CreateElement", "var page = react.Component(f)\nvar e = react.CreateElement(page, react.Props{})", nil},
+		{"tag in CreateElement", "var e = react.CreateElement(\"p\", react.Props{})", nil},
+		{"function literal in CreateElement", "var e = react.CreateElement(func(c *react.Ctx) react.Node { return nil }, react.Props{})", []string{"a.go:3:29: " + literal}},
+		{"declared function in CreateElement", "func page(c *react.Ctx) react.Node { return nil }\nvar e = react.CreateElement(page, react.Props{})", []string{"a.go:4:29: page is not a component. Create it with react.Component"}},
 	} {
 		t.Run(c.name, func(t *testing.T) { wantFound(t, plain+c.src, c.want...) })
 	}
