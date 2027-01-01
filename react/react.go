@@ -110,11 +110,7 @@ func CreatePortal[C string | *Object](children Node, container C) *Element {
 		w.writeArg(w.rt.static(fnPortal))
 		w.writeObject(2)
 		w.writeString("at")
-		if o, ok := any(container).(*Object); ok && o == nil {
-			w.writeNode(nil)
-		} else {
-			w.writeArg(container)
-		}
+		w.writeArg(container)
 		w.writeChildren([]Node{children})
 	}}
 }
@@ -231,12 +227,16 @@ func UseCallback[F any](c *Ctx, f F, deps Deps) F {
 	return UseMemo(c, func() F { return f }, deps)
 }
 
+func cleanup(f func()) any {
+	if f == nil {
+		return undefined
+	}
+	return jsFunc(func([]any) any { f(); return nil })
+}
+
 func scheduleEffect(c *Ctx, fn int, f func() func(), deps Deps) {
 	c.rt.call(fn, jsFunc(func([]any) any {
-		if c := f(); c != nil {
-			return jsFunc(func([]any) any { c(); return nil })
-		}
-		return undefined
+		return cleanup(f())
 	}), deps)
 }
 
@@ -333,7 +333,7 @@ func UseDeferredValue[T any](c *Ctx, v T) T { return as[T](c.rt.call(fnUseDeferr
 
 // UseSyncExternalStore returns the value of a store outside React, and renders again when it changes.
 //
-// Subscribe registers onChange with the store, and returns the function that removes it. OnChange can be called from any goroutine. Passing a different function subscribes again, so pass one declared outside the component or wrapped in [UseCallback]. GetSnapshot must return an equal value until the store changes.
+// Subscribe registers onChange with the store, and returns the function that removes it. OnChange can be called from any goroutine. Passing a different function subscribes again, so pass one declared outside the component or wrapped in [UseCallback]. Writing store.Subscribe makes a new function each time, so keep it in a variable. GetSnapshot must return an equal value until the store changes.
 //
 // GetServerSnapshot returns the value for rendering on the server and for taking over its HTML. Pass nil if the component is not rendered there.
 func UseSyncExternalStore[T any](c *Ctx, subscribe func(onChange func()) func(), getSnapshot, getServerSnapshot func() T) T {
@@ -344,10 +344,7 @@ func UseSyncExternalStore[T any](c *Ctx, subscribe func(onChange func()) func(),
 	}
 	return as[T](rt.call(fnUseSyncExternalStore, box{subscribe}, jsFunc(func(a []any) any {
 		changed := a[0].(*Object)
-		if stop := subscribe(func() { rt.Post(func() { rt.call(fnSettle, changed) }) }); stop != nil {
-			return jsFunc(func([]any) any { stop(); return nil })
-		}
-		return undefined
+		return cleanup(subscribe(func() { rt.Post(func() { rt.call(fnApply, changed) }) }))
 	}), jsFunc(func([]any) any { return box{getSnapshot()} }), server))
 }
 

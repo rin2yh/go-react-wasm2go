@@ -51,8 +51,8 @@ func (p *Promise[T]) object(rt *Runtime) *Object {
 	if o := p.objects[rt]; o != nil {
 		return o
 	}
-	if p.done && p.err == nil {
-		o := rt.call(fnFulfilled, box{p.value}).(*Object)
+	if p.done {
+		o := rt.call(fnSettled, p.result(), p.err != nil).(*Object)
 		p.objects[rt] = o
 		return o
 	}
@@ -62,20 +62,25 @@ func (p *Promise[T]) object(rt *Runtime) *Object {
 		return undefined
 	})).(*Object)
 	p.objects[rt] = o
-	tell := func() {
-		if p.err != nil {
-			rt.call(fnSettle, reject, failure{p.err})
-		} else {
-			rt.call(fnSettle, resolve, box{p.value})
-		}
-	}
-	if p.done {
-		tell()
-		return o
-	}
 	rt.waits++
-	p.waiting = append(p.waiting, func() { rt.Post(func() { rt.waits--; tell() }) })
+	p.waiting = append(p.waiting, func() {
+		rt.Post(func() {
+			rt.waits--
+			tell := resolve
+			if p.err != nil {
+				tell = reject
+			}
+			rt.call(fnApply, tell, p.result())
+		})
+	})
 	return o
+}
+
+func (p *Promise[T]) result() any {
+	if p.err != nil {
+		return failure{p.err}
+	}
+	return box{p.value}
 }
 
 func (p *Promise[T]) read(rt *Runtime) T { return as[T](rt.call(fnUse, p.object(rt))) }

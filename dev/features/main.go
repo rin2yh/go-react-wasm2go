@@ -3,7 +3,7 @@
 package main
 
 import (
-	"maps"
+	"strconv"
 
 	"github.com/rin2yh/goreact/browser"
 	"github.com/rin2yh/goreact/react"
@@ -38,7 +38,7 @@ func current() int { return count }
 
 func add(*react.Event) {
 	count++
-	for f := range maps.Values(listeners) {
+	for _, f := range listeners {
 		f()
 	}
 }
@@ -67,12 +67,8 @@ func tabs(c *react.Ctx, first *react.Promise[string]) react.Node {
 	from, setFrom := react.UseState(c, first)
 	pending, start := react.UseTransition(c)
 	dark, setDark := react.UseState(c, false)
-	state := "false"
-	if pending {
-		state = "true"
-	}
 	return tag.Section(
-		tag.Output(tag.OutputProps{ID: "pending"}, state),
+		tag.Output(tag.OutputProps{ID: "pending"}, strconv.FormatBool(pending)),
 		button("move", func() { start(func() { setFrom.Set(load("news")) }) }),
 		button("reload", func() { setFrom.Set(load("again")) }),
 		button("dark", func() { setDark.Set(!dark) }),

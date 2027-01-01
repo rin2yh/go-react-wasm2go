@@ -55,6 +55,7 @@ func open() *host {
 
 func (h *host) close() {
 	engine.ReleaseMemory(h.m)
+	h.react.Close()
 	h.m, h.values, h.free, h.gone = nil, nil, nil, nil
 }
 

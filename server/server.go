@@ -39,6 +39,10 @@ func RenderToString(n react.Node) (html string, err error) {
 			html, err = "", fmt.Errorf("server: the render stopped: %v", r)
 			return
 		}
+		if h.react.Waits() {
+			h.close()
+			return
+		}
 		put(h)
 	}()
 	var stream *react.Object
@@ -49,15 +53,13 @@ func RenderToString(n react.Node) (html string, err error) {
 		var ran int
 		h.react.Enter(func() { part, done, ran, err = h.react.Pump(stream) })
 		out = append(out, part...)
-		if err != nil || done || ran > 0 {
-			continue
+		if err == nil && !done && ran == 0 {
+			if !h.react.Waits() {
+				return "", errors.New("server: the render waits for something that never comes")
+			}
+			<-h.react.Wake()
+			h.react.Enter(func() { err = h.react.Apply() })
 		}
-		if !h.react.Waits() {
-			err = errors.New("server: the render waits for something that never comes")
-			continue
-		}
-		<-h.react.Wake()
-		h.react.Enter(func() { err = h.react.Apply() })
 	}
 	if err != nil {
 		return "", err

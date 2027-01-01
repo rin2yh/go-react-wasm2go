@@ -222,10 +222,10 @@ func TestSuspense(t *testing.T) {
 	})
 	p.WaitUntil(func() bool { return strings.HasSuffix(p.Root.Get("textContent").String(), "first") })
 	p.Click("next")
-	p.WaitUntil(func() bool { return !p.Root.Call("querySelector", "#wait").IsNull() })
+	p.WaitUntil(func() bool { return p.Has("wait") })
 	page.Want(t, p.ID("out").Get("style").Get("display").String(), "none")
 	release <- "second"
-	p.WaitUntil(func() bool { return p.Root.Call("querySelector", "#wait").IsNull() })
+	p.WaitUntil(func() bool { return !p.Has("wait") })
 	page.Want(t, p.Text("out"), "second")
 }
 
@@ -302,14 +302,14 @@ func TestUseTransition(t *testing.T) {
 				}),
 				react.Suspense(react.CreateElement("i", react.Props{"id": "wait"}), react.CreateElement(read, readProps{from})))
 		})
-		p.WaitUntil(func() bool { return !p.Root.Call("querySelector", "#out").IsNull() })
+		p.WaitUntil(func() bool { return p.Has("out") })
 		page.Want(t, p.Text("state"), "false0")
 		p.Click("next")
 		p.WaitUntil(func() bool { return p.Text("state") == "true0" })
 		p.Click("urgent")
 		page.Want(t, p.Text("state"), "true1")
 		page.Want(t, p.Text("out"), "first")
-		page.Want(t, p.Root.Call("querySelector", "#wait").IsNull(), true)
+		page.Want(t, p.Has("wait"), false)
 		release <- "second"
 		p.WaitUntil(func() bool { return p.Text("state") == "false1" })
 		page.Want(t, p.Text("out"), "second")

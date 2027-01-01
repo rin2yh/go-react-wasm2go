@@ -73,6 +73,16 @@ func TestRuntime_Render(t *testing.T) {
 	want(t, f.took(), `0 ["x"]`)
 }
 
+func TestRuntime_Close(t *testing.T) {
+	f := newFake()
+	f.written(func(w *writer) { w.writeBox("held") })
+	want(t, f.rt.Boxes(), 1)
+	f.rt.Close()
+	want(t, f.rt.Boxes(), 0)
+	f.rt.Post(func() {})
+	want(t, woken(f.rt), true)
+}
+
 func TestRuntime_Execute(t *testing.T) {
 	f := newFake()
 	called := func(fn jsFunc, a ...Node) string {

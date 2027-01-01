@@ -72,6 +72,20 @@ func TestRenderToString(t *testing.T) {
 			}
 		})
 	}
+	t.Run("a promise that a failed render left does not reach the next render", func(t *testing.T) {
+		release := make(chan struct{})
+		defer close(release)
+		never := react.NewPromise(func() (string, error) { <-release; return "", nil })
+		read := func(c *react.Ctx) react.Node { return react.Use(c, never) }
+		if _, err := RenderToString(react.Fragment(react.Suspense("wait", react.CreateElement(read, react.Props{})), react.CreateElement(fail, react.Props{}))); !errors.Is(err, boom) {
+			t.Errorf("got %v, want %v", err, boom)
+		}
+		for _, h := range idle {
+			if h.react.Waits() {
+				t.Error("a React that waits for the promise is used again")
+			}
+		}
+	})
 	t.Run("a portal does not work on the server", func(t *testing.T) {
 		if got, err := RenderToString(react.CreatePortal("x", "dialogs")); got != "" || err == nil || !strings.Contains(err.Error(), "react.dev/errors/257") {
 			t.Errorf("got %q, %v", got, err)

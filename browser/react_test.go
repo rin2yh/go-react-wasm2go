@@ -197,6 +197,24 @@ func TestMountHydrated(t *testing.T) {
 			page.Want(t, strings.Join(problems, "\n"), "")
 		})
 	}
+	t.Run("keeps the elements inside Suspense while a promise is pending", func(t *testing.T) {
+		release := make(chan string)
+		late := react.NewPromise(func() (string, error) { return <-release, nil })
+		var first js.Value
+		clicks := 0
+		p := page.Mount(t, func(id string, n react.Node) {
+			root := js.Global().Get("document").Call("getElementById", id)
+			root.Set("innerHTML", `<!--$--><button id="late">late</button><!--/$-->`)
+			first = root.Call("querySelector", "#late")
+			browser.MountHydrated(id, n)
+		}, react.Suspense("wait", react.CreateElement(func(c *react.Ctx) react.Node {
+			return tag.Button(react.Props{"id": "late", "onClick": func() { clicks++ }}, react.Use(c, late))
+		}, react.Props{})))
+		page.Want(t, p.Root.Get("textContent").String(), "late")
+		release <- "late"
+		p.WaitUntil(func() bool { p.Click("late"); return clicks > 0 })
+		page.Want(t, p.ID("late").Equal(first), true)
+	})
 }
 
 func TestValueOf(t *testing.T) {

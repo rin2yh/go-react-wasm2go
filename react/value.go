@@ -166,6 +166,10 @@ func (w *writer) writeArg(v any) {
 	case boxed:
 		w.writeBox(v.v)
 	case *Object:
+		if v == nil {
+			w.writeSlot(tagNull, 0, 0)
+			return
+		}
 		if v.v < 0 {
 			panic("react: an event is valid only inside its handler")
 		}

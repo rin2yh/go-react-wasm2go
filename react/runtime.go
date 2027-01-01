@@ -35,12 +35,12 @@ const (
 	fnSuspense
 	fnUse
 	fnPromise
-	fnSettle
+	fnApply
 	fnUseTransition
 	fnStartTransition
 	fnUseDeferredValue
 	fnUseSyncExternalStore
-	fnFulfilled
+	fnSettled
 )
 
 // Runtime is for packages browser and server. Apps do not use it.
@@ -119,6 +119,10 @@ func (rt *Runtime) Apply() (err error) {
 	}()
 	rt.Flush()
 	return nil
+}
+
+func (rt *Runtime) Close() {
+	rt.types, rt.fixed, rt.boxes, rt.ids, rt.unused, rt.writers = nil, nil, nil, nil, nil, nil
 }
 
 func (rt *Runtime) Waits() bool { return rt.waits > 0 }

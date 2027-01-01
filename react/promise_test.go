@@ -20,10 +20,9 @@ func TestNewPromise(t *testing.T) {
 	tests := []struct {
 		name string
 		f    func() (string, error)
-		is   error
 	}{
-		{"an error", func() (string, error) { return "", errBoom }, errBoom},
-		{"a panic", func() (string, error) { panic(errBoom) }, errBoom},
+		{"an error", func() (string, error) { return "", errBoom }},
+		{"a panic", func() (string, error) { panic(errBoom) }},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name+" reaches ErrorBoundary", func(t *testing.T) {
@@ -36,12 +35,23 @@ func TestNewPromise(t *testing.T) {
 				}, react.Suspense("wait", react.CreateElement(read, readProps{from})))
 			})
 			p.WaitUntil(func() bool { return p.Root.Get("textContent").String() == "boom" })
-			page.Want(t, errors.Is(got, tt.is), true)
+			page.Want(t, errors.Is(got, errBoom), true)
 		})
 	}
 }
 
 func TestUse(t *testing.T) {
+	t.Run("a promise that failed before shows no fallback", func(t *testing.T) {
+		from := react.NewPromise(func() (string, error) { return "", errBoom })
+		page.Settle()
+		fallbacks := 0
+		p := render(t, func(*react.Ctx) react.Node {
+			return react.ErrorBoundary(func(err error) react.Node { return err.Error() },
+				react.Suspense(react.CreateElement(func(*react.Ctx) react.Node { fallbacks++; return nil }, react.Props{}), react.CreateElement(read, readProps{from})))
+		})
+		page.Want(t, p.Root.Get("textContent").String(), "boom")
+		page.Want(t, fallbacks, 0)
+	})
 	t.Run("waits for a promise, which several components can read", func(t *testing.T) {
 		release := make(chan string)
 		from := react.NewPromise(func() (string, error) { return <-release, nil })
