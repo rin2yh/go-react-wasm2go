@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>A bookshop written in Go</title>
+<meta name="viewport" content="width=device-width">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--line:light-dark(#b9c4ee,#36406b);--blue:#1240e0}
+*{box-sizing:border-box;min-width:0}
+body{max-width:880px;margin:auto;padding:16px;background:var(--bg);font:16px/1.6 "Hiragino Sans","Noto Sans JP",sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+h1{font-size:28px;margin:0}h2{font-size:22px;margin:0}
+button,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:4px;background:none;min-height:44px;padding:0 14px}
+button{cursor:pointer}header button{white-space:nowrap}button[aria-pressed=true],#add{background:var(--blue);border-color:var(--blue);color:#fff}
+#root{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:600px){#root{grid-template-columns:1fr}}
+input{display:block;width:100%}
+ul{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}li button{width:100%;text-align:left}
+#book[aria-busy=true]{opacity:.5}
+[role=dialog]{position:fixed;top:72px;right:max(16px,calc(50vw - 424px));width:min(360px,calc(100vw - 32px));padding:20px;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 32px #0004}
+</style></head><body>
+<header><h1>A bookshop written in Go</h1><div id="cart"></div></header>
+<main id="root">Loading</main>
+<div id="dialogs"></div>
+<script src="app.js"></script>
+</body></html>
