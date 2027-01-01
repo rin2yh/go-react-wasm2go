@@ -11,11 +11,35 @@ import (
 
 var hookName = regexp.MustCompile(`^[uU]se[A-Z]`)
 
-func isHook(fun ast.Expr, name string) bool {
+func isHook(fun ast.Expr, react string) bool {
+	name := findMethod(fun, react)
 	if id, ok := trimTypes(fun).(*ast.Ident); ok {
 		name = id.Name
 	}
 	return hookName.MatchString(name)
+}
+
+func findMethod(fun ast.Expr, react string) string {
+	sel, ok := trimTypes(fun).(*ast.SelectorExpr)
+	if !ok {
+		return ""
+	}
+	if x, ok := sel.X.(*ast.Ident); !ok || !isCtx(x, react) {
+		return ""
+	}
+	return sel.Sel.Name
+}
+
+func isCtx(id *ast.Ident, react string) bool {
+	if id.Obj == nil {
+		return false
+	}
+	field, ok := id.Obj.Decl.(*ast.Field)
+	if !ok {
+		return false
+	}
+	p, ok := field.Type.(*ast.StarExpr)
+	return ok && findName(p.X, react) == "Ctx"
 }
 
 func checkHook(call *ast.CallExpr, stack []ast.Node, react string) string {
@@ -144,17 +168,18 @@ func hasReturn(body *ast.BlockStmt, before ast.Node) (found bool) {
 	return found
 }
 
-func checkDeps(call *ast.CallExpr, name string, stack []ast.Node, react string) (found []mistake) {
-	if !slices.Contains([]string{"UseEffect", "UseLayoutEffect", "UseMemo", "UseCallback"}, name) || len(call.Args) != 3 {
+func checkDeps(call *ast.CallExpr, stack []ast.Node, react string) (found []mistake) {
+	name := findMethod(call.Fun, react)
+	if !slices.Contains([]string{"UseEffect", "UseLayoutEffect", "UseMemo", "UseCallback"}, name) || len(call.Args) != 2 {
 		return nil
 	}
-	f, ok := call.Args[1].(*ast.FuncLit)
-	deps, listed := call.Args[2].(*ast.CompositeLit)
+	f, ok := call.Args[0].(*ast.FuncLit)
+	deps, listed := call.Args[1].(*ast.CompositeLit)
 	if !ok || !listed {
 		return nil
 	}
 	var known []string
-	for _, e := range slices.Concat(call.Args[:1], deps.Elts) {
+	for _, e := range deps.Elts {
 		for _, u := range collectUses(e, react) {
 			known = append(known, u.path)
 		}
@@ -263,6 +288,9 @@ func isMap(t ast.Expr, react string) bool {
 }
 
 func isStable(id *ast.Ident, react string) bool {
+	if isCtx(id, react) {
+		return true
+	}
 	names, values := readAssignment(id.Obj.Decl)
 	if len(values) != 1 {
 		return false
@@ -275,7 +303,7 @@ func isStable(id *ast.Ident, react string) bool {
 		l, ok := e.(*ast.Ident)
 		return ok && l.Obj == id.Obj
 	})
-	switch findName(call.Fun, react) {
+	switch findMethod(call.Fun, react) {
 	case "UseState", "UseReducer", "UseTransition":
 		return at == 1
 	case "UseRef", "UseNodeRef":

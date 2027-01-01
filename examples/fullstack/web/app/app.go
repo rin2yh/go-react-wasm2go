@@ -20,8 +20,8 @@ type result struct {
 }
 
 func useMessages(c *react.Ctx, q string) (r result, loading bool) {
-	r, setResult := react.UseState(c, result{})
-	react.UseEffect(c, func() func() {
+	r, setResult := c.UseState(result{})
+	c.UseEffect(func() func() {
 		ctx, cancel := context.WithTimeout(context.Background(), timeout)
 		go func() {
 			messages, err := list(ctx, q)
@@ -36,7 +36,7 @@ func useMessages(c *react.Ctx, q string) (r result, loading bool) {
 }
 
 func listPage(c *react.Ctx) Node {
-	q, setQ := react.UseState(c, "")
+	q, setQ := c.UseState("")
 	r, loading := useMessages(c, q)
 	items := make([]Node, len(r.messages))
 	for i, m := range r.messages {
@@ -78,8 +78,8 @@ type sending struct {
 }
 
 func writePage(c *react.Ctx) Node {
-	draft, setDraft := react.UseState(c, message.Draft{})
-	s, setSending := react.UseState(c, sending{})
+	draft, setDraft := c.UseState(message.Draft{})
+	s, setSending := c.UseState(sending{})
 	edit := func(set func(*message.Draft, string)) func(*react.Event) {
 		return func(e *react.Event) {
 			v := e.Value()
@@ -196,7 +196,7 @@ var pages = []struct {
 }{{"list", "Read", listPage}, {"write", "Write", writePage}}
 
 func App(c *react.Ctx) Node {
-	page, setPage := react.UseState(c, 0)
+	page, setPage := c.UseState(0)
 	nav := make([]Node, len(pages))
 	for i, p := range pages {
 		var current any

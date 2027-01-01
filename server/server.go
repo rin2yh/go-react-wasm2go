@@ -24,7 +24,7 @@ var (
 
 // RenderToString returns the HTML of the first render of n. Hooks return their first values, and effects do not run. A node may depend on the request, but must render the same in the browser, so pass what both sides need as props.
 //
-// It waits for the promises that components read with react.Use, and the HTML has their values and no fallbacks. A render keeps its place while it waits, so give the work in a promise a timeout.
+// It waits for the promises that components read with [react.Ctx.Use], and the HTML has their values and no fallbacks. A render keeps its place while it waits, so give the work in a promise a timeout.
 //
 // A panic in a component becomes the error, and react.ErrorBoundary does not catch it. So does a tree nested several thousand levels deep, or a page too large for the memory of the converted React. The next render starts again.
 //

@@ -5,7 +5,7 @@ import (
 	"sync"
 )
 
-// Promise is a value that a goroutine is getting. Create one with [NewPromise], and read it with [Use].
+// Promise is a value that a goroutine is getting. Create one with [NewPromise], and read it with [Ctx.Use].
 type Promise[T any] struct {
 	mu      sync.Mutex
 	done    bool
@@ -85,10 +85,10 @@ func (p *Promise[T]) result() any {
 
 func (p *Promise[T]) read(rt *Runtime) T { return as[T](rt.call(fnUse, p.object(rt))) }
 
-// Usable is what [Use] can read: a [*Promise] or a [*Context].
+// Usable is what [Ctx.Use] can read: a [*Promise] or a [*Context].
 type Usable[T any] interface{ read(rt *Runtime) T }
 
 // Use returns the value of a promise or a context. While the promise has no value yet, the component stops there, and the nearest [Suspense] above shows its fallback. If the promise failed, the nearest [ErrorBoundary] catches the error.
 //
 // Unlike hooks, it can be called inside an if or a loop. It stops the component with a panic, so do not recover from it.
-func Use[T any](c *Ctx, from Usable[T]) T { return from.read(c.rt) }
+func (c *Ctx) Use[T any](from Usable[T]) T { return from.read(c.rt) }

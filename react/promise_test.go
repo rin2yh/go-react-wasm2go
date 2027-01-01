@@ -13,7 +13,7 @@ import (
 type readProps struct{ From *react.Promise[string] }
 
 func read(c *react.Ctx, p readProps) react.Node {
-	return react.CreateElement("output", react.Props{"id": "out"}, react.Use(c, p.From))
+	return react.CreateElement("output", react.Props{"id": "out"}, c.Use(p.From))
 }
 
 func TestNewPromise(t *testing.T) {
@@ -40,7 +40,7 @@ func TestNewPromise(t *testing.T) {
 	}
 }
 
-func TestUse(t *testing.T) {
+func TestCtx_Use(t *testing.T) {
 	t.Run("a promise that failed before shows no fallback", func(t *testing.T) {
 		from := react.NewPromise(func() (string, error) { return "", errBoom })
 		page.Settle()
@@ -74,10 +74,10 @@ func TestUse(t *testing.T) {
 	})
 	t.Run("reads a context inside an if", func(t *testing.T) {
 		p := render(t, func(c *react.Ctx) react.Node {
-			on, set := react.UseState(c, false)
+			on, set := c.UseState(false)
 			label := "off"
 			if on {
-				label = react.Use(c, theme)
+				label = c.Use(theme)
 			}
 			return react.CreateElement("div", react.Props{}, react.CreateElement("output", react.Props{"id": "out"}, label), page.Button("on", func() { set.Set(true) }))
 		})

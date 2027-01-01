@@ -46,10 +46,10 @@ func bump(rows []item) []item {
 }
 
 func App(c *react.Ctx) react.Node {
-	n, setN := react.UseState(c, 0)
-	rows, setRows := react.UseState[[]item](c, nil)
-	sel, pick := react.UseState(c, 0)
-	key, setKey := react.UseState(c, 0)
+	n, setN := c.UseState(0)
+	rows, setRows := c.UseState[[]item](nil)
+	sel, pick := c.UseState(0)
+	key, setKey := c.UseState(0)
 	list := make([]react.Node, len(rows))
 	for i, r := range rows {
 		list[i] = react.CreateElement(row, rowProps{r, r.id == sel, pick.Set}).Key(r.id)

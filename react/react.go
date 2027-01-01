@@ -91,7 +91,7 @@ func ErrorBoundary(fallback func(error) Node, children ...Node) *Element {
 	}}
 }
 
-// Suspense renders children, and fallback in their place while any of them waits for a [Promise] in [Use].
+// Suspense renders children, and fallback in their place while any of them waits for a [Promise] in [Ctx.Use].
 func Suspense(fallback Node, children ...Node) *Element {
 	return &Element{fixed: len(children) > 1, write: func(w *writer) {
 		w.writeArg(w.rt.static(fnSuspense))
@@ -115,7 +115,7 @@ func CreatePortal[C string | *Object](children Node, container C) *Element {
 	}}
 }
 
-// Ctx is the render in progress. A component receives it as its first argument, and passes it to every hook, including its own hooks.
+// Ctx is the render in progress. A component receives it as its first argument. Hooks are its methods, and a component passes it to its own hooks.
 //
 // Use it only until the component returns. Do not keep it, or use it in an effect, a handler or a goroutine.
 type Ctx struct{ rt *Runtime }
@@ -193,7 +193,7 @@ func (rt *Runtime) invoke(set *Object, x any) {
 }
 
 // UseState returns a state and the [Setter] that changes it. The state is init in the first render.
-func UseState[T any](c *Ctx, init T) (T, Setter[T]) {
+func (c *Ctx) UseState[T any](init T) (T, Setter[T]) {
 	rt := c.rt
 	r := rt.call(fnUseState, box{init}, jsFunc(func(a []any) any {
 		set := a[0].(*Object)
@@ -208,7 +208,7 @@ func UseState[T any](c *Ctx, init T) (T, Setter[T]) {
 }
 
 // UseReducer returns a state and a function that changes it to what reducer returns. The function follows the same rules as a [Setter].
-func UseReducer[S, A any](c *Ctx, reducer func(S, A) S, init S) (S, func(A)) {
+func (c *Ctx) UseReducer[S, A any](reducer func(S, A) S, init S) (S, func(A)) {
 	rt := c.rt
 	r := rt.call(fnUseReducer, box{init}, jsFunc(func(a []any) any {
 		set := a[0].(*Object)
@@ -218,13 +218,13 @@ func UseReducer[S, A any](c *Ctx, reducer func(S, A) S, init S) (S, func(A)) {
 }
 
 // UseMemo returns the result of f, and calls f again only when deps change.
-func UseMemo[T any](c *Ctx, f func() T, deps Deps) T {
+func (c *Ctx) UseMemo[T any](f func() T, deps Deps) T {
 	return as[T](c.rt.call(fnUseMemo, jsFunc(func([]any) any { return box{f()} }), deps))
 }
 
 // UseCallback returns the same function until deps change.
-func UseCallback[F any](c *Ctx, f F, deps Deps) F {
-	return UseMemo(c, func() F { return f }, deps)
+func (c *Ctx) UseCallback[F any](f F, deps Deps) F {
+	return c.UseMemo(func() F { return f }, deps)
 }
 
 func cleanup(f func()) any {
@@ -234,40 +234,40 @@ func cleanup(f func()) any {
 	return jsFunc(func([]any) any { f(); return nil })
 }
 
-func scheduleEffect(c *Ctx, fn int, f func() func(), deps Deps) {
+func (c *Ctx) scheduleEffect(fn int, f func() func(), deps Deps) {
 	c.rt.call(fn, jsFunc(func([]any) any {
 		return cleanup(f())
 	}), deps)
 }
 
 // UseEffect runs f after the screen is updated, when deps change. The function that f returns is the cleanup. Return nil if there is none.
-func UseEffect(c *Ctx, f func() func(), deps Deps) { scheduleEffect(c, fnUseEffect, f, deps) }
+func (c *Ctx) UseEffect(f func() func(), deps Deps) { c.scheduleEffect(fnUseEffect, f, deps) }
 
-// UseLayoutEffect is [UseEffect] that runs before the browser paints the screen.
-func UseLayoutEffect(c *Ctx, f func() func(), deps Deps) {
-	scheduleEffect(c, fnUseLayoutEffect, f, deps)
+// UseLayoutEffect is [Ctx.UseEffect] that runs before the browser paints the screen.
+func (c *Ctx) UseLayoutEffect(f func() func(), deps Deps) {
+	c.scheduleEffect(fnUseLayoutEffect, f, deps)
 }
 
 // UseID returns an ID that is unique on the page, for attributes such as id and htmlFor.
-func UseID(c *Ctx) string { return c.rt.call(fnUseID).(string) }
+func (c *Ctx) UseID() string { return c.rt.call(fnUseID).(string) }
 
 // Ref holds a value between renders. Changing it does not trigger a render.
 type Ref[T any] struct{ Current T }
 
 // UseRef returns the same [Ref] in every render. It holds init at first.
-func UseRef[T any](c *Ctx, init T) *Ref[T] {
-	return useRef(c, func() *Ref[T] { return &Ref[T]{init} })
+func (c *Ctx) UseRef[T any](init T) *Ref[T] {
+	return c.useRef(func() *Ref[T] { return &Ref[T]{init} })
 }
 
-func useRef[T any](c *Ctx, make func() *T) *T {
+func (c *Ctx) useRef[T any](make func() *T) *T {
 	return as[*T](c.rt.call(fnUseRef, jsFunc(func([]any) any { return box{make()} })))
 }
 
-// NodeRef refers to a DOM element. Get one from [UseNodeRef], and pass it as the ref prop.
+// NodeRef refers to a DOM element. Get one from [Ctx.UseNodeRef], and pass it as the ref prop.
 type NodeRef struct{ rt *Runtime }
 
 // UseNodeRef returns the same [NodeRef] in every render.
-func UseNodeRef(c *Ctx) *NodeRef { return useRef(c, func() *NodeRef { return &NodeRef{c.rt} }) }
+func (c *Ctx) UseNodeRef() *NodeRef { return c.useRef(func() *NodeRef { return &NodeRef{c.rt} }) }
 
 // Node returns the DOM element while it is on the screen, and nil otherwise.
 func (r *NodeRef) Node() *Object {
@@ -310,14 +310,14 @@ func (c *Context[T]) Provider(v T, children ...Node) *Element {
 }
 
 // UseContext returns the value of the nearest provider of from above the component.
-func UseContext[T any](c *Ctx, from *Context[T]) T {
+func (c *Ctx) UseContext[T any](from *Context[T]) T {
 	return as[T](c.rt.call(fnUseContext, from.object(c.rt)))
 }
 
 // UseTransition returns whether a transition is in progress, and a function that starts one. The states that f changes are rendered in the background. Until the result is ready, the screen stays as it is and keeps responding, without going back to the fallback of a [Suspense] already shown.
 //
 // Start follows the same rules as a [Setter], so f runs after start returns. Do not wait inside f. Change a state to a new [Promise] instead, or call start from a goroutine once the data is there.
-func UseTransition(c *Ctx) (pending bool, start func(f func())) {
+func (c *Ctx) UseTransition() (pending bool, start func(f func())) {
 	rt := c.rt
 	r := rt.call(fnUseTransition, jsFunc(func(a []any) any {
 		begin := a[0].(*Object)
@@ -329,14 +329,14 @@ func UseTransition(c *Ctx) (pending bool, start func(f func())) {
 }
 
 // UseDeferredValue returns v, or the value of the previous render while the screen for v is rendered in the background.
-func UseDeferredValue[T any](c *Ctx, v T) T { return as[T](c.rt.call(fnUseDeferredValue, box{v})) }
+func (c *Ctx) UseDeferredValue[T any](v T) T { return as[T](c.rt.call(fnUseDeferredValue, box{v})) }
 
 // UseSyncExternalStore returns the value of a store outside React, and renders again when it changes.
 //
-// Subscribe registers onChange with the store, and returns the function that removes it. OnChange can be called from any goroutine. Passing a different function subscribes again, so pass one declared outside the component or wrapped in [UseCallback]. Writing store.Subscribe makes a new function each time, so keep it in a variable. GetSnapshot must return an equal value until the store changes.
+// Subscribe registers onChange with the store, and returns the function that removes it. OnChange can be called from any goroutine. Passing a different function subscribes again, so pass one declared outside the component or wrapped in [Ctx.UseCallback]. Writing store.Subscribe makes a new function each time, so keep it in a variable. GetSnapshot must return an equal value until the store changes.
 //
 // GetServerSnapshot returns the value for rendering on the server and for taking over its HTML. Pass nil if the component is not rendered there.
-func UseSyncExternalStore[T any](c *Ctx, subscribe func(onChange func()) func(), getSnapshot, getServerSnapshot func() T) T {
+func (c *Ctx) UseSyncExternalStore[T any](subscribe func(onChange func()) func(), getSnapshot, getServerSnapshot func() T) T {
 	rt := c.rt
 	var server any = undefined
 	if getServerSnapshot != nil {
@@ -351,7 +351,7 @@ func UseSyncExternalStore[T any](c *Ctx, subscribe func(onChange func()) func(),
 func (c *Context[T]) read(rt *Runtime) T { return as[T](rt.call(fnUse, c.object(rt))) }
 
 // Version returns the version of React.
-func Version(c *Ctx) string { return c.rt.call(fnVersion).(string) }
+func (c *Ctx) Version() string { return c.rt.call(fnVersion).(string) }
 
 // Event is an event passed to a handler. It is valid only inside the handler.
 type Event struct{ *Object }

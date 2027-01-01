@@ -46,5 +46,6 @@ File names are "creation time (Japan time)-name.md". Create the time with `TZ=As
 | 2026-12-31 | [Keep the host protocol in one package](20261231144500-wire.md) |
 | 2026-12-31 | [Pass the render to hooks as an argument](20261231172300-hook-context.md) |
 | 2027-01-01 | [Wait for goroutines with Promise and Use](20270101162534-promise.md) |
+| 2027-01-01 | [Make hooks methods of Ctx](20270101183425-hook-methods.md) |
 
 File locations are those at the time of each decision. On 2026-12-30, the Go module moved from `wasm2go-spa/go` to the top of the repository.

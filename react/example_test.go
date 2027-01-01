@@ -15,9 +15,9 @@ func ExampleCreateElement() {
 	_ = react.CreateElement(greeting, props{Name: "Gopher"})
 }
 
-func ExampleUseState() {
+func ExampleCtx_UseState() {
 	counter := func(c *react.Ctx) react.Node {
-		n, setN := react.UseState(c, 0)
+		n, setN := c.UseState(0)
 		return react.CreateElement("button", react.Props{"onClick": func() { setN.Set(n + 1) }}, "count: ", n)
 	}
 	_ = react.CreateElement(counter, react.Props{})
@@ -25,7 +25,7 @@ func ExampleUseState() {
 
 func ExampleEvent_Value() {
 	form := func(c *react.Ctx) react.Node {
-		name, setName := react.UseState(c, "")
+		name, setName := c.UseState("")
 		return react.CreateElement("label", react.Props{}, "Name",
 			react.CreateElement("input", react.Props{
 				"value":    name,
@@ -35,10 +35,10 @@ func ExampleEvent_Value() {
 	_ = react.CreateElement(form, react.Props{})
 }
 
-func ExampleUseEffect() {
+func ExampleCtx_UseEffect() {
 	clock := func(c *react.Ctx) react.Node {
-		now, setNow := react.UseState(c, time.Now())
-		react.UseEffect(c, func() func() {
+		now, setNow := c.UseState(time.Now())
+		c.UseEffect(func() func() {
 			t, done := time.NewTicker(time.Second), make(chan struct{})
 			go func() {
 				for {
@@ -78,7 +78,7 @@ func ExampleErrorBoundary() {
 func ExampleSuspense() {
 	type props struct{ Text *react.Promise[string] }
 	article := func(c *react.Ctx, p props) react.Node {
-		return react.CreateElement("p", react.Props{}, react.Use(c, p.Text))
+		return react.CreateElement("p", react.Props{}, c.Use(p.Text))
 	}
 	text := react.NewPromise(func() (string, error) {
 		time.Sleep(time.Second)
@@ -89,7 +89,7 @@ func ExampleSuspense() {
 
 func ExampleCreatePortal() {
 	dialog := func(c *react.Ctx) react.Node {
-		open, setOpen := react.UseState(c, false)
+		open, setOpen := c.UseState(false)
 		var box react.Node
 		if open {
 			box = react.CreatePortal(react.CreateElement("div", react.Props{"role": "dialog"}, "Hello"), "dialogs")

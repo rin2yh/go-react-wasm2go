@@ -18,23 +18,23 @@ import (
 var theme = react.CreateContext("light")
 
 func hooks(c *react.Ctx) react.Node {
-	n, _ := react.UseState(c, 1)
-	next := react.UseMemo(c, func() int { return n + 1 }, react.Deps{n})
-	ref := react.UseRef(c, 3)
-	sum, _ := react.UseReducer(c, func(s, a int) int { return s + a }, 4)
-	react.UseEffect(c, func() func() { panic("an effect ran on the server") }, nil)
-	react.UseLayoutEffect(c, func() func() { panic("an effect ran on the server") }, nil)
-	_, start := react.UseTransition(c)
+	n, _ := c.UseState(1)
+	next := c.UseMemo(func() int { return n + 1 }, react.Deps{n})
+	ref := c.UseRef(3)
+	sum, _ := c.UseReducer(func(s, a int) int { return s + a }, 4)
+	c.UseEffect(func() func() { panic("an effect ran on the server") }, nil)
+	c.UseLayoutEffect(func() func() { panic("an effect ran on the server") }, nil)
+	_, start := c.UseTransition()
 	if start == nil {
 		panic("no function to start a transition")
 	}
-	stored := react.UseSyncExternalStore(c, func(func()) func() { panic("a store was subscribed to on the server") }, func() int { panic("the value of the browser was read on the server") }, func() int { return sum })
-	return tag.Output(react.Props{"id": react.UseID(c)}, n, next, ref.Current, react.UseDeferredValue(c, stored), react.UseContext(c, theme))
+	stored := c.UseSyncExternalStore(func(func()) func() { panic("a store was subscribed to on the server") }, func() int { panic("the value of the browser was read on the server") }, func() int { return sum })
+	return tag.Output(react.Props{"id": c.UseID()}, n, next, ref.Current, c.UseDeferredValue(stored), c.UseContext(theme))
 }
 
 func numbered(c *react.Ctx, i int) react.Node {
-	n, _ := react.UseState(c, i)
-	return tag.P(tag.PProps{ID: react.UseID(c)}, n)
+	n, _ := c.UseState(i)
+	return tag.P(tag.PProps{ID: c.UseID()}, n)
 }
 
 func ExampleRenderToString() {
@@ -76,7 +76,7 @@ func TestRenderToString(t *testing.T) {
 		release := make(chan struct{})
 		defer close(release)
 		never := react.NewPromise(func() (string, error) { <-release; return "", nil })
-		read := func(c *react.Ctx) react.Node { return react.Use(c, never) }
+		read := func(c *react.Ctx) react.Node { return c.Use(never) }
 		if _, err := RenderToString(react.Fragment(react.Suspense("wait", react.CreateElement(read, react.Props{})), react.CreateElement(fail, react.Props{}))); !errors.Is(err, boom) {
 			t.Errorf("got %v, want %v", err, boom)
 		}
@@ -109,7 +109,7 @@ func TestRenderToString(t *testing.T) {
 				var wg sync.WaitGroup
 				for range 4 {
 					wg.Go(func() {
-						got, err := RenderToString(react.Suspense("wait", react.CreateElement(func(c *react.Ctx) react.Node { return tag.P(react.Use(c, from)) }, react.Props{})))
+						got, err := RenderToString(react.Suspense("wait", react.CreateElement(func(c *react.Ctx) react.Node { return tag.P(c.Use(from)) }, react.Props{})))
 						if got != tt.want || !errors.Is(err, tt.err) {
 							t.Errorf("got %.100q, %v, want %.100q, %v", got, err, tt.want, tt.err)
 						}

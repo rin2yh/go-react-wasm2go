@@ -7,8 +7,8 @@ import (
 )
 
 func greeting(c *react.Ctx) react.Node {
-	id := react.UseID(c)
-	name, setName := react.UseState(c, "")
+	id := c.UseID()
+	name, setName := c.UseState("")
 	hello := "Hello"
 	if name != "" {
 		hello += ", " + name

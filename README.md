@@ -18,7 +18,7 @@ import (
 )
 
 func Counter(c *react.Ctx) react.Node {
-	n, setN := react.UseState(c, 0)
+	n, setN := c.UseState(0)
 	return tag.Button(tag.ButtonProps{OnClick: func(*react.Event) { setN.Set(n + 1) }}, "count: ", n)
 }
 

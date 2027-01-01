@@ -16,11 +16,11 @@ const (
 var fixedRow = react.Memo(func(_ *react.Ctx, p rowProps) react.Node { return line(p, tag.LiProps{Style: react.Props{"height": rowHeight}}) })
 
 func Window(c *react.Ctx) react.Node {
-	n, setN := react.UseState(c, 0)
-	rows, setRows := react.UseState[[]item](c, nil)
-	sel, pick := react.UseState(c, 0)
-	key, setKey := react.UseState(c, 0)
-	top, setTop := react.UseState(c, 0)
+	n, setN := c.UseState(0)
+	rows, setRows := c.UseState[[]item](nil)
+	sel, pick := c.UseState(0)
+	key, setKey := c.UseState(0)
+	top, setTop := c.UseState(0)
 	from := min(max(0, top-extraRows), len(rows))
 	to := min(len(rows), top+viewHeight/rowHeight+extraRows)
 	list := make([]react.Node, 0, to-from)
