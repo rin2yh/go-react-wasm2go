@@ -192,8 +192,7 @@ func TestMountHydrated(t *testing.T) {
 			p.Click("count")
 			page.Want(t, p.Text("count"), "1")
 			browser.MountHydrated(p.Root.Get("id").String(), "next")
-			page.Settle()
-			page.Want(t, p.Root.Get("textContent").String(), "next")
+			p.WaitUntil(func() bool { return p.Root.Get("textContent").String() == "next" })
 			page.Want(t, strings.Join(problems, "\n"), "")
 		})
 	}
