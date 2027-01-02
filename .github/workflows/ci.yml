@@ -173,10 +173,27 @@ jobs:
     uses: ./.github/workflows/codeql.yml
   verify-lockfile:
     uses: ./.github/workflows/verify-lockfile.yml
+  adr:
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with: { persist-credentials: false, fetch-depth: 2 }
+      - name: Existing ADRs change only their status on line 3
+        run: |
+          git rev-parse --verify --quiet HEAD^1 > /dev/null
+          status=0
+          for file in $(git diff --no-renames --diff-filter=DM --name-only HEAD^1 -- 'docs/adr/2*.md'); do
+            if git diff --no-renames -U0 HEAD^1 -- "$file" | grep '^@@' | grep -qv '^@@ -3 +3 @@'; then
+              echo "::error file=$file::An existing ADR keeps its body and its file name. Write a new ADR, and change only the status on line 3 of this one"
+              status=1
+            fi
+          done
+          exit $status
   # The only check that the rules for main need to require. It must fail, not be skipped, when a job does not succeed. Only conformance may be skipped
   gate:
     if: always()
-    needs: [build, test-go, e2e-apps, e2e-compare, lint, conformance, codeql, verify-lockfile]
+    needs: [build, test-go, e2e-apps, e2e-compare, lint, conformance, codeql, verify-lockfile, adr]
     runs-on: ubuntu-slim
     timeout-minutes: 5
     steps:
