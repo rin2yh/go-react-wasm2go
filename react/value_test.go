@@ -106,7 +106,7 @@ func Test_writer_writeNode(t *testing.T) {
 		want(t, write(CreateElement(plain, map[string]any{"key": "k"}))[:10], `<"k" held7`)
 		want(t, write(CreateElement(page(plain), Props{}))[:16], "<undefined held7")
 
-		f.took()
+		want(t, f.took(), `1 ["value_test.go:103" false fn10]`)
 		f.replies = [][]any{{false, f.held(9)}}
 		want(t, write(CreateElement(Component(declared), Props{}))[:16], "<undefined held9")
 		want(t, f.took(), `1 ["declared" false fn13]`)
@@ -116,7 +116,7 @@ func Test_writer_writeNode(t *testing.T) {
 		panics(t, "react: cannot make a component from func() interface {}"+shape, func() { Component(func() Node { return nil }) })
 		panics(t, "react: cannot make a component from func(*react.Ctx)"+shape, func() { Component(func(*Ctx) {}) })
 		panics(t, "react: cannot make a component from nil"+shape, func() { Component[func(*Ctx) Node](nil) })
-		panics(t, "react: cannot make a component from nil"+shape, func() { Component[any](nil) })
+		panics(t, "react: cannot make a component from interface {}"+shape, func() { Component[any](nil) })
 		panics(t, "react: cannot make a component from func(*react.Ctx) (interface {}, error)"+shape, func() { Component(func(*Ctx) (Node, error) { return nil, nil }) })
 
 		f.replies = [][]any{{false, f.held(8)}}

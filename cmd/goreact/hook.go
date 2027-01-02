@@ -35,10 +35,11 @@ func isCtx(id *ast.Ident, react string) bool {
 		return false
 	}
 	field, ok := id.Obj.Decl.(*ast.Field)
-	if !ok {
-		return false
-	}
-	p, ok := field.Type.(*ast.StarExpr)
+	return ok && isCtxType(field.Type, react)
+}
+
+func isCtxType(t ast.Expr, react string) bool {
+	p, ok := t.(*ast.StarExpr)
 	return ok && findName(p.X, react) == "Ctx"
 }
 
@@ -91,15 +92,15 @@ func isRendering(f *ast.FuncType) bool {
 	if f.Results == nil || len(f.Results.List) != 1 {
 		return false
 	}
-	want, result := "Node", f.Results.List[0].Type
-	if p, ok := result.(*ast.StarExpr); ok {
-		want, result = "Element", p.X
+	p, ok := f.Results.List[0].Type.(*ast.StarExpr)
+	if !ok {
+		return isNodeType(f.Results.List[0].Type)
 	}
-	switch t := result.(type) {
+	switch t := p.X.(type) {
 	case *ast.Ident:
-		return t.Name == want
+		return t.Name == "Element"
 	case *ast.SelectorExpr:
-		return t.Sel.Name == want
+		return t.Sel.Name == "Element"
 	}
 	return false
 }
@@ -344,8 +345,7 @@ func isRenderer(f *ast.FuncType, react string) bool {
 	if n < 1 || n > 2 {
 		return false
 	}
-	p, ok := f.Params.List[0].Type.(*ast.StarExpr)
-	return ok && findName(p.X, react) == "Ctx" && len(f.Params.List[0].Names) <= 1
+	return isCtxType(f.Params.List[0].Type, react) && len(f.Params.List[0].Names) <= 1
 }
 
 func isNodeType(t ast.Expr) bool {

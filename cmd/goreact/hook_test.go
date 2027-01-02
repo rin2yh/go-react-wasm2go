@@ -41,6 +41,7 @@ func Test_checkHook(t *testing.T) {
 		{"function returning a component", "func load(c *react.Ctx) func(*react.Ctx) react.Node {\nc.UseID()\nreturn nil }", []string{"a.go:4:1: c.UseID" + ordinary}},
 		{"custom Hook with a type argument", "func page(c *react.Ctx) react.Node {\nif a { useStored[int](1) }\nreturn nil }", []string{"a.go:4:8: useStored[int]" + late}},
 		{"custom Hook with type arguments", "func page(c *react.Ctx) react.Node {\nif a { useStored[int, string](1) }\nreturn nil }", []string{"a.go:4:8: useStored[int, string]" + late}},
+		{"function returning any", "func page(c *react.Ctx) any {\nc.UseID()\nreturn nil }", nil},
 		{"function returning an element", "func page(c *react.Ctx) *react.Element {\nc.UseID()\nreturn nil }", nil},
 		{"other function", "func load(c *react.Ctx) {\nc.UseID() }", []string{"a.go:4:1: c.UseID" + ordinary}},
 		{"outside a function", "var id = useA()", []string{"a.go:3:10: useA is called outside a function. Call Hooks in a component or a Hook"}},
