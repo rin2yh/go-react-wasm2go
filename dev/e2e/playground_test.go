@@ -51,6 +51,16 @@ func TestE2EPlayground(t *testing.T) {
 		click(p, "#run")
 		web.Do(expect.Locator(preview.GetByText("Edited in the browser")).ToBeVisible())
 	})
+	step("a file picked in the tree is shown", func(t *testing.T) {
+		if got := text(p, "#files"); !strings.Contains(got, "app/") || !strings.Contains(got, "public/") {
+			t.Errorf("the tree lists %q", got)
+		}
+		click(p, `#files button:text-is("main.go")`)
+		if got := value(p, "#source"); !strings.Contains(got, "package main") || text(p, "#path") != "main.go" {
+			t.Errorf("path: %q, source: %q", text(p, "#path"), got)
+		}
+		click(p, `#files button:text-is("app.go")`)
+	})
 	step("a mistake is reported with its position", func(t *testing.T) {
 		web.Do(p.Fill("#source", strings.Replace(source, "id := 0", "id := zero", 1)))
 		click(p, "#run")

@@ -66,6 +66,21 @@ func show(b *builder, setState react.Setter[progress], t project.Toolchain, p pr
 	})
 }
 
+func renderTree(nodes []node, current string, open func(string)) []react.Node {
+	var items []react.Node
+	for _, n := range nodes {
+		if n.children != nil {
+			items = append(items, tag.Li(tag.LiProps{Key: n.path}, tag.Span(n.name+"/"), tag.Ul(renderTree(n.children, current, open))))
+			continue
+		}
+		items = append(items, tag.Li(
+			tag.LiProps{Key: n.path},
+			tag.Button(tag.ButtonProps{Type: "button", AriaPressed: n.path == current, OnClick: func(*react.Event) { open(n.path) }}, n.name),
+		))
+	}
+	return items
+}
+
 var Editor = react.Component(func(c *react.Ctx) react.Node {
 	loaded, setLoaded := c.UseState(catalog{})
 	p, setProject := c.UseState(project.Project{})
@@ -142,8 +157,15 @@ var Editor = react.Component(func(c *react.Ctx) react.Node {
 		setProject.Set(edited)
 	}
 
-	var menu, tabs []react.Node
+	var menu []react.Node
 	for _, e := range loaded.examples {
+		var files react.Node
+		if e.Name == p.Name {
+			files = tag.Ul(
+				tag.UlProps{ID: "files", AriaLabel: "Files of " + p.Name},
+				renderTree(groupFiles("", slices.Collect(maps.Keys(p.Files))), file, setFile.Set),
+			)
+		}
 		menu = append(menu, tag.Li(
 			tag.LiProps{Key: e.Name},
 			tag.Button(
@@ -156,17 +178,7 @@ var Editor = react.Component(func(c *react.Ctx) react.Node {
 				},
 				e.Name,
 			),
-		))
-	}
-	for _, name := range slices.Sorted(maps.Keys(p.Files)) {
-		tabs = append(tabs, tag.Button(
-			tag.ButtonProps{
-				Key:         name,
-				Type:        "button",
-				AriaPressed: name == file,
-				OnClick:     func(*react.Event) { setFile.Set(name) },
-			},
-			name,
+			files,
 		))
 	}
 	var preview, log react.Node
@@ -203,7 +215,7 @@ var Editor = react.Component(func(c *react.Ctx) react.Node {
 			),
 			tag.Section(
 				tag.SectionProps{ID: "editor"},
-				tag.Div(tag.DivProps{ID: "files", Role: "group", AriaLabel: "Files"}, tabs),
+				tag.P(tag.PProps{ID: "path"}, file),
 				tag.Textarea(tag.TextareaProps{
 					ID:             "source",
 					Ref:            area,
