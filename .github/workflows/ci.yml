@@ -45,7 +45,6 @@ jobs:
       - run: rm -r internal/engine internal/enginedev internal/engineserver && dev/convert/build.sh engine && dev/convert/build.sh enginedev && dev/convert/build.sh server
       - name: Committed generated code matches the source
         run: git add -N internal/engine internal/enginedev internal/engineserver && git diff --exit-code --stat -- internal/engine internal/enginedev internal/engineserver cmd/goreact/react.json cmd/goreact/fields.json tag/types.go
-  # Rebuild the converted React Compiler from scratch, and compare it with the plugin in Node on React Compiler's own test inputs
   compiler:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
