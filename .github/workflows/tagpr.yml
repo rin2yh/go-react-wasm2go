@@ -2,20 +2,19 @@ name: tagpr
 on:
   push:
     branches: [main]
-# Run in order. Do not cancel while tagging
+# Not cancelled as in ci.yml: a run may be in the middle of tagging
 concurrency:
   group: ${{ github.workflow }}
 permissions:
   contents: read
 jobs:
-  # Create the release pull request, and create the tag and the GitHub release when it is merged
   tagpr:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
-      contents: write # Branches, tags, releases
-      pull-requests: write # Release pull request
-      issues: read # Labels
+      contents: write
+      pull-requests: write
+      issues: read
     steps:
       - uses: actions/checkout@v7.0.1
         with: { persist-credentials: false }

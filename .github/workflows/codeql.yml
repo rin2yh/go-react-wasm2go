@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-      security-events: write # Upload the results
+      security-events: write
     strategy:
       fail-fast: false
       matrix:
@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-      security-events: write # Upload the results
+      security-events: write
     steps:
       - uses: actions/checkout@v7.0.1
         with: { persist-credentials: false }

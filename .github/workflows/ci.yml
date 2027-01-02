@@ -8,14 +8,13 @@ on:
   # CodeQL finds new problems in unchanged code when its rules are updated
   schedule:
     - cron: "17 3 * * 1"
-# Cancel the older run when the same branch is pushed again
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
 jobs:
-  # Whether the pull request changes anything that React's own tests depend on. They also run when this job fails
+  # An output is false only when nothing it depends on changed, so React's own tests also run when this job fails
   detect-changes:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -30,7 +29,6 @@ jobs:
           if git diff --quiet HEAD^1 HEAD -- .github/workflows go.mod browser/weak.js ':(glob)dev/*.mjs' dev/package.json dev/package-lock.json dev/convert dev/conformance dev/e2e/go.mod dev/e2e/go.sum dev/e2e/web dev/e2e/cmd/conformance; then
             echo conformance=false >> "$GITHUB_OUTPUT"
           fi
-  # Rebuild the converted React from scratch. The other jobs use the committed code
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -65,7 +63,6 @@ jobs:
       - run: go vet ./cmd/goreact ./dev/convert/porffor ./react ./server ./internal/served ./internal/wire ./examples/fullstack/... ./examples/ssr/... ./examples/playground/... && go test ./cmd/goreact ./react ./internal/wire ./examples/fullstack/... ./examples/playground/... && go test -race ./server && go -C dev/e2e vet ./... && GOOS=js GOARCH=wasm go vet ./react ./tag ./browser ./examples/... ./dev/... && GOOS=js GOARCH=wasm go test -count=1 -exec "$PWD/dev/bin/gotest" ./react ./tag ./browser
       - name: Go tests pass with the development build of React
         run: GOOS=js GOARCH=wasm go test -count=1 -short -tags goreact_dev -exec "$PWD/dev/bin/gotest" ./react ./tag ./browser
-  # Build apps as a user does, and operate them in the browser
   e2e-apps:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -83,7 +80,6 @@ jobs:
             internal/engineserver/**
       - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium
       - run: go -C dev/e2e test -count=1 -v -run 'Start|Fullstack|SSR|Playground' .
-  # Compare with plain React
   e2e-compare:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -105,7 +101,6 @@ jobs:
       - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium firefox webkit
       - run: dev/convert/setup.sh
       - run: dev/e2e/test.sh
-  # Keep the style consistent with go-rinlint and oxlint
   lint:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -123,14 +118,14 @@ jobs:
       - uses: actions/setup-node@v7.2.0
         with: { node-version: 22 }
       - run: dev/lint.sh
-  # Break the changed lines on purpose to see whether the tests notice. The result goes to the job summary and a pull request comment, and changes the tests miss do not fail the job
+  # Changes that the tests miss do not fail the job. They are only reported, in the job summary and a comment
   gomu:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
       contents: read
-      pull-requests: write # Comments
+      pull-requests: write
     steps:
       - uses: actions/checkout@v7.0.1
         with: { persist-credentials: false, fetch-depth: 2 }
@@ -140,13 +135,12 @@ jobs:
       - name: gomu
         shell: bash # Catch failures in the middle of a pipe
         env:
-          CI_MODE: true # With the next two, posts a comment. Later runs rewrite the same comment
+          CI_MODE: true
           GITHUB_PR_NUMBER: ${{ github.event.pull_request.number }}
           GOMU_GITHUB_TOKEN: ${{ github.token }}
         run: |
           dev/e2e/gomu.sh --ci-mode --threshold 0 --changed-lines --base-sha "$(git rev-parse HEAD^1)" | tee gomu.txt
           { echo '```'; cat gomu.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-  # React's own tests. Fail if a test that used to pass fails. Skipped only when the pull request cannot affect them
   conformance:
     needs: detect-changes
     if: ${{ !cancelled() && needs.detect-changes.outputs.conformance != 'false' }}
@@ -165,11 +159,11 @@ jobs:
       - run: node dev/conformance/pack.mjs "$RUNNER_TEMP/react"
       - run: dev/conformance/build.sh
       - run: dev/bin/conformance -expect dev/conformance/passing.txt
-  # Security checks. This fails only when the analysis fails. The rules for main decide whether the alerts block merging
+  # Alerts do not fail this job. The rules for main decide whether they block merging
   codeql:
     permissions:
       contents: read
-      security-events: write # Upload the results
+      security-events: write
     uses: ./.github/workflows/codeql.yml
   verify-lockfile:
     uses: ./.github/workflows/verify-lockfile.yml

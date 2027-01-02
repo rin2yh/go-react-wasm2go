@@ -8,7 +8,6 @@ concurrency:
   cancel-in-progress: true
 permissions: {}
 jobs:
-  # Label the pull requests that change only documents or CI. .github/release.yml leaves them out of the release notes
   label:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
