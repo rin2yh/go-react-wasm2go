@@ -45,6 +45,26 @@ jobs:
       - run: rm -r internal/engine internal/enginedev internal/engineserver && dev/convert/build.sh engine && dev/convert/build.sh enginedev && dev/convert/build.sh server
       - name: Committed generated code matches the source
         run: git add -N internal/engine internal/enginedev internal/engineserver && git diff --exit-code --stat -- internal/engine internal/enginedev internal/engineserver cmd/goreact/react.json cmd/goreact/fields.json tag/types.go
+  # Rebuild the converted React Compiler from scratch, and compare it with the plugin in Node on React Compiler's own test inputs
+  compiler:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: "1.27"
+          cache-dependency-path: |
+            dev/convert/compiler/test.sh
+            compiler/internal/engine/**
+      - uses: actions/setup-node@v7.2.0
+        with: { node-version: 22 }
+      - run: dev/convert/setup.sh
+      - run: rm -r compiler/internal/engine && dev/convert/build.sh compiler
+      - name: Committed generated code matches the source
+        run: git add -N compiler/internal/engine && git diff --exit-code --stat -- compiler/internal/engine
+      - run: go -C compiler vet . && dev/convert/compiler/test.sh
   # The files in cache-dependency-path make the key of the Go build cache. Keep the lists different, or the jobs share one cache and only the first to finish saves what it compiled
   test-go:
     runs-on: ubuntu-24.04
@@ -120,6 +140,7 @@ jobs:
             dev/lint.sh
             dev/e2e/go.sum
             internal/engine/**
+            compiler/internal/engine/**
       - uses: actions/setup-node@v7.2.0
         with: { node-version: 22 }
       - run: dev/lint.sh
@@ -176,7 +197,7 @@ jobs:
   # The only check that the rules for main need to require. It must fail, not be skipped, when a job does not succeed. Only conformance may be skipped
   gate:
     if: always()
-    needs: [build, test-go, e2e-apps, e2e-compare, lint, conformance, codeql, verify-lockfile]
+    needs: [build, compiler, test-go, e2e-apps, e2e-compare, lint, conformance, codeql, verify-lockfile]
     runs-on: ubuntu-slim
     timeout-minutes: 5
     steps:

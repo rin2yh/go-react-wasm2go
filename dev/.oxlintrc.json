@@ -13,7 +13,7 @@
   "overrides": [
     {
       // Variables are assigned in the C of Porffor.c
-      "files": ["**/convert/bridge.cjs"],
+      "files": ["**/convert/bridge.cjs", "**/convert/compiler/bridge.cjs"],
       "rules": { "no-unassigned-vars": "off" }
     },
     {

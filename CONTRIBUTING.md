@@ -18,7 +18,7 @@ Enable the hook that runs the linters once in each clone. Disable a linter for a
 
     git config core.hooksPath .githooks
 
-`internal/engine`, `internal/enginedev` and `internal/engineserver` are generated. Change `dev/convert/` and rebuild them instead of editing them.
+`internal/engine`, `internal/enginedev`, `internal/engineserver` and `compiler/internal/engine` are generated. Change `dev/convert/` and rebuild them instead of editing them.
 
 To find the commands, look at the files that use them:
 

@@ -2,6 +2,8 @@
   "name": "goreact",
   "version": "1.0.0",
   "dependencies": {
+    "@babel/core": "7.29.21",
+    "babel-plugin-react-compiler": "1.0.0",
     "esbuild": "^0.28.2",
     "node": "26.15.1",
     "react": "^19.3.1",

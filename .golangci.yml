@@ -36,11 +36,12 @@ linters:
       testpair:
         type: module
   exclusions:
-    # React converted from JS (generated)
+    # React and React Compiler converted from JS (generated)
     paths:
       - ^internal/engine/
       - ^internal/enginedev/
       - ^internal/engineserver/
+      - ^compiler/internal/engine/
 issues:
   max-issues-per-linter: 0
   max-same-issues: 0

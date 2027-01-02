@@ -49,5 +49,6 @@ File names are "creation time (Japan time)-name.md". Create the time with `TZ=As
 | 2027-01-01 | [Make hooks methods of Ctx](20270101183425-hook-methods.md) |
 | 2027-01-02 | [Make components with react.Component](20270102004558-component.md) |
 | 2027-01-02 | [Wrap a component with react.Memo](20270102120000-memo-wraps.md) |
+| 2027-01-02 | [Convert React Compiler to Go as a module of its own](20270102180014-compiler-module.md) |
 
 File locations are those at the time of each decision. On 2026-12-30, the Go module moved from `wasm2go-spa/go` to the top of the repository.

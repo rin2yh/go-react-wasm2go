@@ -66,6 +66,7 @@ If your editor cannot find `browser`, set the environment variables `GOOS=js GOA
 - [Rendering on the server](docs/server-rendering.md): send the HTML of the first render, and take it over in the browser
 - API: [`react`](https://pkg.go.dev/github.com/rin2yh/goreact/react), [`tag`](https://pkg.go.dev/github.com/rin2yh/goreact/tag), [`browser`](https://pkg.go.dev/github.com/rin2yh/goreact/browser?GOOS=js&GOARCH=wasm), [`server`](https://pkg.go.dev/github.com/rin2yh/goreact/server) and [the `goreact` command](docs/api.md)
 - [Performance](docs/performance.md) and [compatibility](docs/conformance.md)
+- [React Compiler converted to Go](docs/porffor.md#react-compiler), an experiment in a module of its own
 - [How the conversion works](docs/porffor.md), [decision records](docs/adr/README.md) and [records of the QuickJS version](docs/quickjs/README.md), the earlier approach
 
 ## Examples
