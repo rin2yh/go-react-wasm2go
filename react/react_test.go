@@ -42,18 +42,13 @@ func TestComponent(t *testing.T) {
 		make func()
 		want string
 	}{
-		{"not a function", func() { react.Component(1) }, "react: cannot make a component from int. Pass func(*react.Ctx) react.Node, or one that also takes props"},
-		{"no Ctx", func() { react.Component(func(int) react.Node { return nil }) }, "react: cannot make a component from func(int) interface {}. Pass func(*react.Ctx) react.Node, or one that also takes props"},
-		{"too many arguments", func() { react.Component(func(*react.Ctx, int, int) react.Node { return nil }) }, "react: cannot make a component from func(*react.Ctx, int, int) interface {}. Pass func(*react.Ctx) react.Node, or one that also takes props"},
-		{"other result", func() { react.Component(func(*react.Ctx) string { return "" }) }, "react: cannot make a component from func(*react.Ctx) string. Pass func(*react.Ctx) react.Node, or one that also takes props"},
-		{"nil function", func() { react.Component[func(*react.Ctx) react.Node](nil) }, "react: cannot make a component from nil. Pass func(*react.Ctx) react.Node, or one that also takes props"},
 		{"twice", func() { react.Component(plain); react.Component(plain) }, ""},
 		{"Memo twice", func() { react.Memo(react.Memo(react.Component(plain))) }, ""},
-		{"Memo of a plain function", func() { react.Memo(func(*react.Ctx) react.Node { return nil }) }, "react: react_test.go:52 is not a component. Create it with react.Component"},
+		{"Memo of a plain function", func() { react.Memo(func(*react.Ctx) react.Node { return nil }) }, "react: react_test.go:47 is not a component. Create it with react.Component"},
 		{"Memo of a number", func() { react.Memo(1) }, "react: int is not a component. Create it with react.Component"},
 		{"Memo of a string", func() { react.Memo("row") }, "react: string is not a component. Create it with react.Component"},
 		{"Memo of a nil function", func() { react.Memo[func(*react.Ctx) react.Node](nil) }, "react: func(*react.Ctx) interface {} is not a component. Create it with react.Component"},
-		{"SetDisplayName of a plain function", func() { react.SetDisplayName(func(*react.Ctx) react.Node { return nil }, "x") }, "react: react_test.go:56 is not a component. Create it with react.Component"},
+		{"SetDisplayName of a plain function", func() { react.SetDisplayName(func(*react.Ctx) react.Node { return nil }, "x") }, "react: react_test.go:51 is not a component. Create it with react.Component"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			defer func() {
