@@ -23,4 +23,4 @@ Write an ADR when the change makes a decision that someone could later question 
 
 ## Replacing one
 
-Write a new ADR and leave the body of the old one as it is. In the old one, change `Accepted` to `Replaced by [name](file)`. In `docs/adr/README.md`, add `(replaced by [name](file))` to its row.
+Write a new ADR and leave the body of the old one as it is: CI fails when anything but line 3 of an existing ADR changes, or when one is removed or renamed. In the old one, change `Accepted` to `Replaced by [name](file)`. In `docs/adr/README.md`, add `(replaced by [name](file))` to its row.
