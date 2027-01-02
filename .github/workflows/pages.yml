@@ -5,16 +5,21 @@ on:
     paths:
       - site/**
       - README.md
-      - docs/**
-      - examples/**
+      - docs/*.png
       - react/**
       - tag/**
       - browser/**
       - server/**
-      - internal/**
-      - cmd/goreact/**
+      - internal/engine/**
+      - internal/engineserver/**
+      - internal/guest/**
+      - internal/wire/**
+      - cmd/goreact/main.go
+      - cmd/goreact/app.js
       - go.mod
       - .github/workflows/pages.yml
+      - "!site/e2e/**"
+      - "!**/*_test.go"
   workflow_dispatch:
 # Not cancelled as in ci.yml, so that a deployment that has started completes
 concurrency:
