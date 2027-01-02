@@ -2,7 +2,6 @@ name: pages
 on:
   push:
     branches: [main]
-    # What the pages are made from, and what their links point to
     paths:
       - site/**
       - README.md
@@ -17,14 +16,13 @@ on:
       - go.mod
       - .github/workflows/pages.yml
   workflow_dispatch:
-# Let a deployment that has started finish, and deploy only the newest of those that wait
+# Not cancelled as in ci.yml, so that a deployment that has started completes
 concurrency:
   group: pages
   cancel-in-progress: false
 permissions:
   contents: read
 jobs:
-  # Write every page of the documentation as HTML, with the wasm that takes them over
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -46,8 +44,8 @@ jobs:
     runs-on: ubuntu-slim
     timeout-minutes: 10
     permissions:
-      pages: write # Deploy
-      id-token: write # Prove that the deployment comes from this workflow
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -28,7 +28,6 @@ jobs:
       - id: diff
         if: github.event_name == 'pull_request'
         run: |
-          # The paths that every output depends on, then its own. An output is written only when none of them changed
           skip() {
             name=$1
             shift
@@ -181,7 +180,6 @@ jobs:
     uses: ./.github/workflows/codeql.yml
   verify-lockfile:
     uses: ./.github/workflows/verify-lockfile.yml
-  # The documentation site. Skipped only when the pull request cannot affect it
   site:
     needs: detect-changes
     if: ${{ !cancelled() && needs.detect-changes.outputs.site != 'false' }}
