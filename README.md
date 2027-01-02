@@ -96,6 +96,12 @@ If your editor cannot find `browser`, set the environment variables `GOOS=js GOA
   go run ./examples/ssr
   ```
 
+- [Playground](examples/playground), an editor that builds and runs the examples in the browser, with the Go compiler running there as wasm. Run it inside this repository:
+
+  ```bash
+  go run ./examples/playground
+  ```
+
 ## What works and what does not yet
 
 | Works | Not yet |
