@@ -36,7 +36,7 @@ jobs:
             fi
           }
           skip conformance browser/weak.js ':(glob)dev/*.mjs' dev/package.json dev/package-lock.json dev/convert dev/conformance dev/e2e/cmd/conformance
-          skip site site README.md docs examples react tag browser server internal cmd/goreact
+          skip site site docs examples react tag browser server internal cmd/goreact
   # Rebuild the converted React from scratch. The other jobs use the committed code
   build:
     runs-on: ubuntu-24.04

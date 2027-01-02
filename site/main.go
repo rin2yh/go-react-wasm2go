@@ -113,7 +113,6 @@ func sources() map[string]string {
 	for _, e := range app.Entries {
 		found[e.Slug] = "site/content/" + e.Slug + ".md"
 	}
-	found[app.Home] = "README.md"
 	return found
 }
 

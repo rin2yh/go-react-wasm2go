@@ -29,7 +29,7 @@ func Test_sources(t *testing.T) {
 		written = append(written, e.Name())
 	}
 	slices.Sort(listed)
-	if found["index"] != "README.md" || !slices.Equal(listed, written) {
+	if len(listed) != len(found) || !slices.Equal(listed, written) {
 		t.Errorf("sources() = %v, and content has %v", found, written)
 	}
 }
