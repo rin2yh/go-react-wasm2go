@@ -17,6 +17,9 @@ workflows:
         - 'actions/deploy-pages@v5.0.1'
         - 'actions/setup-go@v7.1.0'
         - 'actions/upload-pages-artifact@v5.0.1'
+    '.github/workflows/site.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/setup-go@v7.1.0'
     '.github/workflows/tagpr.yml':
         - 'Songmu/tagpr@v1.22.1'
         - 'actions/checkout@v7.0.1'

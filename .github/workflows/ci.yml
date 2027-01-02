@@ -15,12 +15,13 @@ concurrency:
 permissions:
   contents: read
 jobs:
-  # Whether the pull request changes anything that React's own tests depend on. They also run when this job fails
+  # Whether the pull request changes anything that React's own tests or the documentation site depend on. They also run when this job fails
   detect-changes:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       conformance: ${{ steps.diff.outputs.conformance }}
+      site: ${{ steps.diff.outputs.site }}
     steps:
       - uses: actions/checkout@v7.0.1
         with: { persist-credentials: false, fetch-depth: 2 }
@@ -29,6 +30,9 @@ jobs:
         run: |
           if git diff --quiet HEAD^1 HEAD -- .github/workflows go.mod browser/weak.js ':(glob)dev/*.mjs' dev/package.json dev/package-lock.json dev/convert dev/conformance dev/e2e/go.mod dev/e2e/go.sum dev/e2e/web dev/e2e/cmd/conformance; then
             echo conformance=false >> "$GITHUB_OUTPUT"
+          fi
+          if git diff --quiet HEAD^1 HEAD -- .github/workflows go.mod site README.md docs examples react tag browser server internal cmd/goreact dev/e2e/web dev/e2e/go.mod dev/e2e/go.sum; then
+            echo site=false >> "$GITHUB_OUTPUT"
           fi
   # Rebuild the converted React from scratch. The other jobs use the committed code
   build:
@@ -58,14 +62,11 @@ jobs:
           cache-dependency-path: |
             dev/e2e/cmd/gotest/main.go
             dev/e2e/go.sum
-            site/go.sum
             internal/engine/**
             internal/enginedev/**
             internal/engineserver/**
       - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium && go -C dev/e2e build -o ../bin/ ./cmd/...
       - run: go vet ./cmd/goreact ./dev/convert/porffor ./react ./server ./internal/served ./internal/wire ./examples/fullstack/... ./examples/ssr/... ./examples/playground/... && go test ./cmd/goreact ./react ./internal/wire ./examples/fullstack/... ./examples/playground/... && go test -race ./server && go -C dev/e2e vet ./... && GOOS=js GOARCH=wasm go vet ./react ./tag ./browser ./examples/... ./dev/... && GOOS=js GOARCH=wasm go test -count=1 -exec "$PWD/dev/bin/gotest" ./react ./tag ./browser
-      - name: The documentation site, a module of its own
-        run: go -C site vet ./... && go -C site test . ./app ./page && GOOS=js GOARCH=wasm go -C site vet ./...
       - name: Go tests pass with the development build of React
         run: GOOS=js GOARCH=wasm go test -count=1 -short -tags goreact_dev -exec "$PWD/dev/bin/gotest" ./react ./tag ./browser
   # Build apps as a user does, and operate them in the browser
@@ -81,14 +82,11 @@ jobs:
           cache-dependency-path: |
             dev/e2e/start_test.go
             dev/e2e/go.sum
-            site/go.sum
             internal/engine/**
             internal/enginedev/**
             internal/engineserver/**
       - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium
       - run: go -C dev/e2e test -count=1 -v -run 'Start|Fullstack|SSR|Playground' .
-      - name: The documentation site
-        run: go -C site test -count=1 -v ./e2e
   # Compare with plain React
   e2e-compare:
     runs-on: ubuntu-24.04
@@ -179,10 +177,15 @@ jobs:
     uses: ./.github/workflows/codeql.yml
   verify-lockfile:
     uses: ./.github/workflows/verify-lockfile.yml
-  # The only check that the rules for main need to require. It must fail, not be skipped, when a job does not succeed. Only conformance may be skipped
+  # The documentation site. Skipped only when the pull request cannot affect it
+  site:
+    needs: detect-changes
+    if: ${{ !cancelled() && needs.detect-changes.outputs.site != 'false' }}
+    uses: ./.github/workflows/site.yml
+  # The only check that the rules for main need to require. It must fail, not be skipped, when a job does not succeed. Only conformance and site may be skipped
   gate:
     if: always()
-    needs: [build, test-go, e2e-apps, e2e-compare, lint, conformance, codeql, verify-lockfile]
+    needs: [build, test-go, e2e-apps, e2e-compare, lint, conformance, codeql, verify-lockfile, site]
     runs-on: ubuntu-slim
     timeout-minutes: 5
     steps:

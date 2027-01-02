@@ -22,7 +22,7 @@ Enable the hook that runs the linters once in each clone. Disable a linter for a
 
 To find the commands, look at the files that use them:
 
-- **Tests**: [`ci.yml`](.github/workflows/ci.yml), which also installs the browsers. `test-go` covers the packages and the `goreact` command, `e2e-apps` the steps in the README, the full-stack example, the example rendered on the server, the playground and the documentation site, and `e2e-compare` the comparison with plain React
+- **Tests**: [`ci.yml`](.github/workflows/ci.yml), which also installs the browsers. `test-go` covers the packages and the `goreact` command, `e2e-apps` the steps in the README, the full-stack example, the example rendered on the server and the playground, and `e2e-compare` the comparison with plain React. [`site.yml`](.github/workflows/site.yml) covers the documentation site
 - **Everything else**: the scripts in `dev/`, which explain themselves at the top. To list them:
 
       git grep -hE '^# +dev/' dev

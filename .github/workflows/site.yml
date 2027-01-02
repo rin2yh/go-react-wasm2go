@@ -1,0 +1,24 @@
+name: site
+# Called from ci.yml, so that gate can wait for it
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  # The documentation site, a module of its own: its packages, then the built pages in the browser
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: "1.27"
+          cache-dependency-path: |
+            site/e2e/site_test.go
+            site/go.sum
+            internal/engine/**
+            internal/engineserver/**
+      - run: go -C site run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium
+      - run: go -C site vet ./... && GOOS=js GOARCH=wasm go -C site vet ./... && go -C site test -count=1 -v ./...
