@@ -119,6 +119,9 @@ func Test_writer_writeNode(t *testing.T) {
 		const shape = ". Pass func(*react.Ctx) react.Node, or one that also takes props"
 		panics(t, "react: cannot make a component from string"+shape, func() { Component("x") })
 		panics(t, "react: cannot make a component from func() interface {}"+shape, func() { Component(func() Node { return nil }) })
+		panics(t, "react: cannot make a component from func(int) interface {}"+shape, func() { Component(func(int) Node { return nil }) })
+		panics(t, "react: cannot make a component from func(*react.Ctx, int, int) interface {}"+shape, func() { Component(func(*Ctx, int, int) Node { return nil }) })
+		panics(t, "react: cannot make a component from func(*react.Ctx) string"+shape, func() { Component(func(*Ctx) string { return "" }) })
 		panics(t, "react: cannot make a component from func(*react.Ctx)"+shape, func() { Component(func(*Ctx) {}) })
 		panics(t, "react: cannot make a component from nil"+shape, func() { Component[func(*Ctx) Node](nil) })
 		panics(t, "react: cannot make a component from interface {}"+shape, func() { Component[any](nil) })
