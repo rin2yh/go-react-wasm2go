@@ -85,3 +85,14 @@ The number goes up and down, because elements remain until the GC runs.
 - The string `"resize"` pulls in Node's terminal handling (libuv). `clean` in `globals.mjs` changes how it is written
 - Within `Porffor.c`, only the parts that begin with a function definition are placed at the top of the C file
 - With `-O0`, compiling did not finish in 100 seconds. With `-O1`, it takes about 50 seconds
+
+## React Compiler
+
+`compiler/` is a Go module of its own that holds React Compiler, converted the same way. Nothing else in goreact uses it yet ([ADR](adr/20270102180014-compiler-module.md)).
+
+    c := compiler.New()
+    code, err := c.Compile("app.jsx", source, compiler.Options{"target": "18"})
+
+- `dev/convert/compiler/compile.js` is what gets converted: Babel with `babel-plugin-react-compiler` as its only plugin. `pack.mjs` bundles it, with the stand-ins in `node/` for the parts of Node.js that Babel loads
+- `dev/convert/compiler/bridge.cjs` and `entry.c` take the place of `bridge.cjs` and `entry.c`. The file name, the code and the options go in as UTF-16 in wasm memory, and the generated code or the text of the error comes back the same way. There is no `host_op`
+- `dev/convert/compiler/test.sh` compares the result with the plugin running in Node, on React Compiler's own test inputs

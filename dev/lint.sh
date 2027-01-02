@@ -19,8 +19,10 @@ cd ..
 dev/node_modules/.bin/oxlint -c dev/.oxlintrc.json || status=1
 go vet ./cmd/goreact ./dev/convert/porffor ./react ./server ./internal/served ./internal/wire ./examples/fullstack/... ./examples/ssr/... ./examples/playground/... || status=1
 (cd dev/e2e && go vet ./...) || status=1
+(cd compiler && go vet .) || status=1
 GOOS=js GOARCH=wasm go vet ./react ./tag ./browser ./examples/... ./dev/... || status=1
 (cd dev/e2e && "$lint" run ./...) || status=1
+(cd compiler && "$lint" run .) || status=1
 "$lint" run ./cmd/goreact ./dev/convert/porffor ./react ./server ./internal/served ./internal/wire ./examples/ssr ./examples/playground/... || status=1
 # Code that runs in the browser
 GOOS=js GOARCH=wasm "$lint" run ./react ./tag ./browser ./internal/page ./examples/... ./dev/... || status=1

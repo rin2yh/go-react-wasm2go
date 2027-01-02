@@ -1,6 +1,7 @@
 internal/engine/** linguist-generated -diff
 internal/enginedev/** linguist-generated -diff
 internal/engineserver/** linguist-generated -diff
+compiler/internal/engine/** linguist-generated -diff
 cmd/goreact/react.json linguist-generated -diff
 tag/types.go linguist-generated
 cmd/goreact/testdata/fmt/** linguist-language=Go

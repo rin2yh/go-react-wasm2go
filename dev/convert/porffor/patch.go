@@ -40,7 +40,7 @@ func patch(args []string) error {
 	if err := addChecks(fresh); err != nil {
 		return err
 	}
-	if err := appendEntry(fresh, filepath.Join(home, "entry.c")); err != nil {
+	if err := appendEntry(fresh, os.Getenv("ENTRY")); err != nil {
 		return err
 	}
 	wasi, err := os.ReadFile(filepath.Join(home, "wasi.h"))

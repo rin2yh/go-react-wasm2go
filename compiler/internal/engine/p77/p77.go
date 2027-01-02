@@ -1,0 +1,12 @@
+package p77
+
+import (
+	base "github.com/rin2yh/goreact/compiler/internal/engine/base"
+	_ "github.com/rin2yh/goreact/compiler/internal/engine/p76"
+)
+
+var _consts = [34]uintptr{35132552, 35200332, 35132560, 35132580, 35132584, 2325336, 35132500, 35113568, 35132496, 35132520, 35132512, 35132504, 33562704, 35113988, 2324832, 2324904, 2324976, 35128660, 2421168, 2415624, 5696, 5704, 2418792, 5680, 5688, 5664, 5672, 5648, 5656, 2420952, 2420880, 2421096, 4985160, 2421024}
+
+func InitElemSeg_77_0(m *base.Module) {
+	m.T0[9101] = Fn7368
+}

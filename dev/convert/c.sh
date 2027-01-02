@@ -1,10 +1,10 @@
 #!/bin/sh
-# c.sh js-directory output.wasm   Recompile only the files that changed. ARENA=30 limits JS memory to 1 GB (the default, 27, is 128 MB)
+# c.sh js-directory output.wasm   Recompile only the files that changed. ARENA=30 limits JS memory to 1 GB (the default, 27, is 128 MB). ENTRY is the C appended to the bridge (the default is entry.c)
 set -eu
 H=$(cd "$(dirname "$0")" && pwd); JS=$(realpath "$1"); OUT=$(realpath -m "$2"); D=${OUT%.wasm}.c.d; N=$D.new
 rm -rf "$N"; mkdir -p "$D"; OPT=${OPT:--O1}
 "${NODE:-node}" --experimental-import-text --disable-warning=ExperimentalWarning --stack-size=7000 --max-old-space-size=12000 "$H/porf.mjs" "$JS/main.mjs" "$N/"
-export H OPT ARENA="${ARENA:-27}"
+export H OPT ARENA="${ARENA:-27}" ENTRY="${ENTRY:-$H/entry.c}"
 "$H/../bin/porffor" patch "$N" "$D"
 rm -rf "$N"; cd "$D"
 CC="${ZIG:-zig} cc -target wasm32-wasi -w -DPORF_IGNORE_UNHANDLED_REJECTIONS -mllvm -wasm-enable-sjlj -mexception-handling"
