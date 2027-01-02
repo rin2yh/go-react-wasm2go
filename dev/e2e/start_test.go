@@ -67,7 +67,7 @@ func TestE2EStart(t *testing.T) {
 		t.Errorf("vet = %v\n%s", err, out)
 	}
 
-	app.write("main.go", strings.Replace(code, "UseState(c, 0)", "UseState(c, zero)", 1))
+	app.write("main.go", strings.Replace(code, "c.UseState(0)", "c.UseState(zero)", 1))
 	web.Must(p.Reload())
 	web.Must(p.WaitForFunction("document.body.textContent.includes('undefined: zero')", nil, playwright.PageWaitForFunctionOptions{Timeout: build}))
 	app.write("main.go", code)

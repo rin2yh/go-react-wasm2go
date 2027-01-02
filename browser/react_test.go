@@ -21,28 +21,28 @@ func ExampleRender() {
 }
 
 func ExampleValueOf() {
-	browser.Render("root", react.CreateElement(func(c *react.Ctx) react.Node {
-		ref := react.UseNodeRef(c)
-		react.UseEffect(c, func() func() {
+	browser.Render("root", react.CreateElement(react.Component(func(c *react.Ctx) react.Node {
+		ref := c.UseNodeRef()
+		c.UseEffect(func() func() {
 			ctx := browser.ValueOf(ref.Node()).Call("getContext", "2d")
 			ctx.Call("fillRect", 10, 10, 100, 50)
 			return nil
 		}, react.Deps{})
 		return tag.Canvas(tag.CanvasProps{Ref: ref})
-	}, react.Props{}))
+	}), react.Props{}))
 }
 
 func render(t *testing.T, f func(*react.Ctx) react.Node) *page.Page {
 	t.Helper()
-	return page.Mount(t, browser.Mount, react.CreateElement(f, react.Props{}))
+	return page.Mount(t, browser.Mount, react.CreateElement(react.Component(f), react.Props{}))
 }
 
 func TestMount(t *testing.T) {
 	t.Run("reads layout results", func(t *testing.T) {
 		var width any
 		render(t, func(c *react.Ctx) react.Node {
-			ref := react.UseNodeRef(c)
-			react.UseLayoutEffect(c, func() func() {
+			ref := c.UseNodeRef()
+			c.UseLayoutEffect(func() func() {
 				width = ref.Node().Call("getBoundingClientRect").(*react.Object).Get("width")
 				return nil
 			}, react.Deps{})
@@ -53,9 +53,9 @@ func TestMount(t *testing.T) {
 	t.Run("an event occurs during rendering", func(t *testing.T) {
 		var log []string
 		p := render(t, func(c *react.Ctx) react.Node {
-			n, set := react.UseState(c, 0)
-			in := react.UseNodeRef(c)
-			react.UseLayoutEffect(c, func() func() {
+			n, set := c.UseState(0)
+			in := c.UseNodeRef()
+			c.UseLayoutEffect(func() func() {
 				if n == 1 {
 					in.Focus()
 				}
@@ -83,7 +83,7 @@ func TestMount(t *testing.T) {
 		render(t, func(c *react.Ctx) react.Node {
 			items := []react.Node{react.CreateElement("li", react.Props{}, "1").Key(1), react.CreateElement("li", react.Props{}, "2").Key(2)}
 			return react.Fragment(
-				react.CreateElement("input", react.Props{"ref": react.UseNodeRef(c)}),
+				react.CreateElement("input", react.Props{"ref": c.UseNodeRef()}),
 				react.CreateElement("ul", react.Props{}, items),
 				react.ErrorBoundary(func(error) react.Node { return nil }, "a", react.CreateElement("b", react.Props{}, "b", 1)))
 		})
@@ -122,11 +122,11 @@ func TestMount(t *testing.T) {
 		name := react.CreateContext("none")
 		value, listeners := "old", []func(){}
 		subscribe := func(onChange func()) func() { listeners = append(listeners, onChange); return nil }
-		root := func(c *react.Ctx) react.Node {
-			n, set := react.UseState(c, 0)
-			shared := react.UseSyncExternalStore(c, subscribe, func() string { return value }, nil)
-			return react.CreateElement("div", react.Props{}, react.CreateElement("output", react.Props{"id": "out"}, react.UseContext(c, name), " ", n, " ", shared), page.Button("inc", func() { set.Set(n + 1) }))
-		}
+		root := react.Component(func(c *react.Ctx) react.Node {
+			n, set := c.UseState(0)
+			shared := c.UseSyncExternalStore(subscribe, func() string { return value }, nil)
+			return react.CreateElement("div", react.Props{}, react.CreateElement("output", react.Props{"id": "out"}, c.UseContext(name), " ", n, " ", shared), page.Button("inc", func() { set.Set(n + 1) }))
+		})
 		a := page.Mount(t, browser.Mount, name.Provider("a", react.CreateElement(root, react.Props{})))
 		b := page.Mount(t, browser.Mount, name.Provider("b", react.CreateElement(root, react.Props{})))
 		a.Click("inc")
@@ -192,8 +192,7 @@ func TestMountHydrated(t *testing.T) {
 			p.Click("count")
 			page.Want(t, p.Text("count"), "1")
 			browser.MountHydrated(p.Root.Get("id").String(), "next")
-			page.Settle()
-			page.Want(t, p.Root.Get("textContent").String(), "next")
+			p.WaitUntil(func() bool { return p.Root.Get("textContent").String() == "next" })
 			page.Want(t, strings.Join(problems, "\n"), "")
 		})
 	}
@@ -207,9 +206,9 @@ func TestMountHydrated(t *testing.T) {
 			root.Set("innerHTML", `<!--$--><button id="late">late</button><!--/$-->`)
 			first = root.Call("querySelector", "#late")
 			browser.MountHydrated(id, n)
-		}, react.Suspense("wait", react.CreateElement(func(c *react.Ctx) react.Node {
-			return tag.Button(react.Props{"id": "late", "onClick": func() { clicks++ }}, react.Use(c, late))
-		}, react.Props{})))
+		}, react.Suspense("wait", react.CreateElement(react.Component(func(c *react.Ctx) react.Node {
+			return tag.Button(react.Props{"id": "late", "onClick": func() { clicks++ }}, c.Use(late))
+		}), react.Props{})))
 		page.Want(t, p.Root.Get("textContent").String(), "late")
 		release <- "late"
 		p.WaitUntil(func() bool { p.Click("late"); return clicks > 0 })
@@ -221,8 +220,8 @@ func TestValueOf(t *testing.T) {
 	t.Run("the element of a ref is the real DOM element", func(t *testing.T) {
 		var got js.Value
 		p := render(t, func(c *react.Ctx) react.Node {
-			ref := react.UseNodeRef(c)
-			react.UseLayoutEffect(c, func() func() {
+			ref := c.UseNodeRef()
+			c.UseLayoutEffect(func() func() {
 				got = browser.ValueOf(ref.Node())
 				return nil
 			}, react.Deps{})
@@ -232,8 +231,8 @@ func TestValueOf(t *testing.T) {
 	})
 	t.Run("draws on a canvas", func(t *testing.T) {
 		p := render(t, func(c *react.Ctx) react.Node {
-			ref := react.UseNodeRef(c)
-			react.UseLayoutEffect(c, func() func() {
+			ref := c.UseNodeRef()
+			c.UseLayoutEffect(func() func() {
 				ctx := browser.ValueOf(ref.Node()).Call("getContext", "2d")
 				ctx.Set("fillStyle", "#ff0000")
 				ctx.Call("fillRect", 0, 0, 2, 2)
@@ -273,7 +272,7 @@ func TestValueOf(t *testing.T) {
 	t.Run("null while the element is not on the screen", func(t *testing.T) {
 		var got js.Value
 		render(t, func(c *react.Ctx) react.Node {
-			got = browser.ValueOf(react.UseNodeRef(c).Node())
+			got = browser.ValueOf(c.UseNodeRef().Node())
 			return "x"
 		})
 		page.Want(t, got.IsNull(), true)

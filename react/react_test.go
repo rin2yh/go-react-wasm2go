@@ -19,7 +19,7 @@ import (
 
 func render(t *testing.T, f func(*react.Ctx) react.Node) *page.Page {
 	t.Helper()
-	return page.Mount(t, browser.Mount, react.CreateElement(f, react.Props{}))
+	return page.Mount(t, browser.Mount, react.CreateElement(react.Component(f), react.Props{}))
 }
 
 type user struct {
@@ -33,15 +33,40 @@ type rowProps struct {
 }
 
 var rowRenders int
-var row = react.Memo(func(c *react.Ctx, p rowProps) react.Node { rowRenders++; return page.Button("row", p.Click) })
+var row = react.Component(func(c *react.Ctx, p rowProps) react.Node { rowRenders++; return page.Button("row", p.Click) }, react.Memo())
+
+func TestComponent(t *testing.T) {
+	plain := func(c *react.Ctx) react.Node { return nil }
+	for _, c := range []struct {
+		name string
+		make func()
+		want string
+	}{
+		{"not a function", func() { react.Component(1) }, "react: cannot make a component from int. Pass func(*react.Ctx) react.Node, or one that also takes props"},
+		{"no Ctx", func() { react.Component(func(int) react.Node { return nil }) }, "react: cannot make a component from func(int) interface {}. Pass func(*react.Ctx) react.Node, or one that also takes props"},
+		{"too many arguments", func() { react.Component(func(*react.Ctx, int, int) react.Node { return nil }) }, "react: cannot make a component from func(*react.Ctx, int, int) interface {}. Pass func(*react.Ctx) react.Node, or one that also takes props"},
+		{"other result", func() { react.Component(func(*react.Ctx) string { return "" }) }, "react: cannot make a component from func(*react.Ctx) string. Pass func(*react.Ctx) react.Node, or one that also takes props"},
+		{"nil function", func() { react.Component[func(*react.Ctx) react.Node](nil) }, "react: cannot make a component from nil. Pass func(*react.Ctx) react.Node, or one that also takes props"},
+		{"same options again", func() { react.Component(plain); react.Component(plain) }, ""},
+		{"other options", func() { react.Component(plain, react.DisplayName("other")) }, "react: other is already a component with other options"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			defer func() {
+				got, _ := recover().(string)
+				page.Want(t, got, c.want)
+			}()
+			c.make()
+		})
+	}
+}
 
 func TestMemo(t *testing.T) {
 	rowRenders = 0
 	calls := 0
 	p := render(t, func(c *react.Ctx) react.Node {
-		n, set := react.UseState(c, 0)
-		click := react.UseCallback(c, func() { calls += n + 1 }, react.Deps{n / 2})
-		sum := react.UseMemo(c, func() int { return n * 10 }, react.Deps{n / 2})
+		n, set := c.UseState(0)
+		click := c.UseCallback(func() { calls += n + 1 }, react.Deps{n / 2})
+		sum := c.UseMemo(func() int { return n * 10 }, react.Deps{n / 2})
 		return react.CreateElement("div", react.Props{}, react.CreateElement("output", react.Props{"id": "out"}, sum), react.CreateElement(row, rowProps{user{Name: "x"}, click}), page.Button("inc", func() { set.Set(n + 1) }))
 	})
 	p.Click("inc")
@@ -60,15 +85,15 @@ var errBoom = errors.New("boom")
 
 func TestErrorBoundary(t *testing.T) {
 	var got error
-	child := func(c *react.Ctx) react.Node {
-		on, set := react.UseState(c, false)
+	child := react.Component(func(c *react.Ctx) react.Node {
+		on, set := c.UseState(false)
 		if on {
 			panic(errBoom)
 		}
 		return page.Button("break", func() { set.Set(true) })
-	}
+	})
 	p := render(t, func(c *react.Ctx) react.Node {
-		n, set := react.UseState(c, 0)
+		n, set := c.UseState(0)
 		return react.CreateElement("div", react.Props{}, page.Button("inc", func() { set.Set(n + 1) }), react.CreateElement("output", react.Props{"id": "n"}, n),
 			react.ErrorBoundary(func(err error) react.Node {
 				got = err
@@ -89,13 +114,13 @@ type dispatchProps struct {
 }
 
 var dispatchRenders int
-var dispatchRow = react.Memo(func(c *react.Ctx, p dispatchProps) react.Node { dispatchRenders++; return nil })
+var dispatchRow = react.Component(func(c *react.Ctx, p dispatchProps) react.Node { dispatchRenders++; return nil }, react.Memo())
 
 func TestEvent_Value(t *testing.T) {
 	const s = "aあ😀é"
 	var got string
 	p := render(t, func(c *react.Ctx) react.Node {
-		text, set := react.UseState(c, "")
+		text, set := c.UseState("")
 		return react.CreateElement("div", react.Props{}, react.CreateElement("input", react.Props{"id": "in", "defaultValue": s, "onClick": func(e *react.Event) { got = e.Value(); set.Set(got + "!") }}),
 			react.CreateElement("output", react.Props{"id": "out", "title": s}, text))
 	})
@@ -122,10 +147,10 @@ func TestEvent_PreventDefault(t *testing.T) {
 
 var theme = react.CreateContext("default")
 
-func TestUseContext(t *testing.T) {
-	label := func(c *react.Ctx) react.Node { return react.CreateElement("i", react.Props{}, react.UseContext(c, theme)) }
+func TestCtx_UseContext(t *testing.T) {
+	label := react.Component(func(c *react.Ctx) react.Node { return react.CreateElement("i", react.Props{}, c.UseContext(theme)) })
 	p := render(t, func(c *react.Ctx) react.Node {
-		v, set := react.UseState(c, "outer")
+		v, set := c.UseState("outer")
 		return react.CreateElement("div", react.Props{}, page.Button("change", func() { set.Set("changed") }), react.CreateElement("output", react.Props{"id": "out"},
 			react.CreateElement(label, react.Props{}), theme.Provider(v, react.CreateElement(label, react.Props{}), theme.Provider("inner", react.CreateElement(label, react.Props{})))))
 	})
@@ -138,8 +163,8 @@ func TestNodeRef_Focus(t *testing.T) {
 	var ref *react.NodeRef
 	var gone bool
 	p := render(t, func(c *react.Ctx) react.Node {
-		show, set := react.UseState(c, true)
-		ref = react.UseNodeRef(c)
+		show, set := c.UseState(true)
+		ref = c.UseNodeRef()
 		var in react.Node
 		if show {
 			in = react.CreateElement("input", react.Props{"id": "in", "ref": ref})
@@ -156,7 +181,7 @@ func TestNodeRef_Focus(t *testing.T) {
 
 func TestElement_Key(t *testing.T) {
 	p := render(t, func(c *react.Ctx) react.Node {
-		keys, set := react.UseState(c, []string{"a", "b"})
+		keys, set := c.UseState([]string{"a", "b"})
 		var items []react.Node
 		for _, k := range keys {
 			items = append(items, react.CreateElement("i", react.Props{"key": k, "id": k}), react.CreateElement("b", react.Props{"id": "k" + k}).Key("k"+k))
@@ -170,13 +195,13 @@ func TestElement_Key(t *testing.T) {
 	page.Want(t, p.Root.Get("firstChild").Get("firstChild").Get("id").String(), "b")
 }
 
-func TestUseState(t *testing.T) {
+func TestCtx_UseState(t *testing.T) {
 	t.Run("the same value does not render", func(t *testing.T) {
 		renders := 0
 		tags := []string{"a"}
 		p := render(t, func(c *react.Ctx) react.Node {
 			renders++
-			u, set := react.UseState(c, user{"x", tags})
+			u, set := c.UseState(user{"x", tags})
 			return react.CreateElement("div", react.Props{}, react.CreateElement("output", react.Props{"id": "out"}, u.Name, len(u.Tags)),
 				page.Button("same", func() { set.Set(user{"x", tags}) }),
 				page.Button("other", func() { set.Set(user{"y", tags}) }),
@@ -198,7 +223,7 @@ func TestUseState(t *testing.T) {
 	t.Run("change from a goroutine", func(t *testing.T) {
 		var set react.Setter[int]
 		p := render(t, func(c *react.Ctx) react.Node {
-			n, s := react.UseState(c, 0)
+			n, s := c.UseState(0)
 			set = s
 			return react.CreateElement("output", react.Props{"id": "out"}, n)
 		})
@@ -215,7 +240,7 @@ func TestSuspense(t *testing.T) {
 	release := make(chan string)
 	first := react.NewPromise(func() (string, error) { return "first", nil })
 	p := render(t, func(c *react.Ctx) react.Node {
-		from, set := react.UseState(c, first)
+		from, set := c.UseState(first)
 		return react.CreateElement("div", react.Props{}, page.Button("next", func() {
 			set.Set(react.NewPromise(func() (string, error) { return <-release, nil }))
 		}), react.Suspense(react.CreateElement("i", react.Props{"id": "wait"}, "wait"), react.CreateElement(read, readProps{from})))
@@ -238,12 +263,12 @@ func TestCreatePortal(t *testing.T) {
 		defer target.Call("remove")
 		clicks := 0
 		p := render(t, func(c *react.Ctx) react.Node {
-			on, set := react.UseState(c, true)
+			on, set := c.UseState(true)
 			var dialog react.Node
 			if on {
-				dialog = react.CreatePortal(theme.Provider("inner", react.CreateElement(func(c *react.Ctx) react.Node {
+				dialog = react.CreatePortal(theme.Provider("inner", react.CreateElement(react.Component(func(c *react.Ctx) react.Node {
 					return page.Button("close", func() { set.Set(false) })
-				}, react.Props{}), react.UseContext(c, theme)), "dialogs")
+				}), react.Props{}), c.UseContext(theme)), "dialogs")
 			}
 			return react.CreateElement("div", react.Props{"id": "app", "onClick": func() { clicks++ }}, "app", dialog)
 		})
@@ -256,9 +281,9 @@ func TestCreatePortal(t *testing.T) {
 	})
 	t.Run("into the element of a ref", func(t *testing.T) {
 		p := render(t, func(c *react.Ctx) react.Node {
-			ref := react.UseNodeRef(c)
-			at, set := react.UseState[*react.Object](c, nil)
-			react.UseLayoutEffect(c, func() func() { set.Set(ref.Node()); return nil }, react.Deps{})
+			ref := c.UseNodeRef()
+			at, set := c.UseState[*react.Object](nil)
+			c.UseLayoutEffect(func() func() { set.Set(ref.Node()); return nil }, react.Deps{})
 			var inside react.Node
 			if at != nil {
 				inside = react.CreatePortal("inside", at)
@@ -287,14 +312,14 @@ func TestCreatePortal(t *testing.T) {
 	})
 }
 
-func TestUseTransition(t *testing.T) {
+func TestCtx_UseTransition(t *testing.T) {
 	t.Run("keeps the screen until the next one is ready", func(t *testing.T) {
 		release := make(chan string)
 		first := react.NewPromise(func() (string, error) { return "first", nil })
 		p := render(t, func(c *react.Ctx) react.Node {
-			pending, start := react.UseTransition(c)
-			from, set := react.UseState(c, first)
-			n, setN := react.UseState(c, 0)
+			pending, start := c.UseTransition()
+			from, set := c.UseState(first)
+			n, setN := c.UseState(0)
 			return react.CreateElement("div", react.Props{}, react.CreateElement("i", react.Props{"id": "state"}, fmt.Sprintf("%t%d", pending, n)),
 				page.Button("urgent", func() { setN.Set(n + 1) }),
 				page.Button("next", func() {
@@ -316,10 +341,10 @@ func TestUseTransition(t *testing.T) {
 	})
 	t.Run("a start kept by a component that left still runs", func(t *testing.T) {
 		var start func(func())
-		child := func(c *react.Ctx) react.Node { _, start = react.UseTransition(c); return "child" }
+		child := react.Component(func(c *react.Ctx) react.Node { _, start = c.UseTransition(); return "child" })
 		var set react.Setter[int]
 		p := render(t, func(c *react.Ctx) react.Node {
-			n, s := react.UseState(c, 0)
+			n, s := c.UseState(0)
 			set = s
 			var inside react.Node
 			if n == 0 {
@@ -334,11 +359,11 @@ func TestUseTransition(t *testing.T) {
 	})
 }
 
-func TestUseDeferredValue(t *testing.T) {
+func TestCtx_UseDeferredValue(t *testing.T) {
 	var log []string
 	p := render(t, func(c *react.Ctx) react.Node {
-		u, set := react.UseState(c, user{"a", []string{"x"}})
-		old := react.UseDeferredValue(c, u)
+		u, set := c.UseState(user{"a", []string{"x"}})
+		old := c.UseDeferredValue(u)
 		log = append(log, u.Name+old.Name)
 		return react.CreateElement("div", react.Props{}, react.CreateElement("output", react.Props{"id": "out"}, old.Name), page.Button("go", func() { set.Set(user{"b", nil}) }))
 	})
@@ -383,16 +408,16 @@ func (s *store) set(v user) {
 	}
 }
 
-func TestUseSyncExternalStore(t *testing.T) {
+func TestCtx_UseSyncExternalStore(t *testing.T) {
 	s := &store{value: user{"a", []string{"x"}}, listeners: map[int]func(){}}
 	subscribe := s.subscribe
 	renders := 0
-	child := func(c *react.Ctx) react.Node {
+	child := react.Component(func(c *react.Ctx) react.Node {
 		renders++
-		return react.CreateElement("output", react.Props{"id": "out"}, react.UseSyncExternalStore(c, subscribe, s.get, nil).Name)
-	}
+		return react.CreateElement("output", react.Props{"id": "out"}, c.UseSyncExternalStore(subscribe, s.get, nil).Name)
+	})
 	p := render(t, func(c *react.Ctx) react.Node {
-		on, set := react.UseState(c, true)
+		on, set := c.UseState(true)
 		var inside react.Node
 		if on {
 			inside = react.CreateElement(child, react.Props{})
@@ -411,10 +436,10 @@ func TestUseSyncExternalStore(t *testing.T) {
 	page.Want(t, len(s.listeners), 0)
 }
 
-func TestUseReducer(t *testing.T) {
+func TestCtx_UseReducer(t *testing.T) {
 	t.Run("consecutive calls", func(t *testing.T) {
 		p := render(t, func(c *react.Ctx) react.Node {
-			s, dispatch := react.UseReducer(c, func(s string, n int) string { return s + fmt.Sprint(n) }, "s")
+			s, dispatch := c.UseReducer(func(s string, n int) string { return s + fmt.Sprint(n) }, "s")
 			return react.CreateElement("div", react.Props{}, react.CreateElement("output", react.Props{"id": "out"}, s), page.Button("go", func() { dispatch(1); dispatch(2) }))
 		})
 		p.Click("go")
@@ -423,8 +448,8 @@ func TestUseReducer(t *testing.T) {
 	t.Run("dispatch and Setter stay the same", func(t *testing.T) {
 		dispatchRenders = 0
 		p := render(t, func(c *react.Ctx) react.Node {
-			n, set := react.UseState(c, 0)
-			_, dispatch := react.UseReducer(c, func(s, a int) int { return s + a }, 0)
+			n, set := c.UseState(0)
+			_, dispatch := c.UseReducer(func(s, a int) int { return s + a }, 0)
 			return react.CreateElement("div", react.Props{}, react.CreateElement(dispatchRow, dispatchProps{set, set.Set, dispatch}), page.Button("inc", func() { set.Set(n + 1); dispatch(1) }))
 		})
 		for range 3 {
@@ -434,19 +459,19 @@ func TestUseReducer(t *testing.T) {
 	})
 }
 
-func TestUseEffect(t *testing.T) {
+func TestCtx_UseEffect(t *testing.T) {
 	var log []string
 	p := render(t, func(c *react.Ctx) react.Node {
-		n, set := react.UseState(c, 0)
-		count := react.UseRef(c, 0)
+		n, set := c.UseState(0)
+		count := c.UseRef(0)
 		count.Current++
-		node := react.UseNodeRef(c)
-		react.UseLayoutEffect(c, func() func() {
+		node := c.UseNodeRef()
+		c.UseLayoutEffect(func() func() {
 			log = append(log, fmt.Sprintf("layout%d %v", n, node.Node().Get("nodeName")))
 			return func() { log = append(log, fmt.Sprintf("-layout%d", n)) }
 		}, react.Deps{n})
-		react.UseEffect(c, func() func() { log = append(log, fmt.Sprintf("effect%d", n)); return nil }, react.Deps{n})
-		react.UseEffect(c, func() func() { log = append(log, "once"); return nil }, react.Deps{})
+		c.UseEffect(func() func() { log = append(log, fmt.Sprintf("effect%d", n)); return nil }, react.Deps{n})
+		c.UseEffect(func() func() { log = append(log, "once"); return nil }, react.Deps{})
 		return react.CreateElement("div", react.Props{"ref": node}, react.CreateElement("output", react.Props{"id": "out"}, count.Current), page.Button("inc", func() { set.Set(n + 1) }))
 	})
 	p.Click("inc")
@@ -462,21 +487,21 @@ func TestFragment(t *testing.T) {
 	page.Want(t, p.Root.Get("innerHTML").String(), `<i data-n="1099511627776" id="a" tabindex="-1" style="color: red;">k1.53</i><b></b>`)
 }
 
-func TestUseID(t *testing.T) {
+func TestCtx_UseID(t *testing.T) {
 	var a, b string
-	render(t, func(c *react.Ctx) react.Node { a, b = react.UseID(c), react.UseID(c); return "x" })
+	render(t, func(c *react.Ctx) react.Node { a, b = c.UseID(), c.UseID(); return "x" })
 	page.Want(t, a != "" && a != b, true)
 }
 
-func TestVersion(t *testing.T) {
+func TestCtx_Version(t *testing.T) {
 	var version string
-	render(t, func(c *react.Ctx) react.Node { version = react.Version(c); return "x" })
+	render(t, func(c *react.Ctx) react.Node { version = c.Version(); return "x" })
 	page.Want(t, strings.HasPrefix(version, "19."), true)
 }
 
 func TestCreateElement(t *testing.T) {
-	plain := func(c *react.Ctx) react.Node { return nil }
-	typed := func(*react.Ctx, int) react.Node { return nil }
+	plain := react.Component(func(c *react.Ctx) react.Node { return nil })
+	typed := react.Component(func(*react.Ctx, int) react.Node { return nil })
 	for _, c := range []struct {
 		create func() *react.Element
 		want   string

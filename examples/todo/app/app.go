@@ -58,12 +58,12 @@ var todosContext = react.CreateContext(store{})
 
 var filters = []struct{ key, label string }{{"all", "All"}, {"open", "Open"}, {"done", "Done"}}
 
-func todoPage(c *react.Ctx) Node {
-	s := react.UseContext(c, todosContext)
-	text, setText := react.UseState(c, "")
-	filter, setFilter := react.UseState(c, "all")
-	input := react.UseNodeRef(c)
-	shown := react.UseMemo(c, func() (r []Todo) {
+var todoPage = react.Component(func(c *react.Ctx) Node {
+	s := c.UseContext(todosContext)
+	text, setText := c.UseState("")
+	filter, setFilter := c.UseState("all")
+	input := c.UseNodeRef()
+	shown := c.UseMemo(func() (r []Todo) {
 		for _, t := range s.todos {
 			if filter == "all" || t.Done == (filter == "done") {
 				r = append(r, t)
@@ -142,10 +142,10 @@ func todoPage(c *react.Ctx) Node {
 		tag.Ul(items),
 		tag.P(tag.PProps{ClassName: "note"}, left, " left"),
 	)
-}
+})
 
-func counterPage(c *react.Ctx) Node {
-	n, setN := react.UseState(c, 0)
+var counterPage = react.Component(func(c *react.Ctx) Node {
+	n, setN := c.UseState(0)
 	by := func(d int) func(*react.Event) {
 		return func(*react.Event) { setN.Update(func(v int) int { return v + d }) }
 	}
@@ -171,12 +171,12 @@ func counterPage(c *react.Ctx) Node {
 			),
 		),
 	)
-}
+})
 
-func timerPage(c *react.Ctx) Node {
-	sec, setSec := react.UseState(c, 0)
-	on, setOn := react.UseState(c, true)
-	react.UseEffect(c, func() func() {
+var timerPage = react.Component(func(c *react.Ctx) Node {
+	sec, setSec := c.UseState(0)
+	on, setOn := c.UseState(true)
+	c.UseEffect(func() func() {
 		if !on {
 			return nil
 		}
@@ -212,16 +212,16 @@ func timerPage(c *react.Ctx) Node {
 			),
 		),
 	)
-}
+})
 
 var pages = []struct {
 	key, label string
 	page       func(*react.Ctx) Node
 }{{"todo", "TODO", todoPage}, {"counter", "Counter", counterPage}, {"timer", "Timer", timerPage}}
 
-func App(c *react.Ctx) Node {
-	page, setPage := react.UseState(c, 0)
-	todos, dispatch := react.UseReducer(c, reducer, []Todo{
+var App = react.Component(func(c *react.Ctx) Node {
+	page, setPage := c.UseState(0)
+	todos, dispatch := c.UseReducer(reducer, []Todo{
 		{1, "Convert React to C", true},
 		{2, "Turn it into Go with wasm2go", true},
 		{3, "Try clicking here", false},
@@ -246,6 +246,6 @@ func App(c *react.Ctx) Node {
 	return todosContext.Provider(store{todos, dispatch},
 		tag.Nav(nav),
 		react.CreateElement(pages[page].page, react.Props{}),
-		tag.P(tag.PProps{ClassName: "note"}, "React ", react.Version(c)),
+		tag.P(tag.PProps{ClassName: "note"}, "React ", c.Version()),
 	)
-}
+})

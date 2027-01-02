@@ -20,8 +20,8 @@ type result struct {
 }
 
 func useMessages(c *react.Ctx, q string) (r result, loading bool) {
-	r, setResult := react.UseState(c, result{})
-	react.UseEffect(c, func() func() {
+	r, setResult := c.UseState(result{})
+	c.UseEffect(func() func() {
 		ctx, cancel := context.WithTimeout(context.Background(), timeout)
 		go func() {
 			messages, err := list(ctx, q)
@@ -35,8 +35,8 @@ func useMessages(c *react.Ctx, q string) (r result, loading bool) {
 	return r, !r.done || r.q != q
 }
 
-func listPage(c *react.Ctx) Node {
-	q, setQ := react.UseState(c, "")
+var listPage = react.Component(func(c *react.Ctx) Node {
+	q, setQ := c.UseState("")
 	r, loading := useMessages(c, q)
 	items := make([]Node, len(r.messages))
 	for i, m := range r.messages {
@@ -68,7 +68,7 @@ func listPage(c *react.Ctx) Node {
 		tag.P(tag.PProps{ID: "status", Role: "status"}, status),
 		problem,
 	)
-}
+})
 
 type sending struct {
 	busy     bool
@@ -77,9 +77,9 @@ type sending struct {
 	failure  string
 }
 
-func writePage(c *react.Ctx) Node {
-	draft, setDraft := react.UseState(c, message.Draft{})
-	s, setSending := react.UseState(c, sending{})
+var writePage = react.Component(func(c *react.Ctx) Node {
+	draft, setDraft := c.UseState(message.Draft{})
+	s, setSending := c.UseState(sending{})
 	edit := func(set func(*message.Draft, string)) func(*react.Event) {
 		return func(e *react.Event) {
 			v := e.Value()
@@ -133,7 +133,7 @@ func writePage(c *react.Ctx) Node {
 		tag.P(tag.PProps{ID: "sent", Role: "status"}, s.sent),
 		alert("send-error", s.failure),
 	)
-}
+})
 
 type fieldProps struct {
 	id, label string
@@ -195,8 +195,8 @@ var pages = []struct {
 	page      func(*react.Ctx) Node
 }{{"list", "Read", listPage}, {"write", "Write", writePage}}
 
-func App(c *react.Ctx) Node {
-	page, setPage := react.UseState(c, 0)
+var App = react.Component(func(c *react.Ctx) Node {
+	page, setPage := c.UseState(0)
 	nav := make([]Node, len(pages))
 	for i, p := range pages {
 		var current any
@@ -218,4 +218,4 @@ func App(c *react.Ctx) Node {
 		tag.Nav(nav),
 		react.CreateElement(pages[page].page, react.Props{}),
 	)
-}
+})

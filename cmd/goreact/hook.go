@@ -11,11 +11,36 @@ import (
 
 var hookName = regexp.MustCompile(`^[uU]se[A-Z]`)
 
-func isHook(fun ast.Expr, name string) bool {
+func isHook(fun ast.Expr, react string) bool {
+	name := findMethod(fun, react)
 	if id, ok := trimTypes(fun).(*ast.Ident); ok {
 		name = id.Name
 	}
 	return hookName.MatchString(name)
+}
+
+func findMethod(fun ast.Expr, react string) string {
+	sel, ok := trimTypes(fun).(*ast.SelectorExpr)
+	if !ok {
+		return ""
+	}
+	if x, ok := sel.X.(*ast.Ident); !ok || !isCtx(x, react) {
+		return ""
+	}
+	return sel.Sel.Name
+}
+
+func isCtx(id *ast.Ident, react string) bool {
+	if id.Obj == nil {
+		return false
+	}
+	field, ok := id.Obj.Decl.(*ast.Field)
+	return ok && isCtxType(field.Type, react)
+}
+
+func isCtxType(t ast.Expr, react string) bool {
+	p, ok := t.(*ast.StarExpr)
+	return ok && findName(p.X, react) == "Ctx"
 }
 
 func checkHook(call *ast.CallExpr, stack []ast.Node, react string) string {
@@ -67,15 +92,15 @@ func isRendering(f *ast.FuncType) bool {
 	if f.Results == nil || len(f.Results.List) != 1 {
 		return false
 	}
-	want, result := "Node", f.Results.List[0].Type
-	if p, ok := result.(*ast.StarExpr); ok {
-		want, result = "Element", p.X
+	p, ok := f.Results.List[0].Type.(*ast.StarExpr)
+	if !ok {
+		return isNodeType(f.Results.List[0].Type)
 	}
-	switch t := result.(type) {
+	switch t := p.X.(type) {
 	case *ast.Ident:
-		return t.Name == want
+		return t.Name == "Element"
 	case *ast.SelectorExpr:
-		return t.Sel.Name == want
+		return t.Sel.Name == "Element"
 	}
 	return false
 }
@@ -84,13 +109,13 @@ func isComponent(f *ast.FuncLit, stack []ast.Node, react string) bool {
 	if hookName.MatchString(findVariable(f, stack)) {
 		return true
 	}
-	if !isRendering(f.Type) {
-		return false
-	}
 	if len(stack) > 0 {
-		if call, ok := stack[len(stack)-1].(*ast.CallExpr); ok && call.Args[0] == f && slices.Contains([]string{"Memo", "CreateElement"}, findName(call.Fun, react)) {
+		if call, ok := stack[len(stack)-1].(*ast.CallExpr); ok && len(call.Args) > 0 && call.Args[0] == f && findName(call.Fun, react) == "Component" {
 			return true
 		}
+	}
+	if !isRendering(f.Type) {
+		return false
 	}
 	for i, n := range slices.Backward(stack) {
 		switch n := n.(type) {
@@ -144,17 +169,18 @@ func hasReturn(body *ast.BlockStmt, before ast.Node) (found bool) {
 	return found
 }
 
-func checkDeps(call *ast.CallExpr, name string, stack []ast.Node, react string) (found []mistake) {
-	if !slices.Contains([]string{"UseEffect", "UseLayoutEffect", "UseMemo", "UseCallback"}, name) || len(call.Args) != 3 {
+func checkDeps(call *ast.CallExpr, stack []ast.Node, react string) (found []mistake) {
+	name := findMethod(call.Fun, react)
+	if !slices.Contains([]string{"UseEffect", "UseLayoutEffect", "UseMemo", "UseCallback"}, name) || len(call.Args) != 2 {
 		return nil
 	}
-	f, ok := call.Args[1].(*ast.FuncLit)
-	deps, listed := call.Args[2].(*ast.CompositeLit)
+	f, ok := call.Args[0].(*ast.FuncLit)
+	deps, listed := call.Args[1].(*ast.CompositeLit)
 	if !ok || !listed {
 		return nil
 	}
 	var known []string
-	for _, e := range slices.Concat(call.Args[:1], deps.Elts) {
+	for _, e := range deps.Elts {
 		for _, u := range collectUses(e, react) {
 			known = append(known, u.path)
 		}
@@ -263,6 +289,9 @@ func isMap(t ast.Expr, react string) bool {
 }
 
 func isStable(id *ast.Ident, react string) bool {
+	if isCtx(id, react) {
+		return true
+	}
 	names, values := readAssignment(id.Obj.Decl)
 	if len(values) != 1 {
 		return false
@@ -275,11 +304,58 @@ func isStable(id *ast.Ident, react string) bool {
 		l, ok := e.(*ast.Ident)
 		return ok && l.Obj == id.Obj
 	})
-	switch findName(call.Fun, react) {
+	switch findMethod(call.Fun, react) {
 	case "UseState", "UseReducer", "UseTransition":
 		return at == 1
 	case "UseRef", "UseNodeRef":
 		return at == 0
+	}
+	return false
+}
+
+func checkComponent(call *ast.CallExpr, react string) []mistake {
+	if len(call.Args) == 0 {
+		return nil
+	}
+	lit, literal := call.Args[0].(*ast.FuncLit)
+	switch findName(call.Fun, react) {
+	case "Component":
+		if literal && !isRenderer(lit.Type, react) {
+			return []mistake{{lit.Pos(), "Component takes func(*react.Ctx) react.Node, or one that also takes props"}}
+		}
+	case "CreateElement":
+		if literal {
+			return []mistake{{lit.Pos(), "CreateElement is given a function that is not a component. Create it with react.Component"}}
+		}
+		if id, ok := call.Args[0].(*ast.Ident); ok && id.Obj != nil && id.Obj.Kind == ast.Fun {
+			return []mistake{{id.Pos(), id.Name + " is not a component. Create it with react.Component"}}
+		}
+	}
+	return nil
+}
+
+func isRenderer(f *ast.FuncType, react string) bool {
+	if f.Results == nil || len(f.Results.List) != 1 || len(f.Results.List[0].Names) > 1 || !isNodeType(f.Results.List[0].Type) {
+		return false
+	}
+	n := 0
+	for _, p := range f.Params.List {
+		n += max(len(p.Names), 1)
+	}
+	if n < 1 || n > 2 {
+		return false
+	}
+	return isCtxType(f.Params.List[0].Type, react) && len(f.Params.List[0].Names) <= 1
+}
+
+func isNodeType(t ast.Expr) bool {
+	switch t := t.(type) {
+	case *ast.Ident:
+		return t.Name == "Node" || t.Name == "any"
+	case *ast.SelectorExpr:
+		return t.Sel.Name == "Node"
+	case *ast.InterfaceType:
+		return len(t.Methods.List) == 0
 	}
 	return false
 }

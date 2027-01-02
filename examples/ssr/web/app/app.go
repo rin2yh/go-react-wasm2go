@@ -6,9 +6,9 @@ import (
 	"github.com/rin2yh/goreact/tag"
 )
 
-func greeting(c *react.Ctx) react.Node {
-	id := react.UseID(c)
-	name, setName := react.UseState(c, "")
+var greeting = react.Component(func(c *react.Ctx) react.Node {
+	id := c.UseID()
+	name, setName := c.UseState("")
 	hello := "Hello"
 	if name != "" {
 		hello += ", " + name
@@ -22,11 +22,11 @@ func greeting(c *react.Ctx) react.Node {
 		}),
 		tag.P(tag.PProps{ID: "hello"}, hello),
 	)
-}
+})
 
-func Page(c *react.Ctx) react.Node {
+var Page = react.Component(func(c *react.Ctx) react.Node {
 	return react.Fragment(
 		react.CreateElement(greeting, react.Props{}),
 		react.CreateElement(app.App, react.Props{}),
 	)
-}
+})

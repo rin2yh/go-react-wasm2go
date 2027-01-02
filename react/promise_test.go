@@ -12,9 +12,9 @@ import (
 
 type readProps struct{ From *react.Promise[string] }
 
-func read(c *react.Ctx, p readProps) react.Node {
-	return react.CreateElement("output", react.Props{"id": "out"}, react.Use(c, p.From))
-}
+var read = react.Component(func(c *react.Ctx, p readProps) react.Node {
+	return react.CreateElement("output", react.Props{"id": "out"}, c.Use(p.From))
+})
 
 func TestNewPromise(t *testing.T) {
 	tests := []struct {
@@ -40,14 +40,14 @@ func TestNewPromise(t *testing.T) {
 	}
 }
 
-func TestUse(t *testing.T) {
+func TestCtx_Use(t *testing.T) {
 	t.Run("a promise that failed before shows no fallback", func(t *testing.T) {
 		from := react.NewPromise(func() (string, error) { return "", errBoom })
 		page.Settle()
 		fallbacks := 0
 		p := render(t, func(*react.Ctx) react.Node {
 			return react.ErrorBoundary(func(err error) react.Node { return err.Error() },
-				react.Suspense(react.CreateElement(func(*react.Ctx) react.Node { fallbacks++; return nil }, react.Props{}), react.CreateElement(read, readProps{from})))
+				react.Suspense(react.CreateElement(react.Component(func(*react.Ctx) react.Node { fallbacks++; return nil }), react.Props{}), react.CreateElement(read, readProps{from})))
 		})
 		page.Want(t, p.Root.Get("textContent").String(), "boom")
 		page.Want(t, fallbacks, 0)
@@ -67,17 +67,17 @@ func TestUse(t *testing.T) {
 		page.Settle()
 		fallbacks := 0
 		p := render(t, func(*react.Ctx) react.Node {
-			return react.Suspense(react.CreateElement(func(*react.Ctx) react.Node { fallbacks++; return nil }, react.Props{}), react.CreateElement(read, readProps{from}))
+			return react.Suspense(react.CreateElement(react.Component(func(*react.Ctx) react.Node { fallbacks++; return nil }), react.Props{}), react.CreateElement(read, readProps{from}))
 		})
 		page.Want(t, p.Text("out"), "ready")
 		page.Want(t, fallbacks, 0)
 	})
 	t.Run("reads a context inside an if", func(t *testing.T) {
 		p := render(t, func(c *react.Ctx) react.Node {
-			on, set := react.UseState(c, false)
+			on, set := c.UseState(false)
 			label := "off"
 			if on {
-				label = react.Use(c, theme)
+				label = c.Use(theme)
 			}
 			return react.CreateElement("div", react.Props{}, react.CreateElement("output", react.Props{"id": "out"}, label), page.Button("on", func() { set.Set(true) }))
 		})

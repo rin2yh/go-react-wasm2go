@@ -17,10 +17,10 @@ import (
 	"github.com/rin2yh/goreact/tag"
 )
 
-func Counter(c *react.Ctx) react.Node {
-	n, setN := react.UseState(c, 0)
+var Counter = react.Component(func(c *react.Ctx) react.Node {
+	n, setN := c.UseState(0)
 	return tag.Button(tag.ButtonProps{OnClick: func(*react.Event) { setN.Set(n + 1) }}, "count: ", n)
-}
+})
 
 func main() { browser.Render("root", react.CreateElement(Counter, react.Props{})) }
 ```

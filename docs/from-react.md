@@ -15,16 +15,18 @@ function Greeting({ name }) {
 ```go
 type GreetingProps struct{ Name string }
 
-func Greeting(c *react.Ctx, p GreetingProps) react.Node {
+var Greeting = react.Component(func(c *react.Ctx, p GreetingProps) react.Node {
 	return tag.P(tag.PProps{ClassName: "hello"}, "Hello, ", p.Name)
-}
+})
 
 react.CreateElement(Greeting, GreetingProps{Name: "Gopher"})
 ```
 
-- Create your own components with `react.CreateElement`, and HTML elements with `tag`. Calling `Greeting(c, ...)` directly makes it part of the caller, as in React
-- A component takes a `*react.Ctx`, and then one value of any type as its props, or nothing. For one that takes nothing, pass `react.Props{}`
-- Every hook takes the `*react.Ctx` of the component as its first argument. A custom hook takes it too, and passes it on: `func useToggle(c *react.Ctx) (bool, func())`
+- Make a component with `react.Component`, and keep it in a package variable. `react.CreateElement` accepts nothing else as a component
+- The function takes a `*react.Ctx`, and then one value of any type as its props, or nothing. For one that takes nothing, pass `react.Props{}`
+- Create elements of your own components with `react.CreateElement`, and HTML elements with `tag`. Calling `Greeting(c, ...)` directly makes it part of the caller, as in React
+- React shows a component under the place of its function, such as `app.go:12`. Pass `react.DisplayName("Greeting")` to `react.Component` to name it
+- Hooks are methods of the `*react.Ctx` of the component: `c.UseState(0)`. A custom hook takes it as its first argument: `func useToggle(c *react.Ctx) (bool, func())`
 - `children` can be passed only to HTML elements. To let a component take them, add a field of type `react.Node` to its props
 
 ## State and events
@@ -35,7 +37,7 @@ return <input value={text} onChange={(e) => setText(e.target.value)} />;
 ```
 
 ```go
-text, setText := react.UseState(c, "")
+text, setText := c.UseState("")
 return tag.Input(tag.InputProps{
 	Value:    text,
 	OnChange: func(e *react.Event) { setText.Set(e.Value()) },
@@ -81,7 +83,7 @@ useEffect(() => {
 ```
 
 ```go
-react.UseEffect(c, func() func() {
+c.UseEffect(func() func() {
 	ctx, cancel := context.WithCancel(context.Background())
 	go tick(ctx)
 	return cancel
@@ -111,12 +113,12 @@ return (
 ```go
 type ArticleProps struct{ Promise *react.Promise[string] }
 
-func Article(c *react.Ctx, p ArticleProps) react.Node {
-	return tag.P(react.Use(c, p.Promise))
-}
+var Article = react.Component(func(c *react.Ctx, p ArticleProps) react.Node {
+	return tag.P(c.Use(p.Promise))
+})
 
-promise, setPromise := react.UseState(c, first)
-pending, start := react.UseTransition(c)
+promise, setPromise := c.UseState(first)
+pending, start := c.UseTransition()
 next := func(*react.Event) {
 	start(func() { setPromise.Set(react.NewPromise(fetchArticle)) })
 }
@@ -132,23 +134,27 @@ return react.Fragment(
 
 ## Names
 
+`c` is the `*react.Ctx` of the component.
+
 | React | goreact |
 |---|---|
 | `createRoot(document.getElementById("root")).render(<App />)` | `browser.Render("root", react.CreateElement(App, react.Props{}))` |
 | `<>...</>` | `react.Fragment(...)` |
-| `useState`, `useReducer` | `react.UseState`, `react.UseReducer` |
-| `useEffect`, `useLayoutEffect` | `react.UseEffect`, `react.UseLayoutEffect` |
-| `useMemo`, `useCallback`, `memo` | `react.UseMemo`, `react.UseCallback`, `react.Memo` |
-| `useRef` for a value | `react.UseRef` |
-| `useRef` for a DOM element | `react.UseNodeRef`, passed as `Ref` in the props of a tag |
-| `useId` | `react.UseID` |
-| `useTransition`, `useDeferredValue` | `react.UseTransition`, `react.UseDeferredValue` |
-| `useSyncExternalStore` | `react.UseSyncExternalStore`, with `nil` to leave out the last argument |
+| `useState`, `useReducer` | `c.UseState`, `c.UseReducer` |
+| `useEffect`, `useLayoutEffect` | `c.UseEffect`, `c.UseLayoutEffect` |
+| `useMemo`, `useCallback` | `c.UseMemo`, `c.UseCallback` |
+| `memo(Row)` | `react.Component(f, react.Memo())` |
+| `Row.displayName = "Row"` | `react.Component(f, react.DisplayName("Row"))` |
+| `useRef` for a value | `c.UseRef` |
+| `useRef` for a DOM element | `c.UseNodeRef`, passed as `Ref` in the props of a tag |
+| `useId` | `c.UseID` |
+| `useTransition`, `useDeferredValue` | `c.UseTransition`, `c.UseDeferredValue` |
+| `useSyncExternalStore` | `c.UseSyncExternalStore`, with `nil` to leave out the last argument |
 | `<Suspense fallback={f}>...</Suspense>` | `react.Suspense(f, ...)` |
-| `use(promise)`, `use(Theme)` | `react.Use(c, promise)`, `react.Use(c, Theme)` |
+| `use(promise)`, `use(Theme)` | `c.Use(promise)`, `c.Use(Theme)` |
 | `new Promise(...)` | `react.NewPromise(f)` |
 | `createPortal(x, document.getElementById("dialogs"))` | `react.CreatePortal(x, "dialogs")` |
-| `createContext`, `useContext` | `react.CreateContext`, `react.UseContext` |
+| `createContext`, `useContext` | `react.CreateContext`, `c.UseContext` |
 | `<Theme value={v}>...</Theme>` | `Theme.Provider(v, ...)` |
 | A class with `getDerivedStateFromError` | `react.ErrorBoundary(fallback, ...)` |
 | ESLint's `rules-of-hooks` and `exhaustive-deps` | `goreact vet` |

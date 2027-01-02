@@ -45,10 +45,10 @@ func churn(t *testing.T, rounds int) {
 func Test_host_sweep(t *testing.T) {
 	t.Run("a removed UI works again when put back", func(t *testing.T) {
 		const s = "aあ"
-		counter := func(c *react.Ctx) react.Node {
-			n, set := react.UseState(c, 0)
+		counter := react.Component(func(c *react.Ctx) react.Node {
+			n, set := c.UseState(0)
 			return react.CreateElement("div", react.Props{"title": s}, page.Button("inc", func() { set.Update(func(n int) int { return n + 1 }) }), react.CreateElement("output", react.Props{"id": "out"}, s, n))
-		}
+		})
 		var kept []*page.Page
 		for range 3 {
 			kept = append(kept, page.Mount(t, Mount, react.CreateElement(counter, react.Props{})))
