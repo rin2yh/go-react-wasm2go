@@ -13,7 +13,9 @@ const (
 	extraRows  = 5
 )
 
-var fixedRow = react.Component(func(_ *react.Ctx, p rowProps) react.Node { return line(p, tag.LiProps{Style: react.Props{"height": rowHeight}}) }, react.Memo())
+var fixedRow = react.Memo(react.Component(func(_ *react.Ctx, p rowProps) react.Node {
+	return line(p, tag.LiProps{Style: react.Props{"height": rowHeight}})
+}))
 
 var Window = react.Component(func(c *react.Ctx) react.Node {
 	n, setN := c.UseState(0)

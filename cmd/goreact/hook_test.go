@@ -28,7 +28,7 @@ func Test_checkHook(t *testing.T) {
 		{"range operand", "func page(c *react.Ctx) react.Node {\nfor range c.UseContext(x) {}\nreturn nil }", nil},
 		{"callback", "func page(c *react.Ctx) react.Node {\nf := func() { c.UseID() }\nreturn f }", []string{"a.go:4:15: c.UseID" + callback}},
 		{"Component", "var page = react.Component(func(c *react.Ctx, p int) react.Node {\nc.UseID()\nreturn nil })", nil},
-		{"Component with options", "var page = react.Component(func(c *react.Ctx, p int) react.Node {\nc.UseID()\nreturn nil }, react.Memo())", nil},
+		{"Component in Memo", "var page = react.Memo(react.Component(func(c *react.Ctx, p int) react.Node {\nc.UseID()\nreturn nil }))", nil},
 		{"Component returning any", "var page = react.Component(func(c *react.Ctx) any {\nc.UseID()\nreturn nil })", nil},
 		{"component passed to CreateElement", "func page(c *react.Ctx) react.Node {\nreturn react.CreateElement(react.Component(func(c *react.Ctx) react.Node { return c.UseID() }), react.Props{}) }", nil},
 		{"component in an ordinary function", "func main() {\npage := func(c *react.Ctx) react.Node { return c.UseID() }\nrun(page) }", nil},
@@ -56,8 +56,9 @@ func Test_checkHook(t *testing.T) {
 
 func Test_checkComponent(t *testing.T) {
 	const (
-		shape   = "Component takes func(*react.Ctx) react.Node, or one that also takes props"
-		literal = "CreateElement is given a function that is not a component. Create it with react.Component"
+		shape    = "Component takes func(*react.Ctx) react.Node, or one that also takes props"
+		literal  = " is given a function that is not a component. Create it with react.Component"
+		declared = " is not a component. Create it with react.Component"
 	)
 	for _, c := range []struct {
 		name, src string
@@ -75,9 +76,13 @@ func Test_checkComponent(t *testing.T) {
 		{"other result", "var page = react.Component(func(c *react.Ctx) *react.Element { return nil })", []string{"a.go:3:28: " + shape}},
 		{"no argument", "var page = react.Component()", nil},
 		{"component in CreateElement", "var page = react.Component(f)\nvar e = react.CreateElement(page, react.Props{})", nil},
+		{"component in Memo", "var page = react.Memo(react.Component(f))", nil},
+		{"literal in Memo", "var page = react.Memo(func(c *react.Ctx) react.Node { return nil })", []string{"a.go:3:23: Memo" + literal}},
+		{"declared function in Memo", "func row(c *react.Ctx) react.Node { return nil }\nvar page = react.Memo(row)", []string{"a.go:4:23: row" + declared}},
+		{"declared function in SetDisplayName", "func row(c *react.Ctx) react.Node { return nil }\nfunc init() { react.SetDisplayName(row, \"row\") }", []string{"a.go:4:36: row" + declared}},
 		{"tag in CreateElement", "var e = react.CreateElement(\"p\", react.Props{})", nil},
-		{"function literal in CreateElement", "var e = react.CreateElement(func(c *react.Ctx) react.Node { return nil }, react.Props{})", []string{"a.go:3:29: " + literal}},
-		{"declared function in CreateElement", "func page(c *react.Ctx) react.Node { return nil }\nvar e = react.CreateElement(page, react.Props{})", []string{"a.go:4:29: page is not a component. Create it with react.Component"}},
+		{"function literal in CreateElement", "var e = react.CreateElement(func(c *react.Ctx) react.Node { return nil }, react.Props{})", []string{"a.go:3:29: CreateElement" + literal}},
+		{"declared function in CreateElement", "func page(c *react.Ctx) react.Node { return nil }\nvar e = react.CreateElement(page, react.Props{})", []string{"a.go:4:29: page" + declared}},
 	} {
 		t.Run(c.name, func(t *testing.T) { wantFound(t, plain+c.src, c.want...) })
 	}

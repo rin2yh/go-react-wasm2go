@@ -318,14 +318,14 @@ func checkComponent(call *ast.CallExpr, react string) []mistake {
 		return nil
 	}
 	lit, literal := call.Args[0].(*ast.FuncLit)
-	switch findName(call.Fun, react) {
+	switch name := findName(call.Fun, react); name {
 	case "Component":
 		if literal && !isRenderer(lit.Type, react) {
 			return []mistake{{lit.Pos(), "Component takes func(*react.Ctx) react.Node, or one that also takes props"}}
 		}
-	case "CreateElement":
+	case "CreateElement", "Memo", "SetDisplayName":
 		if literal {
-			return []mistake{{lit.Pos(), "CreateElement is given a function that is not a component. Create it with react.Component"}}
+			return []mistake{{lit.Pos(), name + " is given a function that is not a component. Create it with react.Component"}}
 		}
 		if id, ok := call.Args[0].(*ast.Ident); ok && id.Obj != nil && id.Obj.Kind == ast.Fun {
 			return []mistake{{id.Pos(), id.Name + " is not a component. Create it with react.Component"}}

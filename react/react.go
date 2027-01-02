@@ -151,20 +151,6 @@ func use(f any, c renderer, props any) *Element {
 	}}
 }
 
-// Option changes a component created with [Component].
-type Option func(*options)
-
-type options struct {
-	name string
-	memo bool
-}
-
-// Memo makes a component render again only when its props change.
-func Memo() Option { return func(o *options) { o.memo = true } }
-
-// DisplayName sets the name that React shows for a component in its warnings and errors. Without it, a component is named after its function, or after where a function literal is written, such as app.go:12.
-func DisplayName(name string) Option { return func(o *options) { o.name = name } }
-
 const componentShape = ". Pass func(*react.Ctx) react.Node, or one that also takes props"
 
 var (
@@ -173,10 +159,23 @@ var (
 	nodeType   = reflect.TypeFor[Node]()
 )
 
+type settings struct {
+	name string
+	memo bool
+}
+
+type registered struct {
+	sync.Mutex
+	settings
+	rendered bool
+}
+
 // Component makes a component from f, a function that takes a [*Ctx], and then its props if it has any. It returns f, and [CreateElement] accepts only functions that went through it. Store the result in a package variable.
 //
-// It panics if f is anything else, or if f is already a component with other options.
-func Component[F any](f F, opts ...Option) F {
+// React shows the component under the name of f, or under where a function literal is written, such as app.go:12. [SetDisplayName] gives it another name.
+//
+// It panics if f is anything else.
+func Component[F any](f F) F {
 	if t := reflect.TypeFor[F](); t.Kind() != reflect.Func || t.NumIn() < 1 || t.NumIn() > 2 || t.In(0) != ctxType || t.NumOut() != 1 || t.Out(0) != nodeType {
 		panic(fmt.Sprintf("react: cannot make a component from %v%s", t, componentShape))
 	}
@@ -184,17 +183,47 @@ func Component[F any](f F, opts ...Option) F {
 	if r.IsNil() {
 		panic("react: cannot make a component from nil" + componentShape)
 	}
-	var o options
-	for _, opt := range opts {
-		opt(&o)
-	}
-	if o.name == "" {
-		o.name = nameOf(r.Pointer())
-	}
-	if was, loaded := components.LoadOrStore(r.Pointer(), o); loaded && was != o {
-		panic(fmt.Sprintf("react: %s is already a component with other options", o.name))
-	}
+	components.LoadOrStore(r.Pointer(), &registered{settings: settings{name: nameOf(r.Pointer())}})
 	return f
+}
+
+// Memo makes a component render again only when its props change, as memo does in React. It returns the component it is given: react.Memo(react.Component(f)).
+//
+// The function is the component, so it is memoized wherever it is used. It panics if f did not go through [Component], or has already been rendered without it.
+func Memo[F any](f F) F {
+	change(f, "memoize", func(s *settings) { s.memo = true })
+	return f
+}
+
+// SetDisplayName sets the name that React shows for a component in its warnings and errors, as displayName does in React. Call it in an init function.
+//
+// It panics if f did not go through [Component], or has already been rendered under another name.
+func SetDisplayName[F any](f F, name string) {
+	change(f, "name", func(s *settings) { s.name = name })
+}
+
+func change(f any, verb string, apply func(*settings)) {
+	c := find(f)
+	c.Lock()
+	defer c.Unlock()
+	next := c.settings
+	apply(&next)
+	if c.rendered && next != c.settings {
+		panic(fmt.Sprintf("react: cannot %s %s after it is rendered", verb, c.name))
+	}
+	c.settings = next
+}
+
+func find(f any) *registered {
+	r := reflect.ValueOf(f)
+	if r.Kind() != reflect.Func || r.IsNil() {
+		panic(fmt.Sprintf("react: %T is not a component. Create it with react.Component", f))
+	}
+	v, ok := components.Load(r.Pointer())
+	if !ok {
+		panic(fmt.Sprintf("react: %s is not a component. Create it with react.Component", nameOf(r.Pointer())))
+	}
+	return v.(*registered)
 }
 
 func nameOf(pc uintptr) string {
@@ -211,12 +240,12 @@ func (rt *Runtime) component(f any) *Object {
 	k := reflect.ValueOf(f).Pointer()
 	t := rt.types[k]
 	if t == nil {
-		v, ok := components.Load(k)
-		if !ok {
-			panic(fmt.Sprintf("react: %s is not a component. Create it with react.Component", nameOf(k)))
-		}
-		o := v.(options)
-		t = rt.call(fnComponent, o.name, o.memo, jsFunc(func(a []any) any { return unbox(a[0]).(renderer).render(&rt.ctx, unbox(a[1])) })).(*Object)
+		c := find(f)
+		c.Lock()
+		c.rendered = true
+		s := c.settings
+		c.Unlock()
+		t = rt.call(fnComponent, s.name, s.memo, jsFunc(func(a []any) any { return unbox(a[0]).(renderer).render(&rt.ctx, unbox(a[1])) })).(*Object)
 		rt.types[k] = t
 	}
 	return t
