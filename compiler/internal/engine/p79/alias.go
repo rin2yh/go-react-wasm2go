@@ -4,30 +4,30 @@ import (
 	base "github.com/rin2yh/goreact/compiler/internal/engine/base"
 	_ "unsafe"
 )
-//go:linkname Fn979 github.com/rin2yh/goreact/compiler/internal/engine/p321.Fn979
-func Fn979(*base.Module, int32, int32)
-//go:linkname Fn3246 github.com/rin2yh/goreact/compiler/internal/engine/p325.Fn3246
-func Fn3246(*base.Module, int32, int32, int32, int32, int32)
-//go:linkname Fn3247 github.com/rin2yh/goreact/compiler/internal/engine/p327.Fn3247
-func Fn3247(*base.Module, int32, int32, int32)
-//go:linkname Fn5814 github.com/rin2yh/goreact/compiler/internal/engine/p39.Fn5814
-func Fn5814(*base.Module, int32, int32, int32, int32, int32)
-//go:linkname Fn6840 github.com/rin2yh/goreact/compiler/internal/engine/p310.Fn6840
-func Fn6840(*base.Module, int32, int32)
-//go:linkname Fn6841 github.com/rin2yh/goreact/compiler/internal/engine/p304.Fn6841
-func Fn6841(*base.Module, int32, int32, int32)
-//go:linkname Fn6842 github.com/rin2yh/goreact/compiler/internal/engine/p261.Fn6842
-func Fn6842(*base.Module, int32, int32)
-//go:linkname Fn6843 github.com/rin2yh/goreact/compiler/internal/engine/p311.Fn6843
-func Fn6843(*base.Module, int32, int32)
-//go:linkname Fn6844 github.com/rin2yh/goreact/compiler/internal/engine/p276.Fn6844
-func Fn6844(*base.Module, int32, int32, int32)
-//go:linkname Fn6845 github.com/rin2yh/goreact/compiler/internal/engine/p325.Fn6845
-func Fn6845(*base.Module, int32, int32, int32)
-//go:linkname Fn6846 github.com/rin2yh/goreact/compiler/internal/engine/p198.Fn6846
-func Fn6846(*base.Module, int32, int32, int32, int32, int32)
-//go:linkname Fn6847 github.com/rin2yh/goreact/compiler/internal/engine/p324.Fn6847
-func Fn6847(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn973 github.com/rin2yh/goreact/compiler/internal/engine/p321.Fn973
+func Fn973(*base.Module, int32, int32)
+//go:linkname Fn3242 github.com/rin2yh/goreact/compiler/internal/engine/p325.Fn3242
+func Fn3242(*base.Module, int32, int32, int32, int32, int32)
+//go:linkname Fn3243 github.com/rin2yh/goreact/compiler/internal/engine/p327.Fn3243
+func Fn3243(*base.Module, int32, int32, int32)
+//go:linkname Fn5819 github.com/rin2yh/goreact/compiler/internal/engine/p39.Fn5819
+func Fn5819(*base.Module, int32, int32, int32, int32, int32)
+//go:linkname Fn6845 github.com/rin2yh/goreact/compiler/internal/engine/p310.Fn6845
+func Fn6845(*base.Module, int32, int32)
+//go:linkname Fn6846 github.com/rin2yh/goreact/compiler/internal/engine/p304.Fn6846
+func Fn6846(*base.Module, int32, int32, int32)
+//go:linkname Fn6847 github.com/rin2yh/goreact/compiler/internal/engine/p261.Fn6847
+func Fn6847(*base.Module, int32, int32)
+//go:linkname Fn6848 github.com/rin2yh/goreact/compiler/internal/engine/p311.Fn6848
+func Fn6848(*base.Module, int32, int32)
+//go:linkname Fn6849 github.com/rin2yh/goreact/compiler/internal/engine/p276.Fn6849
+func Fn6849(*base.Module, int32, int32, int32)
+//go:linkname Fn6850 github.com/rin2yh/goreact/compiler/internal/engine/p325.Fn6850
+func Fn6850(*base.Module, int32, int32, int32)
+//go:linkname Fn6851 github.com/rin2yh/goreact/compiler/internal/engine/p198.Fn6851
+func Fn6851(*base.Module, int32, int32, int32, int32, int32)
+//go:linkname Fn6852 github.com/rin2yh/goreact/compiler/internal/engine/p324.Fn6852
+func Fn6852(*base.Module, int32, int32, int32, int32)
 //go:linkname Fn8678 github.com/rin2yh/goreact/compiler/internal/engine/p329.Fn8678
 func Fn8678(*base.Module, int32)
 //go:linkname Fn8721 github.com/rin2yh/goreact/compiler/internal/engine/p329.Fn8721
@@ -144,7 +144,7 @@ func Fn10003(*base.Module, int32) int32
 func Fn10005(*base.Module, float64) int32
 //go:linkname Fn10015 github.com/rin2yh/goreact/compiler/internal/engine/p320.Fn10015
 func Fn10015(*base.Module, int32)
-//go:linkname Fn10017 github.com/rin2yh/goreact/compiler/internal/engine/p297.Fn10017
+//go:linkname Fn10017 github.com/rin2yh/goreact/compiler/internal/engine/p341.Fn10017
 func Fn10017(*base.Module, int32, int32)
 //go:linkname Fn10049 github.com/rin2yh/goreact/compiler/internal/engine/p187.Fn10049
 func Fn10049(*base.Module, int32, int32) int32

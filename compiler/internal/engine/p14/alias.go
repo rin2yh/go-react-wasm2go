@@ -4,10 +4,10 @@ import (
 	base "github.com/rin2yh/goreact/compiler/internal/engine/base"
 	_ "unsafe"
 )
-//go:linkname Fn4365 github.com/rin2yh/goreact/compiler/internal/engine/p274.Fn4365
-func Fn4365(*base.Module, int32, int32, int32, int32, int32)
-//go:linkname Fn8358 github.com/rin2yh/goreact/compiler/internal/engine/p296.Fn8358
-func Fn8358(*base.Module, int32, int32)
+//go:linkname Fn1498 github.com/rin2yh/goreact/compiler/internal/engine/p296.Fn1498
+func Fn1498(*base.Module, int32, int32)
+//go:linkname Fn3401 github.com/rin2yh/goreact/compiler/internal/engine/p274.Fn3401
+func Fn3401(*base.Module, int32, int32, int32, int32, int32)
 //go:linkname Fn8678 github.com/rin2yh/goreact/compiler/internal/engine/p329.Fn8678
 func Fn8678(*base.Module, int32)
 //go:linkname Fn9120 github.com/rin2yh/goreact/compiler/internal/engine/p327.Fn9120
@@ -20,7 +20,7 @@ func Fn9364(*base.Module) int32
 func Fn9394(*base.Module, int32, int32, int32, int32)
 //go:linkname Fn9881 github.com/rin2yh/goreact/compiler/internal/engine/p324.Fn9881
 func Fn9881(*base.Module, int32, int32, int32)
-//go:linkname Fn10017 github.com/rin2yh/goreact/compiler/internal/engine/p297.Fn10017
+//go:linkname Fn10017 github.com/rin2yh/goreact/compiler/internal/engine/p341.Fn10017
 func Fn10017(*base.Module, int32, int32)
 //go:linkname Fn10056 github.com/rin2yh/goreact/compiler/internal/engine/p340.Fn10056
 func Fn10056(*base.Module, int32)

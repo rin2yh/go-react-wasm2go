@@ -6,14 +6,14 @@ import (
 )
 //go:linkname Fn66 github.com/rin2yh/goreact/compiler/internal/engine/p187.Fn66
 func Fn66(*base.Module, int32, int32)
-//go:linkname Fn5677 github.com/rin2yh/goreact/compiler/internal/engine/p293.Fn5677
-func Fn5677(*base.Module, int32, int32, int32)
-//go:linkname Fn5678 github.com/rin2yh/goreact/compiler/internal/engine/p325.Fn5678
-func Fn5678(*base.Module, int32, int32, int32)
-//go:linkname Fn5722 github.com/rin2yh/goreact/compiler/internal/engine/p303.Fn5722
-func Fn5722(*base.Module, int32, int32, int32)
-//go:linkname Fn8454 github.com/rin2yh/goreact/compiler/internal/engine/p141.Fn8454
-func Fn8454(*base.Module, int32, int32, int32, int32, int32, int32, int32)
+//go:linkname Fn5682 github.com/rin2yh/goreact/compiler/internal/engine/p293.Fn5682
+func Fn5682(*base.Module, int32, int32, int32)
+//go:linkname Fn5683 github.com/rin2yh/goreact/compiler/internal/engine/p325.Fn5683
+func Fn5683(*base.Module, int32, int32, int32)
+//go:linkname Fn5727 github.com/rin2yh/goreact/compiler/internal/engine/p303.Fn5727
+func Fn5727(*base.Module, int32, int32, int32)
+//go:linkname Fn8455 github.com/rin2yh/goreact/compiler/internal/engine/p141.Fn8455
+func Fn8455(*base.Module, int32, int32, int32, int32, int32, int32, int32)
 //go:linkname Fn8674 github.com/rin2yh/goreact/compiler/internal/engine/p267.Fn8674
 func Fn8674(*base.Module, int32, int32) int32
 //go:linkname Fn8678 github.com/rin2yh/goreact/compiler/internal/engine/p329.Fn8678
@@ -162,7 +162,7 @@ func Fn10004(*base.Module, int32, int32, int32)
 func Fn10005(*base.Module, float64) int32
 //go:linkname Fn10015 github.com/rin2yh/goreact/compiler/internal/engine/p320.Fn10015
 func Fn10015(*base.Module, int32)
-//go:linkname Fn10017 github.com/rin2yh/goreact/compiler/internal/engine/p297.Fn10017
+//go:linkname Fn10017 github.com/rin2yh/goreact/compiler/internal/engine/p341.Fn10017
 func Fn10017(*base.Module, int32, int32)
 //go:linkname Fn10049 github.com/rin2yh/goreact/compiler/internal/engine/p187.Fn10049
 func Fn10049(*base.Module, int32, int32) int32

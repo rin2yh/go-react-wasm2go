@@ -6,7 +6,7 @@ import (
 	"unsafe"
 )
 
-func Fn5520(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32) {
+func Fn5525(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32) {
 	a := m.M
 	var dJ, b, dK, dL, ar, as, d, at, dM, dN, dO, au, dP, dQ, dR, dS int32
 	var dT, dU, dV, dW, dX, dY, dZ, d0, d1, e, av, ac, aw, D, ax, ay int32
@@ -701,7 +701,7 @@ ac:
 	*(*int64)(unsafe.Add(a, uint32(b)+336)) = lb
 	lc = *(*int64)(unsafe.Add(a, uint32(b)+3880))
 	*(*int64)(unsafe.Add(a, uint32(b)+344)) = lc
-	Fn5507(m, b+3664, b, b+336)
+	Fn5512(m, b+3664, b, b+336)
 	a = m.M
 	fD = m.ExcPending
 	if fD != 0 {
@@ -1861,7 +1861,7 @@ aI:
 	*(*int64)(unsafe.Add(a, uint32(b)+3872)) = ci
 	*(*int64)(unsafe.Add(a, uint32(b)+1696)) = ci
 	*(*int64)(unsafe.Add(a, uint32(b)+1704)) = ch
-	Fn5507(m, b+3664, b, b+1696)
+	Fn5512(m, b+3664, b, b+1696)
 	a = m.M
 	eS = m.ExcPending
 	if eS != 0 {
@@ -2851,7 +2851,7 @@ aW:
 	*(*uint16)(unsafe.Add(a, uint32(k)+6)) = uint16(a9)
 	goto aX
 }
-func Fn5557(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32) {
+func Fn5562(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32) {
 	a := m.M
 	var ia, b, ib, ic, d, an, e, id, ao, ie, ig, ih, ii, ij, ik, il int32
 	var im, in, aV, aW, io, ip, iq, ap, ir, aX, h, is, it, aY, iu, iv int32
@@ -7790,7 +7790,7 @@ b0:
 	w = m8
 	goto b1
 }
-func Fn5752(m *base.Module, l0 int32, l1 int32) {
+func Fn5757(m *base.Module, l0 int32, l1 int32) {
 	a := m.M
 	var i, Q, hB, hC, hD, hE, hF, hG, hH, hI, hJ, hK, hL, hM, hN, hO int64
 	var hP, hQ, hR, hS, aa, hT, hU, bx, by, bz, bA, hV, aD, hW, hX, hY int64
@@ -11638,7 +11638,7 @@ cC:
 	bD = *(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[430])))
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[354]))) = bD
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[315]))) = 6
-	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[317]))) = 4696579173769019392
+	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[317]))) = 4696579242488496128
 	ac = 0
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[319]))) = ac
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[316]))) = ac
@@ -11854,7 +11854,7 @@ cy:
 		goto a
 	}
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[301]))) = 6
-	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[300]))) = 4696579173769019392
+	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[300]))) = 4696579242488496128
 	aa = 0
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[302]))) = aa
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[303]))) = aa

@@ -6,14 +6,14 @@ import (
 )
 //go:linkname Fn66 github.com/rin2yh/goreact/compiler/internal/engine/p187.Fn66
 func Fn66(*base.Module, int32, int32)
-//go:linkname Fn3265 github.com/rin2yh/goreact/compiler/internal/engine/p332.Fn3265
-func Fn3265(*base.Module, int32, int32, int32)
-//go:linkname Fn5685 github.com/rin2yh/goreact/compiler/internal/engine/p175.Fn5685
-func Fn5685(*base.Module, int32, int32, int32, int32)
-//go:linkname Fn5877 github.com/rin2yh/goreact/compiler/internal/engine/p59.Fn5877
-func Fn5877(*base.Module, int32, int32, int32, int32, int32, int32, int32)
-//go:linkname Fn5878 github.com/rin2yh/goreact/compiler/internal/engine/p40.Fn5878
-func Fn5878(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn3256 github.com/rin2yh/goreact/compiler/internal/engine/p332.Fn3256
+func Fn3256(*base.Module, int32, int32, int32)
+//go:linkname Fn5690 github.com/rin2yh/goreact/compiler/internal/engine/p275.Fn5690
+func Fn5690(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn5882 github.com/rin2yh/goreact/compiler/internal/engine/p59.Fn5882
+func Fn5882(*base.Module, int32, int32, int32, int32, int32, int32, int32)
+//go:linkname Fn5883 github.com/rin2yh/goreact/compiler/internal/engine/p40.Fn5883
+func Fn5883(*base.Module, int32, int32, int32, int32)
 //go:linkname Fn6984 github.com/rin2yh/goreact/compiler/internal/engine/p111.Fn6984
 func Fn6984(*base.Module, int32, int32, int32, int32, int32, int32, int32, int32)
 //go:linkname Fn8674 github.com/rin2yh/goreact/compiler/internal/engine/p267.Fn8674
@@ -140,7 +140,7 @@ func Fn10004(*base.Module, int32, int32, int32)
 func Fn10005(*base.Module, float64) int32
 //go:linkname Fn10015 github.com/rin2yh/goreact/compiler/internal/engine/p320.Fn10015
 func Fn10015(*base.Module, int32)
-//go:linkname Fn10017 github.com/rin2yh/goreact/compiler/internal/engine/p297.Fn10017
+//go:linkname Fn10017 github.com/rin2yh/goreact/compiler/internal/engine/p341.Fn10017
 func Fn10017(*base.Module, int32, int32)
 //go:linkname Fn10049 github.com/rin2yh/goreact/compiler/internal/engine/p187.Fn10049
 func Fn10049(*base.Module, int32, int32) int32

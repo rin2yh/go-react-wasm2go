@@ -4,14 +4,14 @@ import (
 	base "github.com/rin2yh/goreact/compiler/internal/engine/base"
 	_ "unsafe"
 )
-//go:linkname Fn2992 github.com/rin2yh/goreact/compiler/internal/engine/p307.Fn2992
-func Fn2992(*base.Module, int32, int32, int32, int32)
-//go:linkname Fn5383 github.com/rin2yh/goreact/compiler/internal/engine/p277.Fn5383
-func Fn5383(*base.Module, int32, int32, int32, int32)
-//go:linkname Fn5885 github.com/rin2yh/goreact/compiler/internal/engine/p130.Fn5885
-func Fn5885(*base.Module, int32, int32, int32, int32, int32, int32, int32, int32, int32)
-//go:linkname Fn7974 github.com/rin2yh/goreact/compiler/internal/engine/p241.Fn7974
-func Fn7974(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn2987 github.com/rin2yh/goreact/compiler/internal/engine/p307.Fn2987
+func Fn2987(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn5382 github.com/rin2yh/goreact/compiler/internal/engine/p277.Fn5382
+func Fn5382(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn5890 github.com/rin2yh/goreact/compiler/internal/engine/p130.Fn5890
+func Fn5890(*base.Module, int32, int32, int32, int32, int32, int32, int32, int32, int32)
+//go:linkname Fn7971 github.com/rin2yh/goreact/compiler/internal/engine/p241.Fn7971
+func Fn7971(*base.Module, int32, int32, int32, int32)
 //go:linkname Fn8646 github.com/rin2yh/goreact/compiler/internal/engine/p292.Fn8646
 func Fn8646(*base.Module, float64, float64, float64) float64
 //go:linkname Fn8678 github.com/rin2yh/goreact/compiler/internal/engine/p329.Fn8678
@@ -156,7 +156,7 @@ func Fn10004(*base.Module, int32, int32, int32)
 func Fn10005(*base.Module, float64) int32
 //go:linkname Fn10015 github.com/rin2yh/goreact/compiler/internal/engine/p320.Fn10015
 func Fn10015(*base.Module, int32)
-//go:linkname Fn10017 github.com/rin2yh/goreact/compiler/internal/engine/p297.Fn10017
+//go:linkname Fn10017 github.com/rin2yh/goreact/compiler/internal/engine/p341.Fn10017
 func Fn10017(*base.Module, int32, int32)
 //go:linkname Fn10019 github.com/rin2yh/goreact/compiler/internal/engine/p187.Fn10019
 func Fn10019(*base.Module, int32, int32) int32

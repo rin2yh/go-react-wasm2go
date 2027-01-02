@@ -6,7 +6,7 @@ import (
 	"unsafe"
 )
 
-func Fn1250(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32) {
+func Fn1243(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32) {
 	b := m.M
 	var dJ, a, dK, dL, am, d, f, dM, g, A, dN, an, ao, ap, dO, dP int32
 	var dQ, dR, aq, h, dS, i, B, dT, ar, as, at, dU, dV, dW, dX, dY int32
@@ -1501,7 +1501,7 @@ aN:
 	*(*int64)(unsafe.Add(b, uint32(a)+2256)) = hp
 	hq = *(*int64)(unsafe.Add(b, uint32(a)+3832))
 	*(*int64)(unsafe.Add(b, uint32(a)+2264)) = hq
-	Fn1248(m, a+5888, a+2256)
+	Fn1242(m, a+5888, a+2256)
 	b = m.M
 	et = m.ExcPending
 	if et != 0 {
@@ -2769,7 +2769,7 @@ bg:
 	*(*float64)(unsafe.Add(b, uint32(a)+3648)) = base.F64_add(mf, float64(-1))
 	goto as
 }
-func Fn1612(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32, l5 int32, l6 int32, l7 int32, l8 int32, l9 int32) {
+func Fn1608(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32, l5 int32, l6 int32, l7 int32, l8 int32, l9 int32) {
 	a := m.M
 	var eA, b, eB, eC, aK, c, e, eD, f, Z, eE, aL, aM, aN, eF, eG int32
 	var eH, eI, eJ, eK, eL, eM, eN, eO, eP, eQ, aO, g, eR, h, aa, eS int32
@@ -5625,7 +5625,7 @@ C:
 	goto D
 	goto D
 }
-func Fn4813(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32) {
+func Fn4819(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32) {
 	a := m.M
 	var eu, b, ev, ew, a1, c, i, ex, j, an, ey, a2, a3, a4, ez, eA int32
 	var a5, k, eB, l, ao, eC, a6, a7, a8, eD, eE, a9, n, eF, o, ap int32
@@ -8524,7 +8524,7 @@ x:
 	goto y
 	goto y
 }
-func Fn4876(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32, l5 int32, l6 int32, l7 int32) {
+func Fn4875(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32, l5 int32, l6 int32, l7 int32) {
 	a := m.M
 	var fL, b, fM, fN, fO, fP, fQ, fR, c, J, fS, fT, e, fU, K, aG int32
 	var fV, bA, bB, bC, bD, fW, bE, r, fX, L, aH, fY, bF, bG, bH, fZ int32
@@ -11666,7 +11666,7 @@ aj:
 	goto b
 	goto b
 }
-func Fn7634(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32, l5 int32) {
+func Fn7635(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32, l5 int32) {
 	a := m.M
 	var cO, b, cP, cQ, ac, c, f, cR, g, H, cS, ad, ae, af, cT, cU int32
 	var cV, ag, h, cW, i, I, cX, ah, ai, aj, cY, cZ, c0, ak, j, c1 int32

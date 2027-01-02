@@ -6,7 +6,7 @@ import (
 	"unsafe"
 )
 
-func Fn5907(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32) {
+func Fn5912(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32) {
 	a := m.M
 	var R, xG, b, fO, h, i, j, k, l, H, I, bm, bn, bo, fP, xH int32
 	var xI, e, c, d, xJ, bp, bq, fQ, fR, xK, fS, fT, fU, xL, fV, fW int32
@@ -1848,7 +1848,7 @@ cF:
 	*(*int64)(unsafe.Add(a, uint32(b)+432)) = awi
 	*(*int64)(unsafe.Add(a, uint32(b)+416)) = Q
 	*(*int64)(unsafe.Add(a, uint32(b)+408)) = Q
-	Fn5909(m, b+18912, b+472, Nk, b+456, b+440, b+424, b+408)
+	Fn5914(m, b+18912, b+472, Nk, b+456, b+440, b+424, b+408)
 	a = m.M
 	Nl = m.ExcPending
 	if Nl != 0 {
@@ -6057,7 +6057,7 @@ en:
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[905]))) = aiM
 	aiN = *(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[126])))
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[906]))) = aiN
-	Fn5908(m, b+34520, b+14760)
+	Fn5913(m, b+34520, b+14760)
 	a = m.M
 	Hj = m.ExcPending
 	if Hj != 0 {
@@ -6147,7 +6147,7 @@ ep:
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[917]))) = aiX
 	aiY = *(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[128])))
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[918]))) = aiY
-	Fn5908(m, b+34536, b+14664)
+	Fn5913(m, b+34536, b+14664)
 	a = m.M
 	Hn = m.ExcPending
 	if Hn != 0 {

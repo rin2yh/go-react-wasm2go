@@ -6,7 +6,7 @@ import (
 	"unsafe"
 )
 
-func Fn5869(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32) {
+func Fn5874(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32) {
 	a := m.M
 	var uB, b, uC, uD, df, c, J, uE, K, bi, uF, dg, dh, di, uG, dj int32
 	var L, uH, N, bj, uI, dk, dl, dm, uJ, uK, g, f, uL, uM, uN, dn int32
@@ -4091,7 +4091,7 @@ an:
 	*(*float64)(unsafe.Add(a, uint32(b)+uint32(_consts[633]))) = uj
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[634]))) = pR
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[635]))) = pQ
-	Fn4068(m, b+16600, l1, b+6392)
+	Fn4062(m, b+16600, l1, b+6392)
 	a = m.M
 	Br = m.ExcPending
 	if Br != 0 {
@@ -5640,7 +5640,7 @@ d2:
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[902]))) = LE
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[903]))) = mw
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[904]))) = mv
-	Fn5867(m, b+19168, b+12120, b+12104)
+	Fn5872(m, b+19168, b+12120, b+12104)
 	a = m.M
 	xD = m.ExcPending
 	if xD != 0 {
@@ -6773,7 +6773,7 @@ ex:
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[1012]))) = Iz
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[1013]))) = lh
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[1014]))) = lg
-	Fn5867(m, b+19232, b+14408, b+14392)
+	Fn5872(m, b+19232, b+14408, b+14392)
 	a = m.M
 	wp = m.ExcPending
 	if wp != 0 {
@@ -7686,7 +7686,7 @@ e0:
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[1145]))) = Hd
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[1146]))) = kb
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[1147]))) = ka
-	Fn5867(m, b+19200, b+8280, b+8264)
+	Fn5872(m, b+19200, b+8280, b+8264)
 	a = m.M
 	vo = m.ExcPending
 	if vo != 0 {
@@ -11554,7 +11554,7 @@ di:
 	*(*float64)(unsafe.Add(a, uint32(b)+uint32(_consts[1875]))) = uk
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[1876]))) = pW
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[1877]))) = pV
-	Fn4068(m, b+16536, l1, b+6248)
+	Fn4062(m, b+16536, l1, b+6248)
 	a = m.M
 	Bw = m.ExcPending
 	if Bw != 0 {
@@ -13546,7 +13546,7 @@ bB:
 	if ju != 0 {
 		goto g9
 	}
-	F4 = Fn10115(m, 910856)
+	F4 = Fn10115(m, 910864)
 	a = m.M
 	*(*float64)(unsafe.Add(a, uint32(b)+uint32(_consts[2053]))) = base.F64_convert_i32_u(F4)
 	tU = 72

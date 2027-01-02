@@ -6,7 +6,7 @@ import (
 	"unsafe"
 )
 
-func Fn1865(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32) {
+func Fn1855(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32) {
 	a := m.M
 	var gu, b, gv, gw, d, e, gx, aU, gy, gz, aV, v, gA, w, ak, gB int32
 	var aW, aX, aY, gC, aZ, gD, gE, gF, gG, gH, gI, a0, gJ, gK, gL, a1 int32
@@ -4735,7 +4735,7 @@ br:
 	*(*int64)(unsafe.Add(a, uint32(l0))) = 4607182418800017408
 	goto b
 }
-func Fn2264(m *base.Module, l0 int32, l1 int32, l2 int32) {
+func Fn2258(m *base.Module, l0 int32, l1 int32, l2 int32) {
 	a := m.M
 	var gp, b, gq, gr, bI, c, l, gs, n, at, gt, bJ, bK, bL, gu, gv int32
 	var bM, o, gw, p, au, gx, bN, bO, bP, gy, gz, gA, bQ, bR, bS, bT int32
@@ -5366,7 +5366,7 @@ C:
 	*(*int64)(unsafe.Add(a, uint32(b)+3760)) = oG
 	oH = *(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[308])))
 	*(*int64)(unsafe.Add(a, uint32(b)+3768)) = oH
-	Fn2263(m, b+7088, b+3760)
+	Fn2256(m, b+7088, b+3760)
 	a = m.M
 	ix = m.ExcPending
 	if ix != 0 {
@@ -9196,7 +9196,7 @@ df:
 	goto f
 	goto f
 }
-func Fn5265(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32) {
+func Fn5271(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32) {
 	a := m.M
 	var ie, b, ig, ih, cd, c, r, ii, s, aY, ij, ce, cf, cg, ik, il int32
 	var ch, t, im, u, aZ, in, ci, cj, ck, io, ip, iq, ir, cl, v, is int32
@@ -11123,7 +11123,7 @@ cq:
 	*(*int64)(unsafe.Add(a, uint32(b)+2688)) = nX
 	nY = *(*int64)(unsafe.Add(a, uint32(b)+4056))
 	*(*int64)(unsafe.Add(a, uint32(b)+2696)) = nY
-	Fn5571(m, b+3984, l1, b+2704, b+2688)
+	Fn5576(m, b+3984, l1, b+2704, b+2688)
 	a = m.M
 	ja = m.ExcPending
 	if ja != 0 {

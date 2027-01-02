@@ -454,5 +454,5 @@ func InitElemSeg_336_1(m *base.Module) {
 	m.T0[7569] = Fn13387
 	m.T0[7570] = Fn13388
 	m.T0[7571] = Fn13389
-	m.T0[10243] = Fn333
+	m.T0[10245] = Fn385
 }

@@ -11,7 +11,7 @@ func Fn15(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32) int3
 	for {
 	}
 }
-func Fn2458(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32) {
+func Fn2451(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32) {
 	a := m.M
 	var fv, b, fw, fx, i, g, fy, fz, fA, fB, fC, fD, fE, fF, fG, fH int32
 	var fI, fJ, fK, fL, fM, fN, fO, fP, fQ, fR, fS, fT, fU, fV, fW, fX int32
@@ -4726,7 +4726,7 @@ s:
 	goto t
 	goto t
 }
-func Fn5130(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32) {
+func Fn5129(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32) {
 	a := m.M
 	var eQ, b, eR, eS, c, f, e, a3, n, eT, o, W, eU, a4, a5, a6 int32
 	var eV, eW, eX, eY, eZ, e0, e1, a7, p, e2, q, X, e3, a8, a9, ba int32
@@ -7284,7 +7284,7 @@ ah:
 	*(*int64)(unsafe.Add(a, uint32(b)+840)) = du
 	mh = *(*int64)(unsafe.Add(a, uint32(b)+3024))
 	*(*int64)(unsafe.Add(a, uint32(b)+832)) = mh
-	Fn5125(m, b+5184, b+832)
+	Fn5127(m, b+5184, b+832)
 	a = m.M
 	gU = m.ExcPending
 	if gU != 0 {
@@ -8017,7 +8017,7 @@ at:
 	*(*int64)(unsafe.Add(a, uint32(b)+3032)) = dS
 	goto cH
 }
-func Fn7654(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32, l5 int32, l6 int32, l7 int32, l8 int32, l9 int32, l10 int32) {
+func Fn7656(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32, l5 int32, l6 int32, l7 int32, l8 int32, l9 int32, l10 int32) {
 	a := m.M
 	var hr, b, hs, ht, hu, hv, ak, bL, c, l, hw, bM, hx, hy, y, bN int32
 	var hz, hA, hB, hC, hD, hE, hF, hG, hH, hI, hJ, hK, hL, hM, hN, hO int32
@@ -8840,7 +8840,7 @@ a9:
 	*(*int64)(unsafe.Add(a, uint32(b)+3320)) = nN
 	nO = *(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[161])))
 	*(*int64)(unsafe.Add(a, uint32(b)+3312)) = nO
-	Fn3499(m, b+5472, l1, b+3312)
+	Fn3492(m, b+5472, l1, b+3312)
 	a = m.M
 	h8 = m.ExcPending
 	if h8 != 0 {
@@ -8984,7 +8984,7 @@ bc:
 	*(*int64)(unsafe.Add(a, uint32(b)+3160)) = n6
 	*(*int64)(unsafe.Add(a, uint32(b)+3136)) = dH
 	*(*int64)(unsafe.Add(a, uint32(b)+3144)) = dG
-	Fn7652(m, b+7744, b+3152, b+3136)
+	Fn7654(m, b+7744, b+3152, b+3136)
 	a = m.M
 	ij = m.ExcPending
 	if ij != 0 {

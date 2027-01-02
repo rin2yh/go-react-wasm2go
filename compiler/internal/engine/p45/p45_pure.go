@@ -6,7 +6,7 @@ import (
 	"unsafe"
 )
 
-func Fn913(m *base.Module, l0 int32, l1 int32, l2 int32) {
+func Fn906(m *base.Module, l0 int32, l1 int32, l2 int32) {
 	b := m.M
 	var c, a, d, e, f int32
 	var g, h int64
@@ -31,7 +31,7 @@ a:
 	*(*int64)(unsafe.Add(b, uint32(a)+8)) = g
 	h = *(*int64)(unsafe.Add(b, uint32(l2)))
 	*(*int64)(unsafe.Add(b, uint32(a))) = h
-	Fn910(m, l0, l1, a)
+	Fn903(m, l0, l1, a)
 	b = m.M
 	f = m.ExcPending
 	if f == 0 {

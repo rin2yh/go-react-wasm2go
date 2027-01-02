@@ -6,14 +6,14 @@ import (
 )
 //go:linkname Fn66 github.com/rin2yh/goreact/compiler/internal/engine/p187.Fn66
 func Fn66(*base.Module, int32, int32)
-//go:linkname Fn207 github.com/rin2yh/goreact/compiler/internal/engine/p179.Fn207
-func Fn207(*base.Module, int32, int32, int32, int32)
-//go:linkname Fn3805 github.com/rin2yh/goreact/compiler/internal/engine/p278.Fn3805
-func Fn3805(*base.Module, int32, int32, int32, int32)
-//go:linkname Fn5772 github.com/rin2yh/goreact/compiler/internal/engine/p331.Fn5772
-func Fn5772(*base.Module, int32, int32, int32, int32)
-//go:linkname Fn5792 github.com/rin2yh/goreact/compiler/internal/engine/p328.Fn5792
-func Fn5792(*base.Module, int32, int32, int32)
+//go:linkname Fn206 github.com/rin2yh/goreact/compiler/internal/engine/p179.Fn206
+func Fn206(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn3804 github.com/rin2yh/goreact/compiler/internal/engine/p278.Fn3804
+func Fn3804(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn5777 github.com/rin2yh/goreact/compiler/internal/engine/p331.Fn5777
+func Fn5777(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn5797 github.com/rin2yh/goreact/compiler/internal/engine/p328.Fn5797
+func Fn5797(*base.Module, int32, int32, int32)
 //go:linkname Fn8674 github.com/rin2yh/goreact/compiler/internal/engine/p267.Fn8674
 func Fn8674(*base.Module, int32, int32) int32
 //go:linkname Fn8678 github.com/rin2yh/goreact/compiler/internal/engine/p329.Fn8678
@@ -162,7 +162,7 @@ func Fn10003(*base.Module, int32) int32
 func Fn10004(*base.Module, int32, int32, int32)
 //go:linkname Fn10015 github.com/rin2yh/goreact/compiler/internal/engine/p320.Fn10015
 func Fn10015(*base.Module, int32)
-//go:linkname Fn10017 github.com/rin2yh/goreact/compiler/internal/engine/p297.Fn10017
+//go:linkname Fn10017 github.com/rin2yh/goreact/compiler/internal/engine/p341.Fn10017
 func Fn10017(*base.Module, int32, int32)
 //go:linkname Fn10049 github.com/rin2yh/goreact/compiler/internal/engine/p187.Fn10049
 func Fn10049(*base.Module, int32, int32) int32

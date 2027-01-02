@@ -6,7 +6,7 @@ import (
 	"unsafe"
 )
 
-func Fn5003(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32) {
+func Fn5007(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32) {
 	a := m.M
 	var Sy, b, Sz, SA, jF, e, jG, c, jH, jI, SB, SC, SD, SE, gt, jJ int32
 	var jK, SF, jL, SG, jM, jN, jO, SH, d8, SI, SJ, jP, SK, SL, jQ, gu int32

@@ -117,7 +117,7 @@ func InitElemSeg_342_0(m *base.Module) {
 	m.T0[786] = Fn10948
 	m.T0[788] = Fn10950
 	m.T0[790] = Fn10952
-	m.T0[795] = Fn10957
+	m.T0[796] = Fn10958
 	m.T0[825] = Fn10987
 	m.T0[832] = Fn10994
 	m.T0[833] = Fn10995
@@ -660,5 +660,5 @@ func InitElemSeg_342_2(m *base.Module) {
 	m.T0[7781] = Fn13599
 	m.T0[7782] = Fn13600
 	m.T0[7783] = Fn13601
-	m.T0[10262] = Fn5148
+	m.T0[10262] = Fn2192
 }

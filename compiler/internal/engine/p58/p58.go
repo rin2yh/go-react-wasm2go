@@ -9,5 +9,5 @@ var _consts = [543]uintptr{6952, 6944, 6936, 6928, 6920, 6912, 6904, 6896, 6888,
 
 func InitElemSeg_58_0(m *base.Module) {
 	m.T0[10600] = Fn8308
-	m.T0[10641] = Fn5009
+	m.T0[10641] = Fn5013
 }

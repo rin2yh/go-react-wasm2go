@@ -4,16 +4,16 @@ import (
 	base "github.com/rin2yh/goreact/compiler/internal/engine/base"
 	_ "unsafe"
 )
-//go:linkname Fn3501 github.com/rin2yh/goreact/compiler/internal/engine/p325.Fn3501
-func Fn3501(*base.Module, int32, int32, int32, int32)
-//go:linkname Fn4563 github.com/rin2yh/goreact/compiler/internal/engine/p324.Fn4563
-func Fn4563(*base.Module, int32, int32, int32)
-//go:linkname Fn8030 github.com/rin2yh/goreact/compiler/internal/engine/p322.Fn8030
-func Fn8030(*base.Module, int32, int32)
-//go:linkname Fn8449 github.com/rin2yh/goreact/compiler/internal/engine/p330.Fn8449
-func Fn8449(*base.Module, int32, int32)
+//go:linkname Fn3494 github.com/rin2yh/goreact/compiler/internal/engine/p325.Fn3494
+func Fn3494(*base.Module, int32, int32, int32, int32)
+//go:linkname Fn4558 github.com/rin2yh/goreact/compiler/internal/engine/p324.Fn4558
+func Fn4558(*base.Module, int32, int32, int32)
+//go:linkname Fn8039 github.com/rin2yh/goreact/compiler/internal/engine/p322.Fn8039
+func Fn8039(*base.Module, int32, int32)
 //go:linkname Fn8450 github.com/rin2yh/goreact/compiler/internal/engine/p330.Fn8450
 func Fn8450(*base.Module, int32, int32)
+//go:linkname Fn8451 github.com/rin2yh/goreact/compiler/internal/engine/p330.Fn8451
+func Fn8451(*base.Module, int32, int32)
 //go:linkname Fn8678 github.com/rin2yh/goreact/compiler/internal/engine/p329.Fn8678
 func Fn8678(*base.Module, int32)
 //go:linkname Fn8734 github.com/rin2yh/goreact/compiler/internal/engine/p308.Fn8734
@@ -100,7 +100,7 @@ func Fn9997(*base.Module, float64) int64
 func Fn10003(*base.Module, int32) int32
 //go:linkname Fn10004 github.com/rin2yh/goreact/compiler/internal/engine/p344.Fn10004
 func Fn10004(*base.Module, int32, int32, int32)
-//go:linkname Fn10017 github.com/rin2yh/goreact/compiler/internal/engine/p297.Fn10017
+//go:linkname Fn10017 github.com/rin2yh/goreact/compiler/internal/engine/p341.Fn10017
 func Fn10017(*base.Module, int32, int32)
 //go:linkname Fn10049 github.com/rin2yh/goreact/compiler/internal/engine/p187.Fn10049
 func Fn10049(*base.Module, int32, int32) int32

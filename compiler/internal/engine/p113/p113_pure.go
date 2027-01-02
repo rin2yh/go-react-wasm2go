@@ -6,7 +6,7 @@ import (
 	"unsafe"
 )
 
-func Fn1152(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32) {
+func Fn1143(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32) {
 	a := m.M
 	var dn, b, do, dp, d, V, g, dq, dr, ds, at, z, dt, A, W, du int32
 	var au, av, aw, dv, dw, dx, ax, B, dy, C, X, dz, ay, az, aA, dA int32
@@ -2269,7 +2269,7 @@ aZ:
 	dl = base.F64_convert_i32_u(base.B2i32(aq != 7) | base.B2i32(base.I32_trunc_sat_f64_u(jJ) != 0))
 	goto a0
 }
-func Fn4210(m *base.Module, l0 int32, l1 int32, l2 int32) {
+func Fn4208(m *base.Module, l0 int32, l1 int32, l2 int32) {
 	a := m.M
 	var bQ, b, bR, bS, bT, f, e, d, bU, bV, bW, J, bX, bY, bZ, b0 int32
 	var K, b1, b2, b3, b4, L, b5, b6, b7, b8, N, b9, ca, cb, cc, O int32
@@ -2420,7 +2420,7 @@ h:
 	*(*int64)(unsafe.Add(a, uint32(b)+3408)) = bs
 	*(*int64)(unsafe.Add(a, uint32(b)+688)) = bs
 	*(*int64)(unsafe.Add(a, uint32(b)+696)) = br
-	Fn4209(m, b+3280, l1, b+688)
+	Fn4207(m, b+3280, l1, b+688)
 	a = m.M
 	dq = m.ExcPending
 	if dq != 0 {
@@ -2577,7 +2577,7 @@ n:
 	*(*int64)(unsafe.Add(a, uint32(b)+3408)) = bi
 	*(*int64)(unsafe.Add(a, uint32(b)+1024)) = bi
 	*(*int64)(unsafe.Add(a, uint32(b)+1032)) = bh
-	Fn4209(m, b+3232, l1, b+1024)
+	Fn4207(m, b+3232, l1, b+1024)
 	a = m.M
 	c9 = m.ExcPending
 	if c9 != 0 {
@@ -4504,7 +4504,7 @@ R:
 	goto l
 	goto l
 }
-func Fn4773(m *base.Module, l0 int32, l1 int32, l2 int32) {
+func Fn4782(m *base.Module, l0 int32, l1 int32, l2 int32) {
 	a := m.M
 	var a8, b, a9, ba, x, d, g, bb, h, n, bc, y, z, A, bd, be int32
 	var i, e, bf, bg, bh, bi, bj, bk, bl, bm, bn, bo, bp, bq, br, bs int32
@@ -5170,7 +5170,7 @@ T:
 	*(*int64)(unsafe.Add(a, uint32(b)+616)) = fK
 	fL = *(*int64)(unsafe.Add(a, uint32(b)+3184))
 	*(*int64)(unsafe.Add(a, uint32(b)+608)) = fL
-	Fn1479(m, b+2624, b+608)
+	Fn1472(m, b+2624, b+608)
 	a = m.M
 	cj = m.ExcPending
 	if cj != 0 {
@@ -6128,7 +6128,7 @@ ab:
 	*(*int64)(unsafe.Add(a, uint32(b)+424)) = f0
 	f1 = *(*int64)(unsafe.Add(a, uint32(b)+3120))
 	*(*int64)(unsafe.Add(a, uint32(b)+416)) = f1
-	Fn4772(m, b+3184, b+416)
+	Fn4780(m, b+3184, b+416)
 	a = m.M
 	cr = m.ExcPending
 	if cr != 0 {

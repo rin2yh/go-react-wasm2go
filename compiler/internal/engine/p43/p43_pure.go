@@ -6,7 +6,7 @@ import (
 	"unsafe"
 )
 
-func Fn1711(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32, l5 int32, l6 int32) {
+func Fn1706(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32, l4 int32, l5 int32, l6 int32) {
 	a := m.M
 	var oc, b, od, oe, of, og, oh, oi, es, c, ax, oj, ay, cb, ok, et int32
 	var eu, ev, ol, om, on, oo, op, ew, az, oq, aA, cc, or, ex, ey, ez int32
@@ -7593,7 +7593,7 @@ aw:
 	goto g
 	goto g
 }
-func Fn6771(m *base.Module, l0 int32, l1 int32, l2 int32) {
+func Fn6776(m *base.Module, l0 int32, l1 int32, l2 int32) {
 	b := m.M
 	var ic, a, id, ie, ig, ih, ii, ij, d, a4, al, f, a5, ik, il, im int32
 	var am, in, io, ip, iq, ir, is, it, a6, an, g, a7, iu, iv, iw, ao int32
@@ -9338,7 +9338,7 @@ T:
 	*(*int64)(unsafe.Add(b, uint32(a)+uint32(_consts[441]))) = gm
 	*(*int64)(unsafe.Add(b, uint32(a)+1224)) = gm
 	*(*int64)(unsafe.Add(b, uint32(a)+1232)) = gl
-	Fn1984(m, a+7312, l1, a+1224)
+	Fn1976(m, a+7312, l1, a+1224)
 	b = m.M
 	mD = m.ExcPending
 	if mD != 0 {
@@ -9764,7 +9764,7 @@ aa:
 	*(*int64)(unsafe.Add(b, uint32(a)+uint32(_consts[449]))) = fO
 	*(*int64)(unsafe.Add(b, uint32(a)+2568)) = fO
 	*(*int64)(unsafe.Add(b, uint32(a)+2576)) = fN
-	Fn1984(m, a+7312, l1, a+2568)
+	Fn1976(m, a+7312, l1, a+2568)
 	b = m.M
 	l7 = m.ExcPending
 	if l7 != 0 {
@@ -10216,7 +10216,7 @@ bF:
 	*(*int64)(unsafe.Add(b, uint32(a)+1784)) = uo
 	up = *(*int64)(unsafe.Add(b, uint32(a)+uint32(_consts[484])))
 	*(*int64)(unsafe.Add(b, uint32(a)+1792)) = up
-	Fn1984(m, a+7312, l1, a+1784)
+	Fn1976(m, a+7312, l1, a+1784)
 	b = m.M
 	ls = m.ExcPending
 	if ls != 0 {
@@ -11335,7 +11335,7 @@ cl:
 	*(*int64)(unsafe.Add(b, uint32(a)+3688)) = ql
 	qm = *(*int64)(unsafe.Add(b, uint32(a)+uint32(_consts[436])))
 	*(*int64)(unsafe.Add(b, uint32(a)+3696)) = qm
-	Fn1984(m, a+7312, l1, a+3688)
+	Fn1976(m, a+7312, l1, a+3688)
 	b = m.M
 	jX = m.ExcPending
 	if jX != 0 {
@@ -11904,7 +11904,7 @@ cK:
 	*(*int64)(unsafe.Add(b, uint32(a)+3928)) = sV
 	sW = *(*int64)(unsafe.Add(b, uint32(a)+uint32(_consts[474])))
 	*(*int64)(unsafe.Add(b, uint32(a)+3936)) = sW
-	Fn1984(m, a+7312, l1, a+3928)
+	Fn1976(m, a+7312, l1, a+3928)
 	b = m.M
 	kS = m.ExcPending
 	if kS != 0 {
@@ -12263,7 +12263,7 @@ cX:
 	*(*int64)(unsafe.Add(b, uint32(a)+uint32(_consts[246]))) = r0
 	r1 = *(*int64)(unsafe.Add(b, uint32(a)+uint32(_consts[474])))
 	*(*int64)(unsafe.Add(b, uint32(a)+uint32(_consts[245]))) = r1
-	Fn1984(m, a+7312, l1, a+4648)
+	Fn1976(m, a+7312, l1, a+4648)
 	b = m.M
 	kz = m.ExcPending
 	if kz != 0 {

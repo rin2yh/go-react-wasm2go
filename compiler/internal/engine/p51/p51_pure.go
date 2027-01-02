@@ -6,7 +6,7 @@ import (
 	"unsafe"
 )
 
-func Fn7590(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32) {
+func Fn7594(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32) {
 	a := m.M
 	var fu, b, fv, fw, i, bc, c, bd, fx, be, fy, fz, fA, fB, fC, fD int32
 	var fE, fF, fG, fH, e, bf, bg, fI, bh, bi, fJ, bj, bk, fK, bl, bm int32
@@ -984,7 +984,7 @@ X:
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[71]))) = kI
 	kJ = *(*int64)(unsafe.Add(a, uint32(l3)))
 	*(*int64)(unsafe.Add(a, uint32(b)+uint32(_consts[72]))) = kJ
-	Fn7591(m, b+8656, i)
+	Fn7595(m, b+8656, i)
 	a = m.M
 	f6 = m.ExcPending
 	if f6 != 0 {
@@ -4976,7 +4976,7 @@ br:
 	ft = base.F64_add(bb, fs)
 	goto bs
 }
-func Fn8339(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32) {
+func Fn8340(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32) {
 	a := m.M
 	var hA, b, hB, hC, hD, hE, hF, hG, hH, hI, hJ, hK, hL, bH, c, l int32
 	var bI, bJ, hM, hN, hO, hP, hQ, hR, hS, hT, hU, hV, hW, hX, hY, hZ int32
@@ -11029,7 +11029,7 @@ cO:
 	*(*int64)(unsafe.Add(a, uint32(l0))) = z1
 	goto cP
 }
-func Fn8491(m *base.Module, l0 int32, l1 int32, l2 int32) {
+func Fn8490(m *base.Module, l0 int32, l1 int32, l2 int32) {
 	a := m.M
 	var bD, b, bE, bF, bG, f, e, d, bH, bI, bJ, v, bK, bL, bM, bN int32
 	var w, bO, bP, bQ, bR, x, bS, bT, bU, bV, y, bW, bX, bY, bZ, z int32
@@ -11182,7 +11182,7 @@ h:
 	*(*int64)(unsafe.Add(a, uint32(b)+3376)) = bg
 	*(*int64)(unsafe.Add(a, uint32(b)+656)) = bg
 	*(*int64)(unsafe.Add(a, uint32(b)+664)) = bf
-	Fn8490(m, b+3216, l1, b+656)
+	Fn8489(m, b+3216, l1, b+656)
 	a = m.M
 	db = m.ExcPending
 	if db != 0 {
@@ -11277,7 +11277,7 @@ m:
 	*(*int64)(unsafe.Add(a, uint32(b)+3376)) = a4
 	*(*int64)(unsafe.Add(a, uint32(b)+960)) = a4
 	*(*int64)(unsafe.Add(a, uint32(b)+968)) = a3
-	Fn8490(m, b+3168, l1, b+960)
+	Fn8489(m, b+3168, l1, b+960)
 	a = m.M
 	cW = m.ExcPending
 	if cW != 0 {

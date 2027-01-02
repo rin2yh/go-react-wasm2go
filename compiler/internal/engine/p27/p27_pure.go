@@ -6,7 +6,7 @@ import (
 	"unsafe"
 )
 
-func Fn935(m *base.Module, l0 int32, l1 int32) {
+func Fn929(m *base.Module, l0 int32, l1 int32) {
 	a := m.M
 	var ak, b, al, am, e, d, an, ao, ap, aq, ar, as, y, h, at, z int32
 	var au, av, aw, ax, ay, az, aA, aB, w, i, A, aC, aD, aE, aF, x int32
@@ -549,7 +549,7 @@ i:
 	*(*uint16)(unsafe.Add(a, uint32(f)+6)) = uint16(D)
 	goto j
 }
-func Fn5815(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32) {
+func Fn5820(m *base.Module, l0 int32, l1 int32, l2 int32, l3 int32) {
 	a := m.M
 	var A, b, B, C, D, f, d, E, h, g, F, l, i, G, n, H int32
 	var I, J, K, L, N, e, O, P, Q, R, S, T, U, V, W, X int32
