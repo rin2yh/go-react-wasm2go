@@ -4,7 +4,7 @@ Records of design decisions and the reasons for them, oldest first.
 
 File names are "creation time (Japan time)-name.md". Create the time with `TZ=Asia/Tokyo date +%Y%m%d%H%M%S`.
 
-An ADR keeps its body once it is merged. Only the status on line 3 changes, for example to `Replaced by`, and `dev/adr.sh` checks this in CI.
+An ADR keeps its body once it is merged. Only the status on line 3 changes, for example to `Replaced by`, and CI checks this.
 
 | Date | Decision |
 |---|---|
