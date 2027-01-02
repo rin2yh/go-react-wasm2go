@@ -58,11 +58,14 @@ jobs:
           cache-dependency-path: |
             dev/e2e/cmd/gotest/main.go
             dev/e2e/go.sum
+            site/go.sum
             internal/engine/**
             internal/enginedev/**
             internal/engineserver/**
       - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium && go -C dev/e2e build -o ../bin/ ./cmd/...
       - run: go vet ./cmd/goreact ./dev/convert/porffor ./react ./server ./internal/served ./internal/wire ./examples/fullstack/... ./examples/ssr/... ./examples/playground/... && go test ./cmd/goreact ./react ./internal/wire ./examples/fullstack/... ./examples/playground/... && go test -race ./server && go -C dev/e2e vet ./... && GOOS=js GOARCH=wasm go vet ./react ./tag ./browser ./examples/... ./dev/... && GOOS=js GOARCH=wasm go test -count=1 -exec "$PWD/dev/bin/gotest" ./react ./tag ./browser
+      - name: The documentation site, a module of its own
+        run: go -C site vet ./... && go -C site test ./... && GOOS=js GOARCH=wasm go -C site vet ./...
       - name: Go tests pass with the development build of React
         run: GOOS=js GOARCH=wasm go test -count=1 -short -tags goreact_dev -exec "$PWD/dev/bin/gotest" ./react ./tag ./browser
   # Build apps as a user does, and operate them in the browser
@@ -78,11 +81,12 @@ jobs:
           cache-dependency-path: |
             dev/e2e/start_test.go
             dev/e2e/go.sum
+            site/go.sum
             internal/engine/**
             internal/enginedev/**
             internal/engineserver/**
       - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium
-      - run: go -C dev/e2e test -count=1 -v -run 'Start|Fullstack|SSR|Playground' .
+      - run: go -C dev/e2e test -count=1 -v -run 'Start|Fullstack|SSR|Playground|Site' .
   # Compare with plain React
   e2e-compare:
     runs-on: ubuntu-24.04

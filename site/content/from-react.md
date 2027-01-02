@@ -159,4 +159,4 @@ return react.Fragment(
 | A class with `getDerivedStateFromError` | `react.ErrorBoundary(fallback, ...)` |
 | ESLint's `rules-of-hooks` and `exhaustive-deps` | `goreact vet` |
 
-For what is still missing, see the [README](../README.md#what-works-and-what-does-not-yet).
+For what is still missing, see the [README](../../README.md#what-works-and-what-does-not-yet).

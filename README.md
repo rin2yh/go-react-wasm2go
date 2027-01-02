@@ -61,11 +61,11 @@ If your editor cannot find `browser`, set the environment variables `GOOS=js GOA
 
 ## Documentation
 
-- [Coming from React](docs/from-react.md): how to write in Go what you write in JSX
-- [Writing the server in Go too](docs/fullstack.md): combine a `net/http` API and a UI in one app
-- [Rendering on the server](docs/server-rendering.md): send the HTML of the first render, and take it over in the browser
-- API: [`react`](https://pkg.go.dev/github.com/rin2yh/goreact/react), [`tag`](https://pkg.go.dev/github.com/rin2yh/goreact/tag), [`browser`](https://pkg.go.dev/github.com/rin2yh/goreact/browser?GOOS=js&GOARCH=wasm), [`server`](https://pkg.go.dev/github.com/rin2yh/goreact/server) and [the `goreact` command](docs/api.md)
-- [Performance](docs/performance.md) and [compatibility](docs/conformance.md)
+- [Coming from React](site/content/from-react.md): how to write in Go what you write in JSX
+- [Writing the server in Go too](site/content/fullstack.md): combine a `net/http` API and a UI in one app
+- [Rendering on the server](site/content/server-rendering.md): send the HTML of the first render, and take it over in the browser
+- API: [`react`](https://pkg.go.dev/github.com/rin2yh/goreact/react), [`tag`](https://pkg.go.dev/github.com/rin2yh/goreact/tag), [`browser`](https://pkg.go.dev/github.com/rin2yh/goreact/browser?GOOS=js&GOARCH=wasm), [`server`](https://pkg.go.dev/github.com/rin2yh/goreact/server) and [the `goreact` command](site/content/api.md)
+- [Performance](site/content/performance.md) and [compatibility](site/content/conformance.md)
 - [How the conversion works](docs/porffor.md), [decision records](docs/adr/README.md) and [records of the QuickJS version](docs/quickjs/README.md), the earlier approach
 
 ## Examples
@@ -114,8 +114,8 @@ If your editor cannot find `browser`, set the environment variables `GOOS=js GOA
 Things to know before using it:
 
 - **Size**: the wasm sent to the browser is about 6.6 MB gzipped
-- **Speed**: slower than plain React. Creating a list of 1,000 rows takes about 0.6 seconds. If you render only the visible part, every operation finishes within 50 ms ([measurements](docs/performance.md))
-- **Tested browsers**: Chromium, Firefox and the Linux build of WebKit. On an iPhone, only Japanese input and media events were checked, in a browser view inside an app. Safari itself and Android phones are not tested ([results](docs/conformance.md#checking-with-apps))
+- **Speed**: slower than plain React. Creating a list of 1,000 rows takes about 0.6 seconds. If you render only the visible part, every operation finishes within 50 ms ([measurements](site/content/performance.md))
+- **Tested browsers**: Chromium, Firefox and the Linux build of WebKit. On an iPhone, only Japanese input and media events were checked, in a browser view inside an app. Safari itself and Android phones are not tested ([results](site/content/conformance.md#checking-with-apps))
 - **CSP**: it does not run on pages that forbid `unsafe-eval`
 
 ## Contributing

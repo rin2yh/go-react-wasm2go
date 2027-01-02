@@ -1,0 +1,42 @@
+name: pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+# Let a deployment that has started finish, and deploy only the newest of those that wait
+concurrency:
+  group: pages
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  # Write every page of the documentation as HTML, with the wasm that takes them over
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: "1.27"
+          cache-dependency-path: |
+            site/go.sum
+            internal/engine/**
+            internal/engineserver/**
+      - run: go -C site run . -o "$RUNNER_TEMP/site"
+      - uses: actions/upload-pages-artifact@v5.0.1
+        with: { path: "${{ runner.temp }}/site" }
+  deploy:
+    needs: build
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    permissions:
+      pages: write # Deploy
+      id-token: write # Prove that the deployment comes from this workflow
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5.0.1

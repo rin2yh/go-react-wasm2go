@@ -1,6 +1,6 @@
 # Render on the server
 
-The wasm takes a moment to download and start. The [server rendering example](../examples/ssr) sends the HTML of the first render from the server, so the page is readable before that, and the browser takes over the same elements. Run this command inside this repository.
+The wasm takes a moment to download and start. The [server rendering example](../../examples/ssr) sends the HTML of the first render from the server, so the page is readable before that, and the browser takes over the same elements. Run this command inside this repository.
 
 ```bash
 go run ./examples/ssr
@@ -38,4 +38,4 @@ Things to know:
 - Input made before the wasm starts is not passed to the components
 - Importing `server` adds about 28 MB to the server's binary
 
-The rules are in the [documentation of `server`](https://pkg.go.dev/github.com/rin2yh/goreact/server), and the reasons in the [decision record](adr/20261231140239-server-rendering.md).
+The rules are in the [documentation of `server`](https://pkg.go.dev/github.com/rin2yh/goreact/server), and the reasons in the [decision record](../../docs/adr/20261231140239-server-rendering.md).

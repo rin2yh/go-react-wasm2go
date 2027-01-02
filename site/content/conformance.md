@@ -8,7 +8,7 @@ Results of running the tests of React v19.3.1 (261 files) with the converted Rea
 | Converted to Go (2026-12-30) | 5717 | 122 | 22 |
 | QuickJS version (2026-12-29) | 5747 | 92 | 22 |
 
-Most of the 92 tests that failed in the QuickJS version also fail with plain React in Chromium ([records](quickjs/conformance.md)).
+Most of the 92 tests that failed in the QuickJS version also fail with plain React in Chromium ([records](../../docs/quickjs/conformance.md)).
 
 ## The 30 tests that pass only in the QuickJS version
 
@@ -24,7 +24,7 @@ All of them need changes in Porffor itself ([#21](https://github.com/rin2yh/gore
 
 Functions generated from JS check the stack depth at the start, and throw a `RangeError` beyond the limit, as V8 does (`dev/convert/entry.c`). React's server rendering catches it and starts again from a shallower point.
 
-In Go, each C function becomes one Go function. With `GOOS=js`, Go turns function calls into wasm calls, so the browser's own stack overflows after several thousand levels. Go cannot catch that, and the whole program stops. To avoid this, the Go side unwinds the browser's stack every time 128 KB of stack is used (`Unwind` in `browser.go`). When a `panic` is `recover`ed, Go returns from all the wasm calls before it continues. The reasons and the alternatives are in the [ADR](adr/20261230174104-deep-recursion.md).
+In Go, each C function becomes one Go function. With `GOOS=js`, Go turns function calls into wasm calls, so the browser's own stack overflows after several thousand levels. Go cannot catch that, and the whole program stops. To avoid this, the Go side unwinds the browser's stack every time 128 KB of stack is used (`Unwind` in `browser.go`). When a `panic` is `recover`ed, Go returns from all the wasm calls before it continues. The reasons and the alternatives are in the [ADR](../../docs/adr/20261230174104-deep-recursion.md).
 
 How deep can calls go? Measured in Chromium (2026-12-30). The left value is a depth that worked, and the right value is a depth that threw a `RangeError`.
 
@@ -46,8 +46,8 @@ How deep can calls go? Measured in Chromium (2026-12-30). The left value is a de
 - `expect`, mocks and fake timers come from the jest packages unchanged. The transforms also use React's jest settings
 - jest-mock creates named mocks with `new Function`. Converted code cannot run that, so an equivalent function is returned (`dev/conformance/harness.js`)
 - esbuild renames functions and classes that share a name with an outer one, for example to `Foo2`. For the test files, it is told to restore the original names (`keepNames`)
-- `simulateEventDispatch`, which imitates user actions, depends on the internals of jsdom, so it is replaced with one that uses `__asUser` in `bridge.cjs` ([how the conversion works](porffor.md#passing-values-to-and-from-the-browser))
-- Tests that call `new JSDOM(...)` use a real `<iframe>` ([ADR: jsdom and iframes](adr/20261230075402-jsdom-iframe.md))
+- `simulateEventDispatch`, which imitates user actions, depends on the internals of jsdom, so it is replaced with one that uses `__asUser` in `bridge.cjs` ([how the conversion works](../../docs/porffor.md#passing-values-to-and-from-the-browser))
+- Tests that call `new JSDOM(...)` use a real `<iframe>` ([ADR: jsdom and iframes](../../docs/adr/20261230075402-jsdom-iframe.md))
 - `harness.js` takes the place of jest: it manages modules and runs `describe` / `it`. `shims.js` replaces only the parts of the Node.js standard modules that the tests need. Its streams do not control flow
 - `insertNodesAndExecuteScripts`, which feeds in server-rendered output, is replaced with one that continues only after the browser's microtasks have been flushed
 - `ReactJSDOM.js` modifies `jsdom`, so each load gets a fresh one
@@ -58,7 +58,7 @@ How deep can calls go? Measured in Chromium (2026-12-30). The left value is a de
 
 ## How to run
 
-The `conformance` job in [`ci.yml`](../.github/workflows/ci.yml) shows every step, from the React checkout to the run. For other ways to build and run them, see the top of `dev/conformance/build.sh` and `dev/bin/conformance -h`.
+The `conformance` job in [`ci.yml`](../../.github/workflows/ci.yml) shows every step, from the React checkout to the run. For other ways to build and run them, see the top of `dev/conformance/build.sh` and `dev/bin/conformance -h`.
 
 A single Go wasm would be too large, so for that version `split.mjs` divides the tests into groups of similar size.
 
@@ -66,7 +66,7 @@ A single Go wasm would be too large, so for that version `split.mjs` divides the
 
 The same app runs on plain React and on the converted version. The same operations are performed in Chromium, Firefox and WebKit (the engine of Safari), and the results must match (`dev/e2e/test.sh`).
 
-Each scenario is a story: one small component in `dev/e2e/stories/`, shown alone on the page, plus the operations in `dev/e2e/compare.go`. Behavior that React's own tests already cover, such as portals and reordering, has no story ([ADR](adr/20261231142734-stories.md)).
+Each scenario is a story: one small component in `dev/e2e/stories/`, shown alone on the page, plus the operations in `dev/e2e/compare.go`. Behavior that React's own tests already cover, such as portals and reordering, has no story ([ADR](../../docs/adr/20261231142734-stories.md)).
 
 | Story | What it covers |
 |---|---|
@@ -91,4 +91,4 @@ Results (2026-12-31). "By hand" means that `test.sh` does not run it.
 - On a real iPhone, `media` and a shorter `ime` (converting and committing a word, then inserting a character in the middle, in one input) matched by hand. They ran in the browser view inside the Claude app, which uses the WebKit of iOS. Its user agent says iOS 18.7. The volume stays at 1 there in both versions, because iOS does not let a page change it
 - Safari itself on macOS and iOS, Android phones, and video with a picture are not checked
 
-The reasons for the methods are in the [ADR](adr/20261231132642-other-browsers.md).
+The reasons for the methods are in the [ADR](../../docs/adr/20261231132642-other-browsers.md).
