@@ -20,7 +20,7 @@ type rowProps struct {
 	pick func(int)
 }
 
-var row = react.Component(func(_ *react.Ctx, p rowProps) react.Node { return line(p, tag.LiProps{}) }, react.Memo())
+var row = react.Memo(react.Component(func(_ *react.Ctx, p rowProps) react.Node { return line(p, tag.LiProps{}) }))
 
 func line(p rowProps, li tag.LiProps) react.Node {
 	if p.on {

@@ -17,8 +17,10 @@ type (
 
 var (
 	row     = Component(func(c *Ctx, n int) Node { return n })
-	memoRow = Component(func(c *Ctx, n int) Node { return n }, Memo(), DisplayName("memoRow"))
+	memoRow = Memo(Component(func(c *Ctx, n int) Node { return n }))
 )
+
+func init() { SetDisplayName(memoRow, "memoRow") }
 
 func declared(*Ctx) Node { return nil }
 
@@ -89,8 +91,11 @@ func Test_writer_writeNode(t *testing.T) {
 		want(t, f.took(), `1 ["memoRow" true fn4]`)
 		want(t, write(CreateElement(memoRow, 7)), `<undefined held4 {"f":box5 "p":box3}>`)
 		f.replies = [][]any{{false, f.held(6)}}
-		want(t, write(CreateElement(Component(func(*Ctx, int) Node { return nil }, Memo()), 7))[:16], "<undefined held6")
+		want(t, write(CreateElement(Memo(Component(func(*Ctx, int) Node { return nil })), 7))[:16], "<undefined held6")
 		f.took()
+		panics(t, "react: cannot memoize value_test.go:19 after it is rendered", func() { Memo(row) })
+		panics(t, "react: cannot name memoRow after it is rendered", func() { SetDisplayName(memoRow, "other") })
+		SetDisplayName(Memo(memoRow), "memoRow")
 
 		f.replies = [][]any{{false, f.held(5)}}
 		c := CreateContext("default")
@@ -106,7 +111,7 @@ func Test_writer_writeNode(t *testing.T) {
 		want(t, write(CreateElement(plain, map[string]any{"key": "k"}))[:10], `<"k" held7`)
 		want(t, write(CreateElement(page(plain), Props{}))[:16], "<undefined held7")
 
-		want(t, f.took(), `1 ["value_test.go:103" false fn10]`)
+		want(t, f.took(), `1 ["value_test.go:108" false fn10]`)
 		f.replies = [][]any{{false, f.held(9)}}
 		want(t, write(CreateElement(Component(declared), Props{}))[:16], "<undefined held9")
 		want(t, f.took(), `1 ["declared" false fn13]`)
@@ -114,6 +119,9 @@ func Test_writer_writeNode(t *testing.T) {
 		const shape = ". Pass func(*react.Ctx) react.Node, or one that also takes props"
 		panics(t, "react: cannot make a component from string"+shape, func() { Component("x") })
 		panics(t, "react: cannot make a component from func() interface {}"+shape, func() { Component(func() Node { return nil }) })
+		panics(t, "react: cannot make a component from func(int) interface {}"+shape, func() { Component(func(int) Node { return nil }) })
+		panics(t, "react: cannot make a component from func(*react.Ctx, int, int) interface {}"+shape, func() { Component(func(*Ctx, int, int) Node { return nil }) })
+		panics(t, "react: cannot make a component from func(*react.Ctx) string"+shape, func() { Component(func(*Ctx) string { return "" }) })
 		panics(t, "react: cannot make a component from func(*react.Ctx)"+shape, func() { Component(func(*Ctx) {}) })
 		panics(t, "react: cannot make a component from nil"+shape, func() { Component[func(*Ctx) Node](nil) })
 		panics(t, "react: cannot make a component from interface {}"+shape, func() { Component[any](nil) })
