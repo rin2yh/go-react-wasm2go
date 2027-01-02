@@ -50,8 +50,10 @@ func TestComponent(t *testing.T) {
 		{"twice", func() { react.Component(plain); react.Component(plain) }, ""},
 		{"Memo twice", func() { react.Memo(react.Memo(react.Component(plain))) }, ""},
 		{"Memo of a plain function", func() { react.Memo(func(*react.Ctx) react.Node { return nil }) }, "react: react_test.go:52 is not a component. Create it with react.Component"},
-		{"Memo of another value", func() { react.Memo(1) }, "react: int is not a component. Create it with react.Component"},
-		{"SetDisplayName of a plain function", func() { react.SetDisplayName(func(*react.Ctx) react.Node { return nil }, "x") }, "react: react_test.go:54 is not a component. Create it with react.Component"},
+		{"Memo of a number", func() { react.Memo(1) }, "react: int is not a component. Create it with react.Component"},
+		{"Memo of a string", func() { react.Memo("row") }, "react: string is not a component. Create it with react.Component"},
+		{"Memo of a nil function", func() { react.Memo[func(*react.Ctx) react.Node](nil) }, "react: func(*react.Ctx) interface {} is not a component. Create it with react.Component"},
+		{"SetDisplayName of a plain function", func() { react.SetDisplayName(func(*react.Ctx) react.Node { return nil }, "x") }, "react: react_test.go:56 is not a component. Create it with react.Component"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			defer func() {

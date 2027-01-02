@@ -243,9 +243,9 @@ func (rt *Runtime) component(f any) *Object {
 		c := find(f)
 		c.Lock()
 		c.rendered = true
-		name, memo := c.name, c.memo
+		s := c.settings
 		c.Unlock()
-		t = rt.call(fnComponent, name, memo, jsFunc(func(a []any) any { return unbox(a[0]).(renderer).render(&rt.ctx, unbox(a[1])) })).(*Object)
+		t = rt.call(fnComponent, s.name, s.memo, jsFunc(func(a []any) any { return unbox(a[0]).(renderer).render(&rt.ctx, unbox(a[1])) })).(*Object)
 		rt.types[k] = t
 	}
 	return t
