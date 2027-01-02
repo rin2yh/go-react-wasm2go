@@ -9,6 +9,10 @@ updates:
     directory: /dev/e2e
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
+  - package-ecosystem: gomod
+    directory: /site
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }

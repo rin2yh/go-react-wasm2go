@@ -31,7 +31,7 @@ If only the visible part is rendered (30 rows plus 5 above and below), every ope
 
 Startup, from opening the page to the first render with almost no network time, takes about 0.5 seconds. The wasm is 6.6 MB gzipped.
 
-The values of the QuickJS version are in the [records](quickjs/performance.md).
+The values of the QuickJS version are in the [records](../../docs/quickjs/performance.md).
 
 ## How to measure
 

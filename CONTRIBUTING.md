@@ -22,10 +22,14 @@ Enable the hook that runs the linters once in each clone. Disable a linter for a
 
 To find the commands, look at the files that use them:
 
-- **Tests**: [`ci.yml`](.github/workflows/ci.yml), which also installs the browsers. `test-go` covers the packages and the `goreact` command, `e2e-apps` the steps in the README, the full-stack example, the example rendered on the server and the playground, and `e2e-compare` the comparison with plain React
+- **Tests**: [`ci.yml`](.github/workflows/ci.yml), which also installs the browsers. `test-go` covers the packages and the `goreact` command, `e2e-apps` the steps of the first page of the documentation, the full-stack example, the example rendered on the server and the playground, and `e2e-compare` the comparison with plain React. [`site.yml`](.github/workflows/site.yml) covers the documentation site, which `dev/lint.sh` leaves out unless it is run as `dev/lint.sh site`
 - **Everything else**: the scripts in `dev/`, which explain themselves at the top. To list them:
 
       git grep -hE '^# +dev/' dev
+
+The documentation site is written with goreact, in `site`. Its pages are the files in `site/content`. To build it and open it in the browser:
+
+    go -C site run .
 
 [How the conversion works](docs/porffor.md) describes how React becomes Go.
 

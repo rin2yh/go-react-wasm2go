@@ -7,4 +7,4 @@ Write everything in this repository in English: documents, messages, test names,
 ## While working
 
 - Read [Working on the code](CONTRIBUTING.md#working-on-the-code) for the setup, and for where to find the commands
-- When usage changes, update the doc comments of `react`, `tag` and `browser`, or [docs/api.md](docs/api.md) for the `goreact` command
+- When usage changes, update the doc comments of `react`, `tag` and `browser`, or [site/content/api.md](site/content/api.md) for the `goreact` command

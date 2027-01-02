@@ -41,5 +41,6 @@ jobs:
       - run: GOOS=js GOARCH=wasm go build ./internal/page
       # CodeQL does not notice builds with go -C
       - run: cd dev/e2e && go build -o /dev/null ./...
+      - run: cd site && go build ./app ./page
       - uses: github/codeql-action/analyze@v4.39.7
         with: { category: "/language:go" }

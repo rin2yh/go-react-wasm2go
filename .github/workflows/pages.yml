@@ -1,0 +1,58 @@
+name: pages
+on:
+  push:
+    branches: [main]
+    paths:
+      - site/**
+      - docs/*.png
+      - react/**
+      - tag/**
+      - browser/**
+      - server/**
+      - internal/engine/**
+      - internal/engineserver/**
+      - internal/guest/**
+      - internal/wire/**
+      - cmd/goreact/main.go
+      - cmd/goreact/app.js
+      - go.mod
+      - .github/workflows/pages.yml
+      - "!site/e2e/**"
+      - "!**/*_test.go"
+  workflow_dispatch:
+# Not cancelled as in ci.yml, so that a deployment that has started completes
+concurrency:
+  group: pages
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version: "1.27"
+          cache-dependency-path: |
+            site/go.sum
+            internal/engine/**
+            internal/engineserver/**
+      - run: go -C site run . -o "$RUNNER_TEMP/site"
+      - uses: actions/upload-pages-artifact@v5.0.1
+        with: { path: "${{ runner.temp }}/site" }
+  deploy:
+    needs: build
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5.0.1

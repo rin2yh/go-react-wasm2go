@@ -20,7 +20,7 @@ import (
 func TestE2EStart(t *testing.T) {
 	defer failOnPanic(t)
 	root, dir := web.Must(web.Root()), t.TempDir()
-	readme := string(web.Must(os.ReadFile(filepath.Join(root, "README.md"))))
+	readme := string(web.Must(os.ReadFile(filepath.Join(root, "site", "content", "index.md"))))
 	code := regexp.MustCompile("(?s)```go\n(.*?)```").FindStringSubmatch(readme)[1]
 	app := project{dir}
 	app.write("main.go", code)
