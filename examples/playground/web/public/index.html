@@ -24,6 +24,10 @@ h2{font-size:13px;font-weight:600;margin:0 8px 6px;text-transform:uppercase;lett
 #examples button[aria-current=true]{background:var(--blue);color:#fff}
 #examples button:disabled{cursor:default}
 #examples button:disabled:not([aria-current=true]){opacity:.55}
+button[aria-busy=true]{display:inline-flex;align-items:center;justify-content:space-between;gap:8px}
+button[aria-busy=true]::after{content:"";flex:none;width:14px;height:14px;border:2px solid;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){button[aria-busy=true]::after{animation-duration:4s}}
 section{display:flex;flex-direction:column;min-height:0}
 #editor{border-right:1px solid var(--line)}
 #files{display:flex;overflow-x:auto;background:var(--zone);border-bottom:1px solid var(--line)}

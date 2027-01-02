@@ -22,6 +22,7 @@ type progress struct {
 	log    string
 	busy   bool
 	runs   int
+	page   string
 }
 
 func loadCatalog() (c catalog, err error) {
@@ -34,7 +35,7 @@ func loadCatalog() (c catalog, err error) {
 	if len(c.examples) == 0 {
 		return c, fmt.Errorf("examples.json lists no example")
 	}
-	return c, servePreview()
+	return c, nil
 }
 
 func firstFile(p project.Project) string {
@@ -59,9 +60,9 @@ func show(b *builder, setState react.Setter[progress], t project.Toolchain, p pr
 	}
 	setState.Update(func(s progress) progress {
 		if err != nil {
-			return progress{status: "Build failed", log: err.Error(), runs: s.runs}
+			return progress{status: "Build failed", log: err.Error(), runs: s.runs, page: s.page}
 		}
-		return progress{status: "Starting", busy: true, runs: s.runs}
+		return progress{status: "Starting", busy: true, runs: s.runs, page: s.page}
 	})
 }
 
@@ -99,6 +100,7 @@ var Editor = react.Component(func(c *react.Ctx) react.Node {
 					if r.ok {
 						s.status = fmt.Sprintf("Built in %.1f s", r.seconds)
 						s.runs++
+						s.page = r.page
 					}
 					return s
 				})
@@ -115,6 +117,11 @@ var Editor = react.Component(func(c *react.Ctx) react.Node {
 			setLoaded.Set(found)
 			setProject.Set(first)
 			setFile.Set(firstFile(first))
+			setState.Set(progress{status: "Preparing the preview", busy: true})
+			if err := b.prepare(); err != nil {
+				setState.Set(progress{status: "Could not start", log: err.Error(), busy: true})
+				return
+			}
 			show(b, setState, found.toolchain, first)
 		}()
 		return b.stop
@@ -144,6 +151,7 @@ var Editor = react.Component(func(c *react.Ctx) react.Node {
 					Type:        "button",
 					Disabled:    state.busy,
 					AriaCurrent: e.Name == p.Name,
+					AriaBusy:    state.busy && e.Name == p.Name,
 					OnClick:     func(*react.Event) { open(e) },
 				},
 				e.Name,
@@ -163,12 +171,11 @@ var Editor = react.Component(func(c *react.Ctx) react.Node {
 	}
 	var preview, log react.Node
 	if state.runs > 0 {
-		preview = tag.Iframe(tag.IframeProps{
-			Key:   state.runs,
-			ID:    "preview",
-			Title: "Preview",
-			Src:   fmt.Sprintf("preview/index.html?run=%d", state.runs),
-		})
+		frame := tag.IframeProps{Key: state.runs, ID: "preview", Title: "Preview", SrcDoc: state.page}
+		if state.page == "" {
+			frame.Src = fmt.Sprintf("preview/index.html?run=%d", state.runs)
+		}
+		preview = tag.Iframe(frame)
 	}
 	if state.log != "" {
 		log = tag.Pre(tag.PreProps{ID: "log"}, state.log)
@@ -181,6 +188,7 @@ var Editor = react.Component(func(c *react.Ctx) react.Node {
 					ID:       "run",
 					Type:     "button",
 					Disabled: blocked,
+					AriaBusy: state.busy,
 					OnClick:  func(*react.Event) { run() },
 				},
 				"Run",

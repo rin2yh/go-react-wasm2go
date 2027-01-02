@@ -159,10 +159,13 @@ importScripts("toolchain/wasm_exec.js");
 const download = async (name) => {
   const res = await fetch(`toolchain/${name}.gz`);
   if (!res.ok) throw new Error(`${name}: ${res.status} ${res.statusText}`);
-  return new Response(res.body.pipeThrough(new DecompressionStream("gzip")), { headers: { "Content-Type": "application/wasm" } });
+  const data = new Uint8Array(await res.arrayBuffer());
+  if (data[0] !== 0x1f || data[1] !== 0x8b) return data;
+  const unpacked = new Blob([data]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return new Uint8Array(await new Response(unpacked).arrayBuffer());
 };
 
-const loadTool = async (name) => WebAssembly.compileStreaming(await download(`${name}.wasm`));
+const loadTool = async (name) => WebAssembly.compile(await download(`${name}.wasm`));
 
 const tools = {};
 const toolOf = (name) => (tools[name] ??= loadTool(name).catch((e) => {
@@ -178,7 +181,7 @@ const mount = async (packages) => {
   const missing = Object.keys(packages).filter((name) => !archives.has(name)), total = missing.length;
   const fetchNext = async () => {
     for (let name; (name = missing.pop());) {
-      archives.set(name, new Uint8Array(await (await download(`pkg/${name}.a`)).arrayBuffer()));
+      archives.set(name, await download(`pkg/${name}.a`));
       report(`Downloading packages: ${total - missing.length} of ${total}`);
     }
   };
@@ -223,17 +226,22 @@ const build = async (job) => {
     if (await run(step.tool, step.args) !== 0) return false;
   }
   const program = files.get(job.output);
-  await publish({ ...job.public, "app.wasm": program.data.subarray(0, program.size) });
-  return true;
+  return program.data.slice(0, program.size);
 };
 
 onmessage = async ({ data }) => {
   const started = performance.now();
-  let ok = false;
+  let program = null;
   try {
-    ok = await build(data);
+    program = await build(data);
+    if (program && data.serve) {
+      await publish({ ...data.public, "app.wasm": program });
+      program = null;
+    }
   } catch (e) {
     log += `${e}\n`;
+    program = false;
   }
-  postMessage({ type: "built", ok, log, seconds: (performance.now() - started) / 1000 });
+  const built = { type: "built", ok: program !== false, log, seconds: (performance.now() - started) / 1000, program: program || null };
+  postMessage(built, program ? [program.buffer] : []);
 };

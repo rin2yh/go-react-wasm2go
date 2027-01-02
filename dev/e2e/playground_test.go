@@ -79,6 +79,18 @@ func TestE2EPlayground(t *testing.T) {
 			t.Error("Run is enabled after an edit")
 		}
 	})
+	step("a page without a service worker marks the example as busy, then shows it", func(t *testing.T) {
+		alone := web.Must(browser.NewPage(playwright.BrowserNewPageOptions{ServiceWorkers: playwright.ServiceWorkerPolicyBlock}))
+		defer alone.Close()
+		web.Must(alone.Goto("http://" + addr))
+		web.Do(expect.Locator(alone.Locator("#examples [aria-busy=true]")).ToHaveText("shop"))
+		web.Do(expect.Locator(alone.Locator("#status")).ToHaveText(built))
+		web.Do(expect.Locator(alone.Locator("[aria-busy=true]")).ToHaveCount(0))
+		web.Do(expect.Locator(alone.FrameLocator("#preview").Locator("#search")).ToBeVisible())
+		if src := web.Must(alone.Locator("#preview").GetAttribute("src")); src != "" {
+			t.Errorf("the preview is loaded from %q", src)
+		}
+	})
 	for _, l := range log.Lines() {
 		t.Error("page error: ", l)
 	}
