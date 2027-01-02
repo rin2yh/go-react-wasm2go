@@ -23,5 +23,5 @@ dev/node_modules/.bin/oxlint -c dev/.oxlintrc.json || status=1
 GOOS=js GOARCH=wasm "$lint" run ./react ./tag ./browser ./internal/page ./examples/... ./dev/... || status=1
 go run ./cmd/goreact vet ./examples/... || status=1
 # The documentation site is a module of its own
-(cd site && "$lint" run ./... && GOOS=js GOARCH=wasm "$lint" run ./... && go run github.com/rin2yh/goreact/cmd/goreact vet ./...) || status=1
+(cd site && go vet ./... && GOOS=js GOARCH=wasm go vet ./... && "$lint" run ./... && GOOS=js GOARCH=wasm "$lint" run ./... && go run github.com/rin2yh/goreact/cmd/goreact vet ./...) || status=1
 exit $status
