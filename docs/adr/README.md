@@ -4,6 +4,8 @@ Records of design decisions and the reasons for them, oldest first.
 
 File names are "creation time (Japan time)-name.md". Create the time with `TZ=Asia/Tokyo date +%Y%m%d%H%M%S`.
 
+An ADR keeps its body once it is merged. Only the status on line 3 changes, for example to `Replaced by`, and `dev/adr.sh` checks this in CI.
+
 | Date | Decision |
 |---|---|
 | 2026-12-29 | [Convert the whole JS engine to Go](20261229125643-quickjs-to-go.md) (replaced by [Porffor](20261230104405-porffor.md)) |
