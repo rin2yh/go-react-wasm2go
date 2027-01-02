@@ -1,5 +1,5 @@
 #!/bin/sh
-# dev/lint.sh                             Check the style with go-rinlint and oxlint. Requires Go 1.27, Node.js and git. The first run builds golangci-lint, which takes one to two minutes
+# dev/lint.sh                             Check the code with go vet, go-rinlint and oxlint. Requires Go 1.27, Node.js and git. The first run builds golangci-lint, which takes one to two minutes
 set -eu
 cd "$(dirname "$0")"
 lint=$PWD/bin/golangci-lint-custom
@@ -17,6 +17,9 @@ go mod download "$rinlint"
 status=0
 cd ..
 dev/node_modules/.bin/oxlint -c dev/.oxlintrc.json || status=1
+go vet ./cmd/goreact ./dev/convert/porffor ./react ./server ./internal/served ./internal/wire ./examples/fullstack/... ./examples/ssr/... ./examples/playground/... || status=1
+(cd dev/e2e && go vet ./...) || status=1
+GOOS=js GOARCH=wasm go vet ./react ./tag ./browser ./examples/... ./dev/... || status=1
 (cd dev/e2e && "$lint" run ./...) || status=1
 "$lint" run ./cmd/goreact ./dev/convert/porffor ./react ./server ./internal/served ./internal/wire ./examples/ssr ./examples/playground/... || status=1
 # Code that runs in the browser
