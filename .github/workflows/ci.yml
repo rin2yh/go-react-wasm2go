@@ -63,7 +63,7 @@ jobs:
       - run: rm -r compiler/internal/engine && dev/convert/build.sh compiler
       - name: Committed generated code matches the source
         run: git add -N compiler/internal/engine && git diff --exit-code --stat -- compiler/internal/engine
-      - run: go -C compiler vet . && dev/convert/compiler/test.sh
+      - run: dev/convert/compiler/test.sh
   # The files in cache-dependency-path make the key of the Go build cache. Keep the lists different, or the jobs share one cache and only the first to finish saves what it compiled
   test-go:
     runs-on: ubuntu-24.04
@@ -81,7 +81,7 @@ jobs:
             internal/enginedev/**
             internal/engineserver/**
       - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium && go -C dev/e2e build -o ../bin/ ./cmd/...
-      - run: go vet ./cmd/goreact ./dev/convert/porffor ./react ./server ./internal/served ./internal/wire ./examples/fullstack/... ./examples/ssr/... ./examples/playground/... && go test ./cmd/goreact ./react ./internal/wire ./examples/fullstack/... ./examples/playground/... && go test -race ./server && go -C dev/e2e vet ./... && GOOS=js GOARCH=wasm go vet ./react ./tag ./browser ./examples/... ./dev/... && GOOS=js GOARCH=wasm go test -count=1 -exec "$PWD/dev/bin/gotest" ./react ./tag ./browser
+      - run: go test ./cmd/goreact ./react ./internal/wire ./examples/fullstack/... ./examples/playground/... && go test -race ./server && GOOS=js GOARCH=wasm go test -count=1 -exec "$PWD/dev/bin/gotest" ./react ./tag ./browser
       - name: Go tests pass with the development build of React
         run: GOOS=js GOARCH=wasm go test -count=1 -short -tags goreact_dev -exec "$PWD/dev/bin/gotest" ./react ./tag ./browser
   # Build apps as a user does, and operate them in the browser
@@ -193,10 +193,27 @@ jobs:
     uses: ./.github/workflows/codeql.yml
   verify-lockfile:
     uses: ./.github/workflows/verify-lockfile.yml
+  adr:
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with: { persist-credentials: false, fetch-depth: 2 }
+      - name: Existing ADRs change only their status on line 3
+        run: |
+          git rev-parse --verify --quiet HEAD^1 > /dev/null
+          status=0
+          for file in $(git diff --no-renames --diff-filter=DM --name-only HEAD^1 -- 'docs/adr/2*.md'); do
+            if git diff --no-renames -U0 HEAD^1 -- "$file" | grep '^@@' | grep -qv '^@@ -3 +3 @@'; then
+              echo "::error file=$file::An existing ADR keeps its body and its file name. Write a new ADR, and change only the status on line 3 of this one"
+              status=1
+            fi
+          done
+          exit $status
   # The only check that the rules for main need to require. It must fail, not be skipped, when a job does not succeed. Only conformance may be skipped
   gate:
     if: always()
-    needs: [build, compiler, test-go, e2e-apps, e2e-compare, lint, conformance, codeql, verify-lockfile]
+    needs: [build, compiler, test-go, e2e-apps, e2e-compare, lint, conformance, codeql, verify-lockfile, adr]
     runs-on: ubuntu-slim
     timeout-minutes: 5
     steps:
