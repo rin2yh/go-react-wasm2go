@@ -33,7 +33,7 @@ type rowProps struct {
 }
 
 var rowRenders int
-var row = react.Component(func(c *react.Ctx, p rowProps) react.Node { rowRenders++; return page.Button("row", p.Click) }, react.Memo())
+var row = react.Memo(react.Component(func(c *react.Ctx, p rowProps) react.Node { rowRenders++; return page.Button("row", p.Click) }))
 
 func TestComponent(t *testing.T) {
 	plain := func(c *react.Ctx) react.Node { return nil }
@@ -47,8 +47,11 @@ func TestComponent(t *testing.T) {
 		{"too many arguments", func() { react.Component(func(*react.Ctx, int, int) react.Node { return nil }) }, "react: cannot make a component from func(*react.Ctx, int, int) interface {}. Pass func(*react.Ctx) react.Node, or one that also takes props"},
 		{"other result", func() { react.Component(func(*react.Ctx) string { return "" }) }, "react: cannot make a component from func(*react.Ctx) string. Pass func(*react.Ctx) react.Node, or one that also takes props"},
 		{"nil function", func() { react.Component[func(*react.Ctx) react.Node](nil) }, "react: cannot make a component from nil. Pass func(*react.Ctx) react.Node, or one that also takes props"},
-		{"same options again", func() { react.Component(plain); react.Component(plain) }, ""},
-		{"other options", func() { react.Component(plain, react.DisplayName("other")) }, "react: other is already a component with other options"},
+		{"twice", func() { react.Component(plain); react.Component(plain) }, ""},
+		{"Memo twice", func() { react.Memo(react.Memo(react.Component(plain))) }, ""},
+		{"Memo of a plain function", func() { react.Memo(func(*react.Ctx) react.Node { return nil }) }, "react: react_test.go:52 is not a component. Create it with react.Component"},
+		{"Memo of another value", func() { react.Memo(1) }, "react: int is not a component. Create it with react.Component"},
+		{"SetDisplayName of a plain function", func() { react.SetDisplayName(func(*react.Ctx) react.Node { return nil }, "x") }, "react: react_test.go:54 is not a component. Create it with react.Component"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			defer func() {
@@ -114,7 +117,7 @@ type dispatchProps struct {
 }
 
 var dispatchRenders int
-var dispatchRow = react.Component(func(c *react.Ctx, p dispatchProps) react.Node { dispatchRenders++; return nil }, react.Memo())
+var dispatchRow = react.Memo(react.Component(func(c *react.Ctx, p dispatchProps) react.Node { dispatchRenders++; return nil }))
 
 func TestEvent_Value(t *testing.T) {
 	const s = "aあ😀é"

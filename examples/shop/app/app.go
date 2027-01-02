@@ -147,7 +147,7 @@ type listProps struct {
 	choose          func(book)
 }
 
-var list = react.Component(func(c *react.Ctx, p listProps) react.Node {
+var list = react.Memo(react.Component(func(c *react.Ctx, p listProps) react.Node {
 	query := strings.ToLower(p.query)
 	var items []react.Node
 	for _, b := range books {
@@ -170,7 +170,7 @@ var list = react.Component(func(c *react.Ctx, p listProps) react.Node {
 		return tag.P(fmt.Sprintf("No book matches %q", p.query))
 	}
 	return tag.Ul(items)
-}, react.Memo())
+}))
 
 var details = react.Component(func(c *react.Ctx, b book) react.Node {
 	about := c.Use(load(b))

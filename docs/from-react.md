@@ -25,7 +25,7 @@ react.CreateElement(Greeting, GreetingProps{Name: "Gopher"})
 - Make a component with `react.Component`, and keep it in a package variable. `react.CreateElement` accepts nothing else as a component
 - The function takes a `*react.Ctx`, and then one value of any type as its props, or nothing. For one that takes nothing, pass `react.Props{}`
 - Create elements of your own components with `react.CreateElement`, and HTML elements with `tag`. Calling `Greeting(c, ...)` directly makes it part of the caller, as in React
-- React shows a component under the place of its function, such as `app.go:12`. Pass `react.DisplayName("Greeting")` to `react.Component` to name it
+- React shows a component under the place of its function, such as `app.go:12`. To name it, call `react.SetDisplayName(Greeting, "Greeting")` in an `init` function
 - Hooks are methods of the `*react.Ctx` of the component: `c.UseState(0)`. A custom hook takes it as its first argument: `func useToggle(c *react.Ctx) (bool, func())`
 - `children` can be passed only to HTML elements. To let a component take them, add a field of type `react.Node` to its props
 
@@ -143,8 +143,8 @@ return react.Fragment(
 | `useState`, `useReducer` | `c.UseState`, `c.UseReducer` |
 | `useEffect`, `useLayoutEffect` | `c.UseEffect`, `c.UseLayoutEffect` |
 | `useMemo`, `useCallback` | `c.UseMemo`, `c.UseCallback` |
-| `memo(Row)` | `react.Component(f, react.Memo())` |
-| `Row.displayName = "Row"` | `react.Component(f, react.DisplayName("Row"))` |
+| `memo(Row)` | `react.Memo(Row)`, which memoizes `Row` itself and returns it |
+| `Row.displayName = "Row"` | `react.SetDisplayName(Row, "Row")` |
 | `useRef` for a value | `c.UseRef` |
 | `useRef` for a DOM element | `c.UseNodeRef`, passed as `Ref` in the props of a tag |
 | `useId` | `c.UseID` |
