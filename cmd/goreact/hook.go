@@ -108,13 +108,13 @@ func isComponent(f *ast.FuncLit, stack []ast.Node, react string) bool {
 	if hookName.MatchString(findVariable(f, stack)) {
 		return true
 	}
-	if !isRendering(f.Type) {
-		return false
-	}
 	if len(stack) > 0 {
-		if call, ok := stack[len(stack)-1].(*ast.CallExpr); ok && call.Args[0] == f && findName(call.Fun, react) == "Component" {
+		if call, ok := stack[len(stack)-1].(*ast.CallExpr); ok && len(call.Args) > 0 && call.Args[0] == f && findName(call.Fun, react) == "Component" {
 			return true
 		}
+	}
+	if !isRendering(f.Type) {
+		return false
 	}
 	for i, n := range slices.Backward(stack) {
 		switch n := n.(type) {

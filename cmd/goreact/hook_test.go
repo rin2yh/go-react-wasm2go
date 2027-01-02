@@ -29,6 +29,7 @@ func Test_checkHook(t *testing.T) {
 		{"callback", "func page(c *react.Ctx) react.Node {\nf := func() { c.UseID() }\nreturn f }", []string{"a.go:4:15: c.UseID" + callback}},
 		{"Component", "var page = react.Component(func(c *react.Ctx, p int) react.Node {\nc.UseID()\nreturn nil })", nil},
 		{"Component with options", "var page = react.Component(func(c *react.Ctx, p int) react.Node {\nc.UseID()\nreturn nil }, react.Memo())", nil},
+		{"Component returning any", "var page = react.Component(func(c *react.Ctx) any {\nc.UseID()\nreturn nil })", nil},
 		{"component passed to CreateElement", "func page(c *react.Ctx) react.Node {\nreturn react.CreateElement(react.Component(func(c *react.Ctx) react.Node { return c.UseID() }), react.Props{}) }", nil},
 		{"component in an ordinary function", "func main() {\npage := func(c *react.Ctx) react.Node { return c.UseID() }\nrun(page) }", nil},
 		{"callback returning Node", "func page(c *react.Ctx) react.Node {\nreturn c.UseMemo(func() react.Node { return c.UseID() }, react.Deps{}) }", []string{"a.go:4:45: c.UseID" + callback}},

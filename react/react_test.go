@@ -46,6 +46,7 @@ func TestComponent(t *testing.T) {
 		{"no Ctx", func() { react.Component(func(int) react.Node { return nil }) }, "react: cannot make a component from func(int) interface {}. Pass func(*react.Ctx) react.Node, or one that also takes props"},
 		{"too many arguments", func() { react.Component(func(*react.Ctx, int, int) react.Node { return nil }) }, "react: cannot make a component from func(*react.Ctx, int, int) interface {}. Pass func(*react.Ctx) react.Node, or one that also takes props"},
 		{"other result", func() { react.Component(func(*react.Ctx) string { return "" }) }, "react: cannot make a component from func(*react.Ctx) string. Pass func(*react.Ctx) react.Node, or one that also takes props"},
+		{"nil function", func() { react.Component[func(*react.Ctx) react.Node](nil) }, "react: cannot make a component from nil. Pass func(*react.Ctx) react.Node, or one that also takes props"},
 		{"same options again", func() { react.Component(plain); react.Component(plain) }, ""},
 		{"other options", func() { react.Component(plain, react.DisplayName("other")) }, "react: other is already a component with other options"},
 	} {

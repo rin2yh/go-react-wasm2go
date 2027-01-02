@@ -178,6 +178,9 @@ var (
 // It panics if f is anything else, or if f is already a component with other options.
 func Component[F any](f F, opts ...Option) F {
 	r := reflect.ValueOf(f)
+	if !r.IsValid() || r.Kind() == reflect.Func && r.IsNil() {
+		panic("react: cannot make a component from nil. Pass func(*react.Ctx) react.Node, or one that also takes props")
+	}
 	if t := r.Type(); t.Kind() != reflect.Func || t.NumIn() < 1 || t.NumIn() > 2 || t.In(0) != ctxType || t.NumOut() != 1 || t.Out(0) != nodeType {
 		panic(fmt.Sprintf("react: cannot make a component from %T. Pass func(*react.Ctx) react.Node, or one that also takes props", f))
 	}
