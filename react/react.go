@@ -200,15 +200,11 @@ func Component[F any](f F, opts ...Option) F {
 func nameOf(pc uintptr) string {
 	f := runtime.FuncForPC(pc)
 	name, _, _ := strings.Cut(f.Name(), "[")
-	if i := strings.LastIndex(name, ".func"); i < 0 || !isNumbered(name[i+len(".func"):]) {
+	if !strings.HasSuffix(strings.TrimRight(name, "0123456789."), ".func") {
 		return name[strings.LastIndexByte(name, '.')+1:]
 	}
 	file, line := f.FileLine(f.Entry())
 	return fmt.Sprintf("%s:%d", path.Base(file), line)
-}
-
-func isNumbered(s string) bool {
-	return s != "" && s[0] != '.' && strings.Trim(s, "0123456789.") == ""
 }
 
 func (rt *Runtime) component(f any) *Object {
