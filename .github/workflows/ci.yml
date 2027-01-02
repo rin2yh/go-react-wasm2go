@@ -65,7 +65,7 @@ jobs:
       - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium && go -C dev/e2e build -o ../bin/ ./cmd/...
       - run: go vet ./cmd/goreact ./dev/convert/porffor ./react ./server ./internal/served ./internal/wire ./examples/fullstack/... ./examples/ssr/... ./examples/playground/... && go test ./cmd/goreact ./react ./internal/wire ./examples/fullstack/... ./examples/playground/... && go test -race ./server && go -C dev/e2e vet ./... && GOOS=js GOARCH=wasm go vet ./react ./tag ./browser ./examples/... ./dev/... && GOOS=js GOARCH=wasm go test -count=1 -exec "$PWD/dev/bin/gotest" ./react ./tag ./browser
       - name: The documentation site, a module of its own
-        run: go -C site vet ./... && go -C site test ./... && GOOS=js GOARCH=wasm go -C site vet ./...
+        run: go -C site vet ./... && go -C site test . ./app ./page && GOOS=js GOARCH=wasm go -C site vet ./...
       - name: Go tests pass with the development build of React
         run: GOOS=js GOARCH=wasm go test -count=1 -short -tags goreact_dev -exec "$PWD/dev/bin/gotest" ./react ./tag ./browser
   # Build apps as a user does, and operate them in the browser
@@ -86,7 +86,9 @@ jobs:
             internal/enginedev/**
             internal/engineserver/**
       - run: go -C dev/e2e run github.com/mxschmitt/playwright-go/cmd/playwright install --with-deps chromium
-      - run: go -C dev/e2e test -count=1 -v -run 'Start|Fullstack|SSR|Playground|Site' .
+      - run: go -C dev/e2e test -count=1 -v -run 'Start|Fullstack|SSR|Playground' .
+      - name: The documentation site
+        run: go -C site test -count=1 -v ./e2e
   # Compare with plain React
   e2e-compare:
     runs-on: ubuntu-24.04
