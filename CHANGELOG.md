@@ -1,5 +1,31 @@
 # Changelog
 
+## [v0.1.1](https://github.com/rin2yh/goreact/compare/v0.1.0...v0.1.1) - 2027-01-02
+
+- Add browser.ValueOf to take a syscall/js value out of an Object by @rin2yh in https://github.com/rin2yh/goreact/pull/61
+- Compare with plain React in Firefox and WebKit too by @rin2yh in https://github.com/rin2yh/goreact/pull/60
+- Require code review and simplify skills before opening a pull request by @rin2yh in https://github.com/rin2yh/goreact/pull/64
+- Split the comparison with plain React into stories by @rin2yh in https://github.com/rin2yh/goreact/pull/63
+- Add Hydrate and RenderToString to the runtime by @rin2yh in https://github.com/rin2yh/goreact/pull/66
+- Add templates and agent skills, and write doc comments on the public API by @rin2yh in https://github.com/rin2yh/goreact/pull/69
+- Remove nolint:nocomment from the public API by @rin2yh in https://github.com/rin2yh/goreact/pull/72
+- Split up docs/development.md by @rin2yh in https://github.com/rin2yh/goreact/pull/71
+- Point to scripts and ci.yml instead of listing commands by @rin2yh in https://github.com/rin2yh/goreact/pull/73
+- Shorten the bodies of pull requests by @rin2yh in https://github.com/rin2yh/goreact/pull/74
+- Pass the render to hooks as an argument by @rin2yh in https://github.com/rin2yh/goreact/pull/80
+- Add the server package to render Go components to HTML by @rin2yh in https://github.com/rin2yh/goreact/pull/81
+- Add browser.Hydrate to take over HTML from the server by @rin2yh in https://github.com/rin2yh/goreact/pull/82
+- Render the example on the server and take it over in the browser by @rin2yh in https://github.com/rin2yh/goreact/pull/83
+- Keep the host protocol in internal/wire by @rin2yh in https://github.com/rin2yh/goreact/pull/84
+- Add portals, Suspense, Use, transitions and external stores by @rin2yh in https://github.com/rin2yh/goreact/pull/86
+- Add a bookshop example by @rin2yh in https://github.com/rin2yh/goreact/pull/87
+- Make hooks methods of Ctx, and components with react.Component by @rin2yh in https://github.com/rin2yh/goreact/pull/89
+- Wrap a component with react.Memo and name it with react.SetDisplayName by @rin2yh in https://github.com/rin2yh/goreact/pull/91
+- Test the shapes that react.Component refuses in one place by @rin2yh in https://github.com/rin2yh/goreact/pull/92
+- Add a playground that builds the examples in the browser by @rin2yh in https://github.com/rin2yh/goreact/pull/93
+- Check in CI that existing ADRs keep their body by @rin2yh in https://github.com/rin2yh/goreact/pull/100
+- Run go vet with the linters, not with the tests by @rin2yh in https://github.com/rin2yh/goreact/pull/99
+
 ## [v0.1.0](https://github.com/rin2yh/goreact/commits/v0.1.0) - 2026-12-31
 
 - React本体のテストで互換性を確認し、描画を高速化 by @rin2yh in https://github.com/rin2yh/goreact/pull/1
