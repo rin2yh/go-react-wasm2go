@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 	"syscall/js"
 	"time"
@@ -16,17 +17,7 @@ import (
 const (
 	patience = 5 * time.Second
 	script   = `<script src="app.js"></script>`
-	start    = `
-(async () => {
-  const go = new Go();
-  const { instance } = await WebAssembly.instantiateStreaming(fetch(%q), go.importObject);
-  await go.run(instance);
-})().catch((e) => {
-  const pre = document.createElement("pre");
-  pre.textContent = e.message;
-  document.body.replaceChildren(pre);
-});
-`
+	program  = `"app.wasm"`
 )
 
 type result struct {
@@ -41,7 +32,7 @@ type builder struct {
 	receive, fail js.Func
 	served        bool
 	runtime, page string
-	public        map[string]string
+	index         string
 	program       js.Value
 }
 
@@ -54,8 +45,12 @@ func startBuilder(onStatus func(string), onBuilt func(result)) *builder {
 			return nil
 		}
 		r := result{ok: data.Get("ok").Bool(), log: data.Get("log").String(), seconds: data.Get("seconds").Float()}
-		if program := data.Get("program"); r.ok && !program.IsNull() {
-			r.page = b.inline(program)
+		if built := data.Get("program"); r.ok && !built.IsNull() {
+			page, err := b.inline(built)
+			if err != nil {
+				r = result{log: err.Error()}
+			}
+			r.page = page
 		}
 		onBuilt(r)
 		return nil
@@ -70,27 +65,33 @@ func startBuilder(onStatus func(string), onBuilt func(result)) *builder {
 }
 
 func (b *builder) prepare() (err error) {
-	if b.served = servePreview() == nil; b.served {
+	if b.served = servePreview(); b.served {
 		return nil
 	}
-	if b.runtime, err = read("toolchain/wasm_exec.js"); err != nil {
+	if b.runtime, err = read("preview/app.js"); err != nil {
 		return err
+	}
+	if !strings.Contains(b.runtime, program) {
+		return fmt.Errorf("preview/app.js does not load %s, so the preview cannot be shown without a service worker", program)
 	}
 	b.page, err = read("preview/index.html")
 	return err
 }
 
-func (b *builder) inline(program js.Value) string {
-	urls := js.Global().Get("URL")
+func (b *builder) inline(built js.Value) (string, error) {
+	if !strings.Contains(b.index, script) {
+		return "", fmt.Errorf("Without a service worker, the preview needs %s in public/index.html", script)
+	}
+	b.release()
+	b.program = js.Global().Get("URL").Call("createObjectURL", built)
+	runtime := strings.Replace(b.runtime, program, strconv.Quote(b.program.String()), 1)
+	return strings.Replace(b.index, script, "<script>"+runtime+"</script>", 1), nil
+}
+
+func (b *builder) release() {
 	if b.program.Truthy() {
-		urls.Call("revokeObjectURL", b.program)
+		js.Global().Get("URL").Call("revokeObjectURL", b.program)
 	}
-	b.program = urls.Call("createObjectURL", js.Global().Get("Blob").New([]any{program}, map[string]any{"type": "application/wasm"}))
-	page, ok := b.public["index.html"]
-	if !ok {
-		page = b.page
-	}
-	return strings.Replace(page, script, "<script>"+b.runtime+fmt.Sprintf(start, b.program.String())+"</script>", 1)
 }
 
 func (b *builder) send(plan project.Build) error {
@@ -101,13 +102,18 @@ func (b *builder) send(plan project.Build) error {
 	if err != nil {
 		return err
 	}
-	b.public = plan.Public
+	if page, ok := plan.Public["index.html"]; ok {
+		b.index = page
+	} else {
+		b.index = b.page
+	}
 	b.worker.Call("postMessage", js.Global().Get("JSON").Call("parse", string(job)))
 	return nil
 }
 
 func (b *builder) stop() {
 	b.worker.Call("terminate")
+	b.release()
 	b.receive.Release()
 	b.fail.Release()
 }
@@ -132,21 +138,22 @@ func load(url string, into any) error {
 	return json.Unmarshal([]byte(text), into)
 }
 
-func servePreview() (err error) {
+func servePreview() (served bool) {
 	defer func() {
-		if r := recover(); r != nil {
-			err = fmt.Errorf("this page cannot use a service worker: %v", r)
+		if recover() != nil {
+			served = false
 		}
 	}()
 	workers := js.Global().Get("navigator").Get("serviceWorker")
 	if workers.IsUndefined() {
-		return errors.New("this page cannot use a service worker")
+		return false
 	}
+	deadline := time.Now().Add(patience)
 	if _, err := awaitWithin(workers.Call("register", "sw.js"), patience); err != nil {
-		return err
+		return false
 	}
-	_, err = awaitWithin(workers.Get("ready"), patience)
-	return err
+	_, err := awaitWithin(workers.Get("ready"), max(time.Until(deadline), time.Millisecond))
+	return err == nil
 }
 
 type settled struct {

@@ -59,10 +59,11 @@ func show(b *builder, setState react.Setter[progress], t project.Toolchain, p pr
 		err = b.send(plan)
 	}
 	setState.Update(func(s progress) progress {
+		s.status, s.log, s.busy = "Starting", "", true
 		if err != nil {
-			return progress{status: "Build failed", log: err.Error(), runs: s.runs, page: s.page}
+			s.status, s.log, s.busy = "Build failed", err.Error(), false
 		}
-		return progress{status: "Starting", busy: true, runs: s.runs, page: s.page}
+		return s
 	})
 }
 
@@ -123,9 +124,12 @@ var Editor = react.Component(func(c *react.Ctx) react.Node {
 		)
 		worker.Current = b
 		go func() {
+			report := func(err error) {
+				setState.Set(progress{status: "Could not start", log: err.Error(), busy: true})
+			}
 			found, err := loadCatalog()
 			if err != nil {
-				setState.Set(progress{status: "Could not start", log: err.Error(), busy: true})
+				report(err)
 				return
 			}
 			first := found.examples[max(0, slices.IndexFunc(found.examples, func(p project.Project) bool { return !p.Server }))]
@@ -134,7 +138,7 @@ var Editor = react.Component(func(c *react.Ctx) react.Node {
 			setFile.Set(firstFile(first))
 			setState.Set(progress{status: "Preparing the preview", busy: true})
 			if err := b.prepare(); err != nil {
-				setState.Set(progress{status: "Could not start", log: err.Error(), busy: true})
+				report(err)
 				return
 			}
 			show(b, setState, found.toolchain, first)

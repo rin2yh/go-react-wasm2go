@@ -159,13 +159,23 @@ importScripts("toolchain/wasm_exec.js");
 const download = async (name) => {
   const res = await fetch(`toolchain/${name}.gz`);
   if (!res.ok) throw new Error(`${name}: ${res.status} ${res.statusText}`);
-  const data = new Uint8Array(await res.arrayBuffer());
-  if (data[0] !== 0x1f || data[1] !== 0x8b) return data;
-  const unpacked = new Blob([data]).stream().pipeThrough(new DecompressionStream("gzip"));
-  return new Uint8Array(await new Response(unpacked).arrayBuffer());
+  const reader = res.body.getReader(), first = await reader.read();
+  const body = new ReadableStream({
+    start: (stream) => {
+      if (!first.done) stream.enqueue(first.value);
+    },
+    pull: async (stream) => {
+      const { done, value } = await reader.read();
+      if (done) stream.close();
+      else stream.enqueue(value);
+    },
+    cancel: (reason) => reader.cancel(reason),
+  });
+  const packed = first.value?.[0] === 0x1f && first.value[1] === 0x8b;
+  return new Response(packed ? body.pipeThrough(new DecompressionStream("gzip")) : body, { headers: { "Content-Type": "application/wasm" } });
 };
 
-const loadTool = async (name) => WebAssembly.compile(await download(`${name}.wasm`));
+const loadTool = async (name) => WebAssembly.compileStreaming(await download(`${name}.wasm`));
 
 const tools = {};
 const toolOf = (name) => (tools[name] ??= loadTool(name).catch((e) => {
@@ -181,7 +191,7 @@ const mount = async (packages) => {
   const missing = Object.keys(packages).filter((name) => !archives.has(name)), total = missing.length;
   const fetchNext = async () => {
     for (let name; (name = missing.pop());) {
-      archives.set(name, await download(`pkg/${name}.a`));
+      archives.set(name, new Uint8Array(await (await download(`pkg/${name}.a`)).arrayBuffer()));
       report(`Downloading packages: ${total - missing.length} of ${total}`);
     }
   };
@@ -223,25 +233,23 @@ const build = async (job) => {
   for (const [name, body] of Object.entries(job.files)) put(name, new TextEncoder().encode(body));
   for (const step of job.steps) {
     report(step.label);
-    if (await run(step.tool, step.args) !== 0) return false;
+    if (await run(step.tool, step.args) !== 0) return null;
   }
   const program = files.get(job.output);
-  return program.data.slice(0, program.size);
+  return program.data.subarray(0, program.size);
 };
 
 onmessage = async ({ data }) => {
   const started = performance.now();
-  let program = null;
+  let ok = false, program = null;
   try {
-    program = await build(data);
-    if (program && data.serve) {
-      await publish({ ...data.public, "app.wasm": program });
-      program = null;
-    }
+    const built = await build(data);
+    ok = built !== null;
+    if (ok && data.serve) await publish({ ...data.public, "app.wasm": built });
+    else if (ok) program = new Blob([built], { type: "application/wasm" });
   } catch (e) {
     log += `${e}\n`;
-    program = false;
+    ok = false;
   }
-  const built = { type: "built", ok: program !== false, log, seconds: (performance.now() - started) / 1000, program: program || null };
-  postMessage(built, program ? [program.buffer] : []);
+  postMessage({ type: "built", ok, log, seconds: (performance.now() - started) / 1000, program });
 };
