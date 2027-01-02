@@ -42,8 +42,8 @@ func Test_render(t *testing.T) {
 		start, end   string
 		problem      string
 	}{
-		{"the first page keeps the name of the site", layout, page.Page{Slug: "index", Title: "goreact", HTML: "<h1>goreact</h1>"}, "<title>goreact</title><div id=\"root\"><header>", "<article id=\"content\"><h1>goreact</h1></article></main></div>", ""},
-		{"other pages put their title first", layout, page.Page{Slug: "api", Title: "A <b> & C", HTML: "<h1>A</h1>"}, "<title>A &lt;b&gt; &amp; C - goreact</title><div id=\"root\"><header>", "<article id=\"content\"><h1>A</h1></article></main></div>", ""},
+		{"the first page keeps the name of the site", layout, page.Page{Slug: "index", Title: "goreact", HTML: "<h1>goreact</h1>"}, "<title>goreact</title><div id=\"root\"><header>", "<article data-slug=\"index\" id=\"content\"><h1>goreact</h1></article></main></div>", ""},
+		{"other pages put their title first", layout, page.Page{Slug: "api", Title: "A <b> & C", HTML: "<h1>A</h1>"}, "<title>A &lt;b&gt; &amp; C - goreact</title><div id=\"root\"><header>", "<article data-slug=\"api\" id=\"content\"><h1>A</h1></article></main></div>", ""},
 		{"a layout without the place to render into", "<title>goreact</title>", page.Page{Slug: "api"}, "", "", "the page has no <title>goreact</title> or no <!--goreact-->"},
 	}
 	for _, tt := range tests {

@@ -34,6 +34,7 @@ var (
 	reference = regexp.MustCompile(`\b(href|src)="([^"]*)"`)
 	heading   = regexp.MustCompile(`(?s)<h1[^>]*>(.*?)</h1>`)
 	element   = regexp.MustCompile(`<[^>]*>`)
+	unquoted  = regexp.MustCompile(`<[a-zA-Z][^>]*\b(href|src)=[^"][^>]*>`)
 )
 
 type anchor struct{ from, slug, id string }
@@ -67,16 +68,19 @@ func (s Site) convertPage(slug string) (Page, []anchor, error) {
 	if err := markdown.Convert(text, &out); err != nil {
 		return Page{}, nil, fmt.Errorf("%s: %w", source, err)
 	}
-	p := Page{Slug: slug}
-	title := heading.FindStringSubmatch(out.String())
+	p, rendered := Page{Slug: slug}, out.String()
+	title := heading.FindStringSubmatch(rendered)
 	if title == nil {
 		return Page{}, nil, fmt.Errorf("%s: no heading of level 1", source)
 	}
 	p.Title = html.UnescapeString(element.ReplaceAllString(title[1], ""))
+	if found := unquoted.FindString(rendered); found != "" {
+		return Page{}, nil, fmt.Errorf("%s: write href and src in double quotes: %s", source, found)
+	}
 	var anchors []anchor
-	p.HTML = reference.ReplaceAllStringFunc(out.String(), func(found string) string {
+	p.HTML = reference.ReplaceAllStringFunc(rendered, func(found string) string {
 		parts := reference.FindStringSubmatch(found)
-		l, failed := s.resolve(source, html.UnescapeString(parts[2]), parts[1] == "src")
+		l, failed := s.resolve(slug, html.UnescapeString(parts[2]), parts[1] == "src")
 		if failed != nil {
 			err = failed
 			return found
@@ -84,37 +88,44 @@ func (s Site) convertPage(slug string) (Page, []anchor, error) {
 		if l.anchor != "" {
 			anchors = append(anchors, anchor{source, l.slug, l.anchor})
 		}
-		if l.asset != "" {
-			p.Assets = append(p.Assets, l.asset)
+		if l.asset {
+			p.Assets = append(p.Assets, l.target)
 		}
 		return parts[1] + `="` + html.EscapeString(l.target) + `"`
 	})
 	return p, anchors, err
 }
 
-type link struct{ target, slug, anchor, asset string }
+type link struct {
+	target, slug, anchor string
+	asset                bool
+}
 
-func (s Site) resolve(source, ref string, embedded bool) (link, error) {
+func (s Site) resolve(from, ref string, embedded bool) (link, error) {
+	source := s.Sources[from]
 	u, err := url.Parse(ref)
 	if err != nil {
 		return link{}, fmt.Errorf("%s: %q: %w", source, ref, err)
 	}
-	if u.Scheme != "" || u.Host != "" || u.Path == "" {
+	if u.Scheme != "" || u.Host != "" {
 		return link{target: ref}, nil
 	}
-	file := path.Join(path.Dir(source), u.Path)
-	for slug, other := range s.Sources {
-		if other == file && !embedded {
-			u.Path = slug + ".html"
-			return link{target: u.String(), slug: slug, anchor: u.Fragment}, nil
-		}
+	if u.Path == "" {
+		return link{target: ref, slug: from, anchor: u.Fragment}, nil
 	}
+	file := path.Join(path.Dir(source), u.Path)
 	info, err := fs.Stat(s.Files, file)
 	if err != nil {
 		return link{}, fmt.Errorf("%s: %q: %w", source, ref, err)
 	}
 	if embedded {
-		return link{target: file, asset: file}, nil
+		return link{target: file, asset: true}, nil
+	}
+	for slug, other := range s.Sources {
+		if other == file {
+			u.Path = slug + ".html"
+			return link{target: u.String(), slug: slug, anchor: u.Fragment}, nil
+		}
 	}
 	kind := "blob"
 	if info.IsDir() {

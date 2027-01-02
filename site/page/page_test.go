@@ -20,6 +20,8 @@ func TestSite_Convert(t *testing.T) {
 		{"code is left as written", "# Home\n\n```html\n<a href=\"gone.md\">\n```\n\n[here](#home)\n", "# Guide\n", "Home", "<h1 id=\"home\">Home</h1>\n<pre><code class=\"language-html\">&lt;a href=&quot;gone.md&quot;&gt;\n</code></pre>\n<p><a href=\"#home\">here</a></p>\n", nil, ""},
 		{"a link to a missing file", "# Home\n\n[gone](docs/gone.md)\n", "# Guide\n", "", "", nil, "README.md: \"docs/gone.md\": open docs/gone.md: file does not exist"},
 		{"a link to a missing heading", "# Home\n", "# Guide\n\n[home](../../README.md#install)\n", "", "", nil, "site/content/guide.md: no heading #install in README.md"},
+		{"a link to a missing heading of the same page", "# Home\n\n[here](#install)\n", "# Guide\n", "", "", nil, "README.md: no heading #install in README.md"},
+		{"a reference without double quotes", "# Home\n\n<img src='docs/a.png'>\n\n`<a href=x>`\n", "# Guide\n", "", "", nil, "README.md: write href and src in double quotes: <img src='docs/a.png'>"},
 		{"a page without a title", "Home\n", "# Guide\n", "", "", nil, "README.md: no heading of level 1"},
 	}
 	for _, tt := range tests {

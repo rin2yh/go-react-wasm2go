@@ -11,10 +11,9 @@ import (
 )
 
 func main() {
-	html := ""
+	page := app.PageProps{Slug: app.Home}
 	if content := js.Global().Get("document").Call("getElementById", "content"); content.Truthy() {
-		html = content.Get("innerHTML").String()
+		page = app.PageProps{Slug: content.Get("dataset").Get("slug").String(), HTML: content.Get("innerHTML").String()}
 	}
-	slug := app.FindSlug(js.Global().Get("location").Get("pathname").String())
-	browser.Hydrate("root", react.CreateElement(app.Page, app.PageProps{Slug: slug, HTML: html}))
+	browser.Hydrate("root", react.CreateElement(app.Page, page))
 }

@@ -1,9 +1,6 @@
 package app
 
 import (
-	"path"
-	"strings"
-
 	"github.com/rin2yh/goreact/react"
 	"github.com/rin2yh/goreact/tag"
 )
@@ -23,16 +20,6 @@ var Entries = []Entry{
 	{"api", "The goreact command"},
 	{"performance", "Performance"},
 	{"conformance", "Compatibility"},
-}
-
-func FindSlug(location string) string {
-	slug := strings.TrimSuffix(path.Base(location), ".html")
-	for _, e := range Entries {
-		if e.Slug == slug {
-			return slug
-		}
-	}
-	return Home
 }
 
 var counter = react.Component(func(c *react.Ctx) react.Node {
@@ -77,7 +64,11 @@ func renderPage(c *react.Ctx, p PageProps) react.Node {
 		tag.Nav(tag.NavProps{AriaLabel: "Documentation"}, links),
 		tag.Main(
 			demo,
-			tag.Article(tag.ArticleProps{ID: "content", DangerouslySetInnerHTML: react.Props{"__html": p.HTML}}),
+			tag.Article(tag.ArticleProps{
+				ID:                      "content",
+				Attrs:                   react.Props{"data-slug": p.Slug},
+				DangerouslySetInnerHTML: react.Props{"__html": p.HTML},
+			}),
 		),
 	)
 }
